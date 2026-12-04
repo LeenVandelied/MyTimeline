@@ -58,9 +58,7 @@ test.describe('#593 — zoom continu ancré sous le curseur', () => {
     await page.goto('/fr/timeline', { waitUntil: 'domcontentloaded' })
     await expect(page.getByTestId('timeline-screen')).toBeVisible()
 
-    const pin = page.locator(
-      `[data-testid="timeline-event"][data-event-title="${product.name}"]`,
-    )
+    const pin = page.locator(`[data-testid="timeline-event"][data-event-title="${product.name}"]`)
     await expect(pin).toBeVisible()
 
     const cursorX = await settledPinDateX(page, pin)

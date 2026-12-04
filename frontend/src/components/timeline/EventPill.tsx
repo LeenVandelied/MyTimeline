@@ -190,11 +190,7 @@ export const EventPill: React.FC<EventPillProps> = ({
             telle quelle, mais sur ce seul élément DÉCORATIF (`aria-hidden`) : posée
             sur la barre, son opacité ferait passer le titre sous AA (décision #307). */}
         <span
-          className={cn(
-            'mt-tlv__evt-dot',
-            archived && 'mt-evt--archived',
-            past && 'mt-evt--past',
-          )}
+          className={cn('mt-tlv__evt-dot', archived && 'mt-evt--archived', past && 'mt-evt--past')}
           style={{ background: statusVar }}
           aria-hidden="true"
         />
