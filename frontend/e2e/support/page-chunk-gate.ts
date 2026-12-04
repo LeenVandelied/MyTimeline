@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test'
+import type { APIResponse, Page, Route } from '@playwright/test'
 
 /**
  * #890 — Porte sur le chunk JavaScript CLIENT d'une page, reconnu par son CONTENU.
@@ -40,6 +40,15 @@ const JS_CHUNK_PATH_RE = /\/_next\/static\/chunks\/.+\.js$/
 /** En-têtes à ne pas recopier : le corps rendu est déjà décodé et sa longueur change. */
 const DROPPED_HEADERS = new Set(['content-encoding', 'content-length', 'transfer-encoding'])
 
+const READ_ATTEMPTS = 3
+
+/** Une erreur de route sur une page fermée est attendue ; sur une page vivante, elle remonte. */
+function ignoreIfPageClosed(page: Page): (error: unknown) => void {
+  return (error) => {
+    if (!page.isClosed()) throw error
+  }
+}
+
 /**
  * Retient tout chunk JS dont le contenu porte `marker` (entre guillemets) tant que
  * `release()` n'est pas appelé. Les autres chunks passent, après lecture. `armed` permet de
@@ -67,8 +76,25 @@ export async function gatePageChunk(
         await route.continue()
         return
       }
-      const response = await route.fetch()
-      const body = await response.text()
+      // `fetch()` puis `text()` peuvent lever « Response has been disposed » quand la page
+      // navigue ou se ferme pendant la lecture. On relit alors le chunk (la porte reste
+      // efficace tant que la page vit), puis on laisse le navigateur le charger lui-même.
+      let response: APIResponse | undefined
+      let body = ''
+      for (let attempt = 0; attempt < READ_ATTEMPTS && !response; attempt++) {
+        if (page.isClosed()) return
+        try {
+          const fetched = await route.fetch()
+          body = await fetched.text()
+          response = fetched
+        } catch {
+          // nouvelle tentative
+        }
+      }
+      if (!response) {
+        await route.continue().catch(ignoreIfPageClosed(page))
+        return
+      }
       if (markerRe.test(body)) {
         markHeld()
         await opened
@@ -76,7 +102,10 @@ export async function gatePageChunk(
       const headers = Object.fromEntries(
         Object.entries(response.headers()).filter(([k]) => !DROPPED_HEADERS.has(k.toLowerCase())),
       )
-      await route.fulfill({ status: response.status(), headers, body })
+      // La page peut avoir navigué pendant la retenue : la route est alors déjà soldée.
+      await route
+        .fulfill({ status: response.status(), headers, body })
+        .catch(ignoreIfPageClosed(page))
     },
   )
   return { held, release: () => release() }
