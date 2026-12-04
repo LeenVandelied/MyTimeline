@@ -278,6 +278,14 @@ html[data-density='comfortable'] {
   --landing-gutter-md: 40px;
 }
 
+/* #673 — Borne haute du palier resserré de la barre d'outils de la frise `screen`
+   (`ds/components/timeline.css`), de `lg` à 1100 px. 1100 px n'est pas un palier :
+   un `--breakpoint-*` ajouterait un plafond à `container`. Rangé, comme
+   `--container-landing`, dans le namespace `--container-*`, lu par `--theme()`. */
+@theme {
+  --container-tlv-toolbar-compact: 1100px;
+}
+
 @utility container-landing {
   @apply container;
   margin-inline: auto;

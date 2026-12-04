@@ -377,9 +377,10 @@ test.describe('#601 /timeline — en-tête de catégorie', () => {
     await gotoTimeline(page, SMALL, 3)
     const leftBeforeTab = await setScrollLeft(page, 900)
     // Vraie navigation clavier (PIT-S83-014 : `focus()` ne déclenche pas
-    // `:focus-visible`). Départ : le curseur de la minimap, dernier arrêt de la
-    // barre d'outils avant la frise ; puis Tab jusqu'au premier en-tête.
-    await page.locator('.mt-minimap__vp').focus()
+    // `:focus-visible`). Départ : « Nouvel événement », dernier arrêt de la barre
+    // d'outils avant la frise ; puis Tab jusqu'au premier en-tête. #673 — la minimap
+    // est désormais dans le pied, APRÈS la frise : Tab depuis elle quitte la frise.
+    await page.getByTestId('timeline-new-event').focus()
     const first = head(page, CAT.vehicles.name)
     for (let i = 0; i < 8; i++) {
       if (await first.evaluate((el) => el === document.activeElement)) break
@@ -592,8 +593,11 @@ async function expectLanesWhereTheModelSaysSo(page: Page, category: string): Pro
 }
 
 /**
- * Ce qui est peint dans la piste, du HAUT au BAS du viewport (sous l'en-tête
- * d'application sticky) : jamais une cale vide.
+ * Ce qui est peint dans la piste, du HAUT du viewport (sous l'en-tête
+ * d'application sticky) au BAS de la zone utile de la frise : jamais une cale vide.
+ * #673 — la zone utile se termine AU-DESSUS du pied de frise, collé au bas de la
+ * fenêtre et opaque : le dernier point est pris à `footer.top - 6`, et à
+ * `innerHeight - 6` seulement si le pied est absent.
  *
  * ⚠ PORTÉE MESURÉE (contrôle négatif, S85) : retirer `collapsed` de
  * `geometryKey` ne fait PAS rougir ce test. La bande verticale est en repère
@@ -608,7 +612,9 @@ async function paintedRows(page: Page): Promise<string[]> {
     const scroll = document
       .querySelector('[data-testid="timeline-scroll"]')!
       .getBoundingClientRect()
-    const ys = [140, window.innerHeight / 2, window.innerHeight - 6]
+    const footer = document.querySelector('[data-testid="timeline-footer"]')
+    const bottom = footer ? footer.getBoundingClientRect().top : window.innerHeight
+    const ys = [140, window.innerHeight / 2, bottom - 6]
     return ys.map((y) => {
       const el = document.elementFromPoint(scroll.left + 400, y)
       const row = el?.closest(
