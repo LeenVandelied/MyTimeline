@@ -68,7 +68,10 @@ describe('i18n : parité des clés entre les 4 langues (#745)', () => {
     })
 
     // Anti-vacuité : un mauvais `cwd` lirait zéro fichier et resterait vert.
-    expect(files.length, `fichiers lus dans ${LOCALES_ROOT} (cwd doit être frontend/)`).toBeGreaterThanOrEqual(10)
+    expect(
+      files.length,
+      `fichiers lus dans ${LOCALES_ROOT} (cwd doit être frontend/)`,
+    ).toBeGreaterThanOrEqual(10)
     expect(counted, 'aucune clé comptée dans les fichiers fr').toBeGreaterThan(100)
 
     const report = diffs
@@ -88,7 +91,10 @@ describe('i18n : parité des clés entre les 4 langues (#745)', () => {
 
     const diffs = diffLocales('(fichiers)', byLocale)
     const report = diffs
-      .map((d) => `[${d.locale}] fichiers manquants: ${d.missing.join(', ') || '-'} | en trop: ${d.extra.join(', ') || '-'}`)
+      .map(
+        (d) =>
+          `[${d.locale}] fichiers manquants: ${d.missing.join(', ') || '-'} | en trop: ${d.extra.join(', ') || '-'}`,
+      )
       .join('\n  ')
     expect(diffs, `fichiers de textes différents de fr :\n  ${report}`).toEqual([])
   })
