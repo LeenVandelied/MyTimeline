@@ -632,8 +632,11 @@
    inchangés), sous la valeur de la maquette §D et du bouton « Filtres » ; le bloc zoom
    (boutons 26 px, libellé à 6 px de marge) et « Nouvel événement » sont aussi plus
    serrés que les valeurs du DS, dans ce palier seulement. Aucune hauteur ni largeur
-   de bouton de zoom ne baisse, aucun libellé n'est tronqué. */
-@media (min-width:1024px) and (max-width:1099.98px){
+   de bouton de zoom ne baisse, aucun libellé n'est tronqué.
+   #643 — bornes en tokens : `lg` et `--container-tlv-toolbar-compact` (1100 px,
+   `globals.css`). Une requête `@container` ne reproduirait pas ce palier en plein
+   écran, où la section prend toute la fenêtre. */
+@media (width >= --theme(--breakpoint-lg)) and (width < --theme(--container-tlv-toolbar-compact)){
   .mt-tlv--screen > .mt-tlv__toolbar{gap:6px; padding-inline:8px;}
   .mt-tlv--screen .mt-tlv__today-btn{padding-inline:6px;}
   .mt-tlv--screen .mt-zoom__btn{width:26px;}
@@ -662,13 +665,13 @@
    `display:none` le retire aussi de l'arbre d'accessibilité et de l'ordre de
    tabulation quand il est fermé. Ombre `md` + filet : panneau flottant rempli
    (tier décoratif, cf. en-tête du fichier). */
-@media (max-width:1023.98px){
+@media (width < --theme(--breakpoint-lg)){
   .mt-tlv-side{position:absolute; grid-area:scroll; top:0; left:0; bottom:0; z-index:var(--z-popover); max-width:100%; overflow-y:auto; box-shadow:var(--shadow-md);}
   .mt-tlv-side[data-open="false"]{display:none;}
 }
 /* ≥ 1024 px : colonne permanente sur toute la hauteur (barre d'outils comprise,
    comme la maquette), et le bouton « Filtres » n'a plus d'objet. */
-@media (min-width:1024px){
+@media (width >= --theme(--breakpoint-lg)){
   .mt-tlv--screen{grid-template-columns:248px minmax(0,1fr); grid-template-areas:"side toolbar" "side scroll" "side .";}
   .mt-tlv--screen > .mt-tlv-side{grid-area:side;}
   .mt-tlv-side-toggle{display:none;}
@@ -963,8 +966,8 @@
    touch (`.mt-drawer--landscape`) + toggle minimap masquable.
    Réutilise 100% des `.mt-tlm*` #63 ; SEULE la densité (hauteurs de ligne) et le
    conteneur de détail (drawer latéral vs bottom sheet) changent. Aucun token
-   nouveau. Breakpoints pilotés côté JS (orientation + hauteur, cf.
-   TimelineResponsive) — pas de token `--bp-*` (réserve ui-design #3).
+   nouveau. Bascule pilotée côté JS (orientation + hauteur, cf.
+   TimelineResponsive) : seuils de hauteur nommés de `@/lib/breakpoints` (#643).
    ============================================================================ */
 
 /* Lanes DENSES : dérive --lane-height/--ruler-height LOCALEMENT (scope au

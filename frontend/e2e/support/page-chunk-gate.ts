@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test'
+import type { APIResponse, Page, Route } from '@playwright/test'
 
 /**
  * #890 — Porte sur le chunk JavaScript CLIENT d'une page, reconnu par son CONTENU.
@@ -40,6 +40,15 @@ const JS_CHUNK_PATH_RE = /\/_next\/static\/chunks\/.+\.js$/
 /** En-têtes à ne pas recopier : le corps rendu est déjà décodé et sa longueur change. */
 const DROPPED_HEADERS = new Set(['content-encoding', 'content-length', 'transfer-encoding'])
 
+const READ_ATTEMPTS = 3
+
+/** Une erreur de route sur une page fermée est attendue ; sur une page vivante, elle remonte. */
+function ignoreIfPageClosed(page: Page): (error: unknown) => void {
+  return (error) => {
+    if (!page.isClosed()) throw error
+  }
+}
+
 /**
  * Retient tout chunk JS dont le contenu porte `marker` (entre guillemets) tant que
  * `release()` n'est pas appelé. Les autres chunks passent, après lecture. `armed` permet de
@@ -67,8 +76,31 @@ export async function gatePageChunk(
         await route.continue()
         return
       }
-      const response = await route.fetch()
-      const body = await response.text()
+      // `fetch()` puis `text()` peuvent lever « Response has been disposed » quand le contexte
+      // est libéré pendant la lecture. On relit alors le chunk (la porte reste efficace tant
+      // que la page vit), puis on laisse le navigateur le charger lui-même.
+      let response: APIResponse | undefined
+      let body = ''
+      let lastError: unknown
+      for (let attempt = 0; attempt < READ_ATTEMPTS && !response; attempt++) {
+        if (page.isClosed()) return
+        try {
+          const fetched = await route.fetch()
+          body = await fetched.text()
+          response = fetched
+        } catch (error) {
+          lastError = error
+        }
+      }
+      if (!response) {
+        // Sans trace, un dépassement de délai de `gate.held` ne dit pas que la porte a décroché.
+        console.warn(
+          `[page-chunk-gate] lecture impossible après ${READ_ATTEMPTS} essais, chunk laissé passer : ` +
+            `${route.request().url()} (${String(lastError)})`,
+        )
+        await route.continue().catch(ignoreIfPageClosed(page))
+        return
+      }
       if (markerRe.test(body)) {
         markHeld()
         await opened
@@ -76,7 +108,12 @@ export async function gatePageChunk(
       const headers = Object.fromEntries(
         Object.entries(response.headers()).filter(([k]) => !DROPPED_HEADERS.has(k.toLowerCase())),
       )
-      await route.fulfill({ status: response.status(), headers, body })
+      // Playwright 1.61 (Chromium) avale les erreurs de protocole d'une requête annulée par une
+      // navigation (`catchDisallowedErrors`) : `fulfill` ne lève pas dans ce cas. Seule une page
+      // fermée (cible fermée) lève, d'où la garde.
+      await route
+        .fulfill({ status: response.status(), headers, body })
+        .catch(ignoreIfPageClosed(page))
     },
   )
   return { held, release: () => release() }
