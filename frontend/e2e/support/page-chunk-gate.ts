@@ -76,22 +76,28 @@ export async function gatePageChunk(
         await route.continue()
         return
       }
-      // `fetch()` puis `text()` peuvent lever « Response has been disposed » quand la page
-      // navigue ou se ferme pendant la lecture. On relit alors le chunk (la porte reste
-      // efficace tant que la page vit), puis on laisse le navigateur le charger lui-même.
+      // `fetch()` puis `text()` peuvent lever « Response has been disposed » quand le contexte
+      // est libéré pendant la lecture. On relit alors le chunk (la porte reste efficace tant
+      // que la page vit), puis on laisse le navigateur le charger lui-même.
       let response: APIResponse | undefined
       let body = ''
+      let lastError: unknown
       for (let attempt = 0; attempt < READ_ATTEMPTS && !response; attempt++) {
         if (page.isClosed()) return
         try {
           const fetched = await route.fetch()
           body = await fetched.text()
           response = fetched
-        } catch {
-          // nouvelle tentative
+        } catch (error) {
+          lastError = error
         }
       }
       if (!response) {
+        // Sans trace, un dépassement de délai de `gate.held` ne dit pas que la porte a décroché.
+        console.warn(
+          `[page-chunk-gate] lecture impossible après ${READ_ATTEMPTS} essais, chunk laissé passer : ` +
+            `${route.request().url()} (${String(lastError)})`,
+        )
         await route.continue().catch(ignoreIfPageClosed(page))
         return
       }
@@ -102,7 +108,9 @@ export async function gatePageChunk(
       const headers = Object.fromEntries(
         Object.entries(response.headers()).filter(([k]) => !DROPPED_HEADERS.has(k.toLowerCase())),
       )
-      // La page peut avoir navigué pendant la retenue : la route est alors déjà soldée.
+      // Playwright 1.61 (Chromium) avale les erreurs de protocole d'une requête annulée par une
+      // navigation (`catchDisallowedErrors`) : `fulfill` ne lève pas dans ce cas. Seule une page
+      // fermée (cible fermée) lève, d'où la garde.
       await route
         .fulfill({ status: response.status(), headers, body })
         .catch(ignoreIfPageClosed(page))
