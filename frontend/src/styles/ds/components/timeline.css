@@ -621,19 +621,24 @@
    fait 462 px de contenu. MESURÉ en français, contrôles + interstices : 470 px au zoom
    le plus éloigné (« 1 px = 4,8 h »), 483 px au plus proche (« 1 px = 0,063 h », le
    libellé continu change de largeur avec l'échelle) — « Nouvel événement » passait à la
-   ligne. On resserre jusqu'à 1100 px, pour ~9 px de marge au pire cas :
-   interstices 6 px, marges de barre 8 px, boutons de zoom 26 px, marges du libellé de
-   zoom et du bouton « Nouvel événement » 8 px.
-   ÉCARTS : « Aujourd'hui » passe de 10 à 8 px de marge latérale (hauteur et cadre
+   ligne. On resserre jusqu'à 1100 px : interstices 6 px, marges de barre 8 px, boutons
+   de zoom 26 px, marges du libellé de zoom et de « Aujourd'hui » 6 px, « Nouvel
+   événement » à 8 px de marge et 4 px entre icône et texte.
+   MESURÉ sous Chromium Linux (CI), qui arrondit l'avance des glyphes au pixel : le
+   libellé « 1 px = 0,063 h » y fait 114 px au lieu de ~108, et le seul resserrement
+   précédent laissait 467 px pour 462 (« Nouvel événement » à la ligne). Avec ces
+   valeurs : 455 px, 7 px de marge au pire cas (fr, 1024 px, zoom le plus proche).
+   ÉCARTS : « Aujourd'hui » passe de 10 à 6 px de marge latérale (hauteur et cadre
    inchangés), sous la valeur de la maquette §D et du bouton « Filtres » ; le bloc zoom
-   (boutons 26 px, libellé à 8 px de marge) et « Nouvel événement » (8 px) sont aussi
-   plus serrés que les valeurs du DS, dans ce palier seulement. */
+   (boutons 26 px, libellé à 6 px de marge) et « Nouvel événement » sont aussi plus
+   serrés que les valeurs du DS, dans ce palier seulement. Aucune hauteur ni largeur
+   de bouton de zoom ne baisse, aucun libellé n'est tronqué. */
 @media (min-width:1024px) and (max-width:1099.98px){
   .mt-tlv--screen > .mt-tlv__toolbar{gap:6px; padding-inline:8px;}
-  .mt-tlv--screen .mt-tlv__today-btn{padding-inline:8px;}
+  .mt-tlv--screen .mt-tlv__today-btn{padding-inline:6px;}
   .mt-tlv--screen .mt-zoom__btn{width:26px;}
-  .mt-tlv--screen .mt-zoom__level{padding-inline:8px;}
-  .mt-tlv--screen .mt-tlv__new-event{padding-inline:8px;}
+  .mt-tlv--screen .mt-zoom__level{padding-inline:6px;}
+  .mt-tlv--screen .mt-tlv__new-event{padding-inline:8px; gap:4px;}
 }
 
 /* #673 — Pied de la frise `screen` : vue d'ensemble + compteur. Il tient dans `rootRef`,
