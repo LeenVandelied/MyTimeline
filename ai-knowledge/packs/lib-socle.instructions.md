@@ -2,16 +2,16 @@
 pack: lib-socle
 kind: technical
 name: Socle d'interface (frontend)
-generated_at: 2026-11-20T11:40:00Z
+generated_at: 2026-12-07T10:05:56Z
 generator: synth/1
-base_sha256: 51fb2e6bfa16bb4e07619e258dac3fd72cbf3cdee823bf2040649385181edbe8
-facts_in_base: 42
-facts_in_pool: 42
-facts_cited: 24
+base_sha256: e1dcbe3a07c87c15fff832a6402a9fcb2c044e67da171d144233b87b3cc5af83
+facts_in_base: 62
+facts_in_pool: 60
+facts_cited: 17
 sections: lib-socle.sections.json
 details: [lib-socle.details.md]
 lang: fr
-curated_at: 2026-11-25T15:00:00
+curated_at: 2026-12-08T08:54:48Z
 curation: lib-socle.curation.json
 ---
 ## 1. Quand activer {#activate}
@@ -28,17 +28,18 @@ Aucun fait de la base ne relève de cette section.
 ## 3. Conventions {#rules}
 
 ### Invariants
-- Selon la javadoc, on n'écrit pas new Date sur une date civile backend, on passe par les helpers de `frontend:lib/date-iso.ts:62-94`. [#895ff383e6631fc3-1] [#895ff383e6631fc3-2]
+- Selon le commentaire de son en-tête, le module des paliers ne contient que des constantes, sans import par l'alias `@/`, car Tailwind le charge hors de Next. [#c15910a05fbb8442-1]
+- Les surfaces et la palette d'événements sont des copies TypeScript des tokens CSS, et un test relit les fichiers de styles pour les verrouiller. [#d8f1105597b0de72-1] [#3eadc1c5b7d5068e-2]
+- Selon le commentaire de `frontend:lib/safe-error.ts`, l'objet erreur brut ne se journalise jamais, car il porte le corps de requête et l'en-tête Authorization. [#09f8451dd4bdb777-1] [#09f8451dd4bdb777-2]
 ### Dates
-- Une date sans heure se sérialise en YYYY-MM-DD local et se lit en format strict, les deux renvoient null si la valeur est invalide. [#2a34364f86c74c56-2] [#d0987d79ff55258e-1]
-- Un horodatage backend naïf reçoit le suffixe Z sauf s'il porte déjà un offset. [#aaf0e11be7d28585-1]
-- Un instant complet sort en ISO UTC, ou null si la Date est invalide. [#f70072c348f08622-1]
+- Une date civile backend YYYY-MM-DD se lit par parseLocalDate et non par new Date, pour obtenir minuit en heure locale. [#895ff383e6631fc3-2]
+- Un horodatage backend sans offset se lit par parseServerDateTime, qui ajoute Z sauf si un offset est présent. [#aaf0e11be7d28585-1]
 ### Couleurs
-- Le plancher de contraste renvoie la couleur d'origine non normalisée si un hex est invalide ou déjà conforme, sinon il balaie 256 pas. [#2db98241f4b8dec7-1] [#2db98241f4b8dec7-2] [#2db98241f4b8dec7-3]
-- Une marge de 0.05 s'ajoute à la cible WCAG de 3:1 pour les traits en couleur utilisateur. [#1266f33ac81e3c53-1]
-- L'encre de texte retombe sur var(--color-ink) si le hex est invalide, et l'égalité de ratio retient la couleur sombre. [#21cc456704d9af76-1] [#21cc456704d9af76-2]
-### Query keys et classes
-- Les clés TanStack Query sont centralisées par domaine dans `frontend:lib/query-keys.ts:19-22`, en tuples as const, avec l'objet de paramètres en dernier. [#ce8c3a1a7449d1bc-1] [#8188c0e1b7257ac6-1] [#aa57a64210636b95-1]
+- L'encre d'un fond se choisit par contraste WCAG, avec repli sur la variable de thème si la couleur est absente ou invalide. [#21cc456704d9af76-1]
+- Lire un rôle de palette inconnu lève une erreur, alors qu'une recherche par couleur hors palette rend undefined. [#1c1c91953c0de98b-1] [#76bdef6e2c15cc0a-1]
+### Interface
+- Les cibles tactiles mobiles se posent par classes max-md: chez le consommateur, jamais dans la primitive Button. [#41f7c040c9ac6456-1]
+- Les clés TanStack Query sont centralisées par domaine, et la clé liste préfixe la clé détail. [#ce8c3a1a7449d1bc-1]
 
 ## 4. Structure {#structure}
 
@@ -50,28 +51,31 @@ Aucun fait de la base ne relève de cette section.
 
 ## 6. Fichiers critiques {#files}
 
-Fichiers du pool au poids le plus élevé (5 sur 10), le poids étant la somme des scores de spécificité de leurs faits. Liste complète : annexe.
+Fichiers du pool au poids le plus élevé (10 sur 18), le poids étant la somme des scores de spécificité de leurs faits. Liste complète : annexe.
 
 | Fichier | Faits | Sortes dominantes |
 |---|---|---|
-| `frontend:lib/color.ts` | 10 | convention 9, suspicious 1 |
-| `frontend:lib/date-iso.ts` | 8 | convention 8 |
-| `frontend:lib/event-palette.ts` | 5 | convention 5 |
-| `frontend:lib/query-keys.ts` | 5 | convention 5 |
-| `frontend:lib/touchTarget.ts` | 3 | convention 2, suspicious 1 |
+| `frontend:lib/isPastEvent.ts` | 9 | convention 9 |
+| `frontend:lib/next-occurrence.ts` | 9 | convention 9 |
+| `frontend:lib/breakpoints.ts` | 8 | convention 6, config 2 |
+| `frontend:lib/category-suggestions.ts` | 4 | convention 4 |
+| `frontend:lib/color.ts` | 4 | convention 4 |
+| `frontend:lib/date-iso.ts` | 4 | convention 4 |
+| `frontend:lib/event-palette.ts` | 3 | convention 3 |
+| `frontend:lib/safe-error.ts` | 2 | convention 2 |
+| `frontend:lib/touchTarget.ts` | 2 | convention 2 |
+| `frontend:lib/uuid.ts` | 2 | convention 2 |
 
 ## 7. Relations avec d'autres packs {#relations}
 
-- Faits du pool par pack d'origine : lib-socle 42
+- Faits du pool par pack d'origine : lib-socle 60
 
 ## 8. Tests attendus {#tests}
 
-- Le test d'accès au stockage simule un localStorage inaccessible en espionnant Storage.prototype.getItem pour lever une DOMException [#c429da0225301742-1] `frontend:lib/density.test.ts:60`.
-- Selon le commentaire du test, le beforeEach pose une valeur résiduelle sur l'attribut de densité pour qu'un résultat attendu ne soit pas confondu avec elle [#da6866c072413b20-1] `frontend:lib/density.test.ts:29-30`.
-- Les tests d'éphéméride construisent les dates par composantes locales pour rester indépendants du fuseau de la machine [#040888a3827fac97-1] `frontend:lib/ephemeris.test.ts:40`.
-- Les tests fixent que les alias de réglages sont strictement égaux à la constante source de cible tactile [#4cdda9b88709fe89-1] `frontend:lib/touchTarget.test.ts:17-18`.
-- Un test fixe qu'aucune classe de dimension du bouton tactile n'est non préfixée max-md, hormis relative, en découpant la chaîne sur les espaces [#45194a71080a88ef-1] `frontend:lib/touchTarget.test.ts:22-27`.
-- Les cas répétitifs se déclinent avec it.each (options de densité, tuples locale et valeur attendue), avec des noms de tests en français [#f261d758b4932945-1] [#040888a3827fac97-2] `frontend:lib/density.test.ts:39-43`.
+- Les tests fixent que le script d'initialisation de la densité est exécuté sous sa forme de chaîne brute via new Function, pas via une fonction TypeScript équivalente, donc toute modification du script doit rester exécutable ainsi `frontend:lib/density.test.ts:18-20` [#a483849d2d05c805-1].
+- Les tests fixent que l'application de la densité persistée est vérifiée pour chaque option déclarée, avec un attribut résiduel posé avant chaque test pour qu'un résultat ne soit pas confondu avec lui `frontend:lib/density.test.ts:29-43` [#f261d758b4932945-1] [#da6866c072413b20-1].
+- Les tests des cibles tactiles fixent deux invariants sur les chaînes de classes, alias égaux à la source et aucune classe de dimensionnement hors du préfixe max-md `frontend:lib/touchTarget.test.ts:15-46` [#c010975d18f725ea-1].
+- Le test de cohérence des locales lit les vrais fichiers JSON de public/locales depuis process.cwd() et vérifie l'absence d'une clé `frontend:lib/products-locales.test.ts:10-24` [#723dbe2fa40352de-1].
 
 ## 9. Questions ouvertes {#questions}
 
@@ -79,13 +83,13 @@ Aucun fait de la base ne relève de cette section.
 
 ## 10. Alertes {#alerts}
 
-- Selon le commentaire de `frontend:lib/touchTarget.ts:36-38`, un ancêtre en overflow hidden ou auto passant à moins de 6 px de la boîte rognerait la zone tactile, qui est un pseudo-élément de 44 px centré sur la rangée dense [#af507d03675aeccb-1] [#d79dd29c383eb6eb-1]. Avant d'utiliser cette classe dans un conteneur à défilement ou à rognage, vérifier la distance à la boîte, sinon la cible tactile est tronquée sur mobile (le commentaire est partiel, sa limite exacte n'est pas établie).
+Aucun fait de la base ne relève de cette section.
 
 ## 11. Couverture {#coverage}
 
-- Fichiers du pack : 35 ; avec au moins un fait en base : 10 ; sans fait après remise en file : 0.
-- Faits en base : 42, repris d'autres packs : +0, hors périmètre : -0, doublons écartés à la déduplication : -0, soit 42 dans le pool.
+- Fichiers du pack : 41 ; avec au moins un fait en base : 18 ; sans fait après remise en file : 0.
+- Faits en base : 62, repris d'autres packs : +0, hors périmètre : -0, doublons écartés à la déduplication : -2, soit 60 dans le pool.
 - Faits du pool venus d'un autre pack : 0 (par pack : section Relations).
-- Destination des 42 faits du pool : Conventions 28 ; Tests attendus 10 ; Alertes / Questions ouvertes 3 ; annexe seule 1 ; écartés (sorte `other` ou inconnue) 0.
-- Passe technique : scope 35 fichiers, lus 10 (28 %), non lus 25 : ce pack décrit le socle sur un échantillon, pas sur tout son scope.
-- Base : sha256 51fb2e6bfa16…, générée le 2026-11-20.
+- Destination des 60 faits du pool : Conventions 49 ; Tests attendus 10 ; Alertes / Questions ouvertes 1 ; annexe seule 0 ; écartés (sorte `other` ou inconnue) 0.
+- Passe technique : scope 41 fichiers, lus 18 (43 %), non lus 23 : ce pack décrit le socle sur un échantillon, pas sur tout son scope.
+- Base : sha256 e1dcbe3a07c8…, générée le 2026-12-07.

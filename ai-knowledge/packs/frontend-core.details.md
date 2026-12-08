@@ -1,381 +1,245 @@
-# Annexe : frontend-core
+# Annexe : frontend-core (partie 1/2)
 
 ## Index des fichiers {#files-index}
 
 | Fichier | Faits | Sortes |
 |---|---|---|
-| `frontend:types/event.ts` | 16 | convention 15, suspicious 1 |
-| `frontend:contexts/AuthContext.tsx` | 13 | convention 12, suspicious 1 |
-| `frontend:components/timeline/zoom.ts` | 12 | convention 9, config 1, other 1 |
-| `frontend:services/apiClient.ts` | 12 | convention 11, config 1 |
+| `frontend:components/products/CategoriesView.tsx` | 20 | convention 19, suspicious 1 |
+| `frontend:i18n/locale-orphans.test.ts` | 20 | convention 11, test_case 5, suspicious 3 |
+| `frontend:styles/__tests__/breakpoints.test.ts` | 20 | convention 10, test_case 6, other 2 |
+| `frontend:components/timeline/lib.ts` | 19 | convention 18, suspicious 1 |
+| `frontend:components/timeline/useTimelineViewport.ts` | 17 | convention 15, config 1, suspicious 1 |
+| `frontend:components/timeline/TimelineMobilePortrait.tsx` | 15 | convention 15 |
+| `frontend:components/products/ArchivedProductsView.test.tsx` | 14 | convention 13, suspicious 1 |
+| `frontend:contexts/AuthContext.tsx` | 14 | convention 14 |
+| `frontend:services/apiClient.ts` | 14 | convention 12, config 1, other 1 |
+| `frontend:components/products/ArchivedProductsView.tsx` | 12 | convention 12 |
+| `frontend:types/event.ts` | 12 | convention 10, suspicious 2 |
+| `frontend:components/dashboard/densityOccurrences.recurringDuration.test.ts` | 11 | test_case 6, convention 4, other 1 |
+| `frontend:components/timeline/EventPill.tsx` | 11 | convention 10, suspicious 1 |
+| `frontend:components/timeline/TimelineView.zoom-cache.test.tsx` | 11 | test_case 11 |
+| `frontend:components/timeline/zoom.ts` | 11 | convention 11 |
+| `frontend:components/dashboard/dashboard-components.test.tsx` | 9 | test_case 5, convention 4 |
+| `frontend:components/dashboard/densityOccurrences.ts` | 9 | convention 8, suspicious 1 |
+| `frontend:components/timeline/TimelineView.fit-shortcut.test.tsx` | 9 | test_case 9 |
+| `frontend:hooks/useAssignProductCategory.ts` | 9 | convention 8, suspicious 1 |
+| `frontend:types/api-error.ts` | 9 | convention 8, suspicious 1 |
+| `frontend:utils/time-utils.ts` | 9 | convention 8, suspicious 1 |
+| `frontend:__tests__/i18n-key-parity.test.ts` | 8 | other 3, test_case 3, convention 2 |
 | `frontend:__tests__/i18n-namespaces.test.ts` | 8 | convention 4, test_case 3, other 1 |
-| `frontend:styles/__tests__/eyebrow-consumers.test.tsx` | 8 | convention 5, test_case 2, suspicious 1 |
-| `frontend:styles/__tests__/i18n-date-long-declarations.test.ts` | 8 | convention 4, test_case 3, other 1 |
-| `frontend:styles/__tests__/ink-faint-non-text.test.ts` | 8 | convention 5, test_case 3 |
-| `frontend:utils/time-utils.ts` | 8 | convention 7, suspicious 1 |
+| `frontend:__tests__/support/mediaQuerySource.ts` | 8 | convention 7, other 1 |
+| `frontend:components/timeline/TimelineMobileLandscape.tsx` | 8 | convention 7, suspicious 1 |
+| `frontend:hooks/useArchivedProductDetail.ts` | 8 | convention 8 |
 | `frontend:__tests__/ds-type-scale.test.ts` | 7 | convention 4, test_case 2, suspicious 1 |
 | `frontend:components/dashboard/GreetingHeader.tsx` | 7 | convention 7 |
-| `frontend:i18n/locales.ts` | 7 | convention 6, suspicious 1 |
+| `frontend:components/products/ArchivedProductsView.filter.test.tsx` | 7 | test_case 7 |
+| `frontend:services/eventService.ts` | 7 | convention 4, suspicious 2, other 1 |
+| `frontend:__tests__/console-error-guard.test.ts` | 6 | convention 4, test_case 2 |
+| `frontend:components/shared/DeleteConfirmDialog.tsx` | 6 | convention 5, suspicious 1 |
 | `frontend:components/timeline/virtualization.ts` | 6 | convention 6 |
-| `frontend:contexts/AuthContext.themeSaveToast.test.tsx` | 6 | test_case 6 |
+| `frontend:contexts/AuthContext.test.tsx` | 6 | test_case 6 |
+| `frontend:hooks/useThemeChoice.ts` | 6 | convention 6 |
 | `frontend:services/authService.ts` | 6 | convention 5, suspicious 1 |
-| `frontend:services/eventService.ts` | 6 | convention 4, other 1, suspicious 1 |
 | `frontend:services/exportService.ts` | 6 | convention 6 |
-| `frontend:styles/__tests__/storybook-font-shell.test.ts` | 6 | convention 3, test_case 2, suspicious 1 |
-| `frontend:__tests__/console-error-guard.test.ts` | 5 | test_case 4, convention 1 |
+| `frontend:__tests__/e2e-local-warmup-config.test.ts` | 5 | convention 5 |
+| `frontend:__tests__/seed-cleanup-outcome.test.ts` | 5 | test_case 4, other 1 |
 | `frontend:__tests__/support/visualViewport.ts` | 5 | convention 4, other 1 |
+| `frontend:components/timeline/TimelineResponsive.tsx` | 5 | convention 5 |
 | `frontend:components/timeline/useFocusTrap.ts` | 5 | convention 5 |
+| `frontend:contexts/NetworkStatusContext.test.tsx` | 5 | test_case 5 |
+| `frontend:hooks/useArchivedProductDetail.test.tsx` | 5 | test_case 5 |
+| `frontend:hooks/useAssignProductCategory.test.tsx` | 5 | test_case 5 |
 | `frontend:hooks/useExportFlow.ts` | 5 | convention 5 |
-| `frontend:hooks/useThemeChoice.ts` | 5 | convention 5 |
-| `frontend:styles/__tests__/landing-palette.test.ts` | 5 | test_case 3, convention 2 |
-| `frontend:styles/__tests__/nav-label-class.test.ts` | 5 | convention 2, test_case 2, config 1 |
-| `frontend:__tests__/seed-cleanup-outcome.test.ts` | 4 | convention 2, other 1, test_case 1 |
-| `frontend:contexts/AuthContext.test.tsx` | 4 | test_case 4 |
+| `frontend:services/inlineErrorHandling.ts` | 5 | convention 5 |
+| `frontend:styles/__tests__/eyebrow-consumers.test.tsx` | 5 | test_case 3, convention 2 |
+| `frontend:styles/__tests__/landing-palette.test.ts` | 5 | convention 3, test_case 2 |
+| `frontend:styles/__tests__/nav-label-class.test.ts` | 5 | convention 2, test_case 2, suspicious 1 |
+| `frontend:styles/__tests__/storybook-font-shell.test.ts` | 5 | test_case 3, convention 2 |
+| `frontend:__tests__/e2e-navigation-budget-guard.test.ts` | 4 | convention 3, test_case 1 |
+| `frontend:__tests__/i18n-request-config.test.ts` | 4 | convention 2, test_case 2 |
+| `frontend:components/auth/AuthSplitLayout.test.tsx` | 4 | test_case 3, convention 1 |
+| `frontend:components/dashboard/DensityRibbon.tsx` | 4 | convention 3, other 1 |
+| `frontend:contexts/AuthContext.themeSaveToast.test.tsx` | 4 | test_case 3, other 1 |
+| `frontend:contexts/NetworkStatusContext.tsx` | 4 | convention 4 |
+| `frontend:contexts/QueryProvider.tsx` | 4 | config 2, convention 2 |
 | `frontend:hooks/useArchiveProduct.ts` | 4 | convention 4 |
 | `frontend:hooks/useDensity.ts` | 4 | convention 4 |
-| `frontend:i18n/locales.test.ts` | 4 | convention 2, test_case 2 |
+| `frontend:i18n/locales.ts` | 4 | convention 4 |
 | `frontend:services/apiErrorMessages.ts` | 4 | convention 4 |
+| `frontend:services/productService.ts` | 4 | convention 4 |
 | `frontend:styles/__tests__/i18n-intl-classes.test.ts` | 4 | test_case 2, convention 1, suspicious 1 |
-| `frontend:types/category.ts` | 4 | convention 4 |
-| `frontend:types/product.ts` | 4 | convention 3, suspicious 1 |
-| `frontend:types/settings.ts` | 4 | convention 3, suspicious 1 |
-| `frontend:__tests__/i18n-request-config.test.ts` | 3 | convention 1, suspicious 1, test_case 1 |
-| `frontend:__tests__/smoke.test.tsx` | 3 | convention 1, suspicious 1, test_case 1 |
-| `frontend:components/landing/CtaSection.test.tsx` | 3 | test_case 3 |
+| `frontend:__tests__/e2e-dev-warmup-scope.test.ts` | 3 | convention 2, test_case 1 |
+| `frontend:__tests__/seed-cleanup-recorder.test.ts` | 3 | test_case 2, other 1 |
 | `frontend:components/landing/FooterSection.test.tsx` | 3 | test_case 2, convention 1 |
 | `frontend:components/layout/CreateEventContext.tsx` | 3 | convention 3 |
-| `frontend:contexts/NetworkStatusContext.test.tsx` | 3 | test_case 3 |
-| `frontend:contexts/NetworkStatusContext.tsx` | 3 | convention 3 |
-| `frontend:contexts/QueryProvider.tsx` | 3 | convention 2, config 1 |
-| `frontend:hooks/useProductsWithEvents.test.tsx` | 3 | test_case 2, other 1 |
-| `frontend:hooks/useRestoreProduct.ts` | 3 | convention 2, suspicious 1 |
+| `frontend:components/shared/LoadingSkeleton.test.tsx` | 3 | test_case 2, convention 1 |
+| `frontend:hooks/useCreateCategory.ts` | 3 | convention 3 |
+| `frontend:hooks/useMediaQuery.ts` | 3 | convention 3 |
+| `frontend:hooks/useProductsWithEvents.test.tsx` | 3 | test_case 3 |
+| `frontend:hooks/useRecurrencePreview.ts` | 3 | convention 3 |
+| `frontend:hooks/useRestoreProduct.test.tsx` | 3 | test_case 3 |
+| `frontend:hooks/useRestoreProduct.ts` | 3 | convention 3 |
 | `frontend:hooks/useSectionAnimation.ts` | 3 | convention 3 |
 | `frontend:hooks/useSettings.ts` | 3 | convention 2, suspicious 1 |
-| `frontend:services/authService.test.ts` | 3 | test_case 2, convention 1 |
-| `frontend:services/exportService.test.ts` | 3 | test_case 2, suspicious 1 |
-| `frontend:services/inlineErrorHandling.ts` | 3 | convention 3 |
-| `frontend:services/productService.ts` | 3 | convention 3 |
-| `frontend:types/auth.ts` | 3 | convention 3 |
-| `frontend:types/user.test.ts` | 3 | test_case 2, suspicious 1 |
-| `frontend:types/user.ts` | 3 | convention 2, suspicious 1 |
+| `frontend:i18n/key-parity.ts` | 3 | convention 2, other 1 |
+| `frontend:services/authService.test.ts` | 3 | test_case 3 |
+| `frontend:services/networkStatus.ts` | 3 | convention 3 |
+| `frontend:services/productService.test.ts` | 3 | test_case 3 |
+| `frontend:styles/__tests__/container-xs-neutralised.test.ts` | 3 | test_case 3 |
+| `frontend:styles/__tests__/ink-faint-non-text.test.ts` | 3 | convention 2, test_case 1 |
+| `frontend:types/category.ts` | 3 | convention 2, other 1 |
+| `frontend:types/event.test.ts` | 3 | test_case 3 |
+| `frontend:types/product.ts` | 3 | convention 3 |
+| `frontend:__tests__/smoke.test.tsx` | 2 | convention 1, suspicious 1 |
 | `frontend:components/dashboard/WeekAgenda.tsx` | 2 | convention 2 |
+| `frontend:components/dashboard/kpis.ts` | 2 | convention 2 |
 | `frontend:components/events/EventPreviewTimeline.tsx` | 2 | convention 2 |
+| `frontend:components/landing/CtaSection.test.tsx` | 2 | test_case 2 |
+| `frontend:components/landing/CtaSection.tsx` | 2 | convention 2 |
 | `frontend:components/settings/mobile/SettingsIndex.test.tsx` | 2 | test_case 2 |
-| `frontend:components/shared/LoadingSkeleton.test.tsx` | 2 | test_case 2 |
 | `frontend:components/timeline/EventDrawer.tsx` | 2 | convention 2 |
+| `frontend:components/timeline/useTimelineMobileSelection.ts` | 2 | convention 1, other 1 |
 | `frontend:hooks/useCategories.ts` | 2 | convention 2 |
 | `frontend:hooks/useCreateProduct.ts` | 2 | convention 2 |
-| `frontend:hooks/useMediaQuery.ts` | 2 | convention 2 |
-| `frontend:hooks/useRecurrencePreview.ts` | 2 | convention 2 |
+| `frontend:hooks/useDeleteCategory.ts` | 2 | convention 2 |
+| `frontend:hooks/useProductsWithEvents.ts` | 2 | convention 2 |
 | `frontend:hooks/useReturnFocus.ts` | 2 | convention 2 |
 | `frontend:hooks/useSessionManager.test.tsx` | 2 | test_case 2 |
+| `frontend:hooks/useSessionManager.ts` | 2 | convention 2 |
 | `frontend:hooks/useSetEventArchived.ts` | 2 | convention 1, suspicious 1 |
-| `frontend:hooks/useUpdateProduct.test.tsx` | 2 | other 1, test_case 1 |
+| `frontend:hooks/useUpdateProduct.test.tsx` | 2 | suspicious 1, test_case 1 |
+| `frontend:i18n/locales.test.ts` | 2 | convention 1, test_case 1 |
 | `frontend:services/ApiErrorTranslatorBridge.intl.test.tsx` | 2 | test_case 2 |
 | `frontend:services/ApiErrorTranslatorBridge.tsx` | 2 | convention 2 |
+| `frontend:services/exportService.test.ts` | 2 | suspicious 1, test_case 1 |
 | `frontend:services/sessionService.ts` | 2 | convention 2 |
 | `frontend:services/userService.test.ts` | 2 | test_case 2 |
-| `frontend:types/product.test.ts` | 2 | test_case 2 |
+| `frontend:styles/__tests__/i18n-date-long-declarations.test.ts` | 2 | test_case 2 |
+| `frontend:styles/viewport-variants.ts` | 2 | convention 2 |
+| `frontend:types/settings.ts` | 2 | convention 2 |
+| `frontend:types/user.ts` | 2 | convention 1, suspicious 1 |
+| `frontend:components/auth/AuthIdealDayTimeline.test.tsx` | 1 | test_case 1 |
+| `frontend:components/auth/auth-quote.i18n.test.ts` | 1 | test_case 1 |
+| `frontend:components/products/isPastEvent.ts` | 1 | convention 1 |
 | `frontend:components/settings/touchTarget.ts` | 1 | convention 1 |
-| `frontend:components/timeline/useTimelineMobileSelection.ts` | 1 | convention 1 |
 | `frontend:hooks/useArchivedProducts.ts` | 1 | convention 1 |
 | `frontend:hooks/useAuth.ts` | 1 | convention 1 |
 | `frontend:hooks/useCurrentUser.ts` | 1 | convention 1 |
-| `frontend:hooks/useDeleteCategory.ts` | 1 | convention 1 |
-| `frontend:hooks/useProductsWithEvents.ts` | 1 | convention 1 |
-| `frontend:hooks/useSessionManager.ts` | 1 | convention 1 |
 | `frontend:hooks/useUpdateProduct.ts` | 1 | convention 1 |
-| `frontend:services/networkStatus.ts` | 1 | convention 1 |
+| `frontend:types/auth.ts` | 1 | convention 1 |
+| `frontend:types/product.test.ts` | 1 | test_case 1 |
+| `frontend:types/user.test.ts` | 1 | test_case 1 |
 
 ## Lignes rétrogradées {#t-demoted_lines}
 
 | Section | Ligne | Motif |
 |---|---|---|
-| rules | - Les logs d'erreur passent par safeErrorMessage et jamais par l'objet d'erreur brut. [#dfc0144d9d3416d2-1] [#eb86943f3e7064a8-1] [#457358c22316fc79-1] | deducible |
-| rules | - Une classe du design system déjà posée sur un élément ne se combine pas avec des utilitaires text-* ou tracking-*, car la classe DS est hors layer et l'emporte. [#0a66016217483edc-5] | framework |
-| rules | - Un corps FormData passe le timeout à 0 et retire le Content-Type pour laisser le navigateur poser la boundary. [#b54423cc4f5616aa-1] | deducible |
-| rules | - translateApiError retombe sur la table française si le traducteur est absent, lève, ou rend une chaîne vide ou une clé brute. [#9beb4cc78e39f147-1] | deducible |
-| rules | - Les défauts TanStack Query sont 30 s de fraîcheur, 5 min de gc, pas de refetch au focus et un seul retry. [#57f9dbca2e609908-1] | framework |
-| rules | - Les clés de cache viennent toujours de l'objet queryKeys, jamais d'un tableau littéral. [#443004b918e6296c-1] | framework |
-| rules | - Un hook de requête désactive la requête tant que userId manque. [#475836769764d23d-1] [#c2be5e83aee3d7d0-1] | framework |
-| rules | - Une mutation en erreur n'invalide la liste que sur un statut précis, 404 pour la restauration et 409 pour l'archivage d'événement. [#1b1a02d9d5690415-1] [#2e5f9afb95d39ad1-1] | framework |
-| rules | - Le polling d'export s'arrête sur COMPLETED ou FAILED, et les transitions de phase se calculent au rendu et non dans un effet. [#ee885d22ba15ca33-2] [#ee885d22ba15ca33-3] | framework |
-| rules | - La suppression de compte vide tout le cache sur succès. [#7cfcf1f22da46870-1] | framework |
-| rules | - useAuth lève une erreur hors de son Provider, alors que useNetworkStatus renvoie une valeur par défaut fail-open. [#f5fbb7ad9178a368-1] [#eea9101b867d8ce5-1] | framework |
-| rules | - Le thème s'écrit localement puis est persisté par un persisteur injecté en contexte, sans attendre le réseau. [#b32f2fc5b7361648-1] [#55a1b5b35827b5d5-1] | framework |
-| rules | - Un hook qui lit le stockage local attend useHydrated et enveloppe lecture et écriture dans un try/catch. [#ba005718baeaff6c-1] [#079354f747ef4c65-1] [#37d909bf39856aa5-1] | framework |
-| rules | - Un focus trap ignore Escape déjà consommé par une couche superposée et restaure le focus au nettoyage. [#a7643996dcc58e88-3] [#a7643996dcc58e88-4] | framework |
-| rules | - Les positions se calculent en deux passes, en jours puis mises à l'échelle en pixels. [#bea39347624253a8-1] | framework |
-| rules | - Les dates ISO se parsent par parseLocalDate et les écarts en jours se ramènent à minuit. [#f4fdd6fbabd6ef9a-1] [#cad2170f51fa3218-1] | framework |
-| rules | - Un DTO est un schéma nommé en Schema, son type vient de z.infer, et les formulaires traduits passent par une fabrique qui reçoit t. [#43e2ce77516cb967-1] [#85929289f5d61052-1] [#dc66ca8a8c68863e-1] | framework |
-| rules | - La traduction formulaire vers payload de création se fait dans une seule fonction, `frontend:types/event.ts:435`. [#e1f61a0325088578-1] | framework |
-| rules | - Les règles entre champs passent par superRefine avec un path ciblé. [#b7b7c6d036cba012-2] | framework |
-| rules | - Les gardes statiques excluent leur propre fichier, les tests et stories, et déclarent leurs exceptions dans un Set commenté. [#2438aac9fa665a6a-1] [#88cd9d892f334cae-1] [#826d206128cb3fee-1] | framework |
-| rules | - Un élément time reçoit un attribut dateTime calculé par toLocalIsoDate avec repli sur undefined, comme dans `frontend:components/timeline/EventDrawer.tsx:87-92` et `frontend:components/events/EventPreviewTimeline.tsx:242-247`. [#858f242a1530a2cf-2] [#61ce9f1c68773f47-2] | framework |
-| rules | - Les tests de la couche styles compilent la vraie feuille globals.css avec postcss et le plugin Tailwind, sans rendu DOM, et résolvent son chemin depuis import.meta.url (voir `frontend:styles/__tests__/i18n-date-long-declarations.test.ts:16-23`). [#be9c44be13fefeb7-1] [#ec2a012b754622e1-1] [#ac46ed6e1c86b909-1] | framework |
-| tests | - Les tests de composants mockent next-intl, soit en renvoyant la clé telle quelle [#67b6193be51eb5f8-2], soit en la préfixant par le namespace [#31e4140d2a82fdf7-1]. | deducible |
+| rules | - Le thème s'écrit par le seul point setThemeChoice, qui appelle setTheme puis le persisteur injecté, et useApplyAccountTheme est réservé à AuthProvider [#b32f2fc5b7361648-1] [#55a1b5b35827b5d5-1] [#3048fb34681746ef-1]. | framework |
+| rules | - Les couleurs de statut et de fond passent par des variables CSS de tokens, jamais en dur [#9bbd454190ee993b-1] [#fba4633617d5975f-1]. | framework |
+| rules | - Les requêtes ont par défaut staleTime 30 s, gcTime 5 min, pas de refetch au focus et un seul retry, voir `frontend:contexts/QueryProvider.tsx:26-33` [#57f9dbca2e609908-1]. | framework |
+| rules | - Les clés de cache viennent de la fabrique queryKeys, et le QueryClient est créé une seule fois par useState paresseux [#b74b5ae3b5d7b964-2] [#6a740351cac23fc7-4] [#6bb76eee3fee0bd9-2]. | framework |
+| rules | - Une requête dépendant de l'utilisateur est désactivée par enabled tant que userId manque, et la fiche archivée exige en plus un UUID valide [#475836769764d23d-1] [#d3bf888bc230900f-1] [#6a740351cac23fc7-6]. | framework |
+| rules | - Les mutations s'écrivent en forme objet TanStack Query v5 avec types génériques explicites, les services axios restant la couche de transport [#6444084be90fe31a-2] [#d11a1393e21ef55a-2] [#edf5993ca3440446-3] [#d3bf888bc230900f-2]. | framework |
+| rules | - Les codes métier viennent de api-error, le 409 de suppression de catégorie se distingue par apiErrorCodeOf contre CATEGORY_IN_USE, et chaque statut devient un message inline sous errors avec errors.generic en repli [#12fa02c880153274-1] [#9c1ed833927587e2-2] [#9c1ed833927587e2-3]. | framework |
+| rules | - Après succès, une mutation invalide par préfixe les listes touchées, par exemple products.all et categories.all [#6444084be90fe31a-3] [#36a903a593206682-1] [#e9c670ebdfda0644-1] [#ad6a52eb8fcc1a24-1]. | framework |
+| rules | - La mise à jour optimiste annule les requêtes, prend un instantané, restaure dans onError et invalide dans onSettled, voir `frontend:hooks/useAssignProductCategory.ts:44-93` [#6a14cfdb9ad482b4-1] [#8792a8bb111b46db-1] [#039126d0cb7fd1b4-1]. | framework |
+| rules | - Le polling d'export s'arrête sur COMPLETED ou FAILED, sinon repart toutes les 4 s [#ee885d22ba15ca33-2] [#ed9b1d59ca2728a9-1]. | framework |
+| rules | - useAuth lève une erreur hors AuthProvider, alors que le contexte réseau a une valeur par défaut fail-open sans garde [#f5fbb7ad9178a368-1] [#eea9101b867d8ce5-1]. | framework |
+| rules | - Tout changement de user passe par commitUser, qui met à jour le ref et le state ensemble [#b1e27c2cc2aad1cc-1] [#b1e27c2cc2aad1cc-2]. | framework |
+| rules | - Les écritures asynchrones sont numérotées par un compteur, seule la réponse du dernier appel est recopiée, après contrôle de l'identifiant du user courant [#4a8f5cc5f6dbd604-1]. | framework |
+| rules | - Un hook dépendant du navigateur renvoie une valeur sûre avant l'hydratation (false pour useMediaQuery, DEFAULT_DENSITY pour useDensity) et protège localStorage par try/catch [#fde12194f4bd5717-1] [#ba005718baeaff6c-1] [#079354f747ef4c65-1] [#37d909bf39856aa5-1]. | framework |
+| rules | - Le piège à focus lit le dernier onEscape par ref, ignore Escape si defaultPrevented et restaure le focus précédent au nettoyage [#a7643996dcc58e88-2] [#a7643996dcc58e88-3] [#a7643996dcc58e88-4] [#4c7b4f3a8f592b73-1]. | framework |
+| rules | - La conversion formulaire vers payload passe par toEventCreationPayload, seul endroit des renommages de champs, voir `frontend:types/event.ts:436-439` [#e1f61a0325088578-1]. | framework |
+| rules | - Un schéma de formulaire traduit est une fabrique qui reçoit t, un seul builder servant les versions brute et i18n [#dc66ca8a8c68863e-1] [#04a7111d53ad84bd-1] [#175f8623ec27e05a-1]. | framework |
+| rules | - Les jours se calculent en calendrier local, la semaine commence le lundi, et l'écart en jours arrondit la différence de millisecondes [#13158b9b0364ad7c-1] [#eb6cae0c8c5c00ad-1] [#cad2170f51fa3218-1] [#1b5bcc93b5259271-1]. | framework |
+| rules | - L'encre d'un libellé se calcule sur la couleur rendue (grisée si archivé), contrôlée contre WCAG_AA_NORMAL [#9c6a83fbe05b2548-1] [#6cfa1868602b9944-1] [#c33919bf7624456f-1]. | framework |
+| rules | - Une classe du design system n'est pas combinée avec des utilitaires text-* ou tracking-* sur le même élément, et un titre sur fond accent prend text-accent-ink [#0a66016217483edc-5] [#ff5f7573cfcba6f5-1]. | framework |
+| rules | - Un plugin Tailwind importe ses seuils par chemin relatif, sans alias @/, voir `frontend:styles/viewport-variants.ts:4` [#3f6fc618033e98fc-1] [#ab107f09dec18486-1]. | framework |
+| rules | - Les requêtes de largeur TS n'acceptent qu'un identifiant BREAKPOINT_<PALIER>_PX importé, sans nombre en dur [#6d00979aae0cc5e8-1] [#cc9fd77cb60351a8-1] [#e0e1c53fd380d8df-1]. | framework |
+| rules | - Les gardes statiques lisent les sources sans les exécuter, retirent les commentaires avant balayage et listent leurs exceptions dans un Set commenté [#6d5db99dfc9a9f3b-1] [#8a81048d26d0f4bc-1] [#6bf3356182d30030-1] [#f5e1f4afc9b16364-1]. | framework |
+| rules | - Un hook de mutation reçoit HANDLES_FORBIDDEN_INLINE quand la vue affiche elle-même le 403, ce qui retire la requête du toast global, voir `frontend:components/products/CategoriesView.tsx:66-76` [#a7515a44b42279f2-1]. | framework |
+| rules | - Une vue lit ses données par des hooks du dossier hooks et jamais par un appel direct à un service [#efc344d7aa330e5f-1]. | framework |
+| rules | - Une vue lit ses libellés par useTranslations sur un namespace de feature, puis appelle t avec une clé relative [#c296472642956d2a-1]. | framework |
+| rules | - Les imports passent par l'alias @/, avec la directive use client en tête d'un composant client, et les modules du même dossier timeline s'importent en relatif [#a5d75451d6216285-1] [#edf99a1c55fc464d-1]. | framework |
+| rules | - Un composant est exporté en nommé puis aussi en default en fin de fichier, avec une interface de props exportée [#a5d75451d6216285-2] [#a5d75451d6216285-3] [#edf99a1c55fc464d-4] [#b2d0aa0eb227a70d-1]. | framework |
+| rules | - Un composant de frise se déclare en const typé React.FC, et ses props optionnelles ont des valeurs par défaut dans la déstructuration, voir `frontend:components/timeline/EventPill.tsx:71-82` [#edf99a1c55fc464d-2]. | framework |
+| rules | - La date de référence d'un calcul est injectée par une prop optionnelle (today) avec repli sur new Date(), et un verdict déjà calculé peut arriver par la prop past [#dd96f50d488b5db6-1]. | framework |
+| rules | - Le chargement d'une liste passe par LoadingSkeleton, l'erreur locale par un paragraphe role alert, et l'état vide par EmptyState avec une prop action, chacun avec un testId [#a440b01ec68fdf9b-1] [#bab4311de431b231-1] [#c48926c08f7e1287-1]. | framework |
+| rules | - Les data-testid d'items suivent le motif préfixe de vue, nom de l'élément, puis identifiant de l'item [#a6a4af07c4cb9fe5-1]. | framework |
+| rules | - Les cibles tactiles utilisent TOUCH_TARGET_BUTTON pour les boutons et TOUCH_TARGET_HITBOX combiné par cn pour les petites icônes [#80480e35b32dc805-1] [#ee34d4b3eb8ec2fc-1]. | framework |
+| rules | - Une carte cliquable en div role button ignore les événements venus d'un enfant, réagit à Enter et Espace, arrête la propagation du clic de ses contrôles imbriqués et y place un select natif plutôt qu'un Radix Select à cause du portail, voir `frontend:components/products/CategoriesView.tsx:244-256` [#8de10809ff0c7a24-1] [#20905ddee7ec33df-1] [#0adabb17a80b5e36-1]. | framework |
+| rules | - Un drawer d'édition réutilisé reçoit une key égale à l'identifiant de l'élément, et la suppression passe par DeleteConfirmDialog dont onConfirm relance l'erreur de mutateAsync [#64587ac779dd28b3-1] [#9b22e1f1909641d4-1]. | framework |
+| rules | - La couleur du texte sur une couleur de catégorie vient de contrastInk et celle d'une pastille de frise de eventInkColor, posée dans une variable CSS de l'attribut style [#f9a1501717b4402f-1] [#36597638e4421a19-1]. | framework |
+| rules | - Les classes conditionnelles s'écrivent avec cn, et un titre répété à l'extérieur d'une pastille reçoit aria-hidden seulement dans ce cas [#1d07d38ac4cbed8a-1] [#18900e33d2be201d-1]. | framework |
+| rules | - Une pastille de frise est un button natif dont tabIndex, onKeyDown, data-evt-nav et pillRef sont pilotés par le parent pour le roving tabindex [#edf99a1c55fc464d-3]. | framework |
+| rules | - Un test de composant mocke next-intl pour renvoyer la clé sous la forme namespace.key et fixe la date par une constante passée en prop now, voir `frontend:components/dashboard/dashboard-components.test.tsx:16-22` [#906542001f6cb2fb-1] [#534ac6f3ca84f4e8-1]. | framework |
+| rules | - Les données de test viennent de fabriques fléchées typées, avec des valeurs par défaut et un objet overrides de type Partial fusionné après [#a2f2e0aed38dcada-1] [#c53d2e336fc0ddb7-1]. | framework |
+| rules | - Un composant type ses props par une interface <Composant>Props, se déclare en export const React.FC et est réexporté par défaut en fin de fichier [#52693afe876aa3f7-1] [#d85fac870ff28d14-2] [#d85fac870ff28d14-3]. | framework |
+| rules | - Les hooks d'état d'un composant sont toujours appelés, puis la source est choisie par injectedX ?? ownX pour permettre l'injection depuis un parent, et les refs sont déstructurées de l'état avant le JSX [#c01e8acc80aad3e1-1] [#8a78b77a5c1cedaf-1]. | framework |
+| rules | - Les classes CSS suivent la nomenclature BEM préfixée mt- par className, les classes conditionnelles passent par cn de '@/lib/utils' et les variables CSS par une clé calculée castée as string dans style [#59ea93c6df4d6aae-1] [#d15e7ba8f717c784-1] [#ca2855e299952508-1]. | framework |
+| rules | - Les textes passent par const t = useTranslations() et des clés pointées à namespace, les icônes lucide-react portent aria-hidden, les boutons icône un aria-label traduit et le texte pour lecteurs d'écran un span sr-only [#dda6f6276678aa56-1] [#f3b25383393d2071-1] [#d5e5f7e7a031e1e9-1]. | framework |
+| rules | - Les lignes d'une liste virtualisée portent role listitem avec aria-posinset et aria-setsize calculés sur le rang réel, et les éléments interactifs gardent un data-testid stable pour les tests E2E [#443f34d3d43fa8eb-1] [#77e0abb34c17a1ae-1]. | framework |
+| rules | - Quand la largeur mesurée du conteneur de la frise est nulle, useTimelineViewport publie UNBOUNDED_BAND avec measurable à false et rend tous les éléments sans fenêtrage, voir `frontend:components/timeline/useTimelineViewport.ts:164-175` [#f7d7da7729a53a55-2]. | framework |
+| rules | - Une bande n'est recalculée avec OVERSCAN_X_PX que si la fenêtre visible n'est plus couverte ou si force ou wasUnmeasurable est vrai, et le setState est ignoré quand bandes et métriques sont égales aux précédentes [#137954829b5b3d5f-1] [#bb9efe9086b3ab09-1] [#f7d7da7729a53a55-3]. | framework |
+| rules | - Les événements de scroll sont écoutés sur window en capture et en passive, coalescés en une mesure par frame et retenus seulement si leur cible contient le conteneur de la frise, le cleanup annulant le rAF en attente [#dbfa531a97aa251f-1] [#777b11631300438a-1] [#027bd4c6e149b77c-1] [#14feda724e947bd1-1]. | framework |
+| rules | - Le recalage différé attend RESYNC_SETTLE_MS (400 ms), est relancé à chaque appel après clearTimeout et annulé au démontage [#79e9bff6b56c8da3-1] [#8fe872292eea7c4a-1]. | framework |
+| rules | - Le miroir d'état du hook est mis à jour dans un useLayoutEffect et non au rendu, et ensureVisible renvoie previous quand rien ne change [#449ade5979028c45-1] [#53ba1ee5a43a4f46-1]. | framework |
+| rules | - Un test de composant mocke next-intl pour que useTranslations renvoie la clé préfixée de son namespace, et react-hot-toast avec success et error, ce qui permet d'asserter sur les clés [#40403067a0cc5404-1] [#33d5b815257333c2-1]. | framework |
+| rules | - Un mock référencé dans une fabrique vi.mock se déclare avec vi.hoisted, et un hook se mocke par son alias '@/hooks/...' avec une fabrique qui délègue à un vi.fn de niveau module, voir `frontend:components/products/ArchivedProductsView.test.tsx:22-24` [#43a87001bcdb99d9-1] [#2b579ecabee40020-1]. | framework |
+| rules | - Le describe réinitialise les mocks par vi.clearAllMocks dans un beforeEach, et un helper applique des surcharges partielles à l'état de requête simulé par défaut [#06b4599319c6a9a9-1] [#d4a4fae7daf296d7-1]. | framework |
+| rules | - Les éléments se ciblent par data-testid au format products-archived-* via getByTestId, les interactions passent par userEvent.setup() avec await sur user.click, et les effets asynchrones par waitFor [#735b16e6e0073be7-1] [#db237a50e707d23f-1] [#dc14ba922681b723-1]. | framework |
+| rules | - Pour tester un changement de props par état, un composant Harness local tient l'état avec useState et le transmet au composant testé [#71a410fb620506e1-1]. | framework |
+| rules | - Un composant de vue est exporté en fonction nommée (ou typé React.FC), avec une interface de props exportée nommée NomProps, et aussi en export par défaut en fin de fichier, voir `frontend:components/products/ArchivedProductsView.tsx:45-49` [#a5d901377ceb2ab2-1] [#a5d901377ceb2ab2-7] [#67856327fe183f47-1]. | framework |
+| rules | - Les textes passent par useTranslations, avec un namespace de clés dans ArchivedProductsView et sans namespace (clés en chemin complet) dans TimelineMobileLandscape, et les liens internes préfixent l'href avec la locale de useLocale [#6e70411b56256248-1] [#7199ee9d4ab2140f-1] [#a5d901377ceb2ab2-5]. | framework |
+| rules | - Les données et mutations viennent de hooks métier dédiés qui reçoivent l'identifiant issu de useAuth, voir `frontend:components/products/ArchivedProductsView.tsx:56-57` [#3a4d3e74e275e47d-1]. | framework |
+| rules | - Un gestionnaire de confirmation lève une erreur si la cible est absente, attend mutateAsync et n'affiche le toast de succès qu'après réussite, les erreurs restant gérées par le dialogue [#aaa6bcb93be7b86f-1] [#aaa6bcb93be7b86f-2]. | framework |
+| rules | - Un composant reçoit son état et sa sélection par props optionnelles et retombe sur un hook local avec ?? sur chaque couple, voir `frontend:components/timeline/TimelineMobileLandscape.tsx:92-95` [#04e672237ca6c3ac-1]. | framework |
+| rules | - Les styles utilisent les jetons sémantiques Tailwind plutôt que des couleurs brutes, composent les classes conditionnelles avec cn, et les boutons tactiles ajoutent TOUCH_TARGET_HITBOX [#a5d901377ceb2ab2-2] [#67856327fe183f47-4] [#a5d901377ceb2ab2-6]. | framework |
+| rules | - Les icônes décoratives reçoivent aria-hidden à true, avec une taille par classe size-N ou par props size et strokeWidth pour lucide-react [#a5d901377ceb2ab2-3] [#67856327fe183f47-2]. | framework |
+| rules | - Les chargements utilisent LoadingSkeleton et les états vides EmptyState, chacun avec un testId, et les éléments répétés portent un data-testid préfixe-suivi-de-l'id, voir `frontend:components/products/ArchivedProductsView.tsx:126-132` [#b8d8a027df6407b3-1] [#a5d901377ceb2ab2-4]. | framework |
+| rules | - Les listes virtualisées exposent aria-posinset et aria-setsize calculés sur la fenêtre complète de la liste, voir `frontend:components/timeline/TimelineMobileLandscape.tsx:309-310` [#67856327fe183f47-3]. | framework |
+| tests | - Les tests fixent que chaque garde par balayage de fichiers commence par un plancher sur le nombre de fichiers ou de clés lus, pour qu'un mauvais cwd ne rende pas le test vert [#31221e2b46abb172-1] [#9c4a0553fa3b8479-1] [#e2ec2c45cde31e9c-1] [#a4c0295be152f9c9-1]. | deducible |
 
 ## Faits suspects {#t-suspicious}
 
 | Pointeur | Énoncé | Fait |
 |---|---|---|
 | `frontend:__tests__/ds-type-scale.test.ts:62` | Le fichier signale que stripComments est une approximation lexicale : un // dans une chaîne est traité comme commentaire, ce qui peut produire un faux négatif. | [#ef46af165567e658-1] |
-| `frontend:__tests__/i18n-request-config.test.ts:16-19` | Le commentaire indique que le default export n'est pas testable sous Vitest, car next-intl/server se résout sur un bundle client où getRequestConfig est un stub, et que le test cible resolveLocale à la place. | [#8c19b67eb94f04f8-1] |
-| `frontend:__tests__/smoke.test.tsx:4-7` | Le commentaire indique que ce test smoke est trivial et doit être supprimé dès qu'un vrai test composant existe. | [#750e57b4d39a7168-1] |
-| `frontend:components/timeline/zoom.ts:258` | Le commentaire indique que la clé mobile de FIT_MARGINS_PX est réservée et non branchée, car seul le recadrage desktop appelle computeFit. | [#2595b879e63f3cf8-1] |
-| `frontend:contexts/AuthContext.tsx:128-131` | Le commentaire de montage renvoie à une décision S111 (connexion explicite seulement) sans que la décision soit reproduite dans le fichier, ce qui le rend dépendant d'un document externe. | [#8a0daaa5f407f898-1] |
-| `frontend:hooks/useRestoreProduct.ts:47` | La clé de mutation est écrite en ligne, sans constante exportée, alors que useArchiveProduct exporte la sienne (archiveProductMutationKey) : écart à la convention observée dans le lot. | [#a0e2332d942f1478-1] |
+| `frontend:__tests__/smoke.test.tsx:4-7` | Le JSDoc indique que ce test de fumée doit être supprimé dès qu'un vrai test composant existe. | [#750e57b4d39a7168-1] |
+| `frontend:components/dashboard/densityOccurrences.ts:18-20` | La documentation signale un écart volontaire avec la frise : la fin d'une durée est incluse ici et traitée comme exclue dans timeline/recurrence-marks.ts. | [#5f97f13eaf4db6b0-1] |
+| `frontend:components/products/ArchivedProductsView.test.tsx:153` | Le titre de ce test est en anglais alors que les autres titres du fichier sont en français, écart à la convention de langue observée dans le lot. | [#0174cb6caf06d53f-1] |
+| `frontend:components/products/CategoriesView.tsx:231` | Un TODO de performance indique qu'il faudrait virtualiser la liste au-delà de 50 éléments, sans que la virtualisation soit en place. | [#f2769b1a10c9e2db-1] |
+| `frontend:components/shared/DeleteConfirmDialog.tsx:183-186` | Un commentaire lie le message 403 inline à l'option HANDLES_FORBIDDEN_INLINE : retirer ce message rendrait le dialogue muet sur un refus d'accès. | [#3dc1d62b86db7d75-1] |
+| `frontend:components/timeline/EventPill.tsx:1` | Ce fichier importe React par défaut (import React from 'react'), alors que CategoriesView.tsx importe React en espace de noms (import * as React), ce qui est un écart de style entre fichiers du lot. | [#008598c025d425ae-1] |
+| `frontend:components/timeline/TimelineMobileLandscape.tsx:104-108` | Un commentaire signale qu'il ne faut pas passer l'objet state entier en ref JSX, car react-hooks/refs traite alors tout l'objet comme une ref, d'où l'extraction de railRef et setScrollNode avant le JSX. | [#387b7a54c0d1c577-1] |
+| `frontend:components/timeline/lib.ts:13-14` | Le type EventLabelStatus est dupliqué depuis zoom.ts pour éviter un cycle d'import, alors qu'un type identique EventStatus existe plus bas. | [#c4d8438d39caf588-1] |
+| `frontend:components/timeline/useTimelineViewport.ts:283` | Un commentaire signale un piège : un recalage à la frame suivante lirait l'ancienne position de scroll animée, ce qui est pour cette raison évité au profit d'un délai. | [#82f0ddd872ef5ba2-1] |
+| `frontend:hooks/useAssignProductCategory.ts:21-23` | Le JSDoc indique que le retour à l'instantané n'est sûr que sans envoi concurrent, la vue devant désactiver les choix pendant isPending. | [#8a7182f59b74f427-1] |
 | `frontend:hooks/useSetEventArchived.ts:50` | Le hook expose aussi un export par défaut en plus de l'export nommé, alors que les autres hooks du lot n'exportent que des fonctions nommées. | [#4e4584fb79103749-1] |
-| `frontend:hooks/useSettings.ts:32` | Le commentaire indique que AuthContext ne relit pas la clé auth.me, alors que onSuccess l'invalide, ce qui est un écart à noter entre commentaire et code. | [#5d52ca0e74653b11-1] |
-| `frontend:i18n/locales.ts:11-12` | Le commentaire indique que le module est importable depuis proxy.ts en runtime Node depuis #889 et Edge avant, ce qui est un historique de runtime et non une convention de la couche. | [#ca7936ad4cf335e9-1] |
+| `frontend:hooks/useSettings.ts:29-36` | Un commentaire signale que l'invalidation de la clé auth.me ne resynchronise pas AuthContext, car AuthContext ne relit pas cette clé. | [#5d52ca0e74653b11-1] |
+| `frontend:hooks/useUpdateProduct.test.tsx:65-67` | Un commentaire indique que le rejet d'une mutation TanStack v5 n'est pas testé en isolation, à cause d'une unhandled rejection dans jsdom, et que la propagation est couverte par un test de bout en bout. | [#46d70f075e3f275e-1] |
+| `frontend:i18n/locale-orphans.test.ts:25-30` | Le commentaire du fichier signale que le test ne voit pas les littéraux construits à la volée ni les clés définies dans un fichier et lues dans un autre. | [#2a146d3f8766044d-1] |
+| `frontend:i18n/locale-orphans.test.ts:36` | Le test redéclare la liste des langues au lieu d'importer SUPPORTED_LOCALES de locales.ts, alors que locales.ts se présente comme source de vérité unique des locales. | [#2619b9fadd533bab-1] |
+| `frontend:i18n/locale-orphans.test.ts:270-282` | Le test redéclare sa propre fonction flatten, qui aplatit les namespaces en chemins complets, au lieu de réutiliser flattenKeys de key-parity.ts. | [#f4fbafa5c7a12958-1] |
 | `frontend:services/authService.ts:32-36` | registerUser fait return apiClient.post sans await à l'intérieur du try, si bien que le try/catch ne capture pas un rejet asynchrone, à la différence de login et getUserProfile qui utilisent await. | [#9444328f3c65b8bc-1] |
-| `frontend:services/eventService.ts:80` | Les messages console.error de ce service sont en français sauf updateEventColor qui journalise en anglais, écart à la convention observée dans le reste du fichier. | [#d9495e70bdb7be7f-1] |
-| `frontend:services/exportService.test.ts:12` | Ce test mocke apiClient par chemin relatif './apiClient' alors que les autres tests du lot utilisent l'alias '@/services/apiClient', écart de convention. | [#5f19d1e9416bc5ba-1] |
-| `frontend:styles/__tests__/eyebrow-consumers.test.tsx:129-134` | Le commentaire de la garde statique note une limite connue : une chaîne de classes coupée sur plusieurs lignes échappe au balayage ligne par ligne. | [#5c59fd416c4ec02e-1] |
+| `frontend:services/eventService.ts:54` | createEvent renvoie response.data sans parse Zod, contrairement à previewRecurrence et getArchivedProductDetail qui valident leur réponse. | [#3d145358e8989a38-1] |
+| `frontend:services/eventService.ts:80` | Les messages console.error de eventService sont en anglais dans updateEventColor et updateEvent, et en français dans les autres fonctions du fichier. | [#d9495e70bdb7be7f-1] |
+| `frontend:services/exportService.test.ts:12` | Les tests mockent apiClient par chemin relatif './apiClient', alors qu'authService.test et userService.test le mockent par alias '@/services/apiClient'. | [#5f19d1e9416bc5ba-1] |
+| `frontend:styles/__tests__/breakpoints.test.ts:43-56` | Le balayage lexical ne lit pas les fichiers `.js`, `.jsx` et `.scss`, et ne reconnaît pas les littéraux regex ni les apostrophes du texte JSX. | [#4d7231b87df11baa-1] |
 | `frontend:styles/__tests__/i18n-intl-classes.test.ts:186` | Le titre de ce test est rédigé en anglais alors que les autres titres du même fichier sont en français, écart à la convention observée dans le lot. | [#28fe290b48c5bd28-1] |
-| `frontend:styles/__tests__/storybook-font-shell.test.ts:46-47` | Le commentaire de la garde signale une limite connue : un troisième html (app/global-error.tsx) devra être ajouté à CONSUMERS, la garde ne le couvre pas aujourd'hui. | [#c228baf7867f32cf-1] |
-| `frontend:types/event.ts:90` | Le fichier contient des messages d'erreur en français écrits en dur dans `eventCreationSchema`, alors que les schémas d'édition passent par une fabrique i18n. | [#b7b7c6d036cba012-1] |
-| `frontend:types/product.ts:101` | Le message du `refine` est écrit en français en dur, sans passage par une fabrique i18n comme dans category.ts. | [#e08a2298e3f018c0-1] |
-| `frontend:types/settings.ts:21` | Le schéma est nommé en PascalCase, alors que les autres schémas du lot (categorySchema, eventSchema, productSchema) suivent le camelCase. | [#dc9a8c916b8568d0-1] |
-| `frontend:types/user.test.ts:32` | Ce fichier asserte les schémas avec `UserSchema.parse` suivi de `toThrow`, alors que product.test.ts utilise `safeParse` avec `result.success`. | [#72f76e52347e1864-1] |
-| `frontend:types/user.ts:8` | Le message de validation de l'email est en anglais, alors que les autres messages de la couche sont en français. | [#6ed86820a433f2e0-1] |
-| `frontend:utils/time-utils.ts:24` | Le calcul des jours ajoute 1 au reste modulo 30, alors que les mois et années sont calculés par troncature, ce qui fait un écart par rapport au découpage des unités précédentes. | [#075c383c8509607d-2] |
+| `frontend:styles/__tests__/nav-label-class.test.ts:114` | Le filtre des règles de détente retient tout sélecteur contenant la sous-chaîne 'de', et ne se limite pas à la langue allemande. | [#6a2bcbdb525af722-1] |
+| `frontend:types/api-error.ts:44` | Dans apiErrorCodeOf, la chaîne lue est convertie en ApiErrorCode par un cast sans vérifier qu'elle appartient à l'union, ce qui contredit la règle de remontée des codes inconnus énoncée en commentaire. | [#458e7cf87c38ef47-1] |
+| `frontend:types/event.ts:91` | Le message de la borne max(100) de eventCreationSchema.name reprend le texte « est requis », qui ne décrit pas une longueur maximale, et il est codé en dur en français hors fabrique i18n. | [#b7b7c6d036cba012-1] |
+| `frontend:types/event.ts:104` | Le superRefine de eventCreationSchema code en dur des messages français, alors que le schéma d'édition du même fichier passe par la fabrique i18n createEventEditSchema(t). | [#46fd71e61415be33-1] |
+| `frontend:types/user.ts:8` | Le message d'erreur du schéma UserSchema est en anglais, alors que les autres schémas de la couche portent des messages français ou des clés i18n. | [#6ed86820a433f2e0-1] |
+| `frontend:utils/time-utils.ts:24` | Le calcul des jours ajoute 1 au reste de la division par 30, alors que les mois sont calculés sur un autre reste, ce qui est un écart à la lecture du code seul. | [#075c383c8509607d-2] |
 
 ## Configuration {#t-config}
 
 | Pointeur | Énoncé | Fait |
 |---|---|---|
-| `frontend:components/timeline/zoom.ts:233` | Les constantes de largeur par plateforme sont déclarées en objet as const avec les clés desktop et mobile, et les valeurs valent 100 et 90 px. | [#9e46d38d9fdd188a-1] |
-| `frontend:contexts/QueryProvider.tsx:26-33` | Les défauts TanStack Query sont staleTime 30 s, gcTime 5 min, refetchOnWindowFocus désactivé et retry à 1. | [#57f9dbca2e609908-1] |
-| `frontend:services/apiClient.ts:15` | Le timeout par défaut de l'instance axios vaut 15 secondes, défini par une constante nommée en MAJUSCULES. | [#b447c3abf3e52946-1] |
-| `frontend:styles/__tests__/nav-label-class.test.ts:92-97` | La valeur de --tracking-wide est lue sur un :root hors layer et non dans le thème Tailwind, avec la valeur attendue 0.06em. | [#e234e1d20eac6da0-1] |
-
-## Conventions {#t-convention}
-
-| Pointeur | Énoncé | Fait |
-|---|---|---|
-| `frontend:__tests__/console-error-guard.test.ts:40-49` | Un helper de lint crée une instance ESLint avec overrideConfigFile à true, lint un texte via lintText, puis compte les messages filtrés par ruleId. | [#ef081f26cbcd33fd-1] |
-| `frontend:__tests__/ds-type-scale.test.ts:45-47` | Les chemins de lecture source sont résolus depuis process.cwd() avec join, et la regex de détection est une constante nommée en majuscules. | [#a1674ad0e8c8f291-1] |
-| `frontend:__tests__/ds-type-scale.test.ts:67-69` | Avant le balayage par regex, les commentaires de bloc et de ligne sont retirés du texte source par une fonction dédiée. | [#8a81048d26d0f4bc-1] |
-| `frontend:__tests__/ds-type-scale.test.ts:81-94` | Un parcours récursif de dossiers renvoie un tableau vide si le dossier est absent, ignore les dossiers listés dans SKIP_DIRS et ne retient que les extensions de EXTENSIONS. | [#d1e3c86bd0d27984-1] |
-| `frontend:__tests__/ds-type-scale.test.ts:112` | Le test exclut son propre fichier du balayage avec une comparaison à fileURLToPath(import.meta.url). | [#2438aac9fa665a6a-1] |
-| `frontend:__tests__/i18n-namespaces.test.ts:69-77` | Le test recharge les messages d'une locale en lisant chaque fichier JSON du dossier public/locales, avec une clé de premier niveau égale au nom du fichier, en dupliquant volontairement la logique de i18n.ts. | [#b47f08fcdf30517a-1] |
-| `frontend:__tests__/i18n-namespaces.test.ts:94-107` | Le parcours de fichiers exclut les fichiers de test, spec et stories par la regex NOT_PRODUCTION en plus des dossiers SKIP_DIRS. | [#88cd9d892f334cae-1] |
-| `frontend:__tests__/i18n-namespaces.test.ts:119-125` | L'extraction des namespaces capture l'argument de chaque useTranslations(...) par matchAll, puis extrait tous les littéraux entre apostrophes de cet argument. | [#07d932fcebef860e-1] |
-| `frontend:__tests__/i18n-namespaces.test.ts:161-172` | Commentaire : Le message d'une assertion est passé en second argument de expect, et il est construit en plusieurs lignes avec la liste des fautifs. | [#41bc1783d9c4812b-1] |
-| `frontend:__tests__/i18n-request-config.test.ts:3` | Les tests importent le code testé par un chemin relatif remontant de deux niveaux vers le module source. | [#2957290cab8f6272-1] |
-| `frontend:__tests__/seed-cleanup-outcome.test.ts:3` | Un test de la couche __tests__ importe une fonction de support E2E par chemin relatif et teste sa logique sans lancer de requête. | [#9ce4086104611422-1] |
-| `frontend:__tests__/seed-cleanup-outcome.test.ts:36-40` | Une boucle sur plusieurs statuts vérifie le même niveau pour chacun, et passe le statut en message de second argument de expect. | [#9ce4086104611422-3] |
-| `frontend:__tests__/smoke.test.tsx:1` | Les fonctions de test sont importées explicitement depuis 'vitest' en tête de fichier. | [#0e12ba4376f4ef0e-1] |
-| `frontend:__tests__/support/visualViewport.ts:13` | Le stub de visualViewport est une classe qui étend EventTarget et déclare ses dimensions comme champs numériques avec des valeurs par défaut. | [#1484fc630d0e983f-1] |
-| `frontend:__tests__/support/visualViewport.ts:28-32` | La méthode emit met à jour la géométrie fournie, puis émet un Event du type demandé, resize par défaut. | [#e24f220199283364-2] |
-| `frontend:__tests__/support/visualViewport.ts:39-46` | Le helper d'installation fige window.innerHeight avec Object.defineProperty configurable, puis définit ou retire window.visualViewport. | [#54b10b173cfe8835-1] |
-| `frontend:__tests__/support/visualViewport.ts:49-51` | Le retrait du stub se fait par delete sur window, pour rétablir l'absence native de visualViewport dans jsdom. | [#a7377197efc17350-1] |
-| `frontend:components/dashboard/GreetingHeader.tsx:1-4` | Un composant client de cette couche commence par la directive 'use client' et lit ses textes avec useTranslations de next-intl. | [#0a66016217483edc-1] |
-| `frontend:components/dashboard/GreetingHeader.tsx:17-22` | Javadoc : Les props d'un composant sont déclarées dans une interface exportée, et une dépendance temporelle est injectée par une prop optionnelle avec valeur par défaut. | [#204166386505ba1b-1] |
-| `frontend:components/dashboard/GreetingHeader.tsx:31` | Un composant est déclaré comme constante exportée typée React.FC avec une interface de props, et il est aussi réexporté par défaut en fin de fichier. | [#0a66016217483edc-2] |
-| `frontend:components/dashboard/GreetingHeader.tsx:36` | Le composant ouvre son namespace de traduction avec useTranslations en passant le chemin de la section, puis appelle t avec une clé et des paramètres. | [#0a66016217483edc-3] |
-| `frontend:components/dashboard/GreetingHeader.tsx:46` | La racine du composant porte un attribut data-testid dont la valeur est un identifiant en kebab-case, et les sous-éléments utilisés par les tests suivent le même préfixe. | [#0a66016217483edc-4] |
-| `frontend:components/dashboard/GreetingHeader.tsx:52` | Une classe du design system déjà posée sur un élément n'est pas combinée avec des utilitaires text-* ou tracking-* sur le même élément. | [#0a66016217483edc-5] |
-| `frontend:components/dashboard/GreetingHeader.tsx:56` | Les styles sont écrits en classes Tailwind qui reprennent les tokens du design system (text-ink, text-md, text-ink-muted) directement dans className. | [#0a66016217483edc-6] |
-| `frontend:components/dashboard/WeekAgenda.tsx:122-124` | Commentaire : Une date d'agenda se rend dans un élément time portant la classe mt-date--long du design system, qui fixe la fonte mono, les chiffres tabulaires et le nowrap. | [#10b874a493705444-1] |
-| `frontend:components/dashboard/WeekAgenda.tsx:125-127` | Commentaire : L'attribut dateTime d'un time d'agenda est calculé par toLocalIsoDate et non par toISOString, afin de rester dans le fuseau du navigateur comme le libellé affiché. | [#73592ce4c5d18069-1] |
-| `frontend:components/events/EventPreviewTimeline.tsx:238-241` | Commentaire : La classe mt-date--long du design system porte la taille et la fonte des dates longues, la taille d'une date longue appartient au DS et non au text de la légende. | [#61ce9f1c68773f47-1] |
-| `frontend:components/events/EventPreviewTimeline.tsx:242-247` | Dans la légende de l'aperçu, la date prochaine occurrence se rend dans un time dont dateTime vient de toLocalIsoDate avec repli sur undefined, le texte visible étant produit par dateFormatter.format. | [#61ce9f1c68773f47-2] |
-| `frontend:components/landing/FooterSection.test.tsx:40-41` | Commentaire : Les tests de régression citent dans un commentaire le numéro de ticket qui a motivé le retrait d'une section ou d'une ancre. | [#a6da7ba155ed6d0d-1] |
-| `frontend:components/layout/CreateEventContext.tsx:48-54` | Une valeur d'origine non fiable est normalisée par un helper qui ne garde qu'un objet simple dont la propriété productId est une chaîne non vide, et renvoie undefined sinon. | [#89ca58da9690a122-1] |
-| `frontend:components/layout/CreateEventContext.tsx:56` | Un contexte React est créé avec createContext et une valeur par défaut null, et le hook d'accès renvoie useContext tel quel, donc null hors du provider. | [#92178b6bcafe792f-1] |
-| `frontend:components/layout/CreateEventContext.tsx:64-66` | Le provider reçoit une fonction stable en prop, typée par une interface de props dédiée, et l'expose par CreateEventContext.Provider avec children. | [#7959ea54bc78a8b6-1] |
-| `frontend:components/settings/touchTarget.ts:9-12` | Ce module ne contient aucune logique et réexporte des constantes sous un alias depuis le module central @/lib/touchTarget, pour garder des noms stables pour les importeurs. | [#25bd67fddb393dfe-1] |
-| `frontend:components/timeline/EventDrawer.tsx:83-86` | Commentaire : Une date du drawer se rend en time avec la classe mt-date--long, convention du design system pour les dates. | [#858f242a1530a2cf-1] |
-| `frontend:components/timeline/EventDrawer.tsx:87-92` | Les dates de début et de fin du drawer sont rendues en time avec la classe mt-drawer__v et mt-date--long, l'attribut dateTime étant calculé par toLocalIsoDate sur un Date issu de parseLocalDate. | [#858f242a1530a2cf-2] |
-| `frontend:components/timeline/useFocusTrap.ts:28` | Les éléments focusables sont listés dans une constante de sélecteur CSS partagée par le focus initial et la boucle Tab. | [#63c3201770e280f1-1] |
-| `frontend:components/timeline/useFocusTrap.ts:30-34` | Un hook de focus-trap prend une RefObject de conteneur, un booléen active et un callback onEscape optionnel, et il est exporté en nommé et par défaut. | [#a7643996dcc58e88-1] |
-| `frontend:components/timeline/useFocusTrap.ts:39-44` | Le dernier callback onEscape est copié dans une ref par useLayoutEffect sans dépendances, et le handler keydown lit cette ref, si bien que l'effet ne dépend que de containerRef et active. | [#a7643996dcc58e88-2] |
-| `frontend:components/timeline/useFocusTrap.ts:58` | Le handler Escape ignore la frappe déjà consommée par une couche superposée en testant e.defaultPrevented avant d'agir. | [#a7643996dcc58e88-3] |
-| `frontend:components/timeline/useFocusTrap.ts:91` | Le cleanup de l'effet restaure le focus sur l'élément qui était actif avant l'activation du piège. | [#a7643996dcc58e88-4] |
-| `frontend:components/timeline/useTimelineMobileSelection.ts:15-25` | Un hook d'état partagé expose une interface exportée qui regroupe les valeurs et leurs setters, et renvoie cet objet depuis un useState par valeur. | [#d398f3bfa616b86d-1] |
-| `frontend:components/timeline/virtualization.ts:1-2` | Les modules de timeline importent les types avec import type et les autres modules par chemin relatif './'. | [#47cf5f81b5204819-1] |
-| `frontend:components/timeline/virtualization.ts:5` | Javadoc : Le module de virtualisation est un cœur pur, sans React ni DOM, dont la doc de tête le décrit comme tel. | [#f2765920e43bd9ad-1] |
-| `frontend:components/timeline/virtualization.ts:36` | Les constantes de bande sont typées par l'interface Band et déclarées en export const avec une annotation de type explicite. | [#d69a9b124763ea20-1] |
-| `frontend:components/timeline/virtualization.ts:47-53` | Javadoc : Les bandes du premier rendu sont des constantes et jamais dérivées de window, afin que le rendu serveur et le premier rendu client restent identiques. | [#dacb1b5a8f6a248f-1] |
-| `frontend:components/timeline/virtualization.ts:163-170` | Une recherche dichotomique privée, non exportée, prend lo, hi et un prédicat monotone, et renvoie le plus petit indice vérifiant le prédicat. | [#d0897c6440967ef6-1] |
-| `frontend:components/timeline/virtualization.ts:228` | Une liste vide partagée est exposée comme constante gelée avec Object.freeze et typée readonly. | [#9b8daa52dc1f28bf-1] |
-| `frontend:components/timeline/zoom.ts:2` | Les dates ISO des événements sont parsées par le helper parseLocalDate importé depuis @/lib/date-iso, et non par new Date directement. | [#f4fdd6fbabd6ef9a-1] |
-| `frontend:components/timeline/zoom.ts:8` | Javadoc : Le noyau de calcul de cette couche reste pur, sans React ni accès réseau, et les composants le consomment via useReducer. | [#33808da4d7c94712-1] |
-| `frontend:components/timeline/zoom.ts:15-16` | Les valeurs d'un ensemble fermé sont déclarées par un tableau as const, et le type dérivé est obtenu par (typeof X)[number]. | [#515717b9ed91e2da-1] |
-| `frontend:components/timeline/zoom.ts:23` | Les tables indexées par niveau de zoom sont typées Record<ZoomLevel, number>, ce qui force une entrée pour chaque niveau. | [#452446ec95bdf094-1] |
-| `frontend:components/timeline/zoom.ts:70` | Un reducer pur prend un état et une union discriminée d'actions par champ type, et renvoie state tel quel dans le cas default. | [#1ea3915a8a95ff10-2] |
-| `frontend:components/timeline/zoom.ts:127-135` | Les écarts en jours calendaires se calculent en ramenant les deux dates à minuit par startOfDay, puis en arrondissant la différence en millisecondes avec Math.round. | [#cad2170f51fa3218-1] |
-| `frontend:components/timeline/zoom.ts:341-345` | Le calcul des positions se fait en deux passes, une géométrie en jours indépendante du zoom via indexEventsByResource, puis une passe scaleEventPositions qui multiplie par les pixels par jour. | [#bea39347624253a8-1] |
-| `frontend:components/timeline/zoom.ts:454-466` | Les formateurs Intl.DateTimeFormat sont instanciés une fois par locale et mis en cache dans une Map module-level, via getRulerFormatters. | [#23db059827a88af0-1] |
-| `frontend:components/timeline/zoom.ts:569` | Commentaire : Les helpers déplacés vers lib.ts ne sont pas ré-exportés depuis ce module, pour éviter un export * ambigu dans le barrel index.ts. | [#33808da4d7c94712-2] |
-| `frontend:contexts/AuthContext.tsx:36-38` | Un helper module-level extrait le message d'une erreur arbitraire, avec repli sur 'unknown error' quand l'erreur n'est pas une instance de Error. | [#f0743ae2811da4ab-1] |
-| `frontend:contexts/AuthContext.tsx:74` | Un contexte de cette couche est créé avec createContext et une valeur initiale null, puis lu via un hook dédié. | [#17e649e280d15532-1] |
-| `frontend:contexts/AuthContext.tsx:93-97` | Les mises à jour d'état qui doivent être lues hors rendu passent par un helper useCallback qui écrit d'abord des refs miroirs puis appelle le setter React. | [#b1e27c2cc2aad1cc-1] |
-| `frontend:contexts/AuthContext.tsx:114` | Les erreurs sont journalisées via console.error avec un libellé fixe et un message assaini produit par safeErrorMessage, jamais l'objet d'erreur brut. | [#dfc0144d9d3416d2-1] |
-| `frontend:contexts/AuthContext.tsx:134-138` | Commentaire : La restauration de session au montage appelle une fonction async et porte une désactivation eslint explicite ciblant la règle react-hooks/set-state-in-effect. | [#48024a2a0fa41f86-1] |
-| `frontend:contexts/AuthContext.tsx:151-177` | Un appel d'écriture serveur qui absorbe son erreur passe l'option HANDLES_SERVER_ERROR_INLINE au service pour désactiver le toast global, puis journalise l'échec sans le relancer. | [#4a8f5cc5f6dbd604-1] |
-| `frontend:contexts/AuthContext.tsx:158-161` | Le second argument de updatePreferences est la constante HANDLES_SERVER_ERROR_INLINE issue de services/inlineErrorHandling. | [#8abfede98026db4d-2] |
-| `frontend:contexts/AuthContext.tsx:221-226` | Une action qui échoue après journalisation assainie relance l'erreur (throw) pour que l'écran appelant puisse la mapper en message inline. | [#a73bcbbbd218dbe5-1] |
-| `frontend:contexts/AuthContext.tsx:251-262` | Une action de sortie journalise son échec sans le relancer et réinitialise l'état dans un bloc finally via commitUser(null). | [#4fde89752df54e3a-1] |
-| `frontend:contexts/AuthContext.tsx:266-269` | La valeur exposée par un Provider est mémoïsée avec useMemo, dépendances listées explicitement, pour éviter les re-rendus des consumers. | [#a0f226f37e480178-1] |
-| `frontend:contexts/AuthContext.tsx:271-277` | Un Provider compose plusieurs contextes imbriqués et expose la valeur via un Provider de contexte injecté dans les hooks (ThemePersistenceContext) à côté du contexte d'auth. | [#a0f226f37e480178-2] |
-| `frontend:contexts/AuthContext.tsx:284-290` | Le hook consommateur d'un contexte lève une erreur explicite s'il est appelé hors de son Provider, le contexte étant créé avec la valeur null. | [#f5fbb7ad9178a368-1] |
-| `frontend:contexts/NetworkStatusContext.tsx:53-55` | Un contexte de cette couche porte une valeur par défaut fail-open (DEFAULT_STATUS) et son hook lit directement useContext sans lever d'erreur hors Provider. | [#eea9101b867d8ce5-1] |
-| `frontend:contexts/NetworkStatusContext.tsx:75-79` | Un état issu d'un store externe est lu avec useSyncExternalStore en passant subscribe et getIssue du store, avec une fonction de repli serveur qui renvoie null. | [#fe927b263474ae30-1] |
-| `frontend:contexts/NetworkStatusContext.tsx:97-104` | Le rejeu des requêtes TanStack Query filtre par type 'active' et par predicate sur query.state.status, puis remet l'état à zéro dans finally. | [#bd5516099d5c34f6-1] |
-| `frontend:contexts/QueryProvider.tsx:22-35` | Le QueryClient est créé par une factory passée à useState pour qu'une seule instance vive par composant, et non au niveau module. | [#6bb76eee3fee0bd9-2] |
-| `frontend:contexts/QueryProvider.tsx:40` | Les devtools TanStack Query ne sont rendus qu'en environnement development, via un test sur process.env.NODE_ENV. | [#0fba5219ca765845-1] |
-| `frontend:hooks/useArchiveProduct.ts:14` | Une clé de mutation exportée est une constante as const dans un tableau, lisible par useMutationState pour connaître l'état d'une mutation depuis un autre composant. | [#e3119df227f114a8-1] |
-| `frontend:hooks/useArchiveProduct.ts:62-65` | Une mutation liée à un utilisateur rejette une Error('userId manquant') quand userId est absent, puis délègue au service productService en transmettant options. | [#017ba4ab656b12f8-1] |
-| `frontend:hooks/useArchiveProduct.ts:67-75` | Sur succès, la mutation retire d'abord le produit du cache de liste avec setQueryData, puis invalide les clés products.all et categories.all sans retourner les promesses d'invalidation. | [#6444084be90fe31a-3] |
-| `frontend:hooks/useArchiveProduct.ts:86-98` | Un hook de lecture de l'état d'une mutation utilise useMutationState avec un filtre mutationKey et un predicate sur mutation.state, puis un select sur le statut. | [#d2561f92d786aa1e-1] |
-| `frontend:hooks/useArchivedProducts.ts:15-20` | Un hook de requête expose une fonction nommée prenant userId \| undefined, construit sa queryKey via queryKeys, et désactive la requête avec enabled: Boolean(userId). | [#475836769764d23d-1] |
-| `frontend:hooks/useAuth.ts:7` | Le hook useAuth est un simple ré-export de useAuth depuis contexts/AuthContext, et l'état d'authentification n'est pas géré dans ce fichier. | [#4bb95549b6c19e52-1] |
-| `frontend:hooks/useCategories.ts:5` | Les hooks de cette couche importent les clés de cache depuis '@/lib/query-keys' via l'objet centralisé queryKeys, jamais en littéral de tableau. | [#443004b918e6296c-1] |
-| `frontend:hooks/useCategories.ts:19-24` | Un hook de requête expose un paramètre booléen enabled par défaut à true, passé tel quel à useQuery, pour différer le fetch tant que l'écran ne l'exige pas. | [#b74b5ae3b5d7b964-1] |
-| `frontend:hooks/useCreateProduct.ts:3` | Les hooks de mutation de cette couche importent useMutation et useQueryClient depuis @tanstack/react-query et déclarent la mutation en forme objet useMutation({ mutationFn }). | [#d11a1393e21ef55a-2] |
-| `frontend:hooks/useCreateProduct.ts:31-35` | Après une mutation réussie, le hook invalide par queryKeys la clé de liste, puis la clé withEvents de l'utilisateur quand userId est défini, sans attendre le refetch. | [#ad6a52eb8fcc1a24-1] |
-| `frontend:hooks/useCurrentUser.ts:27-41` | Un hook de requête peut relire un état déjà détenu par le contexte (AuthContext) dans sa queryFn, sans appel réseau, avec enabled fondé sur loading et placeholderData sur la valeur courante. | [#b06ccd6db54ce10c-1] |
-| `frontend:hooks/useDeleteCategory.ts:29` | Un hook de mutation accepte un paramètre optionnel options de type InlineErrorOptions, typé depuis services/inlineErrorHandling, et le passe à la requête. | [#9edab7cbd002bcdc-2] |
-| `frontend:hooks/useDensity.ts:25-32` | La lecture du localStorage est enveloppée dans un try/catch et retourne null si la valeur n'est pas valide ou si le stockage est bloqué. | [#079354f747ef4c65-1] |
-| `frontend:hooks/useDensity.ts:38-41` | Un hook compatible SSR n'utilise la valeur persistée qu'une fois le hook useHydrated à vrai, et renvoie DEFAULT_DENSITY avant l'hydratation. | [#ba005718baeaff6c-1] |
-| `frontend:hooks/useDensity.ts:47-50` | L'effet qui écrit un attribut sur document.documentElement est gardé par hydrated et dépend de density et hydrated. | [#ba005718baeaff6c-2] |
-| `frontend:hooks/useDensity.ts:52-59` | L'écriture dans le localStorage est enveloppée dans un try/catch, et le choix reste appliqué à la session en cas d'échec. | [#37d909bf39856aa5-1] |
-| `frontend:hooks/useExportFlow.ts:36` | Une constante de module nommée en MAJUSCULES porte l'intervalle de polling en millisecondes, et refetchInterval s'arrête sur un statut terminal. | [#ed9b1d59ca2728a9-1] |
-| `frontend:hooks/useExportFlow.ts:38-56` | Un hook complexe documente chaque champ de son interface de retour par un bloc JSDoc, et type les clés d'erreur par un union de littéraux exporté. | [#0ca0a9409c2d6597-1] |
-| `frontend:hooks/useExportFlow.ts:66-76` | Le flux d'export déclare une mutation par mode (inlineMutation pour sync, submitMutation pour async) et règle l'état de phase dans onSuccess et onError, au lieu d'un effet. | [#763cbc40b17636a5-1] |
-| `frontend:hooks/useExportFlow.ts:97-100` | Le polling d'un job est défini par une fonction refetchInterval qui renvoie false sur statut COMPLETED ou FAILED, et POLL_INTERVAL_MS sinon. | [#ee885d22ba15ca33-2] |
-| `frontend:hooks/useExportFlow.ts:107` | Les transitions de phase issues d'une réponse de polling sont calculées pendant le rendu, gardées par if (phase === 'preparing'), et non dans un useEffect avec setState. | [#ee885d22ba15ca33-3] |
-| `frontend:hooks/useMediaQuery.ts:18-39` | Un hook de media query lit window.matchMedia via useSyncExternalStore, avec un abonnement addEventListener et un repli addListener, et un instantané serveur qui renvoie false. | [#fde12194f4bd5717-1] |
-| `frontend:hooks/useMediaQuery.ts:45` | Un hook de cette couche expose à la fois un export nommé et un export par défaut du même hook. | [#fde12194f4bd5717-2] |
-| `frontend:hooks/useProductsWithEvents.ts:23-28` | Une requête de liste utilise queryKeys.products.withEvents(userId ?? '') comme clé, et un queryFn qui appelle le service axios existant, sans nouveau transport. | [#d3bf888bc230900f-1] |
-| `frontend:hooks/useRecurrencePreview.ts:24` | Le hook exporte son interface de paramètres nommée Use<Nom>Params, et le hook a aussi un export par défaut. | [#19cdbcedc9f1aa3c-1] |
-| `frontend:hooks/useRecurrencePreview.ts:37` | Une requête conditionnelle calcule enabled à partir de tous les paramètres obligatoires (isRecurring, startDate, recurrenceUnit) et ne déclenche l'appel qu'à leur présence. | [#c2be5e83aee3d7d0-1] |
-| `frontend:hooks/useRestoreProduct.ts:13-19` | Un hook lit le code HTTP d'une erreur par un helper défensif qui teste la présence de response.status sans utiliser any. | [#56e4abeb7a6a2796-1] |
-| `frontend:hooks/useRestoreProduct.ts:64-68` | Dans onError, un hook de mutation invalide la liste concernée seulement lorsque le statut HTTP est 404. | [#1b1a02d9d5690415-1] |
-| `frontend:hooks/useReturnFocus.ts:45-66` | Un hook de focus renvoie une paire de handlers onOpenAutoFocus et onCloseAutoFocus, mémorise l'élément actif à l'ouverture dans une ref, et ne rend le focus à la fermeture que si l'hôte n'a pas appelé preventDefault. | [#4c7b4f3a8f592b73-1] |
-| `frontend:hooks/useReturnFocus.ts:60-63` | Au retour du focus, le hook ignore une cible déconnectée et appelle target.focus avec preventScroll à true. | [#4c7b4f3a8f592b73-2] |
-| `frontend:hooks/useSectionAnimation.ts:26` | Un hook d'effet sélectionne les éléments du DOM par document.querySelectorAll après montage, sans ref transmise par les enfants. | [#3b3a70fba161f4bf-1] |
-| `frontend:hooks/useSectionAnimation.ts:29-32` | Un hook qui s'appuie sur IntersectionObserver prévoit un repli qui ajoute immédiatement la classe visible quand l'API est absente. | [#3b3a70fba161f4bf-2] |
-| `frontend:hooks/useSectionAnimation.ts:48` | L'effet retourne une fonction de nettoyage qui appelle observer.disconnect(). | [#3b3a70fba161f4bf-3] |
-| `frontend:hooks/useSessionManager.ts:23-28` | Chaque mutation de révocation réutilise une même fonction invalidate qui invalide queryKeys.sessions.all, passée directement en onSuccess. | [#941a6502faefeca6-1] |
-| `frontend:hooks/useSetEventArchived.ts:38-46` | Dans onError, une mutation extrait le statut HTTP de l'erreur et n'invalide la liste que pour un statut 409, les autres erreurs étant propagées sans invalidation. | [#2e5f9afb95d39ad1-1] |
-| `frontend:hooks/useSettings.ts:53-58` | Une mutation de suppression de compte est typée useMutation<void, unknown, string> et purge tout le cache avec queryClient.clear() sur succès. | [#7cfcf1f22da46870-1] |
-| `frontend:hooks/useSettings.ts:65-71` | Une mutation qui modifie le profil utilisateur resynchronise AuthContext en awaitant refreshUser puis invalide queryKeys.auth.me dans onSuccess. | [#561ff0681dbe70af-1] |
-| `frontend:hooks/useThemeChoice.ts:63` | La clé localStorage du thème est une constante exportée, réutilisée par la lecture (readStoredThemeChoice) pour éviter toute divergence avec next-themes. | [#5b098626ff9a0b9c-1] |
-| `frontend:hooks/useThemeChoice.ts:93` | Une dépendance optionnelle du hook est injectée par createContext<T \| null>(null) plutôt que lue via un hook d'authentification, et le défaut null signifie écriture locale seule. | [#55a1b5b35827b5d5-1] |
-| `frontend:hooks/useThemeChoice.ts:104` | La lecture d'une valeur de stockage passe par un type guard isThemeChoice et renvoie null si la valeur est absente, invalide ou si le stockage lève une erreur (try/catch). | [#a9929ecbfc3ddae6-1] |
-| `frontend:hooks/useThemeChoice.ts:127` | La garde de montage mounted s'obtient par useSyncExternalStore avec un instantané serveur à false et un instantané client à true, et non par useState et useEffect. | [#bb9528f2c7495c74-1] |
-| `frontend:hooks/useThemeChoice.ts:136-142` | Le point d'écriture unique du thème écrit localement via setTheme puis appelle le persisteur de contexte persist?.(choice), sans attendre le réseau. | [#b32f2fc5b7361648-1] |
-| `frontend:hooks/useUpdateProduct.ts:28` | Le hook de mutation transmet l'InlineErrorOptions reçu en paramètre au service, et ne l'avale pas, pour que l'appelant lise le statut d'erreur. | [#9e7f9fd5d5dce53c-1] |
-| `frontend:i18n/locales.test.ts:11-14` | Le test de la liste vérifie l'égalité exacte du tableau via toEqual sur une copie étalée, avec describe par export et libellé de it en français. | [#f437169ceded5524-2] |
-| `frontend:i18n/locales.test.ts:22-29` | Les cas de test de la garde utilisent it.each sur des tableaux de valeurs acceptées et rejetées, avec une assertion toBe sur un booléen. | [#e0208e5cceeab7b5-1] |
-| `frontend:i18n/locales.ts:1-14` | Javadoc : La liste des locales supportées est déclarée une seule fois dans ce module, et tout changement de langues se fait ici pour se propager aux autres fichiers. | [#4c6a2bd11979ecc5-1] |
-| `frontend:i18n/locales.ts:4-9` | Javadoc : Le commentaire d'en-tête documente l'historique de la centralisation (issue #235) : avant, chaque fichier redéclarait sa propre liste de locales. | [#4c6a2bd11979ecc5-2] |
-| `frontend:i18n/locales.ts:16` | La liste des locales est un tableau constant en lecture seule (as const) de codes langue courts, dans l'ordre fr, en, es, de. | [#4c6a2bd11979ecc5-3] |
-| `frontend:i18n/locales.ts:18` | Le type Locale est dérivé de la constante SUPPORTED_LOCALES via typeof et indexation, et non déclaré à la main. | [#d703f76c5adff9c2-1] |
-| `frontend:i18n/locales.ts:20` | La locale par défaut est exportée comme constante typée Locale, distincte de la liste. | [#542d6e17e0f970b0-1] |
-| `frontend:i18n/locales.ts:22-25` | La vérification d'une locale passe par une fonction garde de type qui teste l'appartenance au tableau via includes, avec un cast vers readonly string[]. | [#cd4c429cd1fdcb78-1] |
-| `frontend:services/ApiErrorTranslatorBridge.tsx:21-30` | Un pont React de la couche transport est une fonction qui ne rend rien (retourne null), appelle useTranslations('errors') et enregistre le traducteur dans un useEffect. | [#f45db71acb10e9f9-1] |
-| `frontend:services/ApiErrorTranslatorBridge.tsx:24-27` | Le useEffect du pont remet le registre à null dans sa fonction de nettoyage, et ses dépendances se limitent à la fonction t. | [#f45db71acb10e9f9-2] |
-| `frontend:services/apiClient.ts:6-7` | Les modules de services importent par alias '@/' pour les modules transverses et par chemin relatif './' pour les services frères. | [#e3efe98d7dfd023c-1] |
-| `frontend:services/apiClient.ts:17-24` | Les services HTTP passent par une instance unique créée avec axios.create, qui porte la baseURL issue de NEXT_PUBLIC_API_URL, withCredentials à true, un timeout par défaut et l'en-tête Content-Type application/json. | [#ca438a98b0ca7117-1] |
-| `frontend:services/apiClient.ts:54-61` | Un intercepteur de requête détecte un corps FormData, passe son timeout à 0 et retire l'en-tête Content-Type de l'instance pour laisser le navigateur poser la boundary multipart. | [#b54423cc4f5616aa-1] |
-| `frontend:services/apiClient.ts:55` | La détection multipart se fait par instanceof FormData, avec un garde typeof FormData !== 'undefined' pour les environnements sans cette classe. | [#b54423cc4f5616aa-2] |
-| `frontend:services/apiClient.ts:77-92` | Un rafraîchissement périodique du token est planifié par setInterval toutes les 6 heures, uniquement côté navigateur (garde typeof window), avec erreurs avalées dans un console.debug. | [#91ed8c86e0840488-1] |
-| `frontend:services/apiClient.ts:114-145` | Les routes qui gèrent leurs erreurs inline sont listées dans un tableau de constantes, et leur correspondance se fait sur le pathname par égalité stricte ou suffixe ancré, jamais par sous-chaîne. | [#4bd6c9a0ca5cfb53-1] |
-| `frontend:services/apiClient.ts:170-178` | Une route peut être exclue du toast 400 global uniquement si elle rend elle-même le détail du 400, et cette liste d'opt-out par URL est distincte de la liste d'auth. | [#f0014c0cd2d8fdc5-1] |
-| `frontend:services/apiClient.ts:180-285` | L'intercepteur de réponse traite par statut : 401 redirige vers la page de login de la locale courante après un toast, 403 affiche un toast sans redirection, 500 et 400 affichent un toast sauf opt-out par requête. | [#2da5f9f87ce62f1b-3] |
-| `frontend:services/apiClient.ts:201-212` | Les timeouts sont détectés par le code ECONNABORTED et les erreurs serveur par un status supérieur ou égal à 500, puis remontés au store networkStatusStore avant tout autre traitement. | [#9bc256ea7132e8fc-1] |
-| `frontend:services/apiClient.ts:223-232` | La redirection sur 401 est protégée par un verrou booléen isRedirecting et différée de 1500 ms via setTimeout. | [#2da5f9f87ce62f1b-1] |
-| `frontend:services/apiClient.ts:262-264` | Commentaire : Les logs d'erreur HTTP ne doivent contenir que url, method et data, jamais error.config.headers, qui porte le jeton Authorization. | [#2da5f9f87ce62f1b-4] |
-| `frontend:services/apiErrorMessages.ts:34-43` | Les clés d'erreur API sont déclarées dans un objet const as const, indexé par nom sémantique et pointant vers des clés du namespace errors. | [#79ffd29ca4758da0-1] |
-| `frontend:services/apiErrorMessages.ts:51-56` | Une table de repli français est tenue à jour avec le fichier de locale fr, et sa synchronisation est vérifiée par un test compagnon. | [#29908fd724114309-1] |
-| `frontend:services/apiErrorMessages.ts:66-68` | Le traducteur de la couche transport est un registre de module alimenté par un setter appelé uniquement par un pont React, sans dépendance React dans le module. | [#a2b5fd0077a77f84-1] |
-| `frontend:services/apiErrorMessages.ts:81-93` | Le libellé d'erreur traduit passe par translateApiError, qui retombe sur FR_FALLBACK si le traducteur est absent, s'il lève, s'il rend une chaîne vide ou une clé brute. | [#9beb4cc78e39f147-1] |
-| `frontend:services/authService.test.ts:9-17` | Les tests de service mockent apiClient avec vi.mock sur l'alias '@/services/apiClient', en exposant post et get par des fonctions vi.fn redirigées. | [#b4bd62b08c16226a-1] |
-| `frontend:services/authService.ts:7-24` | Les fonctions du service sont des fonctions async exportées nommément, qui appellent apiClient avec un chemin relatif (par exemple /auth/login) et enveloppent l'appel dans un try/catch qui relance l'erreur telle quelle. | [#c834d42a21853a7f-1] |
-| `frontend:services/authService.ts:9` | Les données d'entrée sont validées par un schéma Zod (LoginSchema.parse) avant l'appel HTTP. | [#b9e3b4e1d810a1a6-1] |
-| `frontend:services/authService.ts:20` | Les réponses sont validées par un schéma Zod avant d'être retournées (UserSchema.parse(response.data)). | [#43402f730d804b80-1] |
-| `frontend:services/authService.ts:50` | Un paramètre optionnel de locale n'est transmis dans le payload que s'il passe isSupportedLocale, sinon le payload ne contient que l'email. | [#291edbeddaa7fe97-1] |
-| `frontend:services/authService.ts:69` | Les erreurs de service sont journalisées avec console.error en passant le message par safeErrorMessage, et la fonction retourne false au lieu de relancer l'erreur. | [#30dcc47e790a4078-1] |
-| `frontend:services/eventService.ts:23-36` | Une fonction de service est async, encapsule l'appel dans try avec console.error, journalise via safeErrorMessage, puis relance l'erreur. | [#11c90a5f14af66cf-1] |
-| `frontend:services/eventService.ts:31` | Une réponse API est validée à l'exécution par un schéma Zod parse avant d'être retournée au type attendu. | [#11c90a5f14af66cf-2] |
-| `frontend:services/eventService.ts:49` | Javadoc : Les fonctions de service propagent toujours l'erreur sans la avaler, et le hook appelant la transforme en état. | [#9e9e875b55d24665-1] |
-| `frontend:services/eventService.ts:89-104` | Une fonction de service qui peut recevoir un 403 accepte un paramètre options optionnel de type InlineErrorOptions, transmis tel quel à la config axios. | [#876005b9cadbc864-1] |
-| `frontend:services/exportService.ts:21` | Javadoc : Les logs du service ne doivent jamais recevoir l'objet axios brut, et se limitent à safeErrorMessage. | [#eb86943f3e7064a8-1] |
-| `frontend:services/exportService.ts:50-63` | Les fonctions d'export appellent apiClient.get avec responseType blob, extraient le nom de fichier du header Content-Disposition avec un repli sur fallbackFilename, puis retournent un objet DownloadedFile. | [#e9714435ca4b9b4f-1] |
-| `frontend:services/exportService.ts:59-62` | Chaque fonction d'export journalise son échec avec console.error et safeErrorMessage(error), puis relance l'erreur avec throw error. | [#e9714435ca4b9b4f-2] |
-| `frontend:services/exportService.ts:72` | La réponse d'un job d'export est validée par exportJobResponseSchema.parse avant d'être retournée. | [#1cebc3ebe7539af4-1] |
-| `frontend:services/exportService.ts:103` | Le préfixe /api d'une URL de téléchargement est retiré par une regex ancrée, car apiClient porte déjà /api dans baseURL. | [#f61c95693fc0d41d-1] |
-| `frontend:services/exportService.ts:118-127` | Le téléchargement navigateur passe par un lien éphémère : URL.createObjectURL, anchor.download, clic programmatique, suppression du lien puis URL.revokeObjectURL. | [#b66e29904bc2bb90-1] |
-| `frontend:services/inlineErrorHandling.ts:35-43` | Les options axios propres à la couche services sont ajoutées par augmentation du module axios via declare module, avec un champ inlineHandledStatuses typé par une union de statuts restreinte. | [#33e300379e3b7a2a-1] |
-| `frontend:services/inlineErrorHandling.ts:53-55` | Les options d'opt-out par requête sont des constantes figées Object.freeze de type InlineErrorOptions, une constante par statut déclaré inline. | [#06b87f0f578820c1-1] |
-| `frontend:services/inlineErrorHandling.ts:71-74` | La vérification d'un opt-out se fait par handlesStatusInline(config, status), qui lit config.inlineHandledStatuses. | [#9a2304aa51a7ee92-1] |
-| `frontend:services/networkStatus.ts:15-57` | Le store d'état réseau est un objet de module framework-agnostique exposant subscribe, getIssue, reportTimeout, reportServerError et clear, consommé par useSyncExternalStore. | [#7b9fcaf58ae9d977-1] |
-| `frontend:services/productService.ts:11` | Commentaire : Les fonctions de service de produits suivent le motif try, console.error avec safeErrorMessage, puis throw error, et n'écrivent jamais l'objet axios brut dans les logs. | [#457358c22316fc79-1] |
-| `frontend:services/productService.ts:18-23` | Les fonctions de service acceptent un paramètre options optionnel de type InlineErrorOptions en dernière position, rétro-compatible, pour les écrans qui affichent le 403 eux-mêmes. | [#457358c22316fc79-2] |
-| `frontend:services/productService.ts:91-102` | Les suppressions et archivages de produit n'attrapent pas l'erreur pour l'affichage, ils la propagent à l'appelant qui lit error.response.status. | [#a1e17816b7c682ab-1] |
-| `frontend:services/sessionService.ts:14-17` | Les services de liste appellent apiClient.get avec un chemin relatif puis valident la réponse avec un schéma Zod de liste (SessionListSchema.parse). | [#0135de84623de5bb-1] |
-| `frontend:services/sessionService.ts:19-25` | Les actions sans retour (DELETE) sont des fonctions async Promise<void> qui font await apiClient.delete sans traiter la réponse. | [#4eba82f1c00195c6-1] |
-| `frontend:styles/__tests__/eyebrow-consumers.test.tsx:23-31` | Les tests de composants de cette couche mockent next-intl (useTranslations renvoie 'namespace.key') et next-themes avant le rendu avec @testing-library/react. | [#525b362057b3bc7f-1] |
-| `frontend:styles/__tests__/eyebrow-consumers.test.tsx:46-50` | Un helper de test vérifie qu'un élément porte exactement la classe du design system seule, en comparant className à la chaîne 'mt-eyebrow'. | [#5d4136fb93d826db-1] |
-| `frontend:styles/__tests__/eyebrow-consumers.test.tsx:91-94` | Les gardes statiques lisent la source d'un fichier avec readFileSync puis extraient la className par expression régulière sur le JSX. | [#42a2058cf6558079-1] |
-| `frontend:styles/__tests__/eyebrow-consumers.test.tsx:136-140` | Un motif de garde statique est une liste de regex, une par marqueur, et une ligne est signalée seulement si toutes les regex y correspondent. | [#050064225102bae2-1] |
-| `frontend:styles/__tests__/eyebrow-consumers.test.tsx:153` | Les exceptions à une garde statique sont déclarées dans un Set de chemins relatifs au frontend, avec un commentaire qui justifie l'exception. | [#826d206128cb3fee-1] |
-| `frontend:styles/__tests__/i18n-date-long-declarations.test.ts:1` | Commentaire : Un test de la couche styles qui inspecte le CSS compilé déclare en tête de fichier l'environnement vitest node. | [#9c9c50a8a68a9eb0-1] |
-| `frontend:styles/__tests__/i18n-date-long-declarations.test.ts:16` | Le chemin de globals.css est résolu par fileURLToPath relatif à import.meta.url, sans chemin en dur. | [#ac46ed6e1c86b909-1] |
-| `frontend:styles/__tests__/i18n-date-long-declarations.test.ts:16-23` | Un test de la couche styles compile la vraie feuille globals.css avec postcss et le plugin @tailwindcss/postcss, puis renvoie la racine de l'AST, sans rendu DOM. | [#be9c44be13fefeb7-1] |
-| `frontend:styles/__tests__/i18n-date-long-declarations.test.ts:26-35` | Un helper de test parcourt les règles CSS via walkRules et fusionne leurs déclarations dans une Map prop vers valeur, pour les règles dont un sélecteur vaut exactement la classe demandée. | [#0a3f7de8df58be8d-1] |
-| `frontend:styles/__tests__/i18n-intl-classes.test.ts:37` | Un test de la couche styles compile la vraie feuille globals.css avec postcss et le plugin @tailwindcss/postcss, puis renvoie la racine de l'AST, sans rendu DOM. | [#ec2a012b754622e1-1] |
-| `frontend:styles/__tests__/ink-faint-non-text.test.ts:1` | Commentaire : Les tests de cette couche qui lisent des fichiers statiques déclarent en première ligne l'environnement node avec le commentaire @vitest-environment (même forme dans les quatre autres fichiers du lot). | [#241589380b96bde6-1] |
-| `frontend:styles/__tests__/ink-faint-non-text.test.ts:22-23` | La racine frontend et le dossier styles se résolvent depuis import.meta.url avec fileURLToPath et new URL relatif. | [#33f1bb1b689b11fb-1] |
-| `frontend:styles/__tests__/ink-faint-non-text.test.ts:29-32` | Les exceptions TSX d'une garde sont une Set de chemins relatifs, chacune suivie d'un commentaire en ligne qui précise l'élément concerné. | [#f5e1f4afc9b16364-1] |
-| `frontend:styles/__tests__/ink-faint-non-text.test.ts:34-43` | Le balayage récursif de fichiers ignore les dossiers node_modules et __tests__ et exclut les fichiers .test et .stories. | [#a1ab37271b345fab-1] |
-| `frontend:styles/__tests__/ink-faint-non-text.test.ts:54-63` | Les vérifications de feuilles CSS parsent avec postcss, parcourent les déclarations par walkDecls et lisent le sélecteur du parent. | [#88ae883203feec49-1] |
-| `frontend:styles/__tests__/landing-palette.test.ts:32-35` | Les feuilles de la landing sont déclarées dans un objet FILES qui associe un nom de fichier à son chemin résolu par fileURLToPath. | [#2c7e8eec8a3e368a-1] |
-| `frontend:styles/__tests__/landing-palette.test.ts:38` | La détection de littéraux de couleur est une regex qui couvre les hex et les fonctions rgb, rgba, hsl et hsla sur la valeur des déclarations. | [#7b72613dde49d671-1] |
-| `frontend:styles/__tests__/nav-label-class.test.ts:27-34` | Les tests de cascade compilent la vraie chaîne CSS avec postcss et le plugin @tailwindcss/postcss à partir de globals.css, puis raisonnent sur l'AST. | [#5deadacb98eae590-1] |
-| `frontend:styles/__tests__/nav-label-class.test.ts:37-48` | Un helper remonte la chaîne des at-rules @layer parentes d'une règle, et une chaîne vide signifie que la règle est hors layer. | [#10ad37377468a81d-1] |
-| `frontend:styles/__tests__/storybook-font-shell.test.ts:53` | Une dérivation partagée entre l'application et Storybook est portée par un seul module (app/fonts.ts), désigné par une constante SHARED relative au frontend. | [#3fc60bd7cb5a6313-1] |
-| `frontend:styles/__tests__/storybook-font-shell.test.ts:56-59` | Les consommateurs d'un shell partagé sont listés dans un tableau as const avec leur fichier et le spécificateur d'import attendu. | [#50fdb82e69e78a8b-1] |
-| `frontend:styles/__tests__/storybook-font-shell.test.ts:70-74` | Un helper exporté recherche un littéral entre apostrophes ou guillemets dans une source, et renvoie les occurrences trouvées. | [#477a3905491c7193-2] |
-| `frontend:types/auth.ts:6` | Les imports de types entre modules de types utilisent `import type` avec l'alias `@/types/`. | [#cfb514abbe9f6570-1] |
-| `frontend:types/auth.ts:8` | Les schémas Zod d'authentification sont définis dans `@/lib/schemas/auth` et ré-exportés par ce fichier de types. | [#69fbb19c04e1b695-1] |
-| `frontend:types/auth.ts:10` | Les types de session et de contexte (User, AuthContextType) sont des interfaces TypeScript écrites à la main, sans dérivation par z.infer. | [#fcb2319587514c3b-1] |
-| `frontend:types/category.ts:26` | Un DTO backend est décrit par un `z.object` nommé en camelCase et suffixé Schema. | [#43e2ce77516cb967-1] |
-| `frontend:types/category.ts:36` | Le type TypeScript d'un DTO se déduit du schéma avec `z.infer<typeof ...>` et porte le nom sans suffixe. | [#85929289f5d61052-1] |
-| `frontend:types/category.ts:79` | Un schéma de formulaire traduit est une fabrique qui reçoit une fonction `t` et passe chaque message via `t('clé')`. | [#dc66ca8a8c68863e-1] |
-| `frontend:types/category.ts:90` | Le type des valeurs de formulaire se dérive de la fabrique avec `z.infer<ReturnType<typeof ...>>`. | [#2f6783a799f2e285-1] |
-| `frontend:types/event.ts:12` | Commentaire : Convention projet : un champ nullable côté backend se déclare avec `.nullable()`, et non avec `.nullish()`. | [#87ba3444819c3487-1] |
-| `frontend:types/event.ts:14` | Les énumérations se déclarent avec `z.enum([...])` en constante exportée, suivie d'un type `z.infer` de même nom. | [#997f7eed7cdd1d30-1] |
-| `frontend:types/event.ts:76` | Un schéma composite réutilise directement le schéma de l'objet imbriqué (eventSchema) au lieu de le redéclarer. | [#93de1370fa8597a3-1] |
-| `frontend:types/event.ts:99` | Les règles conditionnelles entre champs se déclarent avec `superRefine`, et chaque erreur est ajoutée par `ctx.addIssue` avec un `path` ciblé. | [#b7b7c6d036cba012-2] |
-| `frontend:types/event.ts:192` | Une valeur par défaut partagée est lue depuis la palette commune `paletteHex` et n'est jamais recopiée dans un autre fichier. | [#d18ee15bd85f6719-1] |
-| `frontend:types/event.ts:194` | Un mapping vers un view-model est une fonction `mapTo...` qui recopie les champs du DTO dans `extendedProps` et applique un repli `?? DEFAULT_COLOR` sur la couleur. | [#dfa4fdeed293fbb1-1] |
-| `frontend:types/event.ts:270` | Le schéma d'édition est construit par une fonction de build qui reçoit un objet de messages typé. | [#f74a0ead02ea80e3-1] |
-| `frontend:types/event.ts:277` | Un champ numérique saisi dans un formulaire utilise `z.coerce.number<number>()` suivi de contraintes `min`. | [#d1dc1c9fa1986860-1] |
-| `frontend:types/event.ts:295` | Une validation de format se pose avec `refine` et reçoit son message de la fabrique de messages. | [#0d88a32df611c8a8-1] |
-| `frontend:types/event.ts:335` | Le schéma brut en français est exporté à côté de la fabrique i18n, pour le service et les tests de contrat. | [#04a7111d53ad84bd-1] |
-| `frontend:types/event.ts:338` | La fabrique i18n du schéma d'édition traduit chaque message via `t` puis délègue à la fonction de build. | [#175f8623ec27e05a-1] |
-| `frontend:types/event.ts:355` | Les types d'entrée et de sortie d'un formulaire se séparent avec `z.input` et `z.infer` sur le même schéma. | [#3e11ba7c8a195eb5-1] |
-| `frontend:types/event.ts:388` | Javadoc : Ce schéma sert uniquement de source de type (z.infer) et n'est pas appelé avec parse à l'exécution, la validation restant ailleurs. | [#9e823538cb20bb6c-1] |
-| `frontend:types/event.ts:425` | Les valeurs neutres exigées par un champ du DTO sont déclarées dans une constante nommée. | [#4882b87bb90c13aa-1] |
-| `frontend:types/event.ts:435` | La traduction des valeurs de formulaire vers le payload de création se fait dans une seule fonction, qui est le seul endroit gérant les renommages de champs. | [#e1f61a0325088578-1] |
-| `frontend:types/product.ts:47` | Une variante d'un schéma sans une collection se dérive du schéma de base par `.omit({...})`. | [#baa3dabad9217424-1] |
-| `frontend:types/product.ts:66` | Un champ couleur optionnel en écriture réutilise le même `hexColorSchema` que la lecture, qui le déclare nullable. | [#8677a4782f0a8199-1] |
-| `frontend:types/product.ts:93` | Un drapeau de remise à zéro se modélise par `z.literal(true).optional()` plutôt que par un booléen. | [#fe042c588b8d246c-1] |
-| `frontend:types/settings.ts:8` | Javadoc : Les schémas de réglages restent sans couplage à un composant et sont consommés par les hooks. | [#dc9a8c916b8568d0-2] |
-| `frontend:types/settings.ts:44` | Un type d'union se dérive d'une constante `as const` avec `(typeof X)[number]`. | [#abea6ff953e086c4-1] |
-| `frontend:types/settings.ts:48` | Les constantes partagées se définissent dans un module de `@/lib/` et sont réexportées par ce fichier de types. | [#f2deacd2d0ffe286-1] |
-| `frontend:types/user.ts:4-20` | Le type User de la couche user est dérivé de UserSchema par z.infer, et l'identifiant utilise z.guid(). | [#15de43bac42d6b10-1] |
-| `frontend:types/user.ts:17` | Une énumération issue d'un tableau const partagé s'écrit z.enum(CONSTANTE).nullable(), en réutilisant la constante exportée par settings. | [#36cdbfc3ed1acb30-1] |
-| `frontend:utils/time-utils.ts:1-4` | Javadoc : Une fonction utilitaire de ce dossier est exportée nommément et documentée par un bloc JSDoc en français qui décrit son rôle et son format de retour. | [#1ceb81ea5c54f0a5-1] |
-| `frontend:utils/time-utils.ts:5-8` | Un helper de ce dossier reçoit la fonction de traduction t en paramètre, typée (key: string) => string, plutôt que d'importer directement un système i18n. | [#1ceb81ea5c54f0a5-2] |
-| `frontend:utils/time-utils.ts:9` | Les libellés produits par un helper de ce dossier proviennent de clés i18n de l'espace common, ici common.time.expired, retournée pour une date absente. | [#1ceb81ea5c54f0a5-4] |
-| `frontend:utils/time-utils.ts:11` | Un helper accepte une date au format Date, string ou valeur nulle, et convertit une string avec new Date avant tout calcul. | [#1ceb81ea5c54f0a5-3] |
-| `frontend:utils/time-utils.ts:15` | Le calcul de l'écart borne la différence à zéro avec Math.max, et une différence nulle donne le libellé expiré. | [#1ceb81ea5c54f0a5-5] |
-| `frontend:utils/time-utils.ts:29` | Le pluriel est géré par une condition ternaire sur la valeur égale à 1 pour chaque unité, avec des clés i18n au singulier et au pluriel. | [#1ceb81ea5c54f0a5-7] |
-| `frontend:utils/time-utils.ts:32-38` | Les unités sont ajoutées en cascade, chaque unité s'affichant si elle est positive ou si une unité plus grande est déjà affichée, et la chaîne est construite par concaténation de template literals. | [#1ceb81ea5c54f0a5-8] |
+| `frontend:components/timeline/useTimelineViewport.ts:77` | Le délai d'apaisement avant recalage forcé est une constante de module fixée à 400 ms. | [#79e9bff6b56c8da3-1] |
+| `frontend:contexts/QueryProvider.tsx:26-33` | Les valeurs par défaut des requêtes sont staleTime 30 s, gcTime 5 min, refetchOnWindowFocus à false et retry à 1. | [#57f9dbca2e609908-1] |
+| `frontend:contexts/QueryProvider.tsx:40` | Les devtools TanStack Query ne sont rendus que lorsque NODE_ENV vaut development. | [#0fba5219ca765845-1] |
+| `frontend:services/apiClient.ts:15` | Le timeout par défaut des requêtes API vaut 15 secondes, fixé par une constante nommée en tête de module. | [#b447c3abf3e52946-1] |
+| `frontend:styles/__tests__/breakpoints.test.ts:528-541` | Les tokens de largeur `sm`, `md` et `lg` valent 640px, 768px et 1024px, et le test exige que chacun soit déclaré une seule fois dans un bloc `@theme`. | [#16b9701464eed6aa-1] |

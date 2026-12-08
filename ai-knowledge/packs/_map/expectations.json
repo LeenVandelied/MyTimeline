@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "generated_at": "2026-11-24T16:19:26Z",
- "inventory_sha256": "fd70e55428f27b8018dcf18cb6d43143fe83e5c1503b8f1995e0abaca68440ef",
+ "generated_at": "2026-12-07T12:00:18Z",
+ "inventory_sha256": "c6f4cebb70c6b12d775187d48166f92bf3d4f50859d5119e3365d8806a075181",
  "config_sha256": "5e16073068469174682b00dd568aa32080cd6ec6fcb25a4e4381839919302723",
  "thresholds": {
   "min_seeds": 3,
@@ -17,13 +17,13 @@
   {
    "name": "backend",
    "language": "java",
-   "files": 297,
+   "files": 301,
    "multi_folder": false,
    "folders": [
     "src"
    ],
    "by_language": {
-    "java": 280,
+    "java": 284,
     "neutral": 17
    },
    "foreign": null
@@ -31,7 +31,7 @@
   {
    "name": "frontend",
    "language": "typescript",
-   "files": 389,
+   "files": 433,
    "multi_folder": true,
    "folders": [
     "__tests__",
@@ -46,20 +46,20 @@
     "utils"
    ],
    "by_language": {
-    "typescript": 389
+    "typescript": 433
    },
    "foreign": null
   },
   {
    "name": "frontend-app",
    "language": "typescript",
-   "files": 41,
+   "files": 43,
    "multi_folder": false,
    "folders": [
     "[locale]"
    ],
    "by_language": {
-    "typescript": 41
+    "typescript": 43
    },
    "foreign": null
   }
@@ -74,7 +74,7 @@
    "layer": "backend",
    "repo": "backend",
    "folder": null,
-   "files": 297,
+   "files": 301,
    "language": "java",
    "max_orphan_share": 0.1
   },
@@ -82,7 +82,15 @@
    "layer": "frontend-app",
    "repo": "frontend-app",
    "folder": null,
-   "files": 41,
+   "files": 43,
+   "language": "typescript",
+   "max_orphan_share": 0.1
+  },
+  {
+   "layer": "frontend/__tests__",
+   "repo": "frontend",
+   "folder": "__tests__",
+   "files": 15,
    "language": "typescript",
    "max_orphan_share": 0.1
   },
@@ -90,7 +98,7 @@
    "layer": "frontend/components",
    "repo": "frontend",
    "folder": "components",
-   "files": 253,
+   "files": 273,
    "language": "typescript",
    "max_orphan_share": 0.1
   },
@@ -98,7 +106,7 @@
    "layer": "frontend/hooks",
    "repo": "frontend",
    "folder": "hooks",
-   "files": 44,
+   "files": 48,
    "language": "typescript",
    "max_orphan_share": 0.1
   },
@@ -106,7 +114,7 @@
    "layer": "frontend/lib",
    "repo": "frontend",
    "folder": "lib",
-   "files": 35,
+   "files": 41,
    "language": "typescript",
    "max_orphan_share": 0.1
   },
@@ -114,7 +122,23 @@
    "layer": "frontend/services",
    "repo": "frontend",
    "folder": "services",
-   "files": 20,
+   "files": 21,
+   "language": "typescript",
+   "max_orphan_share": 0.1
+  },
+  {
+   "layer": "frontend/styles",
+   "repo": "frontend",
+   "folder": "styles",
+   "files": 13,
+   "language": "typescript",
+   "max_orphan_share": 0.1
+  },
+  {
+   "layer": "frontend/types",
+   "repo": "frontend",
+   "folder": "types",
+   "files": 10,
    "language": "typescript",
    "max_orphan_share": 0.1
   }
@@ -141,7 +165,7 @@
    "kind": "ui_socle",
    "repo": "frontend",
    "dir": "frontend:lib/",
-   "files": 20,
+   "files": 24,
    "probe": "frontend:lib/auth-guard-paths.ts",
    "slug": "lib-socle",
    "tech_folder": "lib"
@@ -187,6 +211,15 @@
   {
    "id": "T5",
    "kind": "front_layer",
+   "layer": "frontend/__tests__",
+   "text": "Revoir l'écran mediaQuerySource.",
+   "files": [
+    "frontend:__tests__/support/mediaQuerySource.ts"
+   ]
+  },
+  {
+   "id": "T6",
+   "kind": "front_layer",
    "layer": "frontend/components",
    "text": "Revoir l'écran EventEditForm.",
    "files": [
@@ -194,7 +227,7 @@
    ]
   },
   {
-   "id": "T6",
+   "id": "T7",
    "kind": "front_layer",
    "layer": "frontend/hooks",
    "text": "Revoir l'écran useArchiveProduct.",
@@ -203,7 +236,7 @@
    ]
   },
   {
-   "id": "T7",
+   "id": "T8",
    "kind": "front_layer",
    "layer": "frontend/lib",
    "text": "Revoir l'écran auth-guard-paths.",
@@ -212,7 +245,7 @@
    ]
   },
   {
-   "id": "T8",
+   "id": "T9",
    "kind": "front_layer",
    "layer": "frontend/services",
    "text": "Revoir l'écran ApiErrorTranslatorBridge.",
@@ -221,7 +254,25 @@
    ]
   },
   {
-   "id": "T9",
+   "id": "T10",
+   "kind": "front_layer",
+   "layer": "frontend/styles",
+   "text": "Revoir l'écran viewport-variants.",
+   "files": [
+    "frontend:styles/viewport-variants.ts"
+   ]
+  },
+  {
+   "id": "T11",
+   "kind": "front_layer",
+   "layer": "frontend/types",
+   "text": "Revoir l'écran api-error.",
+   "files": [
+    "frontend:types/api-error.ts"
+   ]
+  },
+  {
+   "id": "T12",
    "kind": "entity_seed",
    "seed": "Category",
    "entity": "CategoryEntity",
@@ -231,7 +282,7 @@
    ]
   },
   {
-   "id": "T10",
+   "id": "T13",
    "kind": "entity_seed",
    "seed": "Event",
    "entity": "EventEntity",
@@ -241,7 +292,7 @@
    ]
   },
   {
-   "id": "T11",
+   "id": "T14",
    "kind": "entity_seed",
    "seed": "ExportJob",
    "entity": "ExportJobEntity",
@@ -251,7 +302,7 @@
    ]
   },
   {
-   "id": "T12",
+   "id": "T15",
    "kind": "entity_seed",
    "seed": "PasswordResetToken",
    "entity": "PasswordResetTokenEntity",
@@ -261,7 +312,7 @@
    ]
   },
   {
-   "id": "T13",
+   "id": "T16",
    "kind": "entity_seed",
    "seed": "Product",
    "entity": "ProductEntity",
@@ -271,7 +322,7 @@
    ]
   },
   {
-   "id": "T14",
+   "id": "T17",
    "kind": "entity_seed",
    "seed": "Session",
    "entity": "SessionEntity",
@@ -281,7 +332,7 @@
    ]
   },
   {
-   "id": "T15",
+   "id": "T18",
    "kind": "entity_seed",
    "seed": "User",
    "entity": "UserEntity",

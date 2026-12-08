@@ -1,20 +1,20 @@
 {
  "pack": "batch",
  "schema": 1,
- "curated_at": "2026-11-25T15:00:00",
+ "curated_at": "2026-12-08T08:54:48Z",
  "curator": "curate/1",
- "base_sha256": "9e97af04975c41ce788ad93bf53b2ef7d1625d32f0a7a5a5f85c5fdbae16de10",
- "pack_sha256_before": "df48e9a10a8806efc8c76bb206f1b4d84446f9bde5973a3b2eedfd0f86e67c42",
- "pack_sha256_after": "345a50e8eba88356a93ffac386cbbf47933a62a91c2923f92ebf0986af3465b8",
- "criteria_sha256": "ab7790cd5eeee6662e4839ed473485849ec7230c69cee20910a09fbe76ae6957",
+ "base_sha256": "a5425d787c58295a73e03b470bcead88751cf219ad69e8ad9396428df4390571",
+ "pack_sha256_before": "7a326f98dfe80d43d13272639a596219f6f9826e1ed20ce5d6c6fca15b2475e6",
+ "pack_sha256_after": "f38473a336c60ff466fb83d9cf988ffaddd26f12c0b0ac70fd9218c1cebf5f92",
+ "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
   "refute": "sonnet"
  },
- "base_fingerprint": "ad4a2f961b36d296efbc961d7f112e7cf0080d85aa0b5cfe74900e7bb19a3243",
+ "base_fingerprint": "67e45369da7553d2d459759366b6d9d2b3333ef2d8b4da2770ccdd05ad8f857d",
  "bytes": {
-  "before": 8204,
-  "after": 8204,
+  "before": 7228,
+  "after": 7228,
   "by_section": {
    "activate": {
     "before": 319,
@@ -25,40 +25,40 @@
     "after": 78
    },
    "rules": {
-    "before": 1088,
-    "after": 1088
+    "before": 1373,
+    "after": 1373
    },
    "structure": {
-    "before": 835,
-    "after": 835
+    "before": 650,
+    "after": 650
    },
    "surface": {
-    "before": 367,
-    "after": 367
+    "before": 97,
+    "after": 97
    },
    "files": {
-    "before": 1256,
-    "after": 1256
+    "before": 1263,
+    "after": 1263
    },
    "relations": {
     "before": 384,
     "after": 384
    },
    "tests": {
-    "before": 1338,
-    "after": 1338
+    "before": 1423,
+    "after": 1423
    },
    "questions": {
-    "before": 401,
-    "after": 401
+    "before": 91,
+    "after": 91
    },
    "alerts": {
-    "before": 1092,
-    "after": 1092
+    "before": 533,
+    "after": 533
    },
    "coverage": {
-    "before": 655,
-    "after": 655
+    "before": 624,
+    "after": 624
    }
   }
  },
@@ -67,90 +67,135 @@
    "id": "batch:rules:1",
    "section": "rules",
    "rank": 1,
-   "text": "- Selon la javadoc, les purges réutilisent le @EnableScheduling de SchedulingConfig, qui ne définit aucun TaskScheduler personnalisé. [#ca82cae005b299e2-1] [#00195f9f0d4bce64-1]",
-   "fact_text": "Selon la javadoc, les purges réutilisent le @EnableScheduling de SchedulingConfig, qui ne définit aucun TaskScheduler personnalisé",
+   "text": "- Le job d'export passe de RUNNING à COMPLETED avec une expiration à 24 heures si assemblage, rendu et stockage réussissent. [#92871d4006ddb92f-2] [#44dd721f941d7c5b-1]",
+   "fact_text": "Le job d'export passe de RUNNING à COMPLETED avec une expiration à 24 heures si assemblage, rendu et stockage réussissent",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "batch/ca82cae005b299e2-1",
-    "batch/00195f9f0d4bce64-1"
+    "batch/92871d4006ddb92f-2",
+    "batch/44dd721f941d7c5b-1"
    ],
    "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java",
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/SchedulingConfig.java"
+    "backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java"
    ],
    "ranges": [
     [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java",
-     38,
-     40,
-     "880f80470b0289d89c2307dc9f985840524573ca389bf53f33bdd5354abcf610"
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java",
+     70,
+     79,
+     "1d19c9377e2c429114501bb88c3d3cbea71537491d920bbda971bc41d0a7819d"
     ],
     [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/SchedulingConfig.java",
-     4,
-     18,
-     "d72bdd0badd2b51315865f30affba897801a5bf8b4386b601138a96ca9b0effc"
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java",
+     34,
+     35,
+     "7fa5421c704d2b32695f23ea2c96359a94b774c8b918ded16be044993b629ab7"
     ]
    ],
-   "code_sha256": "8104b51769283511d496e60359259c88335946617e1fca40d5e6d051ca5642f4",
+   "code_sha256": "eaf729f6e058053fc58a4481341a7f179544e0b360fe8352392fa34f21fb528b",
    "verdict": "admit",
-   "reason": "rediscovered",
+   "reason": "admitted",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.667,
-      "values": null,
-      "terms": 0.4,
+      "identifiers": 0.0,
+      "values": 1.0,
+      "terms": 0.25,
       "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 5
+       "identifiers": 2,
+       "values": 1,
+       "terms": 8
       }
      },
-     "restatement": "Le Javadoc indique que PasswordResetTokenPurgeScheduler réutilise le @EnableScheduling déjà activé par SchedulingConfig, sans seconde activation. SchedulingConfig est une classe @Configuration annotée @EnableScheduling, placée en infrastructure. L'extrait ne montre ni la logique de purge ni le code du scheduler.",
+     "restatement": "La méthode AsyncExportRunner.run assemble les données, les rend, les stocke, puis appelle job.markCompleted avec une expiration fixée à now plus DOWNLOAD_TTL_HOURS, c'est-à-dire 24 heures selon la constante publiée à L35. Le job est ensuite sauvegardé et un log info est émis.",
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 7,
+     "cost": 4,
      "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/config/SchedulingConfig.java",
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java",
      "file_ok": true,
      "overlap": {
       "identifiers": 1.0,
-      "values": null,
-      "terms": 0.8,
+      "values": 1.0,
+      "terms": 0.25,
       "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 5
+       "identifiers": 2,
+       "values": 1,
+       "terms": 8
       }
      },
      "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
-     "rank_in_lot": 2,
+     "answer": "Le job passe de RUNNING à COMPLETED. AsyncExportRunner.run appelle job.markRunning(), puis, si assemble, render et store réussissent, job.markCompleted(storageRef, now, now.plusHours(24)) avec DOWNLOAD_TTL_HOURS = 24.",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
-    "comment": [
-     {
-      "id": "batch/ca82cae005b299e2-1",
-      "verdict": "unverifiable"
-     }
-    ],
-    "refute": null
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "AsyncExportRunner.run L70-79 enchaîne assemble, render, store puis markCompleted avec expiresAt = now + DOWNLOAD_TTL_HOURS (24). Le passage par RUNNING est fait par markRunning L67. Rien ne contredit.",
+      "AsyncExportRunner.run L70-78 assemble, render, store puis markCompleted avec now plus DOWNLOAD_TTL_HOURS (24). Seul markCompleted existe dans le main, donc pas de contre-exemple.",
+      "AsyncExportRunner.run L71-78 enchaîne assemble, render, store puis markCompleted avec expiresAt = now + DOWNLOAD_TTL_HOURS (24) ; markRunning est posé en L67."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "markCompleted|markFailed|markRunning dans backend/src/main",
+         "found": "Seul AsyncExportRunner appelle ces transitions, aucun autre chemin vers COMPLETED."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "@Scheduled|@Async|markFailed|markCompleted in backend/src/main",
+         "found": "markCompleted et markFailed utilisés uniquement dans AsyncExportRunner, un seul worker d'export"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "@Scheduled|@Async\\(|markFailed\\(|requestReset\\( dans backend/src/main/java",
+         "found": "Un seul appelant de markFailed (AsyncExportRunner) et un seul runner d'export ; aucun autre chemin ne contredit la séquence."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     },
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
    },
    "contrary": null,
    "check": "scope",
-   "general": "words:aucun",
-   "kept_for": "rediscovered",
+   "general": "pattern_pack",
    "placed": {
     "pack_line": 31,
     "annex_table": null
@@ -161,13 +206,12 @@
    "id": "batch:rules:2",
    "section": "rules",
    "rank": 2,
-   "text": "- Le job passe à RUNNING au démarrage, puis à COMPLETED avec une expiration à 24 heures. [#92871d4006ddb92f-1] [#92871d4006ddb92f-2]",
-   "fact_text": "Le job passe à RUNNING au démarrage, puis à COMPLETED avec une expiration à 24 heures",
+   "text": "- Toute RuntimeException pendant la génération met le job en FAILED avec le code GENERATION_ERROR et n'est pas propagée. [#92871d4006ddb92f-3]",
+   "fact_text": "Toute RuntimeException pendant la génération met le job en FAILED avec le code GENERATION_ERROR et n'est pas propagée",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "batch/92871d4006ddb92f-1",
-    "batch/92871d4006ddb92f-2"
+    "batch/92871d4006ddb92f-3"
    ],
    "files": [
     "backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java"
@@ -175,72 +219,106 @@
    "ranges": [
     [
      "backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java",
-     61,
-     68,
-     "b3bced65a2182950d0f928ea84ed53f1fcc3f920fdd253f3b00266b1b63f22f7"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java",
-     75,
-     79,
-     "3c571c41ac8406736aaeb5592a74a7943a0ed0202b5fc02749ec9976e880ed74"
+     80,
+     85,
+     "c461767b05baeff6fc1dc8e9c204ddb5d629bf4aa76bd5bbd6d9e8ba240c59ff"
     ]
    ],
-   "code_sha256": "9504fe51144fd7fda1d3abcb2a126a806a9ef0543a55f6795b78849701464adc",
+   "code_sha256": "c461767b05baeff6fc1dc8e9c204ddb5d629bf4aa76bd5bbd6d9e8ba240c59ff",
    "verdict": "admit",
-   "reason": "rediscovered",
+   "reason": "admitted",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
-     "covered": false,
+     "covered": true,
      "overlap": {
-      "identifiers": 0.0,
-      "values": 0.0,
-      "terms": 0.0,
+      "identifiers": 0.667,
+      "values": null,
+      "terms": 0.667,
       "n": {
-       "identifiers": 2,
-       "values": 1,
-       "terms": 4
+       "identifiers": 3,
+       "values": 0,
+       "terms": 3
       }
      },
-     "restatement": "AsyncExportRunner.run(jobId) recharge le job via findDomainById. Si le job est absent, il journalise un warn et sort sans rien faire. Sinon il appelle markRunning puis save.",
+     "restatement": "En cas de RuntimeException pendant la génération, run appelle job.markFailed avec le code borné \"GENERATION_ERROR\", sauvegarde le job et ne journalise que le nom de la classe d'exception, sans message ni stack trace.",
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
-    "rediscover": {
-     "found": true,
-     "cost": 8,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": 1.0,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 2,
-       "values": 1,
-       "terms": 4
-      }
-     },
-     "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
-     "rank_in_lot": 3,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
+    "rediscover": null,
     "comment": [],
-    "refute": null
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "Le catch RuntimeException L80-85 appelle markFailed(\"GENERATION_ERROR\") et save sans relancer. Le markRunning et le save L67-68 sont hors du try, mais ils précèdent la génération, donc la ligne reste vraie. Aucun autre appelant de markFailed.",
+      "Le catch RuntimeException de run (L80-85) fait markFailed(GENERATION_ERROR) et save sans relancer. Seul point d'appel de markFailed. L'étape markRunning est hors du try mais ne relève pas de la génération.",
+      "Le catch (RuntimeException) de AsyncExportRunner.run L80-85 pose markFailed(\"GENERATION_ERROR\") et ne relance pas ; seul markRunning/save avant le try reste hors du catch, ce qui ne relève pas de la génération."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "markFailed dans backend/src/main",
+         "found": "Un seul appel, AsyncExportRunner L82 avec GENERATION_ERROR."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "markFailed|@Async in backend/src/main",
+         "found": "markFailed appelé seulement dans AsyncExportRunner.run avec GENERATION_ERROR"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "markFailed( dans backend/src/main/java",
+         "found": "Un seul site d'appel avec le code GENERATION_ERROR, aucun autre catch concurrent."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     },
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "equivalence": {
+     "equivalent": false,
+     "reason": "La réponse décrit bien le passage à FAILED avec GENERATION_ERROR, mais ne dit pas que l'exception n'est pas propagée, ce que la ligne affirme explicitement. Elle ajoute des détails de journalisation absents de la ligne.",
+     "demote": "deducible",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
    },
+   "notes": [
+    "not_equivalent"
+   ],
    "contrary": null,
    "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
+   "general": "words:toute",
    "placed": {
-    "pack_line": 33,
+    "pack_line": 32,
     "annex_table": null
    },
    "uses": 0
@@ -249,12 +327,13 @@
    "id": "batch:rules:3",
    "section": "rules",
    "rank": 3,
-   "text": "- La purge des exports expirés tourne à délai fixe de 3600000 ms, avec un délai initial de 300000 ms, tous deux configurables. [#975432c3f0e38e69-1]",
-   "fact_text": "La purge des exports expirés tourne à délai fixe de 3600000 ms, avec un délai initial de 300000 ms, tous deux configurables",
+   "text": "- La purge des exports expirés tourne en fixedDelay, par défaut toutes les 3600000 ms avec un premier passage à 300000 ms. [#975432c3f0e38e69-1] [#2bdf2db83a151dc3-1]",
+   "fact_text": "La purge des exports expirés tourne en fixedDelay, par défaut toutes les 3600000 ms avec un premier passage à 300000 ms",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "batch/975432c3f0e38e69-1"
+    "batch/975432c3f0e38e69-1",
+    "batch/2bdf2db83a151dc3-1"
    ],
    "files": [
     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java"
@@ -262,12 +341,18 @@
    "ranges": [
     [
      "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java",
-     53,
+     59,
      62,
-     "d2991d1b83c90459204e5d3de38013683213dc3bffb4033658ef1129ad25f6a9"
+     "60acea15d2e2671e231af7ffd752aaf9f45c7198bf35a444604b9f7ad232fc0a"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java",
+     63,
+     64,
+     "50ff0f285e485da7d2248118e7b96fab355cbab675de7d5ba9ceb2e303bf55c4"
     ]
    ],
-   "code_sha256": "d2991d1b83c90459204e5d3de38013683213dc3bffb4033658ef1129ad25f6a9",
+   "code_sha256": "6c28d2594ab4a487b317829a4d27dfd961ee926d86bd1f1a4f141ef73da1a98f",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -276,41 +361,42 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": null,
-      "values": 0.0,
-      "terms": 0.111,
+      "identifiers": 1.0,
+      "values": 1.0,
+      "terms": 0.286,
       "n": {
-       "identifiers": 0,
+       "identifiers": 1,
        "values": 2,
-       "terms": 9
+       "terms": 7
       }
      },
-     "restatement": "ExportPurgeScheduler.purgeExpired est planifié par @Scheduled avec fixedDelay par défaut de 3 600 000 ms (1 h) et initialDelay par défaut de 300 000 ms (5 min). La méthode est aussi @Transactional. Ces valeurs sont surchargeables via app.export.purge.interval-ms et app.export.purge.initial-delay-ms.",
+     "restatement": "ExportPurgeScheduler.purgeExpired est planifié avec un délai fixe (fixedDelay) de 3600000 ms par défaut, un délai initial de 300000 ms, et est annoté @Transactional. Il calcule now via le clock puis récupère les jobs expirés avec exportJobRepository.findExpired(now).",
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 2,
+     "cost": 3,
      "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/application.properties",
-     "file_ok": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java",
+     "file_ok": true,
      "overlap": {
-      "identifiers": null,
+      "identifiers": 1.0,
       "values": 1.0,
-      "terms": 0.667,
+      "terms": 0.286,
       "n": {
-       "identifiers": 0,
+       "identifiers": 1,
        "values": 2,
-       "terms": 9
+       "terms": 7
       }
      },
      "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
+     "answer": "La purge est un @Scheduled en fixedDelay (fixedDelayString app.export.purge.interval-ms, défaut 3600000) avec initialDelayString app.export.purge.initial-delay-ms, défaut 300000. Le profil dev surcharge l'intervalle à 300000 (application-dev.properties, ligne 72, vu dans le résultat de Grep et non relu en entier).",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
     "refute": {
@@ -318,9 +404,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "ExportPurgeScheduler.purgeExpired L59-60 déclare fixedDelayString 3600000 et initialDelayString 300000 par défaut, tous deux via propriétés app.export.purge.*. Le profil dev surcharge les valeurs mais la ligne dit bien configurables.",
-      "ExportPurgeScheduler L59-60 : fixedDelayString 3600000 et initialDelayString 300000, tous deux via propriétés app.export.purge.*. Seul autre @Scheduled (PasswordResetTokenPurgeScheduler) a d'autres valeurs mais la ligne ne porte que sur les exports.",
-      "ExportPurgeScheduler.purgeExpired L59-60 porte bien fixedDelayString 3600000 et initialDelayString 300000, avec des clés app.export.purge.*. Ce sont des valeurs par défaut, le profil dev les surcharge (300000 et 10000), mais la ligne dit déjà configurables."
+      "@Scheduled L59-60 utilise fixedDelayString 3600000 et initialDelayString 300000 par défaut, confirmés dans application.properties L98-99. Le profil dev surcharge (300000/10000), mais la ligne dit « par défaut ».",
+      "@Scheduled fixedDelayString à 3600000 et initialDelayString à 300000 par défaut (L59-60), confirmé par application.properties L98-99. Le profil dev surcharge (300000/10000) mais la ligne dit par défaut.",
+      "ExportPurgeScheduler.purgeExpired L59-60 utilise fixedDelayString 3600000 et initialDelayString 300000 par défaut, configurables par propriété."
      ],
      "evidence": [
       "",
@@ -340,22 +426,22 @@
        [
         {
          "tool": "Grep",
-         "target": "purge\\.(interval-ms|initial-delay-ms)|@Async\\( dans backend/src",
-         "found": "Propriétés dans application.properties (3600000/300000), surchargées dans application-dev.properties (300000/10000) : confirme le caractère configurable."
+         "target": "app\\.export\\.purge dans backend/src",
+         "found": "Défauts 3600000/300000 dans application.properties, surcharge dev à 300000/10000, tests à 3600000."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "@Scheduled dans backend/src/main",
-         "found": "3 occurrences : ExportPurgeScheduler, PasswordResetTokenPurgeScheduler, SchedulingConfig (javadoc) ; aucun contre-exemple pour la purge des exports"
+         "target": "purge.|interval-ms|initial-delay-ms in backend/src/main",
+         "found": "défauts 3600000 et 300000 dans le code et application.properties, surcharge dev uniquement dans application-dev.properties"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "app\\.export\\.purge|@Scheduled dans backend/src/main",
-         "found": "application.properties reprend 3600000 et 300000 ; application-dev.properties les surcharge à 300000 et 10000."
+         "target": "@Scheduled dans backend/src/main/java",
+         "found": "Deux schedulers (export et token de reset) ; seul celui de l'export porte ces valeurs, la ligne ne concerne que lui."
         }
        ]
       ],
@@ -364,14 +450,14 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "check": "scope",
-   "general": "words:tous",
+   "general": "words:toutes",
    "placed": {
-    "pack_line": 35,
+    "pack_line": 34,
     "annex_table": null
    },
    "uses": 0
@@ -380,93 +466,143 @@
    "id": "batch:rules:4",
    "section": "rules",
    "rank": 4,
-   "text": "- Les tokens de réinitialisation consommés ou expirés avant now moins 24 h (configurable) sont supprimés, une fois par jour par défaut. [#69a4d4a588e40595-1] [#99a2df300c170ed7-1] [#7c0346410c8ee205-1]",
-   "fact_text": "Les tokens de réinitialisation consommés ou expirés avant now moins 24 h (configurable) sont supprimés, une fois par jour par défaut",
+   "text": "- Le fichier d'un job expiré est supprimé avant sa ligne, chaque job a son try/catch et un échec est retenté au tick suivant. [#5715b77c36e0dbb9-2] [#d40ee25765e10173-1]",
+   "fact_text": "Le fichier d'un job expiré est supprimé avant sa ligne, chaque job a son try/catch et un échec est retenté au tick suivant",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "batch/69a4d4a588e40595-1",
-    "batch/99a2df300c170ed7-1",
-    "batch/7c0346410c8ee205-1"
+    "batch/5715b77c36e0dbb9-2",
+    "batch/d40ee25765e10173-1"
    ],
    "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java"
+    "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java"
    ],
    "ranges": [
     [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java",
-     55,
-     58,
-     "9acbb3e572db2092c4d107839800aeb322d279ade8250163f9361f2d89061c49"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java",
-     70,
-     73,
-     "c071496e6b9dfed4cda3410cc7b3eaba70f9de707e63cf0ed0a25fd4493f8d57"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java",
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java",
+     66,
      74,
+     "8dce64f7bd139bd04afde8fd287b0d068df78bc037c927bbe6ba1b22166eac2a"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java",
      75,
-     "7a4b8e1e7e740ebea9dcc99bf6cf656142ba3f400a9037adadce256d8ddcf426"
+     79,
+     "2a491c9b2ebaaecfd0b6f443517da4936666c979f5d609f8afcf4dd85a008da7"
     ]
    ],
-   "code_sha256": "f6304216e76a001876ceab05664ed4c0d8756ddd4881e2e6b35fcc70ac5b2913",
+   "code_sha256": "fe606a26bf44f86e2490a6a761d7c1428608206cdfd04abc7750901953b993b5",
    "verdict": "admit",
-   "reason": "rediscovered",
+   "reason": "admitted",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
-     "covered": false,
+     "covered": true,
      "overlap": {
       "identifiers": null,
-      "values": 1.0,
-      "terms": 0.111,
+      "values": null,
+      "terms": 0.667,
       "n": {
        "identifiers": 0,
-       "values": 1,
+       "values": 0,
        "terms": 9
       }
      },
-     "restatement": "PasswordResetTokenPurgeScheduler reçoit tokenRepository, un Clock et retentionHours via @Value avec valeur par défaut 24. La méthode purgeConsumedAndExpired est @Scheduled avec fixedDelay par défaut de 86 400 000 ms (24 h) et initialDelay par défaut de 300 000 ms, et elle est @Transactional.",
+     "restatement": "La boucle de purge supprime d'abord le fichier via exportStorage.delete si storageRef n'est pas null, puis la ligne via deleteById, et incrémente le compteur purged. Une RuntimeException est seulement journalisée avec le nom de la classe, et le job est retenté au tick suivant.",
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z",
+     "guard": [
+      "negation_added"
+     ]
     },
     "rediscover": {
      "found": true,
-     "cost": 5,
+     "cost": 3,
      "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java",
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java",
      "file_ok": true,
      "overlap": {
       "identifiers": null,
-      "values": 1.0,
-      "terms": 0.778,
+      "values": null,
+      "terms": 0.333,
       "n": {
        "identifiers": 0,
-       "values": 1,
+       "values": 0,
        "terms": 9
       }
      },
      "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
-     "rank_in_lot": 1,
+     "answer": "Dans purgeExpired, exportStorage.delete(storageRef) est appelé avant exportJobRepository.deleteById(job.getId()). Chaque job est dans son propre try/catch RuntimeException, qui journalise un warn sans PII et laisse le job au tick suivant.",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
-    "refute": null
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "purgeExpired L66-79 supprime le fichier (exportStorage.delete) puis la ligne (deleteById), avec un try/catch RuntimeException par job qui laisse le job pour le tick suivant. Conforme à la ligne.",
+      "purgeExpired supprime le fichier (exportStorage.delete) avant deleteById, try/catch RuntimeException par job (L66-79), le job échoué reste en base et sera retrouvé par findExpired au tick suivant.",
+      "purgeExpired L66-79 supprime le fichier (exportStorage.delete) avant deleteById, avec un try/catch par job qui journalise et laisse le job pour le tick suivant."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Read",
+         "target": "ExportPurgeScheduler.java",
+         "found": "Boucle par job avec try/catch isolé, ordre fichier puis ligne, retry au tick suivant."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "@Scheduled in backend/src/main",
+         "found": "seul autre scheduler PasswordResetTokenPurgeScheduler, concerne les tokens et non les exports"
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "ExportPurgeScheduler.java",
+         "found": "Boucle for avec try/catch RuntimeException interne ; aucun contre-exemple dans le fichier."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     },
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
    },
+   "notes": [
+    "meaning_guard"
+   ],
    "contrary": null,
    "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
+   "general": "words:chaque",
    "placed": {
-    "pack_line": 36,
+    "pack_line": 35,
     "annex_table": null
    },
    "uses": 0
@@ -475,12 +611,14 @@
    "id": "batch:rules:5",
    "section": "rules",
    "rank": 5,
-   "text": "- Selon la javadoc, un token valide, non consommé et non expiré n'est jamais supprimé. [#ca82cae005b299e2-2]",
-   "fact_text": "Selon la javadoc, un token valide, non consommé et non expiré n'est jamais supprimé",
+   "text": "- La purge des tokens de reset tourne par défaut toutes les 86400000 ms et supprime les tokens consommés ou expirés au-delà de la rétention (24 h par défaut). [#99a2df300c170ed7-1] [#7c0346410c8ee205-1] [#69a4d4a588e40595-1]",
+   "fact_text": "La purge des tokens de reset tourne par défaut toutes les 86400000 ms et supprime les tokens consommés ou expirés au-delà de la rétention (24 h par défaut)",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "batch/ca82cae005b299e2-2"
+    "batch/99a2df300c170ed7-1",
+    "batch/7c0346410c8ee205-1",
+    "batch/69a4d4a588e40595-1"
    ],
    "files": [
     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java"
@@ -488,33 +626,78 @@
    "ranges": [
     [
      "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java",
-     29,
-     30,
-     "33b2c23228583fab4f422269e0c7cf5205483555fca826b2dc76114139f7b6b5"
+     70,
+     73,
+     "c071496e6b9dfed4cda3410cc7b3eaba70f9de707e63cf0ed0a25fd4493f8d57"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java",
+     73,
+     75,
+     "6141907d46d14a788e5e5a39f16e3c0a680995648beed1fce1bf5dcb6c6ae04c"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java",
+     55,
+     58,
+     "9acbb3e572db2092c4d107839800aeb322d279ade8250163f9361f2d89061c49"
     ]
    ],
-   "code_sha256": "33b2c23228583fab4f422269e0c7cf5205483555fca826b2dc76114139f7b6b5",
+   "code_sha256": "14144895216938e1fb74b53d92e5641dd4b7acec693d967f282ce165c6d28141",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
    "measures": {
     "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [
-     {
-      "id": "batch/ca82cae005b299e2-2",
-      "verdict": "unverifiable"
-     }
-    ],
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": null,
+      "values": 1.0,
+      "terms": 0.2,
+      "n": {
+       "identifiers": 0,
+       "values": 2,
+       "terms": 10
+      }
+     },
+     "restatement": "PasswordResetTokenPurgeScheduler.purgeConsumedAndExpired est planifié avec un délai fixe de 86400000 ms par défaut (un jour) et un délai initial de 300000 ms, et est @Transactional. Il calcule expiredBefore comme now moins retention, puis appelle tokenRepository.deleteConsumedOrExpiredBefore. La rétention vient de la propriété retention-hours, dont la valeur par défaut est 24.",
+     "confidence": "high",
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 6,
+     "within_budget": true,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": null,
+      "values": 1.0,
+      "terms": 0.2,
+      "n": {
+       "identifiers": 0,
+       "values": 2,
+       "terms": 10
+      }
+     },
+     "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
+     "answer": "PasswordResetTokenPurgeScheduler.purgeConsumedAndExpired est un @Scheduled fixedDelay avec app.password-reset.purge.interval-ms défaut 86400000 et initial-delay-ms défaut 300000. La rétention app.password-reset.purge.retention-hours vaut 24 par défaut. Le DELETE porte sur deleteConsumedOrExpiredBefore(now moins rétention).",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "comment": [],
     "refute": {
      "votes": 3,
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "PasswordResetTokenRepositoryJpaImpl L93-94 : DELETE WHERE usedAt IS NOT NULL OR expiresAt < cutoff, donc un token valide n'est pas supprimé par la purge. La javadoc dit bien cela, et la ligne l'attribue à la javadoc.",
-      "PasswordResetTokenPurgeScheduler appelle deleteConsumedOrExpiredBefore ; le JPQL cible used_at IS NOT NULL OR expires_at < cutoff, donc un token valide n'est pas supprimé par ce scheduler. La ligne dit « selon la javadoc ».",
-      "deleteConsumedOrExpiredBefore (JPQL, L93-94) ne supprime que usedAt non nul ou expiresAt < cutoff, donc le planificateur ne touche jamais un token valide. Le javadoc du planificateur L21-22 indique que la CASCADE à la suppression du compte supprime aussi des tokens, mais la ligne dit Selon la javadoc et vise la purge."
+      "@Scheduled fixedDelayString a pour défaut 86400000 et retention-hours a pour défaut 24 (lignes 58 et 70). Le DELETE cible used_at non nul ou expires_at avant la borne, d'après le commentaire de PasswordResetTokenRepositoryJpaImpl L87.",
+      "PasswordResetTokenPurgeScheduler L70-71 a fixedDelay par défaut 86400000, L58 a retention-hours par défaut 24, et L75 appelle deleteConsumedOrExpiredBefore (used_at non nul ou expires_at avant la borne).",
+      "@Scheduled fixedDelayString a pour défaut 86400000 (L70), retention-hours vaut 24 par défaut (L58) et le DELETE cible used_at non nul ou expires_at < cutoff (PasswordResetTokenRepositoryJpaImpl L87)."
      ],
      "evidence": [
       "",
@@ -529,47 +712,42 @@
       "outcome": null,
       "votes": 3,
       "supporters": 0,
-      "budget": 30,
+      "budget": 18,
       "searches": [
        [
         {
          "tool": "Read",
          "target": "PasswordResetTokenPurgeScheduler.java",
-         "found": "Javadoc L29-30 et appel deleteConsumedOrExpiredBefore ; la suppression de compte par CASCADE est mentionnée L22 en dehors de la purge."
-        },
-        {
-         "tool": "Grep",
-         "target": "deleteConsumedOrExpiredBefore|DELETE FROM password_reset",
-         "found": "Requête JPQL unique avec WHERE t.usedAt IS NOT NULL OR t.expiresAt < :cutoff, aucun autre delete de tokens trouvé."
-        }
-       ],
-       [
-        {
-         "tool": "Read",
-         "target": "PasswordResetTokenPurgeScheduler.java",
-         "found": "javadoc L29-30 et suppression via le seul port deleteConsumedOrExpiredBefore"
+         "found": "Valeurs par défaut 86400000 ms et 24 h confirmées."
         },
         {
          "tool": "Grep",
          "target": "deleteConsumedOrExpiredBefore",
-         "found": "impl JPA L85-93 : DELETE ... WHERE used_at IS NOT NULL OR expires_at < :cutoff"
+         "found": "Un seul appelant, le scheduler. L'implémentation JPA supprime used_at non nul ou expires_at < cutoff."
         }
        ],
        [
         {
          "tool": "Read",
          "target": "PasswordResetTokenPurgeScheduler.java",
-         "found": "Le javadoc affirme la garantie et mentionne la CASCADE à la suppression du compte."
+         "found": "Valeurs par défaut 86400000 ms et 24 h confirmées."
         },
         {
          "tool": "Grep",
-         "target": "DELETE FROM|deleteBy|deleteExpired dans *PasswordReset*",
-         "found": "Un seul DELETE en masse, dans PasswordResetTokenRepositoryJpaImpl L93-94."
-        },
+         "target": "deleteConsumedOrExpiredBefore dans backend/src/main",
+         "found": "L'impl JPA supprime WHERE used_at IS NOT NULL OR expires_at < cutoff, conforme."
+        }
+       ],
+       [
         {
          "tool": "Read",
-         "target": "PasswordResetTokenRepositoryJpaImpl.java L80-98",
-         "found": "La requête confirme le critère WHERE t.usedAt IS NOT NULL OR t.expiresAt < :cutoff."
+         "target": "PasswordResetTokenPurgeScheduler.java",
+         "found": "Valeurs par défaut 86400000 ms et 24 h confirmées."
+        },
+        {
+         "tool": "Grep",
+         "target": "deleteConsumedOrExpiredBefore",
+         "found": "Un seul appelant (le scheduler), la requête supprime les tokens consommés ou expirés avant le cutoff."
         }
        ]
       ],
@@ -578,14 +756,14 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "check": "scope",
-   "general": "words:jamais",
+   "general": "words:toutes",
    "placed": {
-    "pack_line": 37,
+    "pack_line": 36,
     "annex_table": null
    },
    "uses": 0
@@ -594,13 +772,15 @@
    "id": "batch:rules:6",
    "section": "rules",
    "rank": 6,
-   "text": "- requestReset est asynchrone sur passwordResetExecutor (2 à 4 threads, file de 100, sans handler de rejet explicite). [#eeb34aa142262593-2] [#c856ebdf3b1791e2-1]",
-   "fact_text": "requestReset est asynchrone sur passwordResetExecutor (2 à 4 threads, file de 100, sans handler de rejet explicite)",
+   "text": "- requestReset est async sur un executor de 2 à 4 threads (file de 100), et un email inconnu donne un retour silencieux, selon la javadoc pour une réponse indistinguable. [#eeb34aa142262593-2] [#c856ebdf3b1791e2-1] [#eda0213cb31236d8-1] [#dee487f1a42e30d1-3]",
+   "fact_text": "requestReset est async sur un executor de 2 à 4 threads (file de 100), et un email inconnu donne un retour silencieux, selon la javadoc pour une réponse indistinguable",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
     "batch/eeb34aa142262593-2",
-    "batch/c856ebdf3b1791e2-1"
+    "batch/c856ebdf3b1791e2-1",
+    "batch/eda0213cb31236d8-1",
+    "batch/dee487f1a42e30d1-3"
    ],
    "files": [
     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java",
@@ -609,18 +789,30 @@
    "ranges": [
     [
      "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java",
-     99,
+     98,
      100,
-     "21eb8fcc9ed3e8f58a49f88a380492b31d1cdefac145b80bf031accb8967fa53"
+     "831502b006e5b4dc329a473d7122ac6d61a460fc663038d362e15ab1e9dee505"
     ],
     [
      "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java",
      34,
      43,
      "ac3b1f5481737386951a408012fb63c23b0393c6a6b35c1064b7f3d283874a8c"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java",
+     103,
+     108,
+     "42c21a14f7e5f8db0cce373b74b55d33fdf8d07cc5d7e102e1867d9d367d2512"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java",
+     78,
+     83,
+     "959fcdfc3e0895e49c10adbe71d2802194ffa3a6244070ed9292278f1227f1b8"
     ]
    ],
-   "code_sha256": "0cbfa004042ad2ff663f2b973bc7267bb2e278281dc6097103a2b5d01c0b4685",
+   "code_sha256": "f70c63c7d863adefadbff332405fa5a98cdc2cc632a61652c94b81dfe3e7cc50",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -633,47 +825,53 @@
       "values": 1.0,
       "terms": 0.333,
       "n": {
-       "identifiers": 2,
+       "identifiers": 1,
        "values": 3,
-       "terms": 6
+       "terms": 12
       }
      },
-     "restatement": "PasswordResetServiceImpl.requestReset est annotée @Async(\"passwordResetExecutor\") et @Transactional, donc l'envoi s'exécute en asynchrone. Le pool passwordResetExecutor a un core de 2, un max de 4, une file de 100 et le préfixe \"pwd-reset-\". Aucun RejectedExecutionHandler n'est défini, donc la politique par défaut (AbortPolicy) s'applique.",
+     "restatement": "PasswordResetServiceImpl.requestReset est annotée @Async(\"passwordResetExecutor\") et @Transactional. L'executor associé, défini dans AsyncConfig, a un pool de cœur 2, un pool maximum 4, une file de 100 places et le préfixe de threads pwd-reset-. Le contrôleur reçoit donc la main immédiatement, sans attendre la recherche de l'utilisateur ni l'envoi du mail.",
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 6,
-     "within_budget": true,
+     "cost": 7,
+     "within_budget": false,
      "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java",
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java",
      "file_ok": true,
      "overlap": {
       "identifiers": 1.0,
       "values": 1.0,
-      "terms": 0.333,
+      "terms": 0.417,
       "n": {
-       "identifiers": 2,
+       "identifiers": 1,
        "values": 3,
-       "terms": 6
+       "terms": 12
       }
      },
      "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
+     "answer": "PasswordResetServiceImpl.requestReset est annoté @Async(\"passwordResetExecutor\"). Cet executor, défini dans AsyncConfig (lignes 34-43), a un core de 2, un max de 4 et une file de 100. Si l'email est inconnu, findDomainUserByEmail renvoie vide et la méthode retourne sans signal (anti-énumération, BR-AUT-012).",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
-    "comment": [],
+    "comment": [
+     {
+      "id": "batch/dee487f1a42e30d1-3",
+      "verdict": "confirmed"
+     }
+    ],
     "refute": {
      "votes": 3,
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "requestReset est @Async(\"passwordResetExecutor\") (L99) et AsyncConfig L37-39 fixe core 2, max 4, queue 100 sans setRejectedExecutionHandler, contrairement à exportExecutor.",
-      "requestReset est @Async(\"passwordResetExecutor\") ; AsyncConfig L34-43 : core 2, max 4, queue 100, aucun setRejectedExecutionHandler (contrairement à exportExecutor).",
-      "AsyncConfig.passwordResetExecutor L34-43 fixe core=2, max=4, queue=100, sans setRejectedExecutionHandler (contrairement à exportExecutor). requestReset est @Async(\"passwordResetExecutor\") (L99)."
+      "requestReset porte @Async(\"passwordResetExecutor\") L99. AsyncConfig L36-39 règle core 2, max 4 et queue 100. L'email inconnu fait un return silencieux L104-107, justifié par la javadoc anti-énumération (BR-AUT-012). Un seul bean passwordResetExecutor existe.",
+      "requestReset porte @Async(passwordResetExecutor) (L99), AsyncConfig fixe core 2, max 4, queue 100 (L37-39). Email inconnu retourne silencieusement (L104-107), la javadoc parle de réponse indistinguable.",
+      "requestReset est @Async(\"passwordResetExecutor\") ; AsyncConfig L37-39 fixe core 2, max 4, file 100 ; L104-107 retourne silencieusement pour un email inconnu, la ligne attribuant l'indistinguabilité à la javadoc."
      ],
      "evidence": [
       "",
@@ -693,27 +891,22 @@
        [
         {
          "tool": "Grep",
-         "target": "@Async\\(",
-         "found": "Seuls usages : AsyncExportRunner (exportExecutor) et PasswordResetServiceImpl (passwordResetExecutor) ; pas de contre-exemple."
-        }
-       ],
-       [
-        {
-         "tool": "Read",
-         "target": "AsyncConfig.java",
-         "found": "passwordResetExecutor sans handler de rejet explicite, exportExecutor avec CallerRunsPolicy"
-        },
-        {
-         "tool": "Grep",
-         "target": "requestReset\\(",
-         "found": "appelé uniquement par AuthController L356, déclaré dans le port et l'impl"
+         "target": "passwordResetExecutor dans backend/src",
+         "found": "Un seul bean, AsyncConfig L34, et un seul usage, PasswordResetServiceImpl L99."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "requestReset\\(",
-         "found": "Un seul appelant, AuthController L356, qui passe par le proxy Spring."
+         "target": "@Async in backend/src/main",
+         "found": "requestReset est le seul usage de passwordResetExecutor"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "requestReset( dans backend/src/main/java",
+         "found": "Port PasswordResetService, implémentation unique, appelée par AuthController L356 ; aucun autre chemin synchrone."
         }
        ]
       ],
@@ -722,41 +915,41 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "check": "scope",
    "general": "pattern_pack",
    "placed": {
-    "pack_line": 39,
+    "pack_line": 38,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "batch:surface:1",
-   "section": "surface",
-   "rank": 1,
-   "text": "- Le scheduler de purge confie la suppression des jetons consommés ou expirés au port du dépôt, qui renvoie le nombre de lignes purgées, voir `backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java:75` [#9f17520211d2f332-1]",
-   "fact_text": "Le scheduler de purge confie la suppression des jetons consommés ou expirés au port du dépôt, qui renvoie le nombre de lignes purgées, voir PasswordResetTokenPurgeScheduler.java",
+   "id": "batch:rules:7",
+   "section": "rules",
+   "rank": 7,
+   "text": "- Toute RuntimeException de cette tâche est journalisée par nom de type, sans propagation. [#dee487f1a42e30d1-2]",
+   "fact_text": "Toute RuntimeException de cette tâche est journalisée par nom de type, sans propagation",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "batch/9f17520211d2f332-1"
+    "batch/dee487f1a42e30d1-2"
    ],
    "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java"
+    "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java"
    ],
    "ranges": [
     [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java",
-     75,
-     75,
-     "43e34a48fd9bf58aa3d948b1ace4b6835f1083b1c632591dd90000d3623bd37f"
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java",
+     127,
+     131,
+     "e9aa7c25c1f978331ef15fab5f46c4b3b8ea5d7d24f1206b22ebaba1f4d21a41"
     ]
    ],
-   "code_sha256": "43e34a48fd9bf58aa3d948b1ace4b6835f1083b1c632591dd90000d3623bd37f",
+   "code_sha256": "e9aa7c25c1f978331ef15fab5f46c4b3b8ea5d7d24f1206b22ebaba1f4d21a41",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -767,38 +960,40 @@
      "overlap": {
       "identifiers": 1.0,
       "values": null,
-      "terms": 0.417,
+      "terms": 0.0,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 12
+       "terms": 4
       }
      },
-     "restatement": "La ligne 75 de PasswordResetTokenPurgeScheduler.purgeConsumedAndExpired appelle tokenRepository.deleteConsumedOrExpiredBefore(expiredBefore) et stocke le nombre retourné dans purged. Le code suppose que la méthode supprime les jetons consommés ou expirés antérieurs au seuil expiredBefore. Le calcul de expiredBefore et l'usage de purged ne figurent pas dans l'extrait.",
-     "confidence": "medium",
+     "restatement": "Le bloc catch de requestReset attrape toute RuntimeException sans la relancer et journalise une erreur contenant uniquement le nom de la classe d'exception, sans email, token ni autre donnée personnelle.",
+     "confidence": "high",
+     "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 2,
+     "cost": 4,
      "within_budget": true,
      "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeScheduler.java",
-     "file_ok": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java",
+     "file_ok": false,
      "overlap": {
       "identifiers": 1.0,
       "values": null,
-      "terms": 0.417,
+      "terms": 0.25,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 12
+       "terms": 4
       }
      },
-     "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_PasswordResetTokenPurgeScheduler.java:1",
+     "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
+     "answer": "Dans AsyncExportRunner.run, le catch RuntimeException journalise log.error avec e.getClass().getSimpleName() (nom de type seul) et ne propage rien. Le même schéma existe dans PasswordResetServiceImpl.requestReset (lignes 127-131).",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
     "refute": {
@@ -806,9 +1001,153 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "L75 de PasswordResetTokenPurgeScheduler.purgeConsumedAndExpired appelle tokenRepository.deleteConsumedOrExpiredBefore(expiredBefore) et stocke le résultat dans un int purged, ce qui est cohérent avec le constat. Je n'ai pas lu le fichier complet : le caractère de port du dépôt n'est pas vérifié, mais rien ne contredit la ligne.",
-      "L75 de purgeConsumedAndExpired appelle tokenRepository.deleteConsumedOrExpiredBefore(expiredBefore) et stocke le résultat entier dans purged, ce qui correspond au constat. Rien dans l'extrait ne le contredit.",
-      "Ligne 75 de PasswordResetTokenPurgeScheduler.purgeConsumedAndExpired : `int purged = tokenRepository.deleteConsumedOrExpiredBefore(expiredBefore)` délègue la suppression au dépôt et récupère le nombre de lignes, ce qui correspond au constat."
+      "requestReset englobe tout son corps dans try/catch (RuntimeException) lignes 102-131 et ne journalise que ex.getClass().getSimpleName() sans relancer. Aucun contre-exemple lu.",
+      "requestReset (L102-131) enveloppe tout le corps dans try/catch (RuntimeException) et journalise ex.getClass().getSimpleName() sans relancer. Les exceptions du proxy transactionnel au commit pourraient échapper, mais ce n'est pas un contre-exemple lu.",
+      "Dans PasswordResetServiceImpl.requestReset, tout le corps est dans un try dont le catch (RuntimeException ex) (L127-131) journalise ex.getClass().getSimpleName() sans relancer."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 18,
+      "searches": [
+       [
+        {
+         "tool": "Read",
+         "target": "PasswordResetServiceImpl.java L80-150",
+         "found": "Le corps de requestReset est entièrement dans le try, le catch journalise le nom du type sans propagation."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "PasswordResetServiceImpl.java L60-150",
+         "found": "Le corps de requestReset est entièrement dans le try, catch RuntimeException, log du nom de type seul."
+        },
+        {
+         "tool": "Grep",
+         "target": "sendPasswordResetEmail dans backend/src",
+         "found": "Un seul appelant en main (PasswordResetServiceImpl L125, dans le try)."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "PasswordResetServiceImpl.java L1-150",
+         "found": "Le try englobe lookup, création du token et envoi email, le catch RuntimeException journalise le nom du type sans propagation."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     },
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "words:toute",
+   "placed": {
+    "pack_line": 39,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "batch:tests:1",
+   "section": "tests",
+   "rank": 1,
+   "text": "- Les tests fixent que la purge des exports supprime le fichier via exportStorage et la ligne d'un job COMPLETED expiré [#815e9e20772d0aa5-1] [#976217c793029b36-1], voir `backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java:93-106`.",
+   "fact_text": "Les tests fixent que la purge des exports supprime le fichier via exportStorage et la ligne d'un job COMPLETED expiré, voir ExportPurgeSchedulerIntegrationTest.java",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "batch/815e9e20772d0aa5-1",
+    "batch/976217c793029b36-1"
+   ],
+   "files": [
+    "backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java",
+     43,
+     47,
+     "821ce3e1cef9e9bd78b5503c3f591881ac081c3fc50d5bf6c5203ed38328b27e"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java",
+     93,
+     106,
+     "4be86548a14800b3ed2c8686c6322354adfe83b5664714b459ec0e0e90302efe"
+    ]
+   ],
+   "code_sha256": "df36f4df845c86bf7933ad42892f0b9e317250555edab8684259db2c142e91f2",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.625,
+      "n": {
+       "identifiers": 3,
+       "values": 0,
+       "terms": 8
+      }
+     },
+     "restatement": "Le test expiredCompletedJob_fileAndRowPurged crée un fichier stocké et un job terminé expiré depuis une heure, puis appelle scheduler.purgeExpired. Il vérifie que le fichier et la ligne export_jobs ont bien été supprimés. La classe fixe initial-delay-ms et interval-ms à 3600000 pour éviter le tick automatique.",
+     "confidence": "high",
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 8,
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 0.667,
+      "values": null,
+      "terms": 0.25,
+      "n": {
+       "identifiers": 3,
+       "values": 0,
+       "terms": 8
+      }
+     },
+     "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
+     "answer": "Le test vérifie que exportStorage.load(ref).isEmpty() (le StoragePort qualifié exportStorage) et que exportJobRepository.findDomainById(jobId).isEmpty() pour un job COMPLETED expiré.",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "expiredCompletedJob_fileAndRowPurged (L93-106) vérifie que, après purgeExpired(), exportStorage.load(ref) est vide et que la ligne du job est absente.",
+      "expiredCompletedJob_fileAlreadyAbsent... non: expiredCompletedJob_fileAndRowPurged (L93-106) vérifie que exportStorage.load(ref) est vide et que findDomainById(jobId) est vide après purgeExpired().",
+      "expiredCompletedJob_fileAndRowPurged (L93-106) vérifie que, après purgeExpired(), exportStorage.load(ref) est vide et la ligne export_jobs est absente pour un job COMPLETED expiré."
      ],
      "evidence": [
       "",
@@ -818,98 +1157,12 @@
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "placed": {
-    "pack_line": 53,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "batch:tests:1",
-   "section": "tests",
-   "rank": 1,
-   "text": "- Les tests fixent que la purge des exports supprime le fichier et la ligne d'un job COMPLETED expiré, et laisse intact un job COMPLETED non expiré, via un appel direct à purgeExpired [#976217c793029b36-1] [#4d438c4f5ca95c37-1] (`backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java:94-118`).",
-   "fact_text": "Les tests fixent que la purge des exports supprime le fichier et la ligne d'un job COMPLETED expiré, et laisse intact un job COMPLETED non expiré, via un appel direct à purgeExpired (ExportPurgeSchedulerIntegrationTest.java)",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "batch/976217c793029b36-1",
-    "batch/4d438c4f5ca95c37-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java",
-     94,
-     106,
-     "5201ce5a9a3eed6dacd4d66a85b35867f2267ee486fcd05c792f791690372ddc"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java",
-     109,
-     118,
-     "33a4da813e2020167506ca77c2db89f684535261886c1da91fde64df485500f8"
-    ]
-   ],
-   "code_sha256": "a1211c3be09b25313272079e895a48f923f4dda59b572dd682dc3cc8ae99bc79",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.333,
-      "values": null,
-      "terms": 0.333,
-      "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 12
-      }
-     },
-     "restatement": "Le test expiredCompletedJob_fileAndRowPurged crée un job terminé expirant il y a une heure, avec un fichier stocké, puis appelle purgeExpired. Il vérifie que le fichier et la ligne export_jobs sont supprimés. Le second bloc (nonExpiredCompletedJob_leftIntact) vérifie qu'un job expirant dans deux heures garde son fichier et sa ligne.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 10,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.667,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 12
-      }
-     },
-     "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
-     "rank_in_lot": 4,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 83,
+    "pack_line": 81,
     "annex_table": null
    },
    "uses": 0
@@ -918,8 +1171,112 @@
    "id": "batch:tests:2",
    "section": "tests",
    "rank": 2,
-   "text": "- Les tests fixent que la purge des tokens de réinitialisation supprime les tokens consommés et ceux expirés depuis 48 h, et conserve le token valide et celui expiré depuis 30 min [#1ffca7439a8f14e1-1] (`backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeSchedulerIntegrationTest.java:88-116`).",
-   "fact_text": "Les tests fixent que la purge des tokens de réinitialisation supprime les tokens consommés et ceux expirés depuis 48 h, et conserve le token valide et celui expiré depuis 30 min (PasswordResetTokenPurgeSchedulerIntegrationTest.java)",
+   "text": "- Les tests fixent qu'un job COMPLETED non expiré garde son fichier et sa ligne [#4d438c4f5ca95c37-1], et qu'un job expiré dont le fichier est déjà absent est purgé sans exception [#3e2957bcbbbe0496-1].",
+   "fact_text": "Les tests fixent qu'un job COMPLETED non expiré garde son fichier et sa ligne, et qu'un job expiré dont le fichier est déjà absent est purgé sans exception",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "batch/4d438c4f5ca95c37-1",
+    "batch/3e2957bcbbbe0496-1"
+   ],
+   "files": [
+    "backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java",
+     108,
+     118,
+     "e55bf6b5f956b737696b264cacd03c19ab6c1e47d5c929acc1ca08d2027252db"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java",
+     120,
+     133,
+     "20ac8bea8e499b94d4b76f56fb5965e3a90ae83240e545176abe1b178928ff4e"
+    ]
+   ],
+   "code_sha256": "63ef897e0c6a387a99c39bc11424d9bd3f73387e96f3ad8bb9013daf8be0dc3a",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.333,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 9
+      }
+     },
+     "restatement": "Le test nonExpiredCompletedJob_leftIntact vérifie qu'un job terminé dont l'expiration est dans deux heures, avec son fichier, n'est pas touché par purgeExpired. Le fichier et la ligne doivent rester présents.",
+     "confidence": "high",
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 8,
+     "within_budget": false,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.889,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 9
+      }
+     },
+     "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
+     "answer": "Un job COMPLETED non expiré garde son fichier et sa ligne (test nonExpiredCompletedJob_leftIntact). Un job COMPLETED expiré dont le fichier est absent est purgé sans exception (assertDoesNotThrow puis ligne absente).",
+     "rank_in_lot": 1,
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "nonExpiredCompletedJob_leftIntact (L108-118) vérifie que le fichier et la ligne restent présents. expiredJob_fileAlreadyAbsent_idempotentNoOp (L120-133) vérifie l'absence d'exception et la purge de la ligne.",
+      "nonExpiredCompletedJob_leftIntact (L108-118) garde fichier et ligne pour un job expirant dans 2 h, et expiredJob_fileAlreadyAbsent_idempotentNoOp (L120-133) utilise assertDoesNotThrow et vérifie que la ligne est supprimée.",
+      "nonExpiredCompletedJob_leftIntact (L108-118) garde fichier et ligne pour un job expiré dans +2h, et expiredJob_fileAlreadyAbsent_idempotentNoOp (L120-133) utilise assertDoesNotThrow et vérifie que la ligne est purgée."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": 82,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "batch:tests:3",
+   "section": "tests",
+   "rank": 3,
+   "text": "- Les tests fixent que la purge des tokens de réinitialisation supprime un token consommé et un token expiré depuis 48 heures, et garde un token valide et un token expiré depuis 30 minutes [#1ffca7439a8f14e1-1], voir `backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeSchedulerIntegrationTest.java:88-116`.",
+   "fact_text": "Les tests fixent que la purge des tokens de réinitialisation supprime un token consommé et un token expiré depuis 48 heures, et garde un token valide et un token expiré depuis 30 minutes, voir PasswordResetTokenPurgeSchedulerIntegrationTest.java",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -947,22 +1304,22 @@
      "overlap": {
       "identifiers": 0.0,
       "values": 1.0,
-      "terms": 0.727,
+      "terms": 0.667,
       "n": {
        "identifiers": 1,
        "values": 2,
-       "terms": 11
+       "terms": 12
       }
      },
-     "restatement": "Le test purge_removesConsumedAndStaleExpired_keepsValidAndRecentlyExpired crée quatre tokens : consommé, expiré depuis 48 h, valide, et expiré depuis 30 min. Après purgeConsumedAndExpired, seuls le consommé et l'expiré au-delà de la rétention de 24 h sont supprimés. Le token valide et celui expiré récemment sont conservés.",
+     "restatement": "Le test purge_removesConsumedAndStaleExpired_keepsValidAndRecentlyExpired seed quatre tokens : consommé, expiré depuis 48 heures, valide, et expiré depuis 30 minutes. Après purgeConsumedAndExpired, seuls le token consommé et celui expiré hors rétention sont supprimés, les deux autres sont conservés.",
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 11,
+     "cost": 9,
      "within_budget": false,
      "covered": false,
      "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeSchedulerIntegrationTest.java",
@@ -970,16 +1327,17 @@
      "overlap": {
       "identifiers": 0.0,
       "values": 1.0,
-      "terms": 0.727,
+      "terms": 0.583,
       "n": {
        "identifiers": 1,
        "values": 2,
-       "terms": 11
+       "terms": 12
       }
      },
      "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
+     "answer": "Le test purge_removesConsumedAndStaleExpired_keepsValidAndRecentlyExpired supprime un token consommé (usedAt à now moins 1 min) et un token expiré depuis 48 h. Il garde un token valide (expiresAt à now plus 10 min) et un token expiré depuis 30 min.",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
     "refute": {
@@ -987,9 +1345,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Lignes 92-115 : consommé et expiré 48 h supprimés, valide et expiré 30 min conservés.",
-      "Lignes 92-115 : consommé et expiré depuis 48 h supprimés, valide et expiré depuis 30 min conservés.",
-      "L92-95 et L107-115 : consommé et expiré 48 h supprimés, valide et expiré 30 min conservés."
+      "Le test (L88-116) seed un token consommé, un token expiré depuis 48 h, un token valide et un token expiré depuis 30 min. Il vérifie que les deux premiers sont supprimés et que les deux autres sont conservés.",
+      "Le test (L88-116) sème un token consommé, un expiré depuis 48 h, un valide et un expiré depuis 30 min, et asserte suppression des deux premiers et conservation des deux autres.",
+      "Le test (L88-116) sème un token consommé, un expiré depuis 48h, un valide et un expiré depuis 30 min, et vérifie que les deux premiers sont supprimés et les deux autres conservés."
      ],
      "evidence": [
       "",
@@ -999,22 +1357,22 @@
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "placed": {
-    "pack_line": 84,
+    "pack_line": 83,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "batch:tests:3",
+   "id": "batch:tests:4",
    "section": "tests",
-   "rank": 3,
-   "text": "- Les tests fixent que requestReset, appelé via le proxy, rend la main en moins de 4000 ms pendant que l'envoi est bloqué, l'envoi et la création du token s'exécutant en asynchrone [#0457acca23533817-1] (`backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java:88-113`).",
-   "fact_text": "Les tests fixent que requestReset, appelé via le proxy, rend la main en moins de 4000 ms pendant que l'envoi est bloqué, l'envoi et la création du token s'exécutant en asynchrone (ForgotPasswordAsyncTest.java)",
+   "rank": 4,
+   "text": "- Le test async fixe que requestReset appelé via le proxy revient en moins de 4000 ms alors que l'envoi d'email est bloqué 5 secondes, puis que l'envoi et la création du token ont bien lieu [#0457acca23533817-1], voir `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java:87-113`.",
+   "fact_text": "Le test async fixe que requestReset appelé via le proxy revient en moins de 4000 ms alors que l'envoi d'email est bloqué 5 secondes, puis que l'envoi et la création du token ont bien lieu, voir ForgotPasswordAsyncTest.java",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -1026,12 +1384,12 @@
    "ranges": [
     [
      "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java",
-     88,
+     87,
      113,
-     "21668cd714818eca4bb61a4728e751d4971e48253f8c4a725e6d00e282a5c000"
+     "591368ab485f0b2f0707d1561a211a92e14a6f1d7df118a5aec4ded4302fcc2f"
     ]
    ],
-   "code_sha256": "21668cd714818eca4bb61a4728e751d4971e48253f8c4a725e6d00e282a5c000",
+   "code_sha256": "591368ab485f0b2f0707d1561a211a92e14a6f1d7df118a5aec4ded4302fcc2f",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -1041,23 +1399,23 @@
      "covered": false,
      "overlap": {
       "identifiers": 0.5,
-      "values": 0.0,
-      "terms": 0.5,
+      "values": 1.0,
+      "terms": 0.538,
       "n": {
        "identifiers": 2,
-       "values": 1,
-       "terms": 12
+       "values": 2,
+       "terms": 13
       }
      },
-     "restatement": "Le test requestReset_knownEmail_returnsImmediately_withoutWaitingForEmailSend bloque l'envoi d'email sur un latch de 5 s. Il vérifie que requestReset rend la main en moins de 4 000 ms, puis que sendPasswordResetEmail et tokenRepository.create sont bien appelés dans un délai de 5 s.",
+     "restatement": "Le test requestReset_knownEmail_returnsImmediately vérifie que requestReset, appelé via le proxy @Async, rend la main en moins de 4000 ms alors que l'envoi de mail est bloqué par un latch de 5 secondes. Il vérifie ensuite que sendPasswordResetEmail et tokenRepository.create sont bien appelés dans un délai de 5 secondes.",
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 13,
+     "cost": 10,
      "within_budget": false,
      "covered": false,
      "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java",
@@ -1065,16 +1423,17 @@
      "overlap": {
       "identifiers": 0.5,
       "values": 1.0,
-      "terms": 0.5,
+      "terms": 0.231,
       "n": {
        "identifiers": 2,
-       "values": 1,
-       "terms": 12
+       "values": 2,
+       "terms": 13
       }
      },
      "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
+     "answer": "Le test appelle passwordResetService.requestReset via le proxy et asserte elapsed < 4000 ms, alors que sendPasswordResetEmail est bloqué 5 s sur un latch. Il vérifie ensuite emailService.sendPasswordResetEmail (timeout 5000) et tokenRepository.create (timeout 5000).",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
     "refute": {
@@ -1082,9 +1441,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Lignes 95-110 : latch 5 s, assertion elapsed < 4000, verify avec timeout sur l'envoi et tokenRepository.create.",
-      "Lignes 101-110 : assertion elapsed < 4000 ms avec latch de 5 s, verify de l'envoi et de tokenRepository.create en timeout.",
-      "L101-110 : requestReset via proxy, elapsed < 4000 ms avec envoi bloqué 5 s, puis verify de l'envoi et de tokenRepository.create en timeout."
+      "Le test (L87-113) bloque l'envoi via un latch de 5 s, assert elapsed < 4000 ms, puis vérifie sendPasswordResetEmail et tokenRepository.create avec timeout(5000).",
+      "Le test (L87-113) bloque l'envoi 5 s via latch, asserte elapsed < 4000 ms puis verify avec timeout sur sendPasswordResetEmail et tokenRepository.create.",
+      "Le test (L87-113) bloque sendPasswordResetEmail 5 s via le latch, vérifie elapsed < 4000 ms, puis verify avec timeout sur l'envoi d'email et sur tokenRepository.create."
      ],
      "evidence": [
       "",
@@ -1094,10 +1453,102 @@
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
+   "placed": {
+    "pack_line": 84,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "batch:tests:5",
+   "section": "tests",
+   "rank": 5,
+   "text": "- Selon la javadoc du test de purge des tokens, il garde les propriétés par défaut (rétention 24h, sans override) pour partager le contexte SpringBootTest commun [#0ef78d8bbde88b98-1].",
+   "fact_text": "Selon la javadoc du test de purge des tokens, il garde les propriétés par défaut (rétention 24h, sans override) pour partager le contexte SpringBootTest commun",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "batch/0ef78d8bbde88b98-1"
+   ],
+   "files": [
+    "backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeSchedulerIntegrationTest.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeSchedulerIntegrationTest.java",
+     39,
+     40,
+     "2dd0b9b02f3895cfd57b4f1af0a825fafb24d9b7322a72b198a9f6c5f7daf699"
+    ]
+   ],
+   "code_sha256": "2dd0b9b02f3895cfd57b4f1af0a825fafb24d9b7322a72b198a9f6c5f7daf699",
+   "verdict": "admit",
+   "reason": "rediscovered",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.75,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 12
+      }
+     },
+     "restatement": "Le commentaire de classe indique que le test garde les propriétés par défaut, rétention de 24 heures et aucun override, afin de partager le contexte @SpringBootTest commun. L'extrait ne contient que ce commentaire, donc il ne montre aucun comportement de code.",
+     "confidence": "medium",
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 9,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeSchedulerIntegrationTest.java",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.833,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 12
+      }
+     },
+     "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
+     "answer": "La javadoc dit que le test garde les propriétés par défaut (rétention 24h, sans override) pour partager le contexte @SpringBootTest commun. La classe est annotée @SpringBootTest sans properties, et évite ainsi un contexte supplémentaire qui saturerait les connexions Postgres.",
+     "rank_in_lot": 2,
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "comment": [
+     {
+      "id": "batch/0ef78d8bbde88b98-1",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Tous les éléments se retrouvent : propriétés par défaut gardées (rétention 24h, sans override) pour partager le contexte SpringBootTest commun. La réponse ajoute la raison des connexions Postgres, sans contredire la ligne.",
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
+   },
+   "contrary": null,
+   "kept_for": "rediscovered",
    "placed": {
     "pack_line": 85,
     "annex_table": null
@@ -1105,11 +1556,11 @@
    "uses": 0
   },
   {
-   "id": "batch:tests:4",
-   "section": "tests",
-   "rank": 4,
-   "text": "- Le test forgot-password avec un email inconnu fixe une réponse 200 sans exception, mais ne vérifie pas l'absence d'envoi [#9c0729d39059d8b1-1] (`backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java:119-132`).",
-   "fact_text": "Le test forgot-password avec un email inconnu fixe une réponse 200 sans exception, mais ne vérifie pas l'absence d'envoi (ForgotPasswordAsyncTest.java)",
+   "id": "batch:alerts:1",
+   "section": "alerts",
+   "rank": 1,
+   "text": "- Le test `forgotPassword_unknownEmail_returns200_noEmailSent_throwsNothing` annonce qu'aucun email n'est envoyé, mais il ne vérifie que le statut 200 et l'absence d'exception [#9c0729d39059d8b1-1]. Un changement qui enverrait un email pour une adresse inconnue passerait ce test, donc il faut ajouter la vérification d'absence d'appel à `emailService` dans `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java:119-132` avant de s'y fier.",
+   "fact_text": "Le test `forgotPassword_unknownEmail_returns200_noEmailSent_throwsNothing` annonce qu'aucun email n'est envoyé, mais il ne vérifie que le statut 200 et l'absence d'exception. Un changement qui enverrait un email pour une adresse inconnue passerait ce test, donc il faut ajouter la vérification d'absence d'appel à `emailService` dans ForgotPasswordAsyncTest.java avant de s'y fier",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -1132,233 +1583,17 @@
    "final": true,
    "measures": {
     "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": 1.0,
-      "terms": 0.636,
-      "n": {
-       "identifiers": 1,
-       "values": 1,
-       "terms": 11
-      }
-     },
-     "restatement": "Le test `forgotPassword_unknownEmail_returns200_noEmailSent_throwsNothing` stubne `findDomainUserByEmail` pour renvoyer `Optional.empty()`, puis envoie un POST sur `/api/auth/forgot-password` avec un e-mail inconnu généré (`ghost-<UUID>@example.com`) et vérifie seulement que le statut est 200 sans exception. Le nom annonce qu'aucun e-mail n'est envoyé, mais le bloc ne contient aucune vérification (pas de `verify` sur un service d'envoi), donc ce point n'est pas testé ici.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 13,
-     "within_budget": false,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": 1.0,
-      "terms": 0.636,
-      "n": {
-       "identifiers": 1,
-       "values": 1,
-       "terms": 11
-      }
-     },
-     "job": "batch:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
+    "deduce": null,
+    "rediscover": null,
     "comment": [],
     "refute": {
      "votes": 3,
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Lignes 126-131 : seul status isOk et doesNotThrowAnyException, et aucun never/verifyNoInteractions dans le fichier (grep), malgré le nom du test.",
-      "Lignes 126-131 : seul status isOk et doesNotThrowAnyException, aucun verify/never sur emailService malgré le nom du test ; la ligne est exacte.",
-      "L126-131 : seul status().isOk() et doesNotThrowAnyException sont vérifiés, aucun verify/never sur l'envoi malgré le nom du test."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": 86,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "batch:questions:1",
-   "section": "questions",
-   "rank": 1,
-   "text": "- Un email inconnu produit-il vraiment aucune action ni signal dans requestReset ? Selon le commentaire BR-AUT-012, la méthode retourne sans effet et la branche async ne fait rien, mais aucun fait de code ne le confirme, voir `backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java:103-108` [#eda0213cb31236d8-1].",
-   "fact_text": "Un email inconnu produit-il vraiment aucune action ni signal dans requestReset ? Selon le commentaire BR-AUT-012, la méthode retourne sans effet et la branche async ne fait rien, mais aucun fait de code ne le confirme, voir PasswordResetServiceImpl.java",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "batch/eda0213cb31236d8-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java",
-     103,
-     108,
-     "42c21a14f7e5f8db0cce373b74b55d33fdf8d07cc5d7e102e1867d9d367d2512"
-    ]
-   ],
-   "code_sha256": "42c21a14f7e5f8db0cce373b74b55d33fdf8d07cc5d7e102e1867d9d367d2512",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [
-     {
-      "id": "batch/eda0213cb31236d8-1",
-      "verdict": "confirmed"
-     }
-    ],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "Le code tranche : requestReset fait un return si findDomainUserByEmail est vide, sans insertion ni envoi ni log. Seul appelant, AuthController L356, ignore le résultat. Le catch RuntimeException logue seulement un type d'exception.",
-      "Le code tranche : PasswordResetServiceImpl L103-108, si findDomainUserByEmail est vide, la méthode retourne sans save ni envoi d'email ni log. L'appelant unique AuthController L356 ne voit aucune différence.",
-      "Le code tranche. Dans requestReset, si findDomainUserByEmail est vide, la méthode fait return (L104-107) sans token, sans email et sans log. Le catch RuntimeException ne journalise qu'en cas d'erreur. AuthController L356 appelle la méthode sans traitement supplémentaire visible."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "resolved",
-     "searched": true,
-     "search": {
-      "check": "answer",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 3,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "requestReset\\(",
-         "found": "Un seul appelant, AuthController.java L356 ; impl PasswordResetServiceImpl L101."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "requestReset\\( dans backend/src/main",
-         "found": "AuthController L356 est le seul appelant, via le proxy Spring"
-        },
-        {
-         "tool": "Read",
-         "target": "PasswordResetServiceImpl.java",
-         "found": "branche vide : return immédiat, aucune autre action"
-        }
-       ],
-       [
-        {
-         "tool": "Read",
-         "target": "PasswordResetServiceImpl.java",
-         "found": "Return anticipé L107, sans écriture ni envoi ; le log.error n'existe que dans le catch."
-        },
-        {
-         "tool": "Grep",
-         "target": "requestReset\\( dans backend/src/main/java",
-         "found": "Un seul appelant, AuthController L356."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0,
-      "contradicted": 3
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "check": "answer",
-   "placed": {
-    "pack_line": 90,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "batch:alerts:1",
-   "section": "alerts",
-   "rank": 1,
-   "text": "- Selon la javadoc de passwordResetExecutor, le rejet par défaut est CallerRunsPolicy, mais le code ne définit aucun handler de rejet (pool 2 à 4 threads, file de 100), et la javadoc d'exportExecutor cite AbortPolicy comme défaut. Qui compte sur l'exécution par l'appelant à saturation risque un rejet à la place, donc se fier au code et ne pas supposer CallerRunsPolicy, ou poser un handler explicite et corriger la javadoc, voir `backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java:30-43` [#b3a9a5da67f3212a-1] [#c856ebdf3b1791e2-1].",
-   "fact_text": "Selon la javadoc de passwordResetExecutor, le rejet par défaut est CallerRunsPolicy, mais le code ne définit aucun handler de rejet (pool 2 à 4 threads, file de 100), et la javadoc d'exportExecutor cite AbortPolicy comme défaut. Qui compte sur l'exécution par l'appelant à saturation risque un rejet à la place, donc se fier au code et ne pas supposer CallerRunsPolicy, ou poser un handler explicite et corriger la javadoc, voir AsyncConfig.java",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "batch/b3a9a5da67f3212a-1",
-    "batch/c856ebdf3b1791e2-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java",
-     30,
-     32,
-     "c34a053dd197d6e95ce77c428aa3d51050d27151ce69e953921fb1c454653bec"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java",
-     34,
-     43,
-     "ac3b1f5481737386951a408012fb63c23b0393c6a6b35c1064b7f3d283874a8c"
-    ]
-   ],
-   "code_sha256": "61625e98ed0f8a3774579b75b3a9086f18ed2aa5d7617a6d9704a1f006e7a956",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [
-     {
-      "id": "batch/b3a9a5da67f3212a-1",
-      "verdict": "contradicted"
-     }
-    ],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "Fidèle au code : AsyncConfig.passwordResetExecutor (L34-43) ne pose aucun setRejectedExecutionHandler (pool 2-4, file 100), alors que exportExecutor le pose (L60) et que sa javadoc cite AbortPolicy comme défaut ; aucun autre handler global dans le backend.",
-      "AsyncConfig.java L31 cite CallerRunsPolicy comme défaut alors que passwordResetExecutor (L34-43) ne pose aucun handler, et L50-51 cite AbortPolicy comme défaut Spring ; le constat est fidèle.",
-      "AsyncConfig.java l.31 annonce CallerRunsPolicy par défaut pour passwordResetExecutor alors que l.34-43 ne pose aucun handler, et l.50-51 cite AbortPolicy comme défaut Spring ; le constat est fidèle, la consigne est motivée."
+      "Le test cité (L119-132) ne vérifie que le statut 200 et l'absence d'exception, sans verify sur emailService. Un test unitaire du service (PasswordResetServiceImplTest L81) vérifie l'absence d'envoi, mais il ne couvre pas ce test de bout en bout. Le risque décrit par l'alerte reste donc présent pour lui.",
+      "Le test (L119-132) ne contient que assertThatCode(...).doesNotThrowAnyException() et status().isOk(), sans verify/verifyNoInteractions sur emailService malgré le nom et le Javadoc. Aucun autre garde-fou ne couvre ce test.",
+      "Le test ForgotPasswordAsyncTest (L119-132) ne vérifie bien que le statut 200 et l'absence d'exception, sans verify sur emailService. Un autre test unitaire (PasswordResetServiceImplTest L81) fait verifyNoInteractions(emailService), mais il ne comble pas la faiblesse du test cité."
      ],
      "evidence": [
       "",
@@ -1373,32 +1608,47 @@
       "outcome": null,
       "votes": 3,
       "supporters": 0,
-      "budget": 12,
+      "budget": 18,
       "searches": [
        [
-        {
-         "tool": "Grep",
-         "target": "RejectedExecution|passwordResetExecutor|AsyncConfigurer (backend)",
-         "found": "Seul handler : exportExecutor L60 ; passwordResetExecutor sans handler, utilisé par @Async dans PasswordResetServiceImpl, pas d'AsyncConfigurer."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "RejectedExecution|passwordResetExecutor (backend)",
-         "found": "Seul exportExecutor pose un handler (AsyncConfig L60) ; passwordResetExecutor n'en a aucun, utilisé par @Async dans PasswordResetServiceImpl L99."
-        },
         {
          "tool": "Read",
-         "target": "AsyncConfig.java",
-         "found": "Confirme pool 2/4, file 100, pas de handler pour passwordResetExecutor."
+         "target": "ForgotPasswordAsyncTest.java",
+         "found": "Le test ne contient aucun verify ni verifyNoInteractions sur emailService, alors que le champ est un @MockitoBean."
+        },
+        {
+         "tool": "Grep",
+         "target": "verifyNoInteractions(emailService|never()",
+         "found": "PasswordResetServiceImplTest L81 vérifie l'absence d'interaction avec emailService, au niveau service seulement, sans passer par le proxy async ni le contrôleur."
         }
        ],
        [
         {
+         "tool": "Read",
+         "target": "ForgotPasswordAsyncTest.java",
+         "found": "emailService est un @MockitoBean, jamais vérifié dans le test email inconnu."
+        },
+        {
          "tool": "Grep",
-         "target": "passwordResetExecutor|RejectedExecution in backend/src/main",
-         "found": "Seul exportExecutor (l.60) pose setRejectedExecutionHandler ; passwordResetExecutor n'en a pas et est utilisé par @Async dans PasswordResetServiceImpl l.99."
+         "target": "sendPasswordResetEmail dans backend/src",
+         "found": "Les autres tests (PasswordResetServiceImplTest, BrevoEmailServiceLocaleTest) ne couvrent pas ce test d'intégration ni l'absence d'envoi pour un inconnu."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "ForgotPasswordAsyncTest.java",
+         "found": "Le test inconnu n'a aucun verify sur emailService."
+        },
+        {
+         "tool": "Grep",
+         "target": "sendPasswordResetEmail dans backend/src/test",
+         "found": "Aucune vérification d'absence d'appel dans ForgotPasswordAsyncTest."
+        },
+        {
+         "tool": "Grep",
+         "target": "verifyNoInteractions dans PasswordResetServiceImplTest",
+         "found": "L81 verifyNoInteractions(emailService) dans un test unitaire distinct (email inconnu)."
         }
        ]
       ],
@@ -1407,264 +1657,28 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "confronts": [
-    "batch/b3a9a5da67f3212a-1"
-   ],
-   "check": "guards",
-   "placed": {
-    "pack_line": 94,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "batch:alerts:2",
-   "section": "alerts",
-   "rank": 2,
-   "text": "- La javadoc du test d'email inconnu annonce qu'aucun envoi n'a lieu, mais le corps ne vérifie rien sur emailService, il contrôle seulement la réponse 200 sans exception. Ce test ne protège donc pas contre un envoi pour un email inconnu, donc ajouter une vérification d'absence d'envoi avant de s'y fier, voir `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java:116-132` [#9c0729d39059d8b1-2] [#9c0729d39059d8b1-1].",
-   "fact_text": "La javadoc du test d'email inconnu annonce qu'aucun envoi n'a lieu, mais le corps ne vérifie rien sur emailService, il contrôle seulement la réponse 200 sans exception. Ce test ne protège donc pas contre un envoi pour un email inconnu, donc ajouter une vérification d'absence d'envoi avant de s'y fier, voir ForgotPasswordAsyncTest.java",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "batch/9c0729d39059d8b1-2",
-    "batch/9c0729d39059d8b1-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java",
-     116,
-     117,
-     "4148cbf2a1a6a474fbde683ac697e62f901cfa51a111a4e4a16d79bd7c23a21a"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java",
-     119,
-     132,
-     "1eef0d84a0518538b42091673803011ba7aee6804c64643b8196c4a7a5da9649"
-    ]
-   ],
-   "code_sha256": "d1ea92cdaa66c5c9b4a5cc39e853bd71860c02c07cb3fb56270a6caf0d2638ae",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [
-     {
-      "id": "batch/9c0729d39059d8b1-2",
-      "verdict": "unverifiable"
-     }
-    ],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "Le test forgotPassword_unknownEmail_returns200_noEmailSent_throwsNothing (L119-132) ne contient que assertThatCode(...status().isOk()).doesNotThrowAnyException(), aucune vérification sur emailService malgré la javadoc L117.",
-      "Le test (L120-132) ne fait qu'un assert sur status().isOk() ; aucun verify/verifyNoInteractions sur emailService, seules les occurrences de sendPasswordResetEmail sont dans l'autre test (L98, L109).",
-      "Le test (l.119-132) ne contrôle que status().isOk() et l'absence d'exception, aucune vérification sur emailService malgré la javadoc l.117 ; le seul verify(emailService) du fichier est dans l'autre test (l.108)."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "supported",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "guards",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 12,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "forgot-password|never()|verifyNoInteractions (backend/src/test)",
-         "found": "Fichiers liés listés ; le fichier cité, lu en entier, n'a aucun verify/never sur emailService dans ce test."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "verifyNoInteractions|never\\(\\)|sendPasswordResetEmail dans ForgotPasswordAsyncTest",
-         "found": "Seulement L98 et L109 (test email connu) ; aucune vérification d'absence d'envoi."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "verify(emailService|never()|verifyNoInteractions dans *ForgotPassword*",
-         "found": "Une seule occurrence, l.108, dans le test email connu ; rien dans le test email inconnu."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "check": "guards",
    "placed": {
-    "pack_line": 95,
+    "pack_line": 93,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "batch:surface:annex:67d28b53",
-   "section": "surface",
-   "rank": 1,
-   "text": "- Le scheduler d'export lit à chaque tick les jobs expirés à l'instant courant, dans une transaction, via `backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java:62-64` [#2bdf2db83a151dc3-1]",
-   "fact_text": "Le scheduler d'export lit à chaque tick les jobs expirés à l'instant courant, dans une transaction, via ExportPurgeScheduler.java",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "batch/2bdf2db83a151dc3-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java",
-     62,
-     64,
-     "b627ce0d839f16a40f6f5fd0372568895ab6a6c9a461046f54261d4cbe5bca4f"
-    ]
-   ],
-   "code_sha256": "b627ce0d839f16a40f6f5fd0372568895ab6a6c9a461046f54261d4cbe5bca4f",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 8
-      }
-     },
-     "restatement": "La méthode ExportPurgeScheduler.purgeExpired calcule l'instant courant avec LocalDateTime.now(clock), puis récupère les ExportJob expirés via exportJobRepository.findExpired(now). L'extrait s'arrête là : la suppression effective des jobs trouvés n'apparaît pas.",
-     "confidence": "high"
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "words:chaque,a chaque",
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "batch.details.md",
-     "row": 6
-    }
-   },
-   "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
-  },
-  {
-   "id": "batch:rules:annex:81956bec",
+   "id": "batch:rules:annex:f0850614",
    "section": "rules",
    "rank": 3,
-   "text": "- Le worker d'export tourne sur exportExecutor (2 à 4 threads, file de 50) et, à saturation, CallerRunsPolicy exécute le travail chez l'appelant. [#626250add9b61251-1] [#3a7fe13cb6f4e406-1]",
-   "fact_text": "Le worker d'export tourne sur exportExecutor (2 à 4 threads, file de 50) et, à saturation, CallerRunsPolicy exécute le travail chez l'appelant",
+   "text": "- Le worker d'export reste un bean séparé du service, car selon la javadoc @Async n'agit que via proxy. [#ce8a59037f3a80e1-1] [#626250add9b61251-1]",
+   "fact_text": "Le worker d'export reste un bean séparé du service, car selon la javadoc @Async n'agit que via proxy",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "batch/626250add9b61251-1",
-    "batch/3a7fe13cb6f4e406-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java",
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java",
-     59,
-     60,
-     "52bd37d5fbbbc4876fcf805c36bcfe69a33affa26f857800430628b7a3aaba6b"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java",
-     53,
-     63,
-     "097bdd482a9b261a904cc9cc2956f928e3dc02cb4fcea8b7bbb7cef49f647c23"
-    ]
-   ],
-   "code_sha256": "3342beb687925e47a10ad5c59f360198d2845db7796592e49c6816e88b5f2a4b",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": 1.0,
-      "terms": 0.556,
-      "n": {
-       "identifiers": 2,
-       "values": 3,
-       "terms": 9
-      }
-     },
-     "restatement": "La méthode AsyncExportRunner.run est annotée @Async(\"exportExecutor\") et @Transactional, donc elle s'exécute sur le pool exportExecutor. Ce pool a un core de 2 threads, un max de 4, une file de 50 places et le préfixe \"export-\". Quand la file est pleine, CallerRunsPolicy exécute la tâche dans le thread appelant.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "batch.details.md",
-     "row": 1
-    }
-   },
-   "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
-  },
-  {
-   "id": "batch:rules:annex:7f107fea",
-   "section": "rules",
-   "rank": 5,
-   "text": "- Toute RuntimeException de génération passe le job en FAILED avec le code fixe GENERATION_ERROR, sans message ni stack. [#92871d4006ddb92f-3]",
-   "fact_text": "Toute RuntimeException de génération passe le job en FAILED avec le code fixe GENERATION_ERROR, sans message ni stack",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "batch/92871d4006ddb92f-3"
+    "batch/ce8a59037f3a80e1-1",
+    "batch/626250add9b61251-1"
    ],
    "files": [
     "backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java"
@@ -1672,195 +1686,18 @@
    "ranges": [
     [
      "backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java",
-     80,
-     84,
-     "f97c2f350921f0003fc6a4382b7d34b16dfe4ff1bf46d54232d7fe6fea1e3223"
-    ]
-   ],
-   "code_sha256": "f97c2f350921f0003fc6a4382b7d34b16dfe4ff1bf46d54232d7fe6fea1e3223",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 0.667,
-      "values": null,
-      "terms": 0.667,
-      "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 6
-      }
-     },
-     "restatement": "En cas de RuntimeException pendant la génération, run appelle job.markFailed(\"GENERATION_ERROR\") avec un code d'erreur borné, sauvegarde le job et journalise uniquement le nom simple de la classe d'exception. Le message et la stack ne sont jamais enregistrés.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "words:toute",
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "batch.details.md",
-     "row": 2
-    }
-   },
-   "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
-  },
-  {
-   "id": "batch:rules:annex:b7cbae04",
-   "section": "rules",
-   "rank": 7,
-   "text": "- Pour chaque export expiré, le fichier est supprimé avant la ligne, seulement si la référence de stockage existe. [#5715b77c36e0dbb9-2]",
-   "fact_text": "Pour chaque export expiré, le fichier est supprimé avant la ligne, seulement si la référence de stockage existe",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "batch/5715b77c36e0dbb9-2"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java"
-   ],
-   "ranges": [
+     26,
+     27,
+     "b0ed365b590b138d6c1d968706094f8c654e92d8a0b5fbb0ea99f771b8c29076"
+    ],
     [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java",
-     68,
-     74,
-     "a99271afaa396bf875595af26a104556435f2d5103f599a595899db709f5200a"
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java",
+     59,
+     60,
+     "251e1b6375f514188e4a0f9252b6f7bbca383571a1f1d9ad61f078f44e096b9e"
     ]
    ],
-   "code_sha256": "a99271afaa396bf875595af26a104556435f2d5103f599a595899db709f5200a",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 8
-      }
-     },
-     "restatement": "Pour chaque job expiré, purgeExpired supprime d'abord le fichier via exportStorage.delete(storageRef) si storageRef n'est pas null, puis supprime la ligne via deleteById. Le compteur purged est incrémenté. L'ordre fichier puis ligne est voulu, et la suppression d'un fichier absent est sans effet.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "words:chaque",
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "batch.details.md",
-     "row": 3
-    }
-   },
-   "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
-  },
-  {
-   "id": "batch:rules:annex:5548c826",
-   "section": "rules",
-   "rank": 8,
-   "text": "- Une erreur sur un job est isolée, journalisée par type d'exception seul, et la purge continue avec les suivants. [#d40ee25765e10173-1]",
-   "fact_text": "Une erreur sur un job est isolée, journalisée par type d'exception seul, et la purge continue avec les suivants",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "batch/d40ee25765e10173-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportPurgeScheduler.java",
-     75,
-     79,
-     "36c3dc176eaa7859b643771a97fcd62971cfcd50a80f9a52b7038dd9f151e09a"
-    ]
-   ],
-   "code_sha256": "36c3dc176eaa7859b643771a97fcd62971cfcd50a80f9a52b7038dd9f151e09a",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 8
-      }
-     },
-     "restatement": "Chaque job est traité dans son propre try. En cas de RuntimeException, le job est ignoré, seul le nom de la classe d'exception est journalisé en warn, et la purge continue. Le job sera retenté au tick suivant.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "batch.details.md",
-     "row": 4
-    }
-   },
-   "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
-  },
-  {
-   "id": "batch:tests:annex:5d7be297",
-   "section": "tests",
-   "rank": 2,
-   "text": "- Les tests fixent que la purge est idempotente, car un job expiré dont le fichier est déjà absent est purgé sans exception et sa ligne est supprimée [#3e2957bcbbbe0496-1].",
-   "fact_text": "Les tests fixent que la purge est idempotente, car un job expiré dont le fichier est déjà absent est purgé sans exception et sa ligne est supprimée",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "batch/3e2957bcbbbe0496-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/application/services/ExportPurgeSchedulerIntegrationTest.java",
-     121,
-     133,
-     "98d6ad082d1face676c99abb73b367cbe862431c3bc5aa095b3e4b62f814cb85"
-    ]
-   ],
-   "code_sha256": "98d6ad082d1face676c99abb73b367cbe862431c3bc5aa095b3e4b62f814cb85",
+   "code_sha256": "e82a246f2c9191803ffff8c5c4d1e4e1cddafe79a75d77e621c347eb9b7a719d",
    "verdict": "annex",
    "reason": "deducible",
    "final": true,
@@ -1878,138 +1715,249 @@
        "terms": 10
       }
      },
-     "restatement": "Le test expiredJob_fileAlreadyAbsent_idempotentNoOp utilise une référence de fichier qui n'existe pas. Il vérifie que purgeExpired ne lève pas d'exception et que la ligne est tout de même supprimée.",
+     "restatement": "Le commentaire de classe indique que AsyncExportRunner est un bean séparé de ExportServiceImpl, car @Async n'agit que sur un appel inter-bean passant par le proxy et jamais sur une auto-invocation. La méthode run porte @Async(\"exportExecutor\") et @Transactional.",
      "confidence": "high",
      "files_read_missing": true
     },
     "rediscover": null,
-    "comment": [],
-    "refute": null
+    "comment": [
+     {
+      "id": "batch/ce8a59037f3a80e1-1",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Tous les éléments se retrouvent : bean séparé du service, @Async n'agit que via proxy inter-bean, jamais en auto-invocation. La réponse ajoute seulement des détails sur les annotations de la méthode.",
+     "demote": "deducible"
+    }
    },
    "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
    "placed": {
     "pack_line": null,
     "annex_table": {
      "part": "batch.details.md",
-     "row": 5
+     "row": 1
     }
    },
    "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
+   "carried_from": "2026-12-08T08:44:30Z"
+  },
+  {
+   "id": "batch:rules:annex:508b25e1",
+   "section": "rules",
+   "rank": 4,
+   "text": "- L'executor d'export a 2 à 4 threads, une file de 50 et un CallerRunsPolicy explicite, pour éviter selon la javadoc un job PENDING orphelin. [#3a7fe13cb6f4e406-1] [#3a7fe13cb6f4e406-2]",
+   "fact_text": "L'executor d'export a 2 à 4 threads, une file de 50 et un CallerRunsPolicy explicite, pour éviter selon la javadoc un job PENDING orphelin",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "batch/3a7fe13cb6f4e406-1",
+    "batch/3a7fe13cb6f4e406-2"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java",
+     53,
+     62,
+     "204ace4aa3a00173c704f5ca51792e35fec9adaab44b997b6b00a5a11e4f73c5"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java",
+     49,
+     51,
+     "f14794b934248922ea2dc2b22ee4251093c5aa65179ac887e8bc4a58ef67a570"
+    ]
+   ],
+   "code_sha256": "8e93fa3e87cc37631cf5c7f9f127c3a279a827a313e8e29f489f279e144dc906",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": 1.0,
+      "terms": 0.5,
+      "n": {
+       "identifiers": 2,
+       "values": 3,
+       "terms": 8
+      }
+     },
+     "restatement": "Le bean exportExecutor a un pool de cœur 2, un maximum 4, une file de 50 places et le préfixe export-. Il utilise CallerRunsPolicy, donc une tâche rejetée s'exécute sur le thread appelant au lieu d'être abandonnée. Le commentaire précise que le défaut AbortPolicy laisserait un job PENDING orphelin.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "batch/3a7fe13cb6f4e406-2",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Tous les éléments se retrouvent : 2 à 4 threads (cœur 2, maximum 4), file de 50, CallerRunsPolicy explicite, et le risque de job PENDING orphelin avec AbortPolicy.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "batch.details.md",
+     "row": 2
+    }
+   },
+   "uses": 0,
+   "carried_from": "2026-12-08T08:44:30Z"
+  },
+  {
+   "id": "batch:alerts:hold:25d103cb",
+   "section": "alerts",
+   "rank": 1,
+   "text": "- La javadoc de `passwordResetExecutor` annonce un rejet par défaut en CallerRunsPolicy à saturation, mais le bean ne définit aucun gestionnaire de rejet [#b3a9a5da67f3212a-1]. Qui s'appuie sur ce comportement à saturation se fie à une garantie que le code ne pose pas, donc il faut lire le code de `backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java:31-43` plutôt que la javadoc, et soit déclarer le gestionnaire voulu, soit corriger la javadoc.",
+   "fact_text": "La javadoc de `passwordResetExecutor` annonce un rejet par défaut en CallerRunsPolicy à saturation, mais le bean ne définit aucun gestionnaire de rejet. Qui s'appuie sur ce comportement à saturation se fie à une garantie que le code ne pose pas, donc il faut lire le code de AsyncConfig.java plutôt que la javadoc, et soit déclarer le gestionnaire voulu, soit corriger la javadoc",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "batch/b3a9a5da67f3212a-1"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java",
+     31,
+     43,
+     "f9180433a174c521b9a40192773633da58de4ef8cb4ba6f87a36fbe21cc6dce5"
+    ]
+   ],
+   "code_sha256": "f9180433a174c521b9a40192773633da58de4ef8cb4ba6f87a36fbe21cc6dce5",
+   "verdict": "hold",
+   "reason": "comment_contradicted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": null,
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "batch/b3a9a5da67f3212a-1",
+      "verdict": "contradicted"
+     }
+    ],
+    "refute": null
+   },
+   "held_at": "2026-12-07T12:11:13Z",
+   "contrary": {
+    "fact": "batch/b3a9a5da67f3212a-1",
+    "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java",
+    "lines": [
+     36,
+     42
+    ],
+    "evidence": "executor.setQueueCapacity(100);",
+    "code_says": "passwordResetExecutor construit un ThreadPoolTaskExecutor (core 2, max 4, queue 100) sans appeler setRejectedExecutionHandler. Le rejet à saturation suit donc le défaut Spring (AbortPolicy), alors que la javadoc annonce CallerRunsPolicy. Seul exportExecutor (ligne 60) configure explicitement CallerRunsPolicy."
+   },
+   "check": "guards",
+   "placed": {
+    "pack_line": null,
+    "annex_table": null
+   },
+   "uses": 0,
+   "carried_from": "2026-12-08T08:44:30Z"
   }
  ],
  "comment_facts": [
   {
-   "id": "batch/ca82cae005b299e2-1",
-   "verdict": "unverifiable",
-   "code_says": "PasswordResetTokenPurgeScheduler porte @Scheduled et @Component, sans annotation @EnableScheduling dans ce fichier ; l'activation est censée venir de SchedulingConfig, non lu.",
-   "code_line_start": 0,
-   "code_line_end": 0,
-   "code_evidence": "",
-   "evidence_check": null,
-   "code_file": "",
-   "invalid": false,
-   "cache_digest": "2d14c061d78c6be801a468c284bf0f23dfaa7ab7c2e61a603457fca8140e90d9",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
-   "cited_by": [
-    "batch:rules:1"
-   ],
-   "structure_rows_removed": []
-  },
-  {
-   "id": "batch/ca82cae005b299e2-2",
-   "verdict": "unverifiable",
-   "code_says": "purgeConsumedAndExpired calcule expiredBefore = now - retention puis délègue à tokenRepository.deleteConsumedOrExpiredBefore ; le prédicat SQL de suppression n'est pas dans ce fichier.",
-   "code_line_start": 0,
-   "code_line_end": 0,
-   "code_evidence": "",
-   "evidence_check": null,
-   "code_file": "",
-   "invalid": false,
-   "cache_digest": "0f546f77c7f308696ded1b5cd351a9adc96259895969bdf8d649cd755cd53db7",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
-   "cited_by": [
-    "batch:rules:5"
-   ],
-   "structure_rows_removed": []
-  },
-  {
-   "id": "batch/eda0213cb31236d8-1",
+   "id": "batch/dee487f1a42e30d1-3",
    "verdict": "confirmed",
-   "code_says": "requestReset(email, locale) cherche l'utilisateur par userRepository.findDomainUserByEmail ; si absent, il fait un simple return sans appel à tokenRepository.create ni à emailService.sendPasswordResetEmail, et sans signal retourné (méthode void).",
-   "code_line_start": 103,
-   "code_line_end": 108,
-   "code_evidence": "if (maybeUser.isEmpty()) {",
+   "code_says": "requestReset est annotée @Async(\"passwordResetExecutor\") et @Transactional, et capture toute RuntimeException sans la propager. Le contrôleur reçoit donc la main avant le lookup, l'INSERT et l'envoi email.",
+   "code_line_start": 98,
+   "code_line_end": 132,
+   "code_evidence": "@Async(\"passwordResetExecutor\")",
    "evidence_check": null,
    "code_file": "backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java",
    "invalid": false,
-   "cache_digest": "71f9a4b0ab5a03d5bc1ae027201f662d57e76e560dfb780c6c1c80919b63f5df",
+   "cache_digest": "1215b07cff3bf966f7bd6421a6a369f77a374fbd33f94652af8458f5e03288be",
    "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
+   "reused_from": "2026-12-08T08:44:30Z",
    "cited_by": [
-    "batch:questions:1"
+    "batch:rules:6"
    ],
    "structure_rows_removed": []
   },
   {
-   "id": "batch/b3a9a5da67f3212a-1",
-   "verdict": "contradicted",
-   "code_says": "passwordResetExecutor construit un ThreadPoolTaskExecutor (core 2, max 4, queue 100) sans appeler setRejectedExecutionHandler. Le rejet à saturation suit donc le défaut Spring (AbortPolicy), alors que la javadoc annonce CallerRunsPolicy. Seul exportExecutor (ligne 60) configure explicitement CallerRunsPolicy.",
-   "code_line_start": 36,
-   "code_line_end": 42,
-   "code_evidence": "executor.setQueueCapacity(100);",
-   "evidence_check": "exact",
-   "code_file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/AsyncConfig.java",
-   "invalid": false,
-   "cache_digest": "7244c9ff087a4834717c1394fcd8a95f3b26b8d9fb113b3eab1b17983829ea53",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
-   "cited_by": [
-    "batch:alerts:1"
-   ],
-   "structure_rows_removed": []
-  },
-  {
-   "id": "batch/9c0729d39059d8b1-2",
-   "verdict": "unverifiable",
-   "code_says": "Le test vérifie uniquement le statut 200 et l'absence d'exception via MockMvc. Il ne contient aucune vérification sur emailService (ni verify, ni verifyNoInteractions), donc l'absence d'envoi annoncée par la javadoc n'est pas assertée. Le comportement réel de requestReset n'est pas dans les fichiers lus.",
-   "code_line_start": 0,
-   "code_line_end": 0,
-   "code_evidence": "",
+   "id": "batch/0ef78d8bbde88b98-1",
+   "verdict": "confirmed",
+   "code_says": "La classe est annotée @SpringBootTest sans attribut properties ni @TestPropertySource, et ne redéfinit aucune propriété dans son corps. Elle étend AbstractPostgresIntegrationTest, dont le contenu n'a pas été lu.",
+   "code_line_start": 44,
+   "code_line_end": 45,
+   "code_evidence": "class PasswordResetTokenPurgeSchedulerIntegrationTest extends AbstractPostgresIntegrationTest {",
    "evidence_check": null,
-   "code_file": "",
+   "code_file": "backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeSchedulerIntegrationTest.java",
    "invalid": false,
-   "cache_digest": "2b44dd1a854e3903aaa2213d8ddeac8038e4b2e4c79467ce9aabdf35663b7dbf",
+   "cache_digest": "644bb69d55337f3fd73bc5ec24d201b10e3dac027761441b187e459e11f0eb32",
    "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
+   "reused_from": "2026-12-08T08:44:30Z",
    "cited_by": [
-    "batch:alerts:2"
+    "batch:tests:5"
    ],
    "structure_rows_removed": []
   }
  ],
  "facts_validated": [
+  "batch/92871d4006ddb92f-2",
+  "batch/44dd721f941d7c5b-1",
+  "batch/92871d4006ddb92f-3",
   "batch/975432c3f0e38e69-1",
-  "batch/ca82cae005b299e2-2",
+  "batch/2bdf2db83a151dc3-1",
+  "batch/5715b77c36e0dbb9-2",
+  "batch/d40ee25765e10173-1",
+  "batch/99a2df300c170ed7-1",
+  "batch/7c0346410c8ee205-1",
+  "batch/69a4d4a588e40595-1",
   "batch/eeb34aa142262593-2",
   "batch/c856ebdf3b1791e2-1",
-  "batch/9f17520211d2f332-1",
+  "batch/eda0213cb31236d8-1",
+  "batch/dee487f1a42e30d1-3",
+  "batch/dee487f1a42e30d1-2",
+  "batch/815e9e20772d0aa5-1",
+  "batch/976217c793029b36-1",
+  "batch/4d438c4f5ca95c37-1",
+  "batch/3e2957bcbbbe0496-1",
   "batch/1ffca7439a8f14e1-1",
   "batch/0457acca23533817-1",
-  "batch/9c0729d39059d8b1-1",
-  "batch/eda0213cb31236d8-1",
-  "batch/b3a9a5da67f3212a-1",
-  "batch/9c0729d39059d8b1-2"
+  "batch/9c0729d39059d8b1-1"
  ],
  "counts": {
-  "units": 20,
-  "admit": 14,
-  "annex": 6,
+  "units": 16,
+  "admit": 13,
+  "annex": 2,
   "drop": 0,
-  "hold": 0,
+  "hold": 1,
   "pending": 0,
+  "hold_new": 0,
+  "hold_carried": 1,
+  "guard_unconfirmed": 0,
+  "guard_kept": 1,
+  "equivalence_sent": 0,
+  "equivalence_confirmed": 1,
+  "equivalence_kept": 1,
   "consigne_before_unsupported": 0,
   "consigne_after_dropped": 0,
   "structure_rows_removed": 0,
@@ -2020,7 +1968,7 @@
   "counterexample": 0,
   "promoted": 0,
   "kept_for": {
-   "rediscovered": 4
+   "rediscovered": 1
   },
   "pointers_removed": 0,
   "restored_alerts": 0,
@@ -2030,11 +1978,11 @@
  "budget_cut": [],
  "structure_rows_removed": [],
  "notes": [],
- "base_sha256_after": "9e97af04975c41ce788ad93bf53b2ef7d1625d32f0a7a5a5f85c5fdbae16de10",
+ "base_sha256_after": "a5425d787c58295a73e03b470bcead88751cf219ad69e8ad9396428df4390571",
  "bases_touched": {
   "batch": {
-   "fingerprint": "ad4a2f961b36d296efbc961d7f112e7cf0080d85aa0b5cfe74900e7bb19a3243",
-   "sha256_after": "9e97af04975c41ce788ad93bf53b2ef7d1625d32f0a7a5a5f85c5fdbae16de10"
+   "fingerprint": "67e45369da7553d2d459759366b6d9d2b3333ef2d8b4da2770ccdd05ad8f857d",
+   "sha256_after": "a5425d787c58295a73e03b470bcead88751cf219ad69e8ad9396428df4390571"
   }
  },
  "lint": {

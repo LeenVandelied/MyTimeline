@@ -1,20 +1,20 @@
 {
  "pack": "integrations",
  "schema": 1,
- "curated_at": "2026-11-25T15:00:00",
+ "curated_at": "2026-12-08T08:54:48Z",
  "curator": "curate/1",
- "base_sha256": "4361f0e90eabf56c9026761597f186990a7e33a8ce76fc96bb9d7ed571321042",
- "pack_sha256_before": "90df1fba5ef799e4e6a6007c1948680d4366acb41253b839aac1d3675b675029",
- "pack_sha256_after": "505f3a9549e8feceae1650d91aa807077f6186566df1ec901a36e9efc8a7afce",
- "criteria_sha256": "ab7790cd5eeee6662e4839ed473485849ec7230c69cee20910a09fbe76ae6957",
+ "base_sha256": "0164bbab2e2a2f220be0d5e1bc15bbebd7d246e5a7290feff01ca3f247e25504",
+ "pack_sha256_before": "03db48eb189a5638bdfd4cb363711f6a921616762db7c983a2122ff25192d884",
+ "pack_sha256_after": "58af927f0009deae0db688cacf35fa79631314cfc50779ea155c3b25b3df06ea",
+ "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
   "refute": "sonnet"
  },
- "base_fingerprint": "10e0c8db6c7512a2d7d41bae0a39c438365551a84d036423e340d918e7cdf48a",
+ "base_fingerprint": "8cebc92bc4309012b9ebdc8483dd2c459994c769fd6e0bf7e61aa46233b3b03d",
  "bytes": {
-  "before": 10569,
-  "after": 10333,
+  "before": 12034,
+  "after": 12034,
   "by_section": {
    "activate": {
     "before": 412,
@@ -25,36 +25,36 @@
     "after": 78
    },
    "rules": {
-    "before": 1766,
-    "after": 1530
+    "before": 2334,
+    "after": 2334
    },
    "structure": {
-    "before": 788,
-    "after": 788
+    "before": 1683,
+    "after": 1683
    },
    "surface": {
-    "before": 988,
-    "after": 988
+    "before": 713,
+    "after": 713
    },
    "files": {
-    "before": 1978,
-    "after": 1978
+    "before": 1955,
+    "after": 1955
    },
    "relations": {
-    "before": 636,
-    "after": 636
+    "before": 633,
+    "after": 633
    },
    "tests": {
-    "before": 1240,
-    "after": 1240
+    "before": 1470,
+    "after": 1470
    },
    "questions": {
-    "before": 316,
-    "after": 316
+    "before": 270,
+    "after": 270
    },
    "alerts": {
-    "before": 1188,
-    "after": 1188
+    "before": 1305,
+    "after": 1305
    },
    "coverage": {
     "before": 758,
@@ -67,25 +67,33 @@
    "id": "integrations:rules:1",
    "section": "rules",
    "rank": 1,
-   "text": "- Une réponse 401 hors routes auth inline pose le verrou isRedirecting, affiche le toast de session expirée, puis redirige après 1 500 ms vers la connexion de la locale. [#ebe8f14e30148918-3]",
-   "fact_text": "Une réponse 401 hors routes auth inline pose le verrou isRedirecting, affiche le toast de session expirée, puis redirige après 1 500 ms vers la connexion de la locale",
+   "text": "- Selon le commentaire de productService, l'objet axios brut n'est jamais journalisé car il porte corps et en-têtes d'authentification, on journalise un message assaini. [#bdb861ee54c6c577-2] [#0d952a09524edf62-1]",
+   "fact_text": "Selon le commentaire de productService, l'objet axios brut n'est jamais journalisé car il porte corps et en-têtes d'authentification, on journalise un message assaini",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/ebe8f14e30148918-3"
+    "integrations/bdb861ee54c6c577-2",
+    "integrations/0d952a09524edf62-1"
    ],
    "files": [
-    "frontend:services/apiClient.ts"
+    "frontend:services/productService.ts",
+    "frontend:services/categoryService.ts"
    ],
    "ranges": [
     [
-     "frontend:services/apiClient.ts",
-     223,
-     232,
-     "ea29da53bb5774a1c7345f29376526b037b1d5543f8b2b141497488290f3c706"
+     "frontend:services/productService.ts",
+     18,
+     18,
+     "331c53da7e918f6e16b117a0960b695e789219cb9f8376b27ecb2a3c479436db"
+    ],
+    [
+     "frontend:services/categoryService.ts",
+     26,
+     31,
+     "c86cb48eefa194c0799994ab76cdbf02ffbf9769ef0aad4bd428945c225b06c8"
     ]
    ],
-   "code_sha256": "ea29da53bb5774a1c7345f29376526b037b1d5543f8b2b141497488290f3c706",
+   "code_sha256": "7d36ce4832889f1ddf1a71e5fdbed5fc8960a5ddb3e3acf579fea285a580dd25",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -94,51 +102,56 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 1.0,
-      "values": 0.333,
-      "terms": 0.308,
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.636,
       "n": {
        "identifiers": 1,
-       "values": 3,
-       "terms": 13
+       "values": 0,
+       "terms": 11
       }
      },
-     "restatement": "Dans l'intercepteur de réponse, un statut 401 déclenche, si isRedirecting n'est pas déjà posé, le verrou isRedirecting, un toast sessionExpired, puis une redirection vers loginUrlForCurrentLocale() après 1500 ms, le verrou étant relâché dans le même timeout. Le commentaire précise qu'aucune donnée utilisateur n'est purgée du localStorage (#135).",
-     "confidence": "high",
-     "files_read_missing": true,
+     "restatement": "L'extrait ne montre qu'un commentaire tronqué dans getProducts, qui interdit de logger l'objet axios brut à cause du body et des headers. Il ne contient aucun code exécutable, donc la règle reste incomplète dans cet extrait. Par ailleurs, categoryService.logUnexpected ne journalise que les erreurs dont le statut n'est pas dans EXPECTED_STATUSES, avec un message assaini via safeErrorMessage et sans l'objet axios brut.",
+     "confidence": "low",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 2,
+     "cost": 5,
      "within_budget": true,
      "covered": false,
-     "file": "C:\\Users\\ldelaforcade\\Documents\\Personnel\\My Timeline\\MyTimeline\\frontend\\src\\services\\apiClient.ts",
-     "file_ok": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/safe-error.ts",
+     "file_ok": false,
      "overlap": {
-      "identifiers": 1.0,
-      "values": 0.333,
-      "terms": 0.231,
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.636,
       "n": {
        "identifiers": 1,
-       "values": 3,
-       "terms": 13
+       "values": 0,
+       "terms": 11
       }
      },
      "job": "integrations:rediscover:frontend_services_apiClient.ts:2",
+     "answer": "Le commentaire de `safeErrorMessage` indique qu'il ne faut jamais logger l'objet `error` brut, car `error.config.data` porte le corps de la requête (mots de passe en clair sur login/register) et `error.config.headers` porte l'en-tête Authorization et les cookies. La fonction ne garde que le statut HTTP (si présent) et le message court, au format `[status] message`.",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
-    "comment": [],
+    "comment": [
+     {
+      "id": "integrations/bdb861ee54c6c577-2",
+      "verdict": "confirmed"
+     }
+    ],
     "refute": {
      "votes": 3,
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "apiClient.ts L223-232 fait bien isRedirecting, toast sessionExpired puis redirection à 1500 ms vers loginUrlForCurrentLocale ; la ligne précise déjà hors routes auth inline.",
-      "apiClient.ts L223-232 : la branche 401 pose isRedirecting, appelle toast.error(sessionExpired) puis setTimeout 1500 ms vers loginUrlForCurrentLocale(), après le retour anticipé des routes auth inline (L213-216).",
-      "apiClient.ts L223-232 pose isRedirecting, toast sessionExpired, puis setTimeout 1500 ms vers loginUrlForCurrentLocale ; aucun autre gestionnaire 401 dans frontend/src hors tests."
+      "La ligne rapporte le commentaire de productService (L18) et celui de categoryService.logUnexpected (L29). Tous les console.error de frontend/src/services passent par safeErrorMessage(error), sauf un à apiClient.ts:265 (403) qui journalise un objet littéral. Je n'ai pas lu cet objet, et la ligne est de toute façon attribuée au commentaire.",
+      "Ligne fidèle au commentaire (productService.ts L18-19). Dans la portée, tous les console.error des services passent safeErrorMessage(error). Le seul log différent, apiClient.ts L265-269, journalise url, method et response.data, pas l'objet axios brut, donc ce n'est pas un contre-exemple.",
+      "Aucun contre-exemple : les console.error des services (productService, categoryService, eventService, exportService, authService) passent safeErrorMessage(error). Le 403 d'apiClient.ts L265-269 journalise url, method et response.data, pas l'objet axios brut ni les en-têtes."
      ],
      "evidence": [
       "",
@@ -153,27 +166,37 @@
       "outcome": null,
       "votes": 3,
       "supporters": 0,
-      "budget": 30,
+      "budget": 12,
       "searches": [
        [
         {
          "tool": "Grep",
-         "target": "status === 401|403|500 dans frontend/src/services (hors tests)",
-         "found": "seul apiClient.ts gère ces statuts globalement, pas de contre-exemple"
-        }
-       ],
-       [
-        {
-         "tool": "Read",
-         "target": "frontend/src/services/apiClient.ts",
-         "found": "Branche 401 conforme, routes INLINE_AUTH_ENDPOINTS exclues avant."
+         "target": "console\\.(error|warn|log)\\( dans frontend/src/services",
+         "found": "22 appels de journalisation. Tous utilisent safeErrorMessage(error), sauf apiClient.ts:265 (403) qui journalise un objet littéral."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "status === 401|.status === 40[13] dans frontend/src hors tests",
-         "found": "seul apiClient.ts gère le 401 (L223) et le 403 (L233), pas d'autre redirection"
+         "target": "console\\.(error|warn|log)\\( dans frontend/src/services",
+         "found": "Tous les appels passent safeErrorMessage(error), sauf apiClient.ts:265 qui logge un objet limité à url, method et data."
+        },
+        {
+         "tool": "Read",
+         "target": "frontend/src/services/apiClient.ts L255-280",
+         "found": "Le commentaire interdit de logger error.config.headers, et le log ne contient que url, method et response.data, jamais l'objet axios brut."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "console\\.(error|warn|log)\\( dans frontend/src/services",
+         "found": "22 occurrences, toutes avec safeErrorMessage(error), sauf apiClient.ts:265 qui logue un objet de métadonnées."
+        },
+        {
+         "tool": "Read",
+         "target": "apiClient.ts L258-278",
+         "found": "Le 403 logue url, method, response.data. Un commentaire interdit de logger error.config.headers."
         }
        ]
       ],
@@ -182,12 +205,12 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "check": "scope",
-   "general": "pattern_pack",
+   "general": "words:jamais",
    "placed": {
     "pack_line": 31,
     "annex_table": null
@@ -198,250 +221,8 @@
    "id": "integrations:rules:2",
    "section": "rules",
    "rank": 2,
-   "text": "- Cinq routes auth échappent au traitement global des erreurs, la correspondance se fait par égalité ou suffixe du pathname et non par sous-chaîne. [#17e17e177c3c1115-1] [#371afdf6b26a2509-1]",
-   "fact_text": "Cinq routes auth échappent au traitement global des erreurs, la correspondance se fait par égalité ou suffixe du pathname et non par sous-chaîne",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "integrations/17e17e177c3c1115-1",
-    "integrations/371afdf6b26a2509-1"
-   ],
-   "files": [
-    "frontend:services/apiClient.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:services/apiClient.ts",
-     114,
-     120,
-     "ec33eb0945760fb15f6c13f3ee0f161a7ad7c9e3007edc84f878d7c7c688b0fb"
-    ],
-    [
-     "frontend:services/apiClient.ts",
-     139,
-     145,
-     "b1500a7d2069b3a04bf02b74ebcd1afac74fa71c78c883dc78c27020645aacfd"
-    ]
-   ],
-   "code_sha256": "9921a461d4ab249a5ddfc660590d50d4427909b4c2d91a24cf6bdc795756843f",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.417,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 12
-      }
-     },
-     "restatement": "Le tableau INLINE_AUTH_ENDPOINTS liste cinq routes d'authentification (login, register, forgot-password, reset-password, auth/me). isInlineAuthRequest renvoie false si l'url n'est pas une chaîne, sinon true si le pathname est égal à un de ces endpoints ou se termine par lui.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 2,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:\\Users\\ldelaforcade\\Documents\\Personnel\\My Timeline\\MyTimeline\\frontend\\src\\services\\apiClient.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.583,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 12
-      }
-     },
-     "job": "integrations:rediscover:frontend_services_apiClient.ts:2",
-     "rank_in_lot": 1,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 32,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "integrations:rules:3",
-   "section": "rules",
-   "rank": 3,
-   "text": "- Hors routes auth inline, un 403 ou un 500 affiche un toast sauf si la requête déclare le statut traité inline, et un 400 en affiche un sauf pour /me/change-password [#ebe8f14e30148918-4] [#ebe8f14e30148918-7] [#0ef3c42e524af8fe-1]",
-   "fact_text": "Hors routes auth inline, un 403 ou un 500 affiche un toast sauf si la requête déclare le statut traité inline, et un 400 en affiche un sauf pour /me/change-password",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "integrations/ebe8f14e30148918-4",
-    "integrations/ebe8f14e30148918-7",
-    "integrations/0ef3c42e524af8fe-1"
-   ],
-   "files": [
-    "frontend:services/apiClient.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:services/apiClient.ts",
-     233,
-     272,
-     "7089fdcdf083c6bea61ff309210ca1820c123aee8e6b02b78456d52d47bed7ce"
-    ],
-    [
-     "frontend:services/apiClient.ts",
-     273,
-     281,
-     "ad33e2efc473f8ad870bc0864aabdfb0c3e1c7ef35b956b1a2a1bc6c82f42e7a"
-    ],
-    [
-     "frontend:services/apiClient.ts",
-     170,
-     178,
-     "aa98f2b74908e7385342e22a140a52a8941b6c09d7c092d53e9a7773ccf6ca9d"
-    ]
-   ],
-   "code_sha256": "5a236f6ffc76877f54194a0a9ea931db0d2568816f57eb75aa8f23e4d78bee68",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": null,
-      "values": 0.667,
-      "terms": 0.636,
-      "n": {
-       "identifiers": 0,
-       "values": 3,
-       "terms": 11
-      }
-     },
-     "restatement": "Dans l'intercepteur de réponse d'`apiClient.interceptors.response`, un statut 403 ne déclenche ni déconnexion ni redirection vers /login et ne prend pas le verrou `isRedirecting`. Il affiche le toast `translateApiError(API_ERROR_KEYS.forbidden)` sauf si la requête déclare gérer le 403 elle-même via `handlesStatusInline(error.config, 403)`. Le même opt-out par requête existe pour le 500, qui n'affiche pas le toast `serverError` si `handlesStatusInline(error.config, 500)` est vrai. Le `console.error` du 403 journalise seulement url, method et data, sans les en-têtes (Authorization et cookies). La constante `INLINE_VALIDATION_ENDPOINTS` ne contient que `/me/change-password`, et `isInlineValidationRequest` compare le chemin de l'URL par égalité ou par suffixe.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "integrations.details.md",
-     "row": 6
-    }
-   },
-   "uses": 0
-  },
-  {
-   "id": "integrations:rules:4",
-   "section": "rules",
-   "rank": 4,
-   "text": "- Le token est rafraîchi toutes les 6 heures côté navigateur, erreurs ignorées. [#9bce6d27ef674db6-1]",
-   "fact_text": "Le token est rafraîchi toutes les 6 heures côté navigateur, erreurs ignorées",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "integrations/9bce6d27ef674db6-1"
-   ],
-   "files": [
-    "frontend:services/apiClient.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:services/apiClient.ts",
-     77,
-     92,
-     "cd60e37f5fe92b48e24dfd42930c795867dcbd2f844d5fcf1f0261c2f5002e95"
-    ]
-   ],
-   "code_sha256": "cd60e37f5fe92b48e24dfd42930c795867dcbd2f844d5fcf1f0261c2f5002e95",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": null,
-      "values": 1.0,
-      "terms": 0.286,
-      "n": {
-       "identifiers": 0,
-       "values": 1,
-       "terms": 7
-      }
-     },
-     "restatement": "Si window est défini, setupPeriodicRefresh lance un setInterval de 6 heures (6 * 60 * 60 * 1000 ms) qui appelle refreshToken. Une erreur est capturée et journalisée au niveau console.debug, sans remonter.",
-     "confidence": "high",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 2,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/services/apiClient.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": null,
-      "values": 1.0,
-      "terms": 0.571,
-      "n": {
-       "identifiers": 0,
-       "values": 1,
-       "terms": 7
-      }
-     },
-     "job": "integrations:rediscover:frontend_services_apiClient.ts:2",
-     "rank_in_lot": 1,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 33,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "integrations:rules:5",
-   "section": "rules",
-   "rank": 5,
-   "text": "- Le nom de fichier stocké est un UUID plus une extension de 1 à 5 caractères a-z ou 0-9, jamais le nom du client. [#a3b8181473ac234b-1] [#eb4a963db93f2f39-1]",
-   "fact_text": "Le nom de fichier stocké est un UUID plus une extension de 1 à 5 caractères a-z ou 0-9, jamais le nom du client",
+   "text": "- Le nom stocké est un UUID plus une extension [a-z0-9] de 1 à 5 caractères, jamais le nom fourni par le client. [#a3b8181473ac234b-1] [#eb4a963db93f2f39-1]",
+   "fact_text": "Le nom stocké est un UUID plus une extension [a-z0-9] de 1 à 5 caractères, jamais le nom fourni par le client",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -455,17 +236,17 @@
     [
      "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java",
      43,
-     57,
-     "9c385487d6bf5be85c79cc97e26e51146e678941dd0eefda234c95a6c81eba70"
+     46,
+     "e0321f0d4ff0b6c757357c1afa64ca7f0647231c0ee067f80724fe317ec1837d"
     ],
     [
      "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java",
      100,
-     105,
-     "55f83e879147ce918c80fb56273d28ec5b59d0dc0ee9b9968bd14de285e63a75"
+     103,
+     "f5b82718886b1ac2245373b2150d651032ca3241d828021bf1d594765ea79218"
     ]
    ],
-   "code_sha256": "e61bce50c3dc623b551ef564cac95b3ee35aa849fd658640c8f9f6b08213a246",
+   "code_sha256": "eee970b9e5f7ae79dc229f784d59c0bcdb2f801fc17c1b068e56c9b11be9ec03",
    "verdict": "admit",
    "reason": "rediscovered",
    "final": true,
@@ -476,59 +257,67 @@
      "overlap": {
       "identifiers": 1.0,
       "values": 0.0,
-      "terms": 0.6,
+      "terms": 0.8,
       "n": {
        "identifiers": 1,
        "values": 3,
        "terms": 5
       }
      },
-     "restatement": "LocalStorageAdapter.store génère la référence sous la forme UUID suivi de l'extension déjà validée, jamais à partir du nom de fichier client. Une IOException à l'écriture est enveloppée dans une UncheckedIOException de message « stockage indisponible ».",
+     "restatement": "LocalStorageAdapter.store génère le nom de fichier stocké comme UUID aléatoire suivi d'une extension assainie par sanitizeExtension, jamais le nom de fichier fourni par le client ; le commentaire indique le but anti-collision, anti path-traversal et anti fuite de métadonnée.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 5,
+     "cost": 11,
      "within_budget": true,
      "covered": true,
      "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java",
      "file_ok": true,
      "overlap": {
       "identifiers": 1.0,
-      "values": 0.667,
-      "terms": 0.6,
+      "values": 1.0,
+      "terms": 0.8,
       "n": {
        "identifiers": 1,
        "values": 3,
        "terms": 5
       }
      },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
-     "rank_in_lot": 2,
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "Le nom stocké est un UUID (UUID.randomUUID()) suivi de '.' et de l'extension, qui doit matcher [a-z0-9]{1,5} (sanitizeExtension). Le nom fourni par le client n'est jamais utilisé.",
+     "rank_in_lot": 3,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
-    "refute": null
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La réponse donne le même format (UUID, extension [a-z0-9] de 1 à 5 caractères) et précise que le nom client n'est jamais utilisé.",
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
    },
    "contrary": null,
    "check": "scope",
    "general": "words:jamais",
    "kept_for": "rediscovered",
    "placed": {
-    "pack_line": 35,
+    "pack_line": 33,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "integrations:rules:6",
+   "id": "integrations:rules:3",
    "section": "rules",
-   "rank": 6,
-   "text": "- Une référence vide, avec séparateur de chemin ou deux points, ou sortant du répertoire de base, lève IllegalArgumentException, voir `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java:86-97`. [#68cad5d7a30c3ac4-1] [#68cad5d7a30c3ac4-2]",
-   "fact_text": "Une référence vide, avec séparateur de chemin ou deux points, ou sortant du répertoire de base, lève IllegalArgumentException, voir LocalStorageAdapter.java",
+   "rank": 3,
+   "text": "- Une référence vide, avec séparateur ou .., ou dont le chemin normalisé sort du répertoire de base, lève IllegalArgumentException. [#68cad5d7a30c3ac4-1] [#68cad5d7a30c3ac4-2]",
+   "fact_text": "Une référence vide, avec séparateur ou.., ou dont le chemin normalisé sort du répertoire de base, lève IllegalArgumentException",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -542,8 +331,8 @@
     [
      "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java",
      86,
-     97,
-     "86aff99ebd9f6aaa72f4dad309c10537d01938ce5dcd4e302fa8b68ccaaefbcb"
+     91,
+     "1079b9275a95f6cee876d66cfe20cbbbf4531a695b0be04f7a91e8ca210cf166"
     ],
     [
      "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java",
@@ -552,7 +341,7 @@
      "20ceaf7ac7e6f607ddfafcc9d7ea4cffb11aa2fdfcf005afaede7d1c1340715c"
     ]
    ],
-   "code_sha256": "678cb1e587a117244d39506fd117b8873e08b00f17749652cb98c4c6a1b6359e",
+   "code_sha256": "abfe0b86516e8119cb00457084aed340966dd16f60c32c1ab6e0e15b0ebcd675",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -563,38 +352,43 @@
      "overlap": {
       "identifiers": 1.0,
       "values": null,
-      "terms": 0.3,
+      "terms": 0.333,
       "n": {
-       "identifiers": 2,
+       "identifiers": 1,
        "values": 0,
-       "terms": 10
+       "terms": 9
       }
      },
-     "restatement": "LocalStorageAdapter.resolveWithinBase rejette avec IllegalArgumentException une référence nulle, vide, contenant « / », « \\ » ou « .. ». Il résout ensuite le chemin avec normalize() et rejette toute cible qui ne commence pas par baseDir (« hors périmètre »).",
+     "restatement": "resolveWithinBase rejette avec IllegalArgumentException toute référence nulle, vide, contenant '/', '\\' ou '..' ; puis resolve et normalize le chemin et rejette avec IllegalArgumentException « hors périmètre » si le résultat ne commence pas par baseDir.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 5,
+     "cost": 11,
      "within_budget": true,
-     "covered": false,
+     "covered": true,
      "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java",
      "file_ok": true,
      "overlap": {
-      "identifiers": 0.5,
+      "identifiers": 1.0,
       "values": null,
-      "terms": 0.4,
+      "terms": 0.556,
       "n": {
-       "identifiers": 2,
+       "identifiers": 1,
        "values": 0,
-       "terms": 10
+       "terms": 9
       }
      },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "resolveWithinBase lève IllegalArgumentException si la référence est vide ou nulle, contient '/', '\\' ou '..', ou si le chemin normalisé ne commence pas par baseDir.",
+     "rank_in_lot": 4,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z",
+     "guard": [
+      "negation_added"
+     ]
     },
     "comment": [],
     "refute": {
@@ -602,9 +396,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "LocalStorageAdapter.resolveWithinBase (L86-97) lève IllegalArgumentException pour null/vide, '/', '\\', '..' et chemin hors baseDir. Les deux points (':') ne sont pas testés : la ligne dit 'deux points' mais le code teste '..' (deux points au sens de deux caractères '.'), lecture ambiguë, donc non réfuté. Seule implémentation de StoragePort.",
-      "resolveWithinBase (l.86-97) lève IllegalArgumentException pour null/vide, '/', '\\', '..' et chemin hors baseDir ; LocalStorageAdapter est la seule implémentation de StoragePort.",
-      "resolveWithinBase (L86-97) rejette null/blank, '/', '\\\\', '..' et un chemin résolu hors baseDir ; 'deux points' se lit comme '..' (deux points consécutifs), ambiguïté non réfutante. Seul LocalStorageAdapter implémente StoragePort."
+      "LocalStorageAdapter.resolveWithinBase (L86-95) rejette null/vide, séparateurs, .. et chemin hors baseDir par IllegalArgumentException ; seule implémentation de StoragePort.",
+      "LocalStorageAdapter.resolveWithinBase (L87-95) rejette null/blank, séparateurs, .. et chemin normalisé hors baseDir avec IllegalArgumentException.",
+      "LocalStorageAdapter.resolveWithinBase (L86-95) rejette null/blank, '/', '\\\\', '..' et un chemin normalisé hors de baseDir par IllegalArgumentException. C'est la seule implémentation de StoragePort, et load/delete/store passent tous par là."
      ],
      "evidence": [
       "",
@@ -625,26 +419,21 @@
         {
          "tool": "Grep",
          "target": "implements StoragePort",
-         "found": "seule implémentation : LocalStorageAdapter"
-        },
-        {
-         "tool": "Read",
-         "target": "LocalStorageAdapter.java",
-         "found": "resolveWithinBase est appelée par store, load et delete, toutes les voies"
+         "found": "Seule LocalStorageAdapter l'implémente."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "implements StoragePort|\\.\\.\"|startsWith\\( dans backend/src/main",
-         "found": "Seul LocalStorageAdapter implémente StoragePort, aucun contre-exemple."
+         "target": "implements StoragePort (backend/src/main)",
+         "found": "LocalStorageAdapter est la seule implémentation du port, donc pas d'autre adaptateur qui s'écarte de la règle."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "implements (StoragePort|EmailService)|csv in backend/src/main",
-         "found": "seul LocalStorageAdapter implémente StoragePort, aucun autre adapter de stockage"
+         "target": "implements StoragePort dans infrastructure/adapters",
+         "found": "LocalStorageAdapter seul"
         }
        ]
       ],
@@ -653,14 +442,404 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
+   },
+   "notes": [
+    "meaning_guard"
+   ],
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 34,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "integrations:rules:4",
+   "section": "rules",
+   "rank": 4,
+   "text": "- Une IOException à l'écriture devient une UncheckedIOException au message générique. [#b7c7165d3a6fcdda-1]",
+   "fact_text": "Une IOException à l'écriture devient une UncheckedIOException au message générique",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "integrations/b7c7165d3a6fcdda-1"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java",
+     51,
+     55,
+     "a5ce62c43c1b01777bf5b1dd8f88010734bd9d2291f211096ae437f020edf0d6"
+    ]
+   ],
+   "code_sha256": "a5ce62c43c1b01777bf5b1dd8f88010734bd9d2291f211096ae437f020edf0d6",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.5,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 4
+      }
+     },
+     "restatement": "Dans LocalStorageAdapter.store, une IOException est enveloppée dans UncheckedIOException avec le message générique « stockage indisponible », sans exposer le chemin ni la stack au client.",
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z",
+     "guard": [
+      "negation_added"
+     ]
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 11,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.75,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 4
+      }
+     },
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "Une IOException à l'écriture (Files.write) est enveloppée dans une UncheckedIOException avec le message générique 'stockage indisponible'. Le chemin n'est pas fuité.",
+     "rank_in_lot": 5,
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z",
+     "guard": [
+      "negation_added"
+     ]
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "LocalStorageAdapter.store (L51-54) enveloppe IOException en UncheckedIOException(\"stockage indisponible\").",
+      "LocalStorageAdapter.store (L51-54) enveloppe l'IOException en UncheckedIOException(\"stockage indisponible\"). Les autres usages (load, delete, ZipExportRenderer) ont aussi des messages génériques.",
+      "LocalStorageAdapter.store (L51-55) transforme l'IOException en UncheckedIOException(\"stockage indisponible\"). Les autres IOException du backend ne concernent pas l'écriture de stockage."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "implements StoragePort",
+         "found": "Seule implémentation, store est le seul chemin d'écriture."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "UncheckedIOException (backend/src/main)",
+         "found": "LocalStorageAdapter L54, L68, L77 et ZipExportRenderer L50, tous avec des messages génériques."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "UncheckedIOException|IOException dans backend/src/main/java",
+         "found": "store, load, delete du LocalStorageAdapter et ZipExportRenderer, avec des messages propres à chacun. Aucun contre-exemple sur l'écriture."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     },
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
+   },
+   "notes": [
+    "meaning_guard"
+   ],
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 35,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "integrations:rules:5",
+   "section": "rules",
+   "rank": 5,
+   "text": "- Le registre retient le premier renderer dont supports accepte le format, sinon ExportFormatNotSupportedException. [#93753e4c74dda84a-1] [#2159cc39fc42ef57-1]",
+   "fact_text": "Le registre retient le premier renderer dont supports accepte le format, sinon ExportFormatNotSupportedException",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "integrations/93753e4c74dda84a-1",
+    "integrations/2159cc39fc42ef57-1"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportRendererRegistry.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportRendererRegistry.java",
+     32,
+     37,
+     "68941298531c0b45d867290c27296e9f3e606455e9fc949bed28fa7febfff0f2"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportRendererRegistry.java",
+     36,
+     36,
+     "c56f26f79b8f40c2a3e22c5897826cfa400f0744780f98c5ac89288ba3d3ca21"
+    ]
+   ],
+   "code_sha256": "b4dd716b79a4aec944fd79a722025c74b7e3d711d2a6935c71a991599a9ed606",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.571,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 7
+      }
+     },
+     "restatement": "ExportRendererRegistry.render choisit le premier renderer dont supports(format) est vrai via stream().filter().findFirst(), puis appelle render(data) ; si aucun ne correspond, il lève ExportFormatNotSupportedException avec le nom du format.",
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z",
+     "guard": [
+      "negation_added",
+      "condition:sinon"
+     ]
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 8,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/application/services/ExportRendererRegistry.java",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.571,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 7
+      }
+     },
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "ExportRendererRegistry.render prend le premier renderer dont supports(format) renvoie vrai (stream filter then findFirst). Sans renderer correspondant, il lève ExportFormatNotSupportedException.",
+     "rank_in_lot": 2,
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z",
+     "guard": [
+      "negation_added",
+      "condition:sinon"
+     ]
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "ExportRendererRegistry.render (L33-37) utilise findFirst sur supports puis orElseThrow ExportFormatNotSupportedException ; seul registre de ce type.",
+      "ExportRendererRegistry.render (L33-37) filtre sur supports, findFirst, sinon ExportFormatNotSupportedException : fidèle.",
+      "ExportRendererRegistry.render (L33-37) filtre sur supports, prend findFirst et lève ExportFormatNotSupportedException sinon. Les quatre renderers sont des @Component sans condition."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "implements ExportRenderer|ExportFormatNotSupportedException",
+         "found": "Un seul registre, 4 renderers ; d'autres lancements de l'exception existent (ExportServiceImpl, ExportFormat.fromParam) mais ne contredisent pas la ligne."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "implements ExportRenderer|UncheckedIOException|implements StoragePort (backend/src/main)",
+         "found": "4 renderers (Csv, Json, Markdown, Zip) et un seul registre, aucun contre-exemple au choix du premier renderer."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "implements ExportRenderer|@Profile|@Component dans infrastructure/adapters",
+         "found": "4 renderers (Csv, Json, Markdown, Zip), un seul registre, aucune exception à la sélection"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     },
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
+   },
+   "notes": [
+    "meaning_guard"
+   ],
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 37,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "integrations:rules:6",
+   "section": "rules",
+   "rank": 6,
+   "text": "- Si la clé API est vide, l'envoi est ignoré sans appel HTTP avec un warning, et en profil prod seulement le health Brevo passe DOWN [#25504d1bcaa2eac3-1] [#37647c145151234c-2]",
+   "fact_text": "Si la clé API est vide, l'envoi est ignoré sans appel HTTP avec un warning, et en profil prod seulement le health Brevo passe DOWN",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "integrations/25504d1bcaa2eac3-1",
+    "integrations/37647c145151234c-2"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicator.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
+     79,
+     84,
+     "b28afd30f225fa1845f18a90dec498ff90a0ca4630f5666f67edc0e714ce725a"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicator.java",
+     37,
+     44,
+     "58508737c171f3a73f5708c4431f301fbf4012e30a210aef4b863e45b086d83f"
+    ]
+   ],
+   "code_sha256": "47f2ed76e7efba8e0c219aababa6c8fdde8d77743b5d163f74d66e615faf3767",
+   "verdict": "admit",
+   "reason": "rediscovered",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.667,
+      "values": null,
+      "terms": 0.3,
+      "n": {
+       "identifiers": 3,
+       "values": 0,
+       "terms": 10
+      }
+     },
+     "restatement": "Dans BrevoEmailService.sendPasswordResetEmail, si apiKey est null ou vide (dev/test), la méthode journalise un warn « BREVO_API_KEY absente » et retourne sans appel HTTP (no-op) ; le flux métier continue, le token étant déjà persisté. Dans BrevoHealthIndicator.health, la même absence de clé renvoie Health.down() avec le détail reason, alors qu'une clé présente renvoie Health.up().",
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 2,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 0.667,
+      "values": null,
+      "terms": 0.8,
+      "n": {
+       "identifiers": 3,
+       "values": 0,
+       "terms": 10
+      }
+     },
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_email_BrevoEmailService.java:1",
+     "answer": "Si la clé est vide ou blanche, BrevoEmailService.sendPasswordResetEmail logue un warning (« BREVO_API_KEY absente ») et retourne sans appel HTTP (no-op). En profil prod, BrevoHealthIndicator (@Profile(\"prod\")) remonte en revanche Status DOWN dans ce cas, et UP seulement si la clé est présente. La partie « le health Brevo passe » est donc fausse : il échoue (DOWN).",
+     "rank_in_lot": 1,
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La réponse retrouve tous les éléments de la ligne : clé vide, warning, pas d'appel HTTP, et DOWN du health Brevo uniquement en profil prod. Elle conteste à tort la formulation « passe DOWN » en la lisant comme « réussit », mais le fait décrit est identique.",
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "check": "scope",
    "general": "pattern_pack",
+   "kept_for": "rediscovered",
    "placed": {
-    "pack_line": 36,
+    "pack_line": 39,
     "annex_table": null
    },
    "uses": 0
@@ -669,145 +848,94 @@
    "id": "integrations:rules:7",
    "section": "rules",
    "rank": 7,
-   "text": "- Tout champ CSV commençant par =, +, -, @, tabulation ou retour reçoit une apostrophe en préfixe avant l'échappement des guillemets. [#0bcf5a6ce1ee7408-1] [#1323a64f4a7c32e4-1]",
-   "fact_text": "Tout champ CSV commençant par =, +, -, @, tabulation ou retour reçoit une apostrophe en préfixe avant l'échappement des guillemets",
+   "text": "- Une erreur d'appel Brevo est journalisée sans clé et n'est jamais propagée à l'appelant. [#825c5740d504fe2d-2] [#d1ec0fa0c1cb7fa1-1]",
+   "fact_text": "Une erreur d'appel Brevo est journalisée sans clé et n'est jamais propagée à l'appelant",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/0bcf5a6ce1ee7408-1",
-    "integrations/1323a64f4a7c32e4-1"
+    "integrations/825c5740d504fe2d-2",
+    "integrations/d1ec0fa0c1cb7fa1-1"
    ],
    "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/CsvExportRenderer.java"
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java"
    ],
    "ranges": [
     [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/CsvExportRenderer.java",
-     118,
-     126,
-     "15ff4e2a314196c5d84a8d131ed2c3d61032c68dc96969c88b36a473c917e6b0"
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
+     99,
+     105,
+     "ddb2258f961e9a207cb7e73c4da8583d3b9126fae93716a24de873f3f6bf2961"
     ],
     [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/CsvExportRenderer.java",
-     97,
-     108,
-     "099af696543a7d7b455ffd504eb9e9b66d32da690c049c7af976060674346873"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java",
+     113,
+     119,
+     "400b6269dd2c5e7788638db73ba7dad5fda93b0fb49a28b1b3ef74a2ba501490"
     ]
    ],
-   "code_sha256": "df5bf49a744e0c2ced14c274b17ca2ec1dac62ce82486588f8dc84d58d3d5233",
+   "code_sha256": "53b5346dcbc8084702bbc0c42a6250e37422fffe32c99b8f73408df918ce5494",
    "verdict": "admit",
-   "reason": "admitted",
+   "reason": "rediscovered",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.0,
+      "identifiers": null,
       "values": null,
-      "terms": 0.667,
+      "terms": 0.167,
       "n": {
-       "identifiers": 1,
+       "identifiers": 0,
        "values": 0,
-       "terms": 9
+       "terms": 6
       }
      },
-     "restatement": "CsvExportRenderer.neutralizeFormula préfixe d'une apostrophe toute valeur commençant par =, +, -, @, tabulation, retour chariot ou saut de ligne. CsvExportRenderer.escape appelle cette neutralisation, puis entoure la valeur de guillemets doublés si elle contient une virgule, un guillemet, \\n ou \\r.",
+     "restatement": "En cas de RestClientException lors de l'envoi Brevo, sendPasswordResetEmail journalise seulement le nom simple de la classe d'exception, sans token ni clé, et ne la propage pas, afin que la réponse 200 ne dépende pas de Brevo (BR-AUT-012).",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
      "cost": 6,
      "within_budget": true,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/CsvExportRenderer.java",
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
      "file_ok": true,
      "overlap": {
-      "identifiers": 0.0,
+      "identifiers": null,
       "values": null,
-      "terms": 0.556,
+      "terms": 0.5,
       "n": {
-       "identifiers": 1,
+       "identifiers": 0,
        "values": 0,
-       "terms": 9
+       "terms": 6
       }
      },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "L'appel RestClient est dans un try, et RestClientException est attrapée. Le log d'erreur n'affiche que le nom simple de la classe d'exception, sans clé ni token, et l'exception n'est pas propagée.",
+     "rank_in_lot": 1,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "CsvExportRenderer.escape appelle neutralizeFormula avant le doublement des guillemets (L101-107) ; préfixe apostrophe pour = + - @ tab CR LF. Tous les champs passent par row() puis escape(). ZipExportRenderer réutilise CsvExportRenderer, pas de second rendu CSV.",
-      "CsvExportRenderer.escape appelle neutralizeFormula (préfixe apostrophe pour = + - @ tab CR LF) avant le doublement des guillemets ; row passe chaque champ par escape.",
-      "CsvExportRenderer.escape applique neutralizeFormula (L118-127) à tout champ de row() avant l'échappement des guillemets ; ZipExportRenderer réutilise CsvExportRenderer, pas d'autre producteur CSV. Les en-têtes littéraux ne passent pas par escape mais ne sont pas des champs utilisateur."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Read",
-         "target": "CsvExportRenderer.java",
-         "found": "tous les champs passent par row() puis escape()"
-        },
-        {
-         "tool": "Grep",
-         "target": "Csv|csv dans ZipExportRenderer.java",
-         "found": "délègue à csvRenderer.render, pas de rendu CSV parallèle"
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "neutralizeFormula|implements ExportRenderer",
-         "found": "Utilisé uniquement dans CsvExportRenderer ; les autres renderers (JSON, Markdown, ZIP) ne sont pas CSV."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "csv (insensible casse) dans backend/src/main",
-         "found": "CsvExportRenderer et ZipExportRenderer (qui délègue à csvRenderer.render)"
-        },
-        {
-         "tool": "Grep",
-         "target": "csv dans ZipExportRenderer.java",
-         "found": "data.csv produit par csvRenderer.render(data)"
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     },
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La réponse dit que l'erreur est attrapée, journalisée sans clé ni token, et non propagée, comme la ligne.",
+     "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "check": "scope",
-   "general": "words:tout",
+   "general": "words:jamais",
+   "kept_for": "rediscovered",
    "placed": {
-    "pack_line": 38,
+    "pack_line": 40,
     "annex_table": null
    },
    "uses": 0
@@ -816,143 +944,12 @@
    "id": "integrations:rules:8",
    "section": "rules",
    "rank": 8,
-   "text": "- Sans clé API, l'envoi du mail de réinitialisation journalise un avertissement et ne fait aucun appel HTTP. [#25504d1bcaa2eac3-1]",
-   "fact_text": "Sans clé API, l'envoi du mail de réinitialisation journalise un avertissement et ne fait aucun appel HTTP",
+   "text": "- Nom et lien sont échappés en HTML dans le contenu, le champ to.name reçoit la valeur brute. [#d01536aff913607e-1]",
+   "fact_text": "Nom et lien sont échappés en HTML dans le contenu, le champ to.name reçoit la valeur brute",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/25504d1bcaa2eac3-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
-     76,
-     84,
-     "7aae219cd6d93c94db744ddc412282ebf2c712586a317e14c857268b36655131"
-    ]
-   ],
-   "code_sha256": "7aae219cd6d93c94db744ddc412282ebf2c712586a317e14c857268b36655131",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.167,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 6
-      }
-     },
-     "restatement": "BrevoEmailService.sendPasswordResetEmail ne fait aucun appel HTTP si apiKey est nulle ou vide. Il écrit alors un log warn et retourne sans erreur.",
-     "confidence": "high",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 4,
-     "within_budget": true,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.667,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 6
-      }
-     },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "BrevoEmailService.sendPasswordResetEmail (L79-84) : clé nulle ou blanche, log.warn puis return avant tout appel restClient. Seul EmailService implémenté.",
-      "BrevoEmailService.sendPasswordResetEmail l.79-83 : clé nulle ou vide, log.warn puis return avant tout appel restClient ; seule implémentation de EmailService.",
-      "BrevoEmailService.sendPasswordResetEmail L79-84 : clé absente ou blanche, log.warn puis return avant tout appel restClient. Seule implémentation d'EmailService."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "implements EmailService|brevo.api.key|BREVO_API_KEY",
-         "found": "une seule implémentation d'EmailService ; BrevoHealthIndicator lit la clé mais n'envoie rien"
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "implements EmailService",
-         "found": "Seule BrevoEmailService."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "implements (StoragePort|EmailService)",
-         "found": "BrevoEmailService seule implémentation d'EmailService"
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "words:aucun",
-   "placed": {
-    "pack_line": 40,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "integrations:rules:9",
-   "section": "rules",
-   "rank": 9,
-   "text": "- Le nom et le lien sont échappés en HTML dans htmlContent seulement, to.name reçoit le nom brut. [#d01536aff913607e-1] [#11d4aa8f36e6fb68-1]",
-   "fact_text": "Le nom et le lien sont échappés en HTML dans htmlContent seulement, to.name reçoit le nom brut",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "integrations/d01536aff913607e-1",
-    "integrations/11d4aa8f36e6fb68-1"
+    "integrations/d01536aff913607e-1"
    ],
    "files": [
     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java"
@@ -963,15 +960,140 @@
      120,
      127,
      "8cc0ad75036d446e503db3b2e54c4d56558a1b94affc965d53439bc9b7cb97ae"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
-     129,
-     133,
-     "9ebd4b537299361c9223fd6a0a3506c479bd778dd26c7a8ba8699abf07fa99dc"
     ]
    ],
-   "code_sha256": "2b25682e67c116b9e0bf663148223d81c90e5054b5653eb24910b5aec211022a",
+   "code_sha256": "8cc0ad75036d446e503db3b2e54c4d56558a1b94affc965d53439bc9b7cb97ae",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.143,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 7
+      }
+     },
+     "restatement": "buildPayload échappe safeName et resetLink avec HtmlUtils.htmlEscape avant de les passer au template HTML, de sorte que l'échappement soit identique pour les quatre langues.",
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 6,
+     "within_budget": true,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.714,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 7
+      }
+     },
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "Dans buildPayload, le nom et le lien de réinitialisation sont passés à HtmlUtils.htmlEscape avant d'entrer dans htmlContent. Le champ to.name reçoit la valeur brute (safeName).",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "buildPayload (L120-127) échappe nom et lien via HtmlUtils.htmlEscape pour htmlContent et garde safeName brut dans to.name (L131).",
+      "BrevoEmailService.buildPayload (L120-131) échappe nom et lien via HtmlUtils.htmlEscape pour htmlContent, et envoie safeName brut dans to.name.",
+      "BrevoEmailService.buildPayload applique HtmlUtils.htmlEscape au nom (L120) et au lien (L124) avant template.htmlContent. Le champ to.name reçoit safeName brut (L131)."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "HtmlUtils",
+         "found": "Seul BrevoEmailService échappe, une seule méthode d'envoi."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "htmlEscape|HtmlUtils dans adapters/email",
+         "found": "Seul BrevoEmailService échappe (L120, L124), le template reçoit des valeurs déjà échappées."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "BrevoEmailService.java",
+         "found": "échappement du nom et du lien pour le HTML, safeName brut dans to.name, une seule méthode d'envoi"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     },
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 41,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "integrations:rules:9",
+   "section": "rules",
+   "rank": 9,
+   "text": "- Un 401 hors endpoints inline affiche un toast de session expirée puis redirige vers le login après 1500 ms. [#ebe8f14e30148918-3]",
+   "fact_text": "Un 401 hors endpoints inline affiche un toast de session expirée puis redirige vers le login après 1500 ms",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "integrations/ebe8f14e30148918-3"
+   ],
+   "files": [
+    "frontend:services/apiClient.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:services/apiClient.ts",
+     223,
+     232,
+     "ea29da53bb5774a1c7345f29376526b037b1d5543f8b2b141497488290f3c706"
+    ]
+   ],
+   "code_sha256": "ea29da53bb5774a1c7345f29376526b037b1d5543f8b2b141497488290f3c706",
    "verdict": "admit",
    "reason": "rediscovered",
    "final": true,
@@ -980,51 +1102,447 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.333,
-      "values": null,
-      "terms": 0.5,
+      "identifiers": null,
+      "values": 1.0,
+      "terms": 0.125,
       "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 4
+       "identifiers": 0,
+       "values": 2,
+       "terms": 8
       }
      },
-     "restatement": "BrevoEmailService.buildPayload applique HtmlUtils.htmlEscape au nom du destinataire et au lien de réinitialisation avant de rendre le template HTML. Le sujet et le destinataire « to » sont construits à partir de valeurs non échappées dans ce bloc.",
+     "restatement": "Dans l'intercepteur de réponse d'apiClient, une erreur HTTP 401 déclenche un toast sessionExpired puis, après un délai de 1500 ms, une redirection vers loginUrlForCurrentLocale(). Le drapeau isRedirecting empêche les redirections multiples. Le commentaire indique qu'aucun miroir du user dans localStorage n'est conservé.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
      "cost": 4,
      "within_budget": true,
      "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/services/apiClient.ts",
      "file_ok": true,
      "overlap": {
-      "identifiers": 0.667,
-      "values": null,
-      "terms": 1.0,
+      "identifiers": null,
+      "values": 1.0,
+      "terms": 0.5,
       "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 4
+       "identifiers": 0,
+       "values": 2,
+       "terms": 8
       }
      },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
+     "job": "integrations:rediscover:frontend_services_apiClient.ts:2",
+     "answer": "Dans l'intercepteur de réponse axios, un 401 hors endpoints inline (INLINE_AUTH_ENDPOINTS : /auth/login, /auth/register, /auth/forgot-password, /auth/reset-password, /auth/me) affiche `toast.error(translateApiError(API_ERROR_KEYS.sessionExpired))`, puis, via un verrou `isRedirecting`, planifie `window.location.href = loginUrlForCurrentLocale()` dans un `setTimeout` de 1500 ms.",
      "rank_in_lot": 1,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
-    "refute": null
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Toast de session expirée pour un 401 hors endpoints inline, puis redirection vers le login après 1500 ms, sont présents.",
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
    },
    "contrary": null,
    "check": "scope",
    "general": "pattern_pack",
    "kept_for": "rediscovered",
    "placed": {
-    "pack_line": 41,
+    "pack_line": 43,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "integrations:rules:10",
+   "section": "rules",
+   "rank": 10,
+   "text": "- Les toasts 403 et 500 se suppriment par requête via handlesStatusInline, et le toast 400 est exclu pour /me/change-password. [#ebe8f14e30148918-1] [#ebe8f14e30148918-7] [#0ef3c42e524af8fe-1]",
+   "fact_text": "Les toasts 403 et 500 se suppriment par requête via handlesStatusInline, et le toast 400 est exclu pour /me/change-password",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "integrations/ebe8f14e30148918-1",
+    "integrations/ebe8f14e30148918-7",
+    "integrations/0ef3c42e524af8fe-1"
+   ],
+   "files": [
+    "frontend:services/apiClient.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:services/apiClient.ts",
+     270,
+     272,
+     "f7cd59e1d48ddbd3beccb8576e867c727b5dd5ee15c18099728177ac3b496bfe"
+    ],
+    [
+     "frontend:services/apiClient.ts",
+     279,
+     281,
+     "a91170bccfc3e8197a94e99c8e32c6727fb2c1017861a7bdbbb7d2a2aee0151d"
+    ],
+    [
+     "frontend:services/apiClient.ts",
+     170,
+     178,
+     "aa98f2b74908e7385342e22a140a52a8941b6c09d7c092d53e9a7773ccf6ca9d"
+    ]
+   ],
+   "code_sha256": "95537063030527177dc466fa465a2845863c2974a515a41ddbc63319fab1edc0",
+   "verdict": "admit",
+   "reason": "rediscovered",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": 0.667,
+      "terms": 0.5,
+      "n": {
+       "identifiers": 1,
+       "values": 3,
+       "terms": 6
+      }
+     },
+     "restatement": "Les réponses 403 et 500 ne déclenchent le toast générique (forbidden ou serverError) que si handlesStatusInline(error.config, code) est faux. Un appel marqué pour gérer ce statut en inline n'affiche donc pas ce toast. Le tableau INLINE_VALIDATION_ENDPOINTS ne contient que '/me/change-password', et isInlineValidationRequest compare le pathname exact ou par suffixe à cette liste.",
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z",
+     "guard": [
+      "negation_added",
+      "value:400"
+     ]
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 4,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/services/apiClient.ts",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": 1.0,
+      "terms": 0.833,
+      "n": {
+       "identifiers": 1,
+       "values": 3,
+       "terms": 6
+      }
+     },
+     "job": "integrations:rediscover:frontend_services_apiClient.ts:2",
+     "answer": "Le toast 403 est supprimé par requête via `handlesStatusInline(error.config, 403)`, et le toast 500 via `handlesStatusInline(error.config, 500)` : cette fonction renvoie vrai si `config.inlineHandledStatuses` contient le statut. Le toast 400 est exclu pour les URLs de `INLINE_VALIDATION_ENDPOINTS = ['/me/change-password']` via `isInlineValidationRequest`. La fonction `handlesStatusInline` est définie dans inlineErrorHandling.ts, lignes 71-74.",
+     "rank_in_lot": 2,
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Les toasts 403 et 500 supprimés par requête via handlesStatusInline, et le 400 exclu pour /me/change-password, sont présents.",
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
+   },
+   "notes": [
+    "meaning_guard"
+   ],
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "kept_for": "rediscovered",
+   "placed": {
+    "pack_line": 44,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "integrations:rules:11",
+   "section": "rules",
+   "rank": 11,
+   "text": "- Le client Brevo (BrevoEmailService) n'a aucun timeout explicite : un Brevo lent bloque l'appelant de forgot-password [#422854ae40cf9c80-1] `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:69`.",
+   "fact_text": "Le client Brevo (BrevoEmailService) n'a aucun timeout explicite : un Brevo lent bloque l'appelant de forgot-password BrevoEmailService.java",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "integrations/422854ae40cf9c80-1"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
+     69,
+     69,
+     "4058c58443c70954a73f639df7192aa1275a86cc3e384ad49543ed1d93ed9064"
+    ]
+   ],
+   "code_sha256": "4058c58443c70954a73f639df7192aa1275a86cc3e384ad49543ed1d93ed9064",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.111,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 9
+      }
+     },
+     "restatement": "Le constructeur BrevoEmailService crée restClient via restClientBuilder.baseUrl(BREVO_ENDPOINT).build(), donc tous les appels Brevo partent de l'URL de base BREVO_ENDPOINT fixée à la construction. L'extrait ne montre ni la valeur de la constante ni le traitement des erreurs.",
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 5,
+     "within_budget": true,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 1.0,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 9
+      }
+     },
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_email_BrevoEmailService.java:1",
+     "answer": "Le client est construit à la ligne 69 par restClientBuilder.baseUrl(BREVO_ENDPOINT).build(), sans timeout explicite dans cette classe : l'affirmation sur l'absence de timeout est exacte (un réglage au niveau du bean RestClient.Builder n'a pas été vérifié). En revanche, l'affirmation « bloque l'appelant de forgot-password » est fausse : requestReset est annoté @Async(\"passwordResetExecutor\") et le contrôleur reçoit la main immédiatement, donc un Brevo lent bloque seulement le thread async, pas la réponse HTTP 200.",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 1,
+     "reasons": [
+      "Aucun timeout n'est bien configuré (BrevoEmailService L69), mais l'appelant n'est pas bloqué : PasswordResetServiceImpl.requestReset est @Async(\"passwordResetExecutor\") (L99) et le 200 est rendu avant l'envoi, donc un Brevo lent occupe seulement un thread de l'executor.",
+      "BrevoEmailService ligne 69 construit le RestClient via restClientBuilder.baseUrl(...).build() sans timeout, et aucun timeout n'apparaît ailleurs dans backend/src hors tests. L'appel est synchrone dans sendPasswordResetEmail.",
+      "BrevoEmailService construit le RestClient via le builder injecté (l69) sans aucun timeout, et l'appel est synchrone (l92-98) sans @Async. Aucun réglage de timeout n'existe dans backend/src/main."
+     ],
+     "evidence": [
+      "@Async(\"passwordResetExecutor\")",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 12,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "timeout|JWKS_PATH dans backend/src",
+         "found": "Aucun timeout client HTTP dans le code main."
+        },
+        {
+         "tool": "Grep",
+         "target": "@Async|sendPasswordResetEmail|RestClientCustomizer|ClientHttpRequestFactory",
+         "found": "requestReset est @Async sur passwordResetExecutor et appelle emailService.sendPasswordResetEmail. Aucun customizer de timeout."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "timeout|Timeout|JWKS_PATH dans backend/src (hors tests)",
+         "found": "Aucun timeout HTTP ou client configuré. Seuls des lock_timeout apparaissent dans des migrations SQL."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "timeout|RestTemplate|RestClient|WebClient|HttpClient dans backend/src/main",
+         "found": "RestClient utilisé seulement dans BrevoEmailService, aucun timeout HTTP configuré (seulement lock_timeout SQL)."
+        },
+        {
+         "tool": "Read",
+         "target": "BrevoEmailService.java L55-115",
+         "found": "appel synchrone, catch RestClientException, pas de timeout."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     },
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "words:aucun",
+   "placed": {
+    "pack_line": 46,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "integrations:rules:12",
+   "section": "rules",
+   "rank": 12,
+   "text": "- Si JwksEndpointIntegrationTest renvoie 401, restaurer le permitAll de JwksController.JWKS_PATH dans SecurityConfig sans toucher à l'assertion [#session/ca4e294476944c3f-3] [#authorization/6bf025d08b434efd-1] `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java:172-177`.",
+   "fact_text": "Si JwksEndpointIntegrationTest renvoie 401, restaurer le permitAll de JwksController.JWKS_PATH dans SecurityConfig sans toucher à l'assertion SecurityConfig.java",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "session/ca4e294476944c3f-3",
+    "authorization/6bf025d08b434efd-1"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
+     177,
+     177,
+     "8def13660d671ca0dfda3bc5e4b6b712f689c87d8634385e7fe83195fdc12925"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
+     166,
+     178,
+     "285ff8aea874f860bd24c10bf3e54e3bc5b2a4a549cd659441b725ce27585c8e"
+    ]
+   ],
+   "code_sha256": "df0d71f5f83e727f108fa99ed878f2e7311a608f8b5ce0677538fefcbdd9e781",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.8,
+      "values": 1.0,
+      "terms": 0.0,
+      "n": {
+       "identifiers": 5,
+       "values": 1,
+       "terms": 4
+      }
+     },
+     "restatement": "Dans SecurityConfig.securityFilterChain, les chemins /actuator/health, /error, JwksController.JWKS_PATH et /api/auth/** sont en requestMatchers(...).permitAll(), donc accessibles sans authentification. Le commentaire précise que /error doit être public, sinon une 500 ressort en 401 trompeur, et que le JWKS doit rester public pour éviter une boucle d'authentification. Le chemin JWKS apparaît deux fois (lignes 172-177 et 177), ce qui est redondant sans effet fonctionnel.",
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "rediscover": {
+     "found": false,
+     "cost": 8,
+     "within_budget": false,
+     "covered": false,
+     "file": "",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": 0.0,
+      "terms": 0.0,
+      "n": {
+       "identifiers": 5,
+       "values": 1,
+       "terms": 4
+      }
+     },
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_email_BrevoEmailService.java:1",
+     "answer": "",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "SecurityConfig L177 contient bien permitAll sur JwksController.JWKS_PATH, et JwksEndpointIntegrationTest utilise ce chemin. La consigne est cohérente avec le code.",
+      "SecurityConfig ligne 177 porte bien permitAll sur JwksController.JWKS_PATH, et JwksEndpointIntegrationTest appelle get(JwksController.JWKS_PATH). Le remède de la règle est donc cohérent avec le code.",
+      "SecurityConfig l177 a bien permitAll sur JwksController.JWKS_PATH, et JwksEndpointIntegrationTest appelle ce chemin. Aucune contradiction trouvée."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 12,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "JWKS_PATH dans backend/src",
+         "found": "JwksController définit la constante, SecurityConfig L177 la met en permitAll, le test d'intégration l'appelle."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "JwksEndpointIntegrationTest|JWKS_PATH dans backend/src/test",
+         "found": "Le test existe et requête JWKS_PATH aux lignes 73, 162 et 188."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "JWKS_PATH dans backend",
+         "found": "défini dans JwksController l40, permitAll dans SecurityConfig l177, utilisé dans JwksEndpointIntegrationTest."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     },
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 47,
     "annex_table": null
    },
    "uses": 0
@@ -1033,8 +1551,94 @@
    "id": "integrations:surface:1",
    "section": "surface",
    "rank": 1,
-   "text": "- La route de test-support `/api/test-support/password-reset-token` s'appelle en GET avec un paramètre email, selon le test d'intégration `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenEndpointIntegrationTest.java:47` [#8e6a9b9608499d60-1]",
-   "fact_text": "La route de test-support `/api/test-support/password-reset-token` s'appelle en GET avec un paramètre email, selon le test d'intégration E2eResetTokenEndpointIntegrationTest.java",
+   "text": "- Le test d'intégration fixe que GET /.well-known/jwks.json répond 200 sans cookie ni Bearer, avec un Cache-Control à max-age=300 et une seule clé RSA de signature RS256, voir `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java:71-84` [#55d8b6063ef603d7-1].",
+   "fact_text": "Le test d'intégration fixe que GET /.well-known/jwks.json répond 200 sans cookie ni Bearer, avec un Cache-Control à max-age=300 et une seule clé RSA de signature RS256, voir JwksEndpointIntegrationTest.java",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "integrations/55d8b6063ef603d7-1"
+   ],
+   "files": [
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java",
+     71,
+     84,
+     "c5854880fb8f1646e81129968feed78996df41f26cba5bfb9eaeebdaca98ccb0"
+    ]
+   ],
+   "code_sha256": "c5854880fb8f1646e81129968feed78996df41f26cba5bfb9eaeebdaca98ccb0",
+   "verdict": "admit",
+   "reason": "rediscovered",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.6,
+      "values": 1.0,
+      "terms": 0.273,
+      "n": {
+       "identifiers": 5,
+       "values": 2,
+       "terms": 11
+      }
+     },
+     "restatement": "Le test jwks_isReachableAnonymously_andExposesOneRs256SigningKey attend un GET sur JwksController.JWKS_PATH en 200, content type JSON, Cache-Control contenant max-age=300, et un unique jeu de clé RSA avec use sig, alg RS256, kid, n et e non vides.",
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 15,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 0.8,
+      "values": 1.0,
+      "terms": 0.545,
+      "n": {
+       "identifiers": 5,
+       "values": 2,
+       "terms": 11
+      }
+     },
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "Le test jwks_isReachableAnonymously vérifie GET /.well-known/jwks.json (JwksController.JWKS_PATH) sans authentification, avec un statut 200, un Cache-Control contenant max-age=300, keys.length 1, kty RSA, use sig et alg RS256. Le contrôleur fixe CACHE_MAX_AGE à 5 minutes.",
+     "rank_in_lot": 6,
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Accès anonyme, statut 200, max-age=300, une clé RSA de signature RS256 : tous présents dans la réponse.",
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
+   },
+   "contrary": null,
+   "kept_for": "rediscovered",
+   "placed": {
+    "pack_line": 71,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "integrations:surface:2",
+   "section": "surface",
+   "rank": 2,
+   "text": "- Une route de test-support GET /api/test-support/password-reset-token prend un paramètre email, voir `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenEndpointIntegrationTest.java:47` [#8e6a9b9608499d60-1].",
+   "fact_text": "Une route de test-support GET /api/test-support/password-reset-token prend un paramètre email, voir E2eResetTokenEndpointIntegrationTest.java",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -1060,135 +1664,41 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.0,
-      "values": 1.0,
-      "terms": 0.5,
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.556,
       "n": {
        "identifiers": 2,
-       "values": 1,
-       "terms": 10
+       "values": 0,
+       "terms": 9
       }
      },
-     "restatement": "La constante ENDPOINT vaut '/api/test-support/password-reset-token'. C'est une simple déclaration de chemin d'URL pour un endpoint de test de réinitialisation de mot de passe, sans logique dans l'extrait.",
+     "restatement": "L'extrait ne montre qu'une constante, ENDPOINT, valant \"/api/test-support/password-reset-token\" dans E2eResetTokenEndpointIntegrationTest. Il s'agit d'un endpoint de support de test pour le reset de mot de passe, sans logique visible.",
      "confidence": "high",
-     "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 9,
-     "within_budget": false,
+     "cost": 5,
+     "within_budget": true,
      "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenEndpointIntegrationTest.java",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": 1.0,
-      "terms": 0.8,
-      "n": {
-       "identifiers": 2,
-       "values": 1,
-       "terms": 10
-      }
-     },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "ENDPOINT = /api/test-support/password-reset-token (L47). La méthode GET et le paramètre email ne sont pas visibles dans l'extrait, mais rien ne les contredit.",
-      "ENDPOINT L47 correspond au chemin. Le verbe GET et le paramètre email ne sont pas contredits par l'extrait, donc au doute pas de réfutation.",
-      "Le chemin est confirmé (L47) ; la méthode GET et le paramètre email ne sont pas visibles dans l'extrait, mais rien ne les contredit."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": 57,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "integrations:surface:2",
-   "section": "surface",
-   "rank": 2,
-   "text": "- Le jeton est retrouvé par un adapter JPA en lecture seule, qui ne fait aucune écriture, dans `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenFinderJpaAdapter.java:37-38` [#12e77eb7b9e6d0c0-1]",
-   "fact_text": "Le jeton est retrouvé par un adapter JPA en lecture seule, qui ne fait aucune écriture, dans E2eResetTokenFinderJpaAdapter.java",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "integrations/12e77eb7b9e6d0c0-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenFinderJpaAdapter.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenFinderJpaAdapter.java",
-     37,
-     38,
-     "7a89ff92de81c29e0e2b800a6b8b0ef493dce917afd07794591afbee724b1c1f"
-    ]
-   ],
-   "code_sha256": "7a89ff92de81c29e0e2b800a6b8b0ef493dce917afd07794591afbee724b1c1f",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenController.java",
+     "file_ok": false,
      "overlap": {
       "identifiers": 0.5,
       "values": null,
-      "terms": 0.0,
+      "terms": 1.0,
       "n": {
        "identifiers": 2,
        "values": 0,
-       "terms": 5
+       "terms": 9
       }
      },
-     "restatement": "E2eResetTokenFinderJpaAdapter.findLatestUsableToken est annoté @Transactional(readOnly = true) et retourne un Optional<UUID> pour un userId et un instant now donnés. Le corps de la méthode n'apparaît pas dans cet extrait.",
-     "confidence": "medium",
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "Le contrôleur E2eResetTokenController est annoté @Profile(\"e2e\") et @RequestMapping(\"/api/test-support\"). La route GET /password-reset-token prend le paramètre @RequestParam email et répond 200 avec un token ou 404 sans corps.",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 11,
-     "within_budget": false,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenFinderJpaAdapter.java",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.2,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 5
-      }
-     },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
     "refute": {
@@ -1196,144 +1706,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "E2eResetTokenFinderJpaAdapter.findLatestUsableToken est @Transactional(readOnly = true) et ne fait qu'un createQuery SELECT avec projection du token ; aucune écriture. Actif uniquement en profil e2e. Seule implémentation de E2eResetTokenFinder.",
-      "E2eResetTokenFinderJpaAdapter.findLatestUsableToken est @Transactional(readOnly = true) et ne fait qu'un SELECT JPQL ; adapter actif seulement en profil e2e.",
-      "E2eResetTokenFinderJpaAdapter.findLatestUsableToken est @Transactional(readOnly = true), ne fait qu'un SELECT JPQL via createQuery, aucune écriture ; bean limité au profil e2e."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "E2eResetTokenFinder",
-         "found": "3 fichiers : interface, adapter JPA et contrôleur"
-        },
-        {
-         "tool": "Read",
-         "target": "E2eResetTokenFinderJpaAdapter.java",
-         "found": "SELECT seul, readOnly=true, @Profile(\"e2e\")"
-        }
-       ],
-       [
-        {
-         "tool": "Read",
-         "target": "E2eResetTokenFinderJpaAdapter.java",
-         "found": "Une seule méthode, requête SELECT, aucune écriture."
-        }
-       ],
-       [
-        {
-         "tool": "Read",
-         "target": "E2eResetTokenFinderJpaAdapter.java",
-         "found": "SELECT t.token seul, readOnly=true, @Profile(\"e2e\")"
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "words:aucune",
-   "placed": {
-    "pack_line": 58,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "integrations:surface:3",
-   "section": "surface",
-   "rank": 3,
-   "text": "- La requête ne renvoie que la colonne du jeton, filtre sur l'utilisateur, un jeton non utilisé et non expiré, puis prend le plus récent par date d'expiration puis identifiant, dans `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenFinderJpaAdapter.java:54-58` [#12e77eb7b9e6d0c0-2]",
-   "fact_text": "La requête ne renvoie que la colonne du jeton, filtre sur l'utilisateur, un jeton non utilisé et non expiré, puis prend le plus récent par date d'expiration puis identifiant, dans E2eResetTokenFinderJpaAdapter.java",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "integrations/12e77eb7b9e6d0c0-2"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenFinderJpaAdapter.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenFinderJpaAdapter.java",
-     54,
-     58,
-     "1762747f6e94ce82de18d262b0ce17f9131d525da803d35b1740226ec81c7137"
-    ]
-   ],
-   "code_sha256": "1762747f6e94ce82de18d262b0ce17f9131d525da803d35b1740226ec81c7137",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": null,
-      "terms": 0.077,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 13
-      }
-     },
-     "restatement": "La requête JPQL de findLatestUsableToken sélectionne le token de PasswordResetTokenEntity pour userId, avec usedAt NULL et expiresAt > now. Elle trie par expiresAt décroissant puis id décroissant, sans limite de résultats visible dans l'extrait.",
-     "confidence": "high",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 11,
-     "within_budget": false,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenFinderJpaAdapter.java",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": null,
-      "terms": 0.231,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 13
-      }
-     },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "La JPQL de findLatestUsableToken (L54-58) sélectionne t.token, filtre userId, usedAt IS NULL, expiresAt > now, ORDER BY expiresAt DESC, id DESC, conforme.",
-      "findLatestUsableToken L54-64 : SELECT t.token, filtres userId, usedAt IS NULL, expiresAt > now, ORDER BY expiresAt DESC, id DESC, setMaxResults(1). Conforme.",
-      "La JPQL (L54-58) sélectionne t.token, filtre userId, usedAt IS NULL, expiresAt > :now, ORDER BY expiresAt DESC, id DESC : conforme."
+      "Le chemin /api/test-support/password-reset-token est confirmé par ENDPOINT (L47). La méthode GET et le paramètre email ne sont pas visibles dans l'extrait, mais rien ne les contredit.",
+      "L47 confirme le chemin /api/test-support/password-reset-token. La méthode GET et le paramètre email ne sont pas visibles dans l'extrait, mais rien ne les contredit.",
+      "L47 confirme le chemin /api/test-support/password-reset-token. La méthode GET et le paramètre email ne sont pas visibles dans l'extrait, mais rien ne les contredit."
      ],
      "evidence": [
       "",
@@ -1343,12 +1718,12 @@
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "placed": {
-    "pack_line": 59,
+    "pack_line": 73,
     "annex_table": null
    },
    "uses": 0
@@ -1357,14 +1732,14 @@
    "id": "integrations:tests:1",
    "section": "tests",
    "rank": 1,
-   "text": "- Les tests fixent que le JWKS est servi sans authentification avec une seule clé RS256, des champs publics seuls et Cache-Control max-age=300. [#55d8b6063ef603d7-1] [#55d8b6063ef603d7-2] [#1a4b52a04a5ce838-1]",
-   "fact_text": "Les tests fixent que le JWKS est servi sans authentification avec une seule clé RS256, des champs publics seuls et Cache-Control max-age=300",
+   "text": "- Les tests fixent que le JWKS ne publie que kty, use, alg, kid, n et e, avec deux clés quand une clé précédente existe, et un modulus de 256 octets sans octet de signe [#1a4b52a04a5ce838-1] [#5049264d01165a15-1] [#b4948134aa5100d5-1].",
+   "fact_text": "Les tests fixent que le JWKS ne publie que kty, use, alg, kid, n et e, avec deux clés quand une clé précédente existe, et un modulus de 256 octets sans octet de signe",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/55d8b6063ef603d7-1",
-    "integrations/55d8b6063ef603d7-2",
-    "integrations/1a4b52a04a5ce838-1"
+    "integrations/1a4b52a04a5ce838-1",
+    "integrations/5049264d01165a15-1",
+    "integrations/b4948134aa5100d5-1"
    ],
    "files": [
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java"
@@ -1372,24 +1747,24 @@
    "ranges": [
     [
      "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java",
-     71,
-     84,
-     "c5854880fb8f1646e81129968feed78996df41f26cba5bfb9eaeebdaca98ccb0"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java",
-     72,
-     82,
-     "4d4a16791b85f5adec02b8d6f2166a635cc21ba0047de204e8d6e90268971cfe"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java",
      91,
      97,
      "052a5309ef275c2cc1829f567f1cbf39acf0f22e096e0586fc6535c5547c8cfb"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java",
+     160,
+     172,
+     "45b0bfb6f6e4a2bdbf04758c2ff8a1a3b4e046ecb97a5a2cfb24e50407e61139"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java",
+     135,
+     141,
+     "3019232cf53d9031b4a6d296107e33c5848be8bb5e452721ba4351d652967709"
     ]
    ],
-   "code_sha256": "8b5fcd14365e3887ff8b8cf0d7039faf44fc56e5c3960a290d35a3b806cf61f7",
+   "code_sha256": "c08fe991f11372efe868af76b87ce6f93126d5bfb41e47e070fcad0fb97823e7",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -1398,19 +1773,19 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.5,
-      "values": 1.0,
-      "terms": 0.625,
+      "identifiers": 1.0,
+      "values": 0.0,
+      "terms": 0.1,
       "n": {
-       "identifiers": 2,
+       "identifiers": 1,
        "values": 1,
-       "terms": 8
+       "terms": 10
       }
      },
-     "restatement": "JwksEndpointIntegrationTest vérifie que GET JwksController.JWKS_PATH répond 200 sans authentification, en application/json avec Cache-Control contenant max-age=300. Il attend exactement une clé RSA avec use sig, alg RS256, et des champs kid, n et e non vides. Un autre test exige que les clés ne contiennent que kty, use, alg, kid, n et e, sans paramètres privés.",
+     "restatement": "Le test jwks_neverExposesPrivateKeyParameters exige que chaque clé JWKS publiée ne contienne exactement que les propriétés kty, use, alg, kid, n et e, sans paramètres privés.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
@@ -1424,14 +1799,15 @@
       "values": 1.0,
       "terms": 0.5,
       "n": {
-       "identifiers": 2,
+       "identifiers": 1,
        "values": 1,
-       "terms": 8
+       "terms": 10
       }
      },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "Le test jwks_neverExposesPrivateKeyParameters fixe que la clé publiée ne contient que kty, use, alg, kid, n et e. Le test WithPreviousKey attend 2 clés quand une clé précédente est configurée. Le test modulus_isEncodedAsAnUnsignedBigEndianInteger attend un modulus de 256 octets dont le premier octet est >= 0x80.",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
     "refute": {
@@ -1439,9 +1815,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Le test (L71-97) vérifie accès anonyme, 1 clé RSA/sig/RS256, max-age=300 et champs exacts kty, use, alg, kid, n, e.",
-      "JwksEndpointIntegrationTest L71-97 : GET anonyme, 200, max-age=300, une clé RSA/sig/RS256, champs exacts kty,use,alg,kid,n,e.",
-      "Le test (L71-97) vérifie accès anonyme, 1 clé RSA/sig/RS256, max-age=300 et exactement les champs kty, use, alg, kid, n, e."
+      "containsExactlyInAnyOrder sur kty/use/alg/kid/n/e (L95-96, L169-170), 2 clés avec clé précédente (L167), modulus de 256 octets et premier octet >= 0x80 (L139-140).",
+      "JwksEndpointIntegrationTest L95-96, L167-170 et L139-140 : champs exacts kty/use/alg/kid/n/e, deux clés avec clé précédente, modulus de 256 octets au premier octet >= 0x80 (pas d'octet de signe).",
+      "JwksEndpointIntegrationTest L95-96 et L167-171 fixent les six champs et deux clés, L139-140 fixe 256 octets avec premier octet >= 0x80."
      ],
      "evidence": [
       "",
@@ -1451,12 +1827,12 @@
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "placed": {
-    "pack_line": 99,
+    "pack_line": 114,
     "annex_table": null
    },
    "uses": 0
@@ -1465,92 +1841,98 @@
    "id": "integrations:tests:2",
    "section": "tests",
    "rank": 2,
-   "text": "- Les tests fixent que le modulus RSA publié fait 256 octets sans octet de signe. [#b4948134aa5100d5-1]",
-   "fact_text": "Les tests fixent que le modulus RSA publié fait 256 octets sans octet de signe",
+   "text": "- Les tests fixent qu'un jeton de l'ancienne clé sans session active reçoit 401, et qu'un refresh émet un cookie signé par la clé courante [#2d73c7817bef6558-1] [#a76028b650713dd2-1]. Un nouveau test forge le jeton et crée la session à la main [#e5de3599e53c2cb7-1].",
+   "fact_text": "Les tests fixent qu'un jeton de l'ancienne clé sans session active reçoit 401, et qu'un refresh émet un cookie signé par la clé courante. Un nouveau test forge le jeton et crée la session à la main",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/b4948134aa5100d5-1"
+    "integrations/2d73c7817bef6558-1",
+    "integrations/a76028b650713dd2-1",
+    "integrations/e5de3599e53c2cb7-1"
    ],
    "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java"
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java"
    ],
    "ranges": [
     [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java",
-     136,
-     141,
-     "d3979104754627ed8165502142836507c7378aa6f2582470092464c24d0e91b9"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java",
+     193,
+     207,
+     "2d73ed5d9ff3da28defc2fbea1277063fc13eb761a03316261a6a2c3bd477174"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java",
+     163,
+     190,
+     "8cb82fdab06bfcf703ff4deabf6f3a906e2f5baad37f8c7fac13cf29ef3b1c1c"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java",
+     139,
+     151,
+     "17cbb8c8fed73c56caaabeba5cc09b3350d797381c0ee7c151e9ac0af15b1f8c"
     ]
    ],
-   "code_sha256": "d3979104754627ed8165502142836507c7378aa6f2582470092464c24d0e91b9",
+   "code_sha256": "afc2633adb4aaecc501141178144e91fb639827a777f5bcfd2b2e91b8168d1ce",
    "verdict": "admit",
-   "reason": "admitted",
+   "reason": "rediscovered",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.0,
+      "identifiers": null,
       "values": 1.0,
-      "terms": 0.333,
+      "terms": 0.312,
       "n": {
-       "identifiers": 1,
+       "identifiers": 0,
        "values": 1,
-       "terms": 6
+       "terms": 16
       }
      },
-     "restatement": "Le test modulus_isEncodedAsAnUnsignedBigEndianInteger décode le champ n en Base64 URL et exige 256 octets, soit une clé de 2048 bits, dont le premier octet est supérieur ou égal à 0x80.",
+     "restatement": "Le test protectedRoute_withTokenOfPreviousKey_withoutActiveSession_returns401 signe un JWT avec l'ancienne clé PREVIOUS en RS256 et vérifie que GET /api/sessions renvoie 401 sans session active ; la clé précédente ne contourne pas le contrôle de session.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 1,
+     "cost": 16,
      "within_budget": true,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java",
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java",
      "file_ok": true,
      "overlap": {
-      "identifiers": 0.0,
+      "identifiers": null,
       "values": 1.0,
-      "terms": 0.667,
+      "terms": 0.688,
       "n": {
-       "identifiers": 1,
+       "identifiers": 0,
        "values": 1,
-       "terms": 6
+       "terms": 16
       }
      },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "Le test protectedRoute_withTokenOfPreviousKey_withoutActiveSession_returns401 attend 401 pour un jeton de l'ancienne clé sans session. Le test refresh_withTokenOfPreviousKey_issuesCookieSignedByCurrentKey vérifie que le nouveau cookie est signé par la clé courante. Le helper sessionFromBeforeRotation forge le jeton et crée la session à la main via sessionService.createSession.",
+     "rank_in_lot": 7,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "L139-140 : taille 256 octets et premier octet >= 0x80, donc pas d'octet de signe.",
-      "L136-141 : modulus de taille 256 et premier octet >= 0x80, donc pas d'octet de signe.",
-      "L139-140 : modulus de taille 256 et premier octet >= 0x80, donc pas d'octet de signe."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Le 401 pour un jeton de l'ancienne clé sans session, le cookie signé par la clé courante au refresh, et le helper qui crée la session à la main sont tous présents.",
+     "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
+   "kept_for": "rediscovered",
    "placed": {
-    "pack_line": 100,
+    "pack_line": 115,
     "annex_table": null
    },
    "uses": 0
@@ -1559,83 +1941,115 @@
    "id": "integrations:tests:3",
    "section": "tests",
    "rank": 3,
-   "text": "- Les tests fixent qu'un jeton de l'ancienne clé passe avec une session active et reçoit 401 sans elle. [#3f3601366becf82a-1] [#2d73c7817bef6558-1]",
-   "fact_text": "Les tests fixent qu'un jeton de l'ancienne clé passe avec une session active et reçoit 401 sans elle",
+   "text": "- Les tests fixent que Brevo sans clé API n'envoie rien, que le health indicator passe DOWN sans fuiter la clé, et que le nom du destinataire est échappé dans le HTML [#09a37a45eae01aae-1] [#8803c3c2db66a608-1] [#d0b0e4666b224c10-1] [#d1466f3125d055e6-1].",
+   "fact_text": "Les tests fixent que Brevo sans clé API n'envoie rien, que le health indicator passe DOWN sans fuiter la clé, et que le nom du destinataire est échappé dans le HTML",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/3f3601366becf82a-1",
-    "integrations/2d73c7817bef6558-1"
+    "integrations/09a37a45eae01aae-1",
+    "integrations/8803c3c2db66a608-1",
+    "integrations/d0b0e4666b224c10-1",
+    "integrations/d1466f3125d055e6-1"
    ],
    "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java"
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java",
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicatorTest.java"
    ],
    "ranges": [
     [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java",
-     155,
-     160,
-     "49a36b942bdeb2d55080a35845ea4a3cdad87d153227c7ca4709f217a243608b"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java",
+     121,
+     127,
+     "12d02125e7e639d1675c00e887e33a7ab1d656e134cbbcd0c096681bb9434952"
     ],
     [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java",
-     194,
-     207,
-     "499c4304bb42afbcaa358f98a26c01d8d363a5b4db1d4f59c034a09e4ef40cca"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicatorTest.java",
+     26,
+     32,
+     "19de637fbc327b37a7896b0bcc62310351413d7a4d1038f240c8b293a28bf142"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicatorTest.java",
+     34,
+     48,
+     "15d916070221da78cbd8598ce777b80bc69a7ade0e333c8dbc8d2a563489ee8b"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java",
+     98,
+     108,
+     "59853b7a34fda41b45fe511e3f83339f85f21d950e09dd420786b3009434174c"
     ]
    ],
-   "code_sha256": "3a046d18d8bd8091b1296bb9283a011a67f6fc1e07d7f9d2d77b4b0c5c613196",
+   "code_sha256": "376c4f096ac34b5f4c604395997776a9cf34d7f8107bd659b5940208c7dfaea9",
    "verdict": "admit",
-   "reason": "rediscovered",
+   "reason": "admitted",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": null,
-      "values": 0.0,
-      "terms": 0.375,
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.2,
       "n": {
-       "identifiers": 0,
-       "values": 1,
-       "terms": 8
+       "identifiers": 3,
+       "values": 0,
+       "terms": 10
       }
      },
-     "restatement": "protectedRoute_withTokenOfPreviousKey_andActiveSession_returns200 vérifie qu'un cookie signé avec l'ancienne clé RSA ouvre GET /api/sessions avec un statut 200 lorsque la session est active.",
+     "restatement": "Le test sendPasswordResetEmail_withoutApiKey_staysNoOp_andSendsNothing construit le service avec une clé vide et vérifie qu'aucun corps n'est envoyé à Brevo, quelle que soit la langue (ici « de »).",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
      "cost": 18,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java",
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java",
      "file_ok": true,
      "overlap": {
-      "identifiers": null,
-      "values": 1.0,
-      "terms": 0.625,
+      "identifiers": 0.333,
+      "values": null,
+      "terms": 0.2,
       "n": {
-       "identifiers": 0,
-       "values": 1,
-       "terms": 8
+       "identifiers": 3,
+       "values": 0,
+       "terms": 10
       }
      },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
-     "rank_in_lot": 4,
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "BrevoEmailServiceLocaleTest.sendPasswordResetEmail_withoutApiKey_staysNoOp_andSendsNothing vérifie qu'aucune requête n'est envoyée sans clé. Le test escapeRecipientNameInEveryLocale vérifie que le nom est échappé dans htmlContent (&lt;img ...&gt;). BrevoHealthIndicatorTest attend Status DOWN pour une clé vide ou null, et ne fuit jamais la valeur de la clé.",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
-    "refute": null
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "Sans clé, capturedBodies est vide (L124-126). Le health est DOWN avec une clé blanche (L30). Le test de non-fuite porte sur une clé présente (L42-47). Le nom est échappé dans le HTML (L106-107). La formulation regroupe les cas sans les fausser.",
+      "Sans clé, capturedBodies est vide (L124-126). Le health passe DOWN avec clé vide (BrevoHealthIndicatorTest L28-31) et le test de non-fuite vérifie les détails (L45-47). Le nom est échappé dans htmlContent (L106-107).",
+      "BrevoEmailServiceLocaleTest L124-126 (aucun envoi sans clé), BrevoHealthIndicatorTest L28-31 et L45-47 (DOWN et pas de fuite), L106-107 (nom échappé dans le HTML)."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
    },
    "contrary": null,
-   "kept_for": "rediscovered",
    "placed": {
-    "pack_line": 101,
+    "pack_line": 116,
     "annex_table": null
    },
    "uses": 0
@@ -1644,39 +2058,39 @@
    "id": "integrations:tests:4",
    "section": "tests",
    "rank": 4,
-   "text": "- Les tests fixent que l'email Brevo retombe en français pour une locale nulle, vide ou inconnue, échappe le nom en HTML et n'envoie rien sans clé API. [#3ed12223e1cbaea3-1] [#d1466f3125d055e6-1] [#09a37a45eae01aae-1]",
-   "fact_text": "Les tests fixent que l'email Brevo retombe en français pour une locale nulle, vide ou inconnue, échappe le nom en HTML et n'envoie rien sans clé API",
+   "text": "- Les tests fixent que l'export CSV neutralise les débuts de champ de formule par une apostrophe et que le JSON n'expose jamais le hash du mot de passe [#37c0d7455e6beb36-1] [#3c6450bbae77f0ab-1] [#ee835f4d91e2a8c5-1].",
+   "fact_text": "Les tests fixent que l'export CSV neutralise les débuts de champ de formule par une apostrophe et que le JSON n'expose jamais le hash du mot de passe",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/3ed12223e1cbaea3-1",
-    "integrations/d1466f3125d055e6-1",
-    "integrations/09a37a45eae01aae-1"
+    "integrations/37c0d7455e6beb36-1",
+    "integrations/3c6450bbae77f0ab-1",
+    "integrations/ee835f4d91e2a8c5-1"
    ],
    "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java"
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/ExportRenderersTest.java"
    ],
    "ranges": [
     [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java",
-     83,
-     94,
-     "38fc99add44c37661ca37aa4544f147c2f14c0aa89834f5d6ea9dbaa1a42f099"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/ExportRenderersTest.java",
+     103,
+     136,
+     "775d3953b4fd6a195c7f7820ee38b4eccbf668ede85e769185284b04115a2861"
     ],
     [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java",
-     98,
-     108,
-     "59853b7a34fda41b45fe511e3f83339f85f21d950e09dd420786b3009434174c"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/ExportRenderersTest.java",
+     144,
+     163,
+     "4c9cfdeef3f7221b0bbdbd913ae6f7cee99fd27f168658fefcd8ba09d74181f5"
     ],
     [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java",
-     121,
-     127,
-     "12d02125e7e639d1675c00e887e33a7ab1d656e134cbbcd0c096681bb9434952"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/ExportRenderersTest.java",
+     56,
+     67,
+     "ab5c7d842f8cf9f04b27cb0c0a0700070152c7f501b0c1f38dd00ef682a74e8e"
     ]
    ],
-   "code_sha256": "7b5fb9cd68b2fe14bbc3e53c8d3550978ae557a0760d493793d7cb0538364a94",
+   "code_sha256": "a54cbf7e4fe1a029777995a569c9833e54fc73302b81b8837ac3435c5e86400c",
    "verdict": "admit",
    "reason": "rediscovered",
    "final": true,
@@ -1687,47 +2101,55 @@
      "overlap": {
       "identifiers": 0.0,
       "values": null,
-      "terms": 0.417,
+      "terms": 0.455,
       "n": {
        "identifiers": 2,
        "values": 0,
-       "terms": 12
+       "terms": 11
       }
      },
-     "restatement": "Le test paramétré sendPasswordResetEmail_unknownLocale_fallsBackToFrench vérifie que les locales null, vide, blanche, « zz » ou « klingon » produisent le sujet français « Réinitialisation de votre mot de passe MyTimeline » et un corps contenant « Réinitialiser mon mot de passe ». Le corps ne doit pas contenir la version anglaise.",
+     "restatement": "Le test csv_neutralizesFormulaInjectionOnUserControlledFields vérifie que CsvExportRenderer.render préfixe d'une apostrophe les champs commençant par '@', '=' ou '-' (catégorie, événement, produit), et que le titre contenant à la fois '=' et une virgule reçoit l'apostrophe puis un encadrement en guillemets RFC 4180. Il assure aussi qu'aucune ligne ne commence par '=' ou '@'. Le test csv_neutralizesLeadingNewlineFormulaTrigger vérifie qu'un nom de catégorie commençant par '\\n' reçoit une apostrophe avant le saut de ligne, le tout entre guillemets. Le test json_containsDataButNotPasswordHash vérifie que JsonExportRenderer inclut l'email, le produit et l'événement, mais jamais le hash du mot de passe ni la clé 'password'.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 12,
+     "cost": 19,
      "within_budget": true,
      "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java",
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/ExportRenderersTest.java",
      "file_ok": true,
      "overlap": {
       "identifiers": 1.0,
       "values": null,
-      "terms": 0.583,
+      "terms": 0.727,
       "n": {
        "identifiers": 2,
        "values": 0,
-       "terms": 12
+       "terms": 11
       }
      },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
-     "rank_in_lot": 3,
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "ExportRenderersTest vérifie que le CSV neutralise les débuts de champ '=', '+', '-' et '@' par une apostrophe (CsvExportRenderer.neutralizeFormula). Le test json_containsDataButNotPasswordHash et les assertions JSON, Markdown et CSV vérifient que le hash du mot de passe n'apparaît jamais dans l'export.",
+     "rank_in_lot": 8,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
-    "refute": null
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Neutralisation par apostrophe du CSV et absence du hash de mot de passe dans le JSON sont présentes, la réponse élargit seulement aux exports Markdown et CSV.",
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
    },
    "contrary": null,
    "kept_for": "rediscovered",
    "placed": {
-    "pack_line": 102,
+    "pack_line": 117,
     "annex_table": null
    },
    "uses": 0
@@ -1736,74 +2158,85 @@
    "id": "integrations:tests:5",
    "section": "tests",
    "rank": 5,
-   "text": "- Les tests fixent que l'indicateur de santé Brevo est DOWN sans clé, cite BREVO_API_KEY et ne divulgue jamais la clé. [#8803c3c2db66a608-1] [#d0b0e4666b224c10-1]",
-   "fact_text": "Les tests fixent que l'indicateur de santé Brevo est DOWN sans clé, cite BREVO_API_KEY et ne divulgue jamais la clé",
+   "text": "- Les tests fixent que le stockage local rejette extension et référence avec parcours de répertoire, et qu'un second delete est sans effet [#6088a4bc8a147988-1] [#43b2edbc9209445c-1] [#b194bc3ae8e99e9d-1].",
+   "fact_text": "Les tests fixent que le stockage local rejette extension et référence avec parcours de répertoire, et qu'un second delete est sans effet",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/8803c3c2db66a608-1",
-    "integrations/d0b0e4666b224c10-1"
+    "integrations/6088a4bc8a147988-1",
+    "integrations/43b2edbc9209445c-1",
+    "integrations/b194bc3ae8e99e9d-1"
    ],
    "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicatorTest.java"
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapterTest.java"
    ],
    "ranges": [
     [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicatorTest.java",
-     31,
-     31,
-     "6a74ec4d6479a72c77738adc7cbd664ba46fee489b5958b3fe1b120e6eee3779"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapterTest.java",
+     59,
+     64,
+     "45f2c6b024a1c5d0b05c481f3e1b81b080beef15d87dfa7c23c30bcf800988db"
     ],
     [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicatorTest.java",
-     42,
-     48,
-     "faf4c96f38f63b041874ed0232f85628d9d984940cd42f649274bef0eb1abca2"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapterTest.java",
+     66,
+     76,
+     "a2f38469d01e175e5272720f83924f41fce5342aa2698bbdadd57ed6478dd6f0"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapterTest.java",
+     49,
+     57,
+     "ff9c6f1837fcc14e97e7f81818ee6198ef12c1d303551052ebe104b091d04e82"
     ]
    ],
-   "code_sha256": "c92f19dc7e22e1d1a156b137bb36971474d4b2fbc478ddbe2452b04ee9be160b",
+   "code_sha256": "d2ef96fb57a655ed1b8c4f21a37348f5b2e29f3e262d10594bc4fc68aed60b0b",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
-     "covered": false,
+     "covered": true,
      "overlap": {
-      "identifiers": 1.0,
+      "identifiers": null,
       "values": null,
-      "terms": 0.143,
+      "terms": 0.5,
       "n": {
-       "identifiers": 2,
+       "identifiers": 0,
        "values": 0,
-       "terms": 7
+       "terms": 12
       }
      },
-     "restatement": "BrevoHealthIndicatorTest vérifie qu'avec une clé API vide, le health renvoie un état down dont le champ reason mentionne BREVO_API_KEY. Un second test vérifie qu'aucune valeur des détails du health ne contient la valeur de la clé secrète passée au constructeur.",
+     "restatement": "Les tests vérifient que store rejette l'extension '../etc' avec IllegalArgumentException, que load et delete rejettent les références de traversée de chemin avec la même exception, et que delete supprime le fichier et reste idempotent lors d'un second appel.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z",
+     "guard": [
+      "negation"
+     ]
     },
     "rediscover": {
      "found": true,
-     "cost": 13,
+     "cost": 14,
      "within_budget": false,
      "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicatorTest.java",
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapterTest.java",
      "file_ok": true,
      "overlap": {
-      "identifiers": 1.0,
+      "identifiers": null,
       "values": null,
-      "terms": 0.429,
+      "terms": 0.417,
       "n": {
-       "identifiers": 2,
+       "identifiers": 0,
        "values": 0,
-       "terms": 7
+       "terms": 12
       }
      },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "LocalStorageAdapterTest vérifie que store rejette l'extension '../etc' (IllegalArgumentException), que load et delete rejettent '../../etc/passwd' et '../secret', et que delete est idempotent (second appel sans exception ni effet).",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
     "refute": {
@@ -1811,9 +2244,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "L31 vérifie que la raison cite BREVO_API_KEY et L42-48 qu'aucun détail ne contient le secret. Le statut DOWN est cohérent avec le nom du test.",
-      "BrevoHealthIndicatorTest L31 cite BREVO_API_KEY, L42-48 vérifie l'absence de fuite de la clé.",
-      "L31 vérifie que la raison cite BREVO_API_KEY et L42-48 qu'aucun détail ne contient la clé ; le DOWN est cohérent avec le nom du test."
+      "Les tests store_rejectsInvalidExtension (L59-64), load/delete_rejectsPathTraversalReference (L66-76) et delete_removesFile_andIsIdempotent (L49-57) correspondent au constat.",
+      "LocalStorageAdapterTest L59-76 : store('../etc') lève IllegalArgumentException, load et delete avec traversée aussi, et delete_removesFile_andIsIdempotent (L56) tolère un second appel sans exception.",
+      "LocalStorageAdapterTest L59-76 couvre store (extension '../etc'), load et delete avec traversée, et L56 vérifie le second delete sans exception."
      ],
      "evidence": [
       "",
@@ -1823,12 +2256,15 @@
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
+   "notes": [
+    "meaning_guard"
+   ],
    "contrary": null,
    "placed": {
-    "pack_line": 103,
+    "pack_line": 118,
     "annex_table": null
    },
    "uses": 0
@@ -1837,33 +2273,41 @@
    "id": "integrations:tests:6",
    "section": "tests",
    "rank": 6,
-   "text": "- Un test frontend de 403 remplace l'adaptateur apiClient puis le restaure, et un témoin sans opt-out doit déclencher le toast global pour prouver l'intercepteur. [#778f32aa13a579b0-1] [#fc8e923984346ff1-4]",
-   "fact_text": "Un test frontend de 403 remplace l'adaptateur apiClient puis le restaure, et un témoin sans opt-out doit déclencher le toast global pour prouver l'intercepteur",
+   "text": "- Côté frontend, les tests fixent qu'un FormData garde un timeout de 0 et que 403 sans opt-out déclenche un toast, alors que HANDLES_FORBIDDEN_INLINE transmet [403] [#55f5e5ec1f18de4b-2] [#1faea9b005c2fedd-2] [#935d8f1c3b232423-1].",
+   "fact_text": "Côté frontend, les tests fixent qu'un FormData garde un timeout de 0 et que 403 sans opt-out déclenche un toast, alors que HANDLES_FORBIDDEN_INLINE transmet [403]",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/778f32aa13a579b0-1",
-    "integrations/fc8e923984346ff1-4"
+    "integrations/55f5e5ec1f18de4b-2",
+    "integrations/1faea9b005c2fedd-2",
+    "integrations/935d8f1c3b232423-1"
    ],
    "files": [
+    "frontend:services/apiClient.multipart.test.ts",
     "frontend:components/categories/CategoryDrawer.forbidden.test.tsx",
-    "frontend:components/shared/DeleteConfirmDialog.forbidden.test.tsx"
+    "frontend:services/inlineErrorHandling.test.ts"
    ],
    "ranges": [
+    [
+     "frontend:services/apiClient.multipart.test.ts",
+     85,
+     92,
+     "205bc146336001d7ed2adc2cc2dbd59b91ba6851099bd52aba78ba45fe071e0e"
+    ],
     [
      "frontend:components/categories/CategoryDrawer.forbidden.test.tsx",
-     85,
-     99,
-     "98bbf2dfd7735fcc9971e15a192e0ec0fd012c8c75b7d6d36de4e6cab0cba419"
+     131,
+     134,
+     "5e37501898d2075e168ad183eda66c0b8b0cb15bb9130eb9867ba0062d083ce1"
     ],
     [
-     "frontend:components/shared/DeleteConfirmDialog.forbidden.test.tsx",
-     238,
-     243,
-     "97f2434a439e31b1bf100b7f6cc51a091dd435c698ee1c7486fb6fbc5a5a9831"
+     "frontend:services/inlineErrorHandling.test.ts",
+     75,
+     87,
+     "4b0192714962b25828d3a909cedf4e7d980098485438776e0e23a4d4b4878470"
     ]
    ],
-   "code_sha256": "70c7e066098d2e668da4aa3b560dd4cea88ea4258520ea6411cbeea69624b75f",
+   "code_sha256": "b578607753e3cc4b7b32a4117f21b59173c77dcd65c5218cce329795596b2fad",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -1872,144 +2316,41 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.0,
-      "values": 1.0,
-      "terms": 0.545,
+      "identifiers": 0.5,
+      "values": 0.5,
+      "terms": 0.222,
       "n": {
-       "identifiers": 1,
-       "values": 1,
-       "terms": 11
+       "identifiers": 2,
+       "values": 2,
+       "terms": 9
       }
      },
-     "restatement": "Le describe vérifie qu'un 403 n'est signalé qu'une seule fois (#761) : beforeEach remplace l'adaptateur axios par forbiddenAdapter et neutralise console.error, qui reçoit le log attendu de l'intercepteur. Le second bloc montre le témoin : trois DELETE 403 sans opt-out doivent déclencher trois toasts d'erreur (toastErrorMock appelé 3 fois), chaque rejet étant une AxiosError.",
+     "restatement": "Le test apiClient multipart vérifie qu'une requête dont le corps est un FormData (ici un upload vers /me/avatar) reçoit config.timeout égal à 0, donc le timeout global est neutralisé. L'extrait ne montre pas le mécanisme qui applique ce réglage.",
      "confidence": "high",
-     "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "rediscover": {
      "found": true,
-     "cost": 14,
+     "cost": 21,
      "within_budget": false,
      "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/services/apiClient.test.ts",
-     "file_ok": false,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": 1.0,
-      "terms": 0.545,
-      "n": {
-       "identifiers": 1,
-       "values": 1,
-       "terms": 11
-      }
-     },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "CategoryDrawer.forbidden.test remplace apiClient.defaults.adapter (L91) puis le restaure (L97). Le témoin sans opt-out attend 3 toasts (L238-242).",
-      "CategoryDrawer.forbidden.test L91 et L97 remplacent puis restaurent apiClient.defaults.adapter. Le témoin sans opt-out attend 3 toasts (DeleteConfirmDialog L238-243).",
-      "beforeEach assigne apiClient.defaults.adapter, afterEach le restaure (L91, L97) ; le témoin sans opt-out attend 3 toasts (L238-242)."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": 104,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "integrations:tests:7",
-   "section": "tests",
-   "rank": 7,
-   "text": "- Les tests d'intégration vérifient le palier et les produits par SQL natif, hors filtre d'entité. [#8ef7ed59392ccacb-1] [#f2246d8f6a77ed7d-2]",
-   "fact_text": "Les tests d'intégration vérifient le palier et les produits par SQL natif, hors filtre d'entité",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "integrations/8ef7ed59392ccacb-1",
-    "integrations/f2246d8f6a77ed7d-2"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/UserTierPersistenceIntegrationTest.java",
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AccountDeletionIntegrationTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/UserTierPersistenceIntegrationTest.java",
-     57,
-     78,
-     "37dcb0858e5a63f2efcc33f2a00fbb99ed642f95ce0ec3b37f3f5d32aa0c7a2a"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AccountDeletionIntegrationTest.java",
-     197,
-     199,
-     "fb09f047f7e70454d241eae46ff4ac518f3f71b4065d9deb5ce4edd015ff72f5"
-    ]
-   ],
-   "code_sha256": "1ce5ce7eb6ad82b8e6d22125e1af567090c3b9de4f362f83ffeb3ca69f2a26a8",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.375,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 8
-      }
-     },
-     "restatement": "Le test existingUserRow_withoutTier_isFreeAfterMigration insère une ligne users en SQL natif sans colonne de palier, puis vérifie que findDomainUserById renvoie un User dont getTier() vaut UserTier.FREE et que la valeur brute de la colonne vaut 'FREE'. Un second bloc (AccountDeletionIntegrationTest, deleteMe) compte nativement les lignes products de l'utilisateur, archivées incluses, et attend 0 après suppression du compte.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 17,
-     "within_budget": false,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/UserTierPersistenceIntegrationTest.java",
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/services/apiClient.multipart.test.ts",
      "file_ok": true,
      "overlap": {
-      "identifiers": 0.0,
-      "values": null,
-      "terms": 0.625,
+      "identifiers": 0.5,
+      "values": 1.0,
+      "terms": 0.667,
       "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 8
+       "identifiers": 2,
+       "values": 2,
+       "terms": 9
       }
      },
-     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_LocalStorageAdapter.java:1",
+     "job": "integrations:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_ExportRendererRegistry.java:1",
+     "answer": "Le test apiClient.multipart.test.ts vérifie qu'un FormData garde config.timeout à 0 (apiClient.ts neutralise le timeout). Dans apiClient.test.ts, la requête avec l'option inlineHandledStatuses: [403] ne déclenche aucun toast, alors qu'un 403 sans l'option garde le toast 'accès refusé'. La masque 'transmet [403]' correspond à cette option.",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "comment": [],
     "refute": {
@@ -2017,9 +2358,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Le palier est relu via rawTier (natif) et les produits comptés via countRow natif (L198, commentaire de comptage natif), conforme.",
-      "Le test de palier utilise du SQL natif (createNativeQuery, rawTier) et AccountDeletion compte en natif les produits, dont archivés.",
-      "Les tests utilisent createNativeQuery/rawTier et countRow natif (L62, L197-199) pour contourner le filtre d'entité."
+      "timeout 0 sur FormData (L91), toast déclenché par un 403 sans opt-out (L131-134), HANDLES_FORBIDDEN_INLINE donne inlineHandledStatuses [403] (L80-86).",
+      "apiClient.multipart.test L91 attend timeout 0 pour un FormData. CategoryDrawer.forbidden.test L131-133 attend un toast sur un 403 sans opt-out. inlineErrorHandling.test L80-86 attend inlineHandledStatuses [403] avec HANDLES_FORBIDDEN_INLINE.",
+      "apiClient.multipart.test L91 fixe timeout 0 pour un FormData, CategoryDrawer.forbidden.test L131-133 fixe le toast pour un 403 sans opt-out, inlineErrorHandling.test L80-86 fixe inlineHandledStatuses [403]."
      ],
      "evidence": [
       "",
@@ -2029,12 +2370,12 @@
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "placed": {
-    "pack_line": 105,
+    "pack_line": 119,
     "annex_table": null
    },
    "uses": 0
@@ -2043,8 +2384,8 @@
    "id": "integrations:questions:1",
    "section": "questions",
    "rank": 1,
-   "text": "- getProducts doit-il valider la réponse avec Zod comme le fait getCategories ? La base montre que getProducts retourne response.data sans validation, ce qui diverge de la convention de categoryService (voir `frontend:services/productService.ts:6-16`). [#bdb861ee54c6c577-1]",
-   "fact_text": "getProducts doit-il valider la réponse avec Zod comme le fait getCategories ? La base montre que getProducts retourne response.data sans validation, ce qui diverge de la convention de categoryService (voir productService.ts)",
+   "text": "- L'absence de validation Zod dans getProducts est-elle voulue ? Il retourne response.data brut, alors que getArchivedProductDetail valide dans le même fichier [#bdb861ee54c6c577-1] (`frontend:services/productService.ts:15-16`).",
+   "fact_text": "L'absence de validation Zod dans getProducts est-elle voulue ? Il retourne response.data brut, alors que getArchivedProductDetail valide dans le même fichier (productService.ts)",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -2056,12 +2397,12 @@
    "ranges": [
     [
      "frontend:services/productService.ts",
-     6,
+     15,
      16,
-     "897fc60db7ad1f88ee874c755efb662ad4c37f7608630acc0a8c3f130db50502"
+     "8f6a02cce52647fa1431e2094a60b4be72296bb47a8956f4aa75058cfeaed4c3"
     ]
    ],
-   "code_sha256": "897fc60db7ad1f88ee874c755efb662ad4c37f7608630acc0a8c3f130db50502",
+   "code_sha256": "8f6a02cce52647fa1431e2094a60b4be72296bb47a8956f4aa75058cfeaed4c3",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -2075,9 +2416,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "getProducts retourne response.data sans validation (L9) alors que categoryService utilise categorySchema.array().parse (L44). Le code constate la divergence mais ne tranche pas si elle est voulue.",
-      "getProducts (productService.ts L6-9) retourne response.data sans parse, alors que categoryService utilise categorySchema.array().parse. Le seul appelant, useProductsWithEvents, passe getProducts en queryFn sans validation. Le code ne dit pas si c'est voulu.",
-      "getProducts (L9) retourne response.data sans parse alors que categoryService.ts L44 fait categorySchema.array().parse ; le code ne tranche pas si c'est voulu (createProduct, updateProduct, getArchivedProducts non plus)."
+      "getProducts (L13-16) retourne response.data sans validation. Seul getArchivedProductDetail appelle archivedProductDetailSchema.parse (L152). Je n'ai pas trouvé de commentaire ni de code qui dise si cette absence est voulue, donc la question reste ouverte.",
+      "getProducts (productService.ts L13-23) retourne response.data sans schéma Zod. Aucun commentaire ni code ne dit si c'est voulu. Le hook useProductsWithEvents l'appelle tel quel comme queryFn. Il parle de migration progressive, sans justifier l'absence de validation.",
+      "Le code ne dit pas si c'est voulu. getProducts renvoie response.data sans parse (L16), comme getArchivedProducts (L118). Seul getArchivedProductDetail valide (L152). Aucun commentaire n'explique le choix."
      ],
      "evidence": [
       "",
@@ -2092,32 +2433,42 @@
       "outcome": null,
       "votes": 3,
       "supporters": 0,
-      "budget": 30,
+      "budget": 12,
       "searches": [
        [
         {
          "tool": "Grep",
-         "target": "parse|Schema dans categoryService.ts",
-         "found": "categorySchema.array().parse(response.data) L44, parse aux L66 et L87"
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "getProducts\\b dans frontend/src",
-         "found": "Un seul appelant de production, useProductsWithEvents.ts L26, sans validation Zod."
+         "target": "getProducts dans frontend/src",
+         "found": "Seul appelant hors tests : useProductsWithEvents.ts (queryFn: () => getProducts(userId)). Aucune justification de l'absence de Zod."
         },
         {
          "tool": "Grep",
-         "target": "parse|Schema dans categoryService.ts",
-         "found": "categorySchema.array().parse aux lignes 44, 66 et 87."
+         "target": "parse|safeParse|Schema dans productService.ts",
+         "found": "Un seul parse (archivedProductDetailSchema, L152). Aucune validation Zod pour getProducts."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "safeParse|.parse( dans frontend/src/services",
-         "found": "categoryService valide avec Zod, productService jamais ; aucune décision documentée dans le code"
+         "target": "getProducts dans frontend/src",
+         "found": "Seul appelant de production : useProductsWithEvents.ts:26 (queryFn), sans validation supplémentaire. Le reste ce sont des tests."
+        },
+        {
+         "tool": "Read",
+         "target": "frontend/src/services/productService.ts L1-40",
+         "found": "getProducts retourne response.data brut. Le commentaire n'explique que la journalisation, pas l'absence de Zod."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "getProducts dans frontend/src",
+         "found": "Appelé par useProductsWithEvents.ts comme queryFn, sans validation. Un commentaire parle de migration progressive."
+        },
+        {
+         "tool": "Read",
+         "target": "productService.ts",
+         "found": "Seul getArchivedProductDetail utilise archivedProductDetailSchema.parse. Aucune justification de l'absence de Zod ailleurs."
         }
        ]
       ],
@@ -2126,13 +2477,13 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "check": "answer",
    "placed": {
-    "pack_line": 109,
+    "pack_line": 123,
     "annex_table": null
    },
    "uses": 0
@@ -2141,143 +2492,35 @@
    "id": "integrations:alerts:1",
    "section": "alerts",
    "rank": 1,
-   "text": "- Le nom de catégorie saisi par l'utilisateur est inséré tel quel dans l'export Markdown, alors que le CSV neutralise les caractères spéciaux, donc un nom contenant du Markdown altère le rendu (voir `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/MarkdownExportRenderer.java:64-65`). Consigne : échapper les caractères spéciaux avant l'insertion si on touche à ce rendu. [#75dbb39e88e401fb-1]",
-   "fact_text": "Le nom de catégorie saisi par l'utilisateur est inséré tel quel dans l'export Markdown, alors que le CSV neutralise les caractères spéciaux, donc un nom contenant du Markdown altère le rendu (voir MarkdownExportRenderer.java). Consigne : échapper les caractères spéciaux avant l'insertion si on touche à ce rendu",
-   "consigne": null,
+   "text": "- Le test de rejet par CHECK sur le type de durée sans unité accepte n'importe quelle Exception, donc il passe aussi pour une autre erreur que ck_events_duration_unit_required . Si la contrainte change ou saute, le test peut rester vert ⇒ il faut resserrer l'assertion sur la contrainte visée (`backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventConditionalCheckConstraintIntegrationTest.java:91-98`) [#4fbf396f6a3e1bc6-1]",
+   "fact_text": "Le test de rejet par CHECK sur le type de durée sans unité accepte n'importe quelle Exception, donc il passe aussi pour une autre erreur que ck_events_duration_unit_required. Si la contrainte change ou saute, le test peut rester vert",
+   "consigne": "il faut resserrer l'assertion sur la contrainte visée (EventConditionalCheckConstraintIntegrationTest.java)",
    "consigne_dropped": false,
    "cites": [
-    "integrations/75dbb39e88e401fb-1"
+    "integrations/4fbf396f6a3e1bc6-1"
    ],
    "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/MarkdownExportRenderer.java"
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventConditionalCheckConstraintIntegrationTest.java"
    ],
    "ranges": [
     [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/MarkdownExportRenderer.java",
-     64,
-     65,
-     "ec939827c1a8158c74e395630ccddf1a7a79d87015973fd4a58e8f06f865ff77"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventConditionalCheckConstraintIntegrationTest.java",
+     91,
+     98,
+     "c41449ef196b53f6284f43f112a017f82fa63a9c13224edd9ebbf8306ac4298f"
     ]
    ],
-   "code_sha256": "ec939827c1a8158c74e395630ccddf1a7a79d87015973fd4a58e8f06f865ff77",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "MarkdownExportRenderer.appendCategories L65 insère c.name() brut via nz() qui ne fait que null vers vide ; aucun échappement Markdown dans le fichier, alors que CSV neutralise. Aucun garde-fou trouvé.",
-      "MarkdownExportRenderer l.65 insère nz(c.name()) sans échappement ; CategoryRequest n'a que @NotBlank et @Size(max=255), aucun filtre de caractères.",
-      "MarkdownExportRenderer L65 insère nz(c.name()) sans échappement (idem L70, L84, L99), alors que CSV neutralise. CategoryRequest n'impose qu'un @Size(max=255), aucune validation de caractères Markdown."
-     ],
-     "evidence": [
-      "",
-      "",
-      "md.append(\"- **\").append(nz(c.name())).append(\"**\");"
-     ],
-     "consigne_verdict": "supported",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "guards",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Read",
-         "target": "MarkdownExportRenderer.java",
-         "found": "nz() ne fait que null vers chaîne vide, aucun échappement ; noms de catégorie, produit, événement insérés bruts"
-        },
-        {
-         "tool": "Grep",
-         "target": "categor.*name dans adapters/export",
-         "found": "categoryName inséré brut aussi à L86 ; pas d'échappement"
-        }
-       ],
-       [
-        {
-         "tool": "Read",
-         "target": "MarkdownExportRenderer.java",
-         "found": "Aucun échappement Markdown, nom inséré brut."
-        },
-        {
-         "tool": "Grep",
-         "target": "@Pattern|@Size|@NotBlank dans CategoryRequest.java",
-         "found": "Seulement NotBlank et Size max 255, pas de garde contre le Markdown."
-        }
-       ],
-       [
-        {
-         "tool": "Read",
-         "target": "MarkdownExportRenderer.java",
-         "found": "aucun échappement Markdown, nz() ne fait que null vers chaîne vide"
-        },
-        {
-         "tool": "Grep",
-         "target": "@Pattern|@Size dans application/dtos *Categor*",
-         "found": "seulement @Size(max=255), pas de filtre de caractères"
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "check": "guards",
-   "placed": {
-    "pack_line": 113,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "integrations:alerts:2",
-   "section": "alerts",
-   "rank": 2,
-   "text": "- restoreProduct n'accepte pas de paramètre options, contrairement aux autres mutations produit, donc un 403 ne peut pas y être déclaré comme traité inline (voir `frontend:services/productService.ts:124-131`). Consigne ⇒ ajouter le paramètre avant de dépendre d'un traitement inline du 403 sur la restauration [#145742ba350d6f89-1]",
-   "fact_text": "restoreProduct n'accepte pas de paramètre options, contrairement aux autres mutations produit, donc un 403 ne peut pas y être déclaré comme traité inline (voir productService.ts). Consigne",
-   "consigne": "ajouter le paramètre avant de dépendre d'un traitement inline du 403 sur la restauration",
-   "consigne_dropped": false,
-   "cites": [
-    "integrations/145742ba350d6f89-1"
-   ],
-   "files": [
-    "frontend:services/productService.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:services/productService.ts",
-     124,
-     131,
-     "10106d9774ff92e61ea2e40c0aa18a4313914ae0697fca16aed0c6a31bd76bd8"
-    ]
-   ],
-   "code_sha256": "10106d9774ff92e61ea2e40c0aa18a4313914ae0697fca16aed0c6a31bd76bd8",
+   "code_sha256": "c41449ef196b53f6284f43f112a017f82fa63a9c13224edd9ebbf8306ac4298f",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
    "measures": {
     "fidelity": {
-     "fact_supported": true,
+     "fact_supported": false,
      "consigne_supported": true,
-     "reason": "Le fait énonce que restoreProduct n'accepte pas de paramètre options, contrairement aux autres mutations produit, et ne peut donc pas déclarer un 403 traité inline, ce que l'extrait de l'appel sans options confirme. La consigne d'ajouter ce paramètre est le remède directement motivé par ce constat.",
+     "reason": "Le fait cité établit que le test attend n'importe quelle Exception et ne distingue donc pas ck_events_duration_unit_required, ce qui est porté, mais l'affirmation « si la contrainte saute, le test peut rester vert » n'est couverte par aucun fait cité et s'en écarte (sans contrainte, l'insertion réussirait et le test échouerait). La consigne de resserrer l'assertion sur la contrainte visée découle directement du fait.",
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     },
     "deduce": null,
     "rediscover": null,
@@ -2287,9 +2530,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "restoreProduct(userId, productId) n'a pas de paramètre options (productService L124), et son seul appelant useRestoreProduct.ts:52 ne passe rien, donc aucun traitement inline du 403 n'est possible.",
-      "restoreProduct (productService.ts L124) n'a pas de paramètre options. Son seul appelant, useRestoreProduct.ts L52, appelle restoreProduct(userId, productId) sans option, donc rien ne garantit le traitement inline du 403.",
-      "restoreProduct (productService.ts L124) n'a pas de paramètre options, et useRestoreProduct.ts L52 l'appelle sans options ; rien ne couvre le 403 inline."
+      "L.95-97 : assertThatThrownBy(...).isInstanceOf(Exception.class), aucune vérification du nom de contrainte. Aucun autre test ne cible ck_events_duration_unit_required. Un échec pour une autre cause (colonne NOT NULL, type) ferait aussi passer le test.",
+      "Le test L95-97 n'asserte que isInstanceOf(Exception.class), donc n'importe quelle erreur le satisfait.",
+      "Le test L93-98 n'asserte que isInstanceOf(Exception.class), donc il passe pour toute erreur. Aucun autre test ne cible ck_events_duration_unit_required par son nom."
      ],
      "evidence": [
       "",
@@ -2309,22 +2552,32 @@
        [
         {
          "tool": "Grep",
-         "target": "restoreProduct dans frontend/src",
-         "found": "un seul appelant, useRestoreProduct.ts:52, restoreProduct(userId, productId) sans options"
+         "target": "ck_events_duration_unit_required|ck_users_role (backend/src)",
+         "found": "Présent dans la migration V11 et seulement cité en commentaire dans le test, jamais asserté sur le message d'erreur."
+        },
+        {
+         "tool": "Read",
+         "target": "EventConditionalCheckConstraintIntegrationTest.java l.40-148",
+         "found": "insertEvent en SQL natif, tous les rejets sont assertés sur Exception.class."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "EventConditionalCheckConstraintIntegrationTest.java L91-98 (extrait)",
+         "found": "Assertion isInstanceOf(Exception.class) seulement."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "restoreProduct dans frontend/src",
-         "found": "Un seul appelant, useRestoreProduct.ts L52, sans options."
-        }
-       ],
-       [
+         "target": "ck_events_duration_unit_required dans backend/src",
+         "found": "définie dans V11, mentionnée seulement en commentaire dans le test, aucune assertion dessus"
+        },
         {
          "tool": "Grep",
-         "target": "restoreProduct dans frontend/src",
-         "found": "un seul appelant, useRestoreProduct.ts L52 : restoreProduct(userId, productId), sans options"
+         "target": "isInstanceOf(Exception.class)|hasMessageContaining dans EventConditionalCheckConstraintIntegrationTest",
+         "found": "seulement isInstanceOf(Exception.class) L97 et L108"
         }
        ]
       ],
@@ -2333,51 +2586,45 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "check": "guards",
    "placed": {
-    "pack_line": 114,
+    "pack_line": 127,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "integrations:alerts:3",
+   "id": "integrations:alerts:2",
    "section": "alerts",
-   "rank": 3,
-   "text": "- Le mock de apiClient des tests d'erreurs inline ne fournit que post et patch, donc le transport de l'option vers delete (deleteProduct, deleteCategory) n'est testé nulle part dans ce fichier (voir `frontend:services/inlineErrorHandling.test.ts:18-23`). Consigne ⇒ ajouter delete au mock avant de modifier ce transport, un test vert ne prouve rien pour lui [#e882b29be28028b9-1]",
-   "fact_text": "Le mock de apiClient des tests d'erreurs inline ne fournit que post et patch, donc le transport de l'option vers delete (deleteProduct, deleteCategory) n'est testé nulle part dans ce fichier (voir inlineErrorHandling.test.ts). Consigne",
-   "consigne": "ajouter delete au mock avant de modifier ce transport, un test vert ne prouve rien pour lui",
+   "rank": 2,
+   "text": "- Le test du rôle NULL attend n'importe quelle Exception au lieu d'une violation NOT NULL, donc il ne prouve pas la cause du rejet [#6b0208a6d8ccf83d-1]. Ne pas s'y fier pour valider une migration, et préciser le type d'erreur attendu (`backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/UserRoleConstraintIntegrationTest.java:60-63`).",
+   "fact_text": "Le test du rôle NULL attend n'importe quelle Exception au lieu d'une violation NOT NULL, donc il ne prouve pas la cause du rejet. Ne pas s'y fier pour valider une migration, et préciser le type d'erreur attendu (UserRoleConstraintIntegrationTest.java)",
+   "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/e882b29be28028b9-1"
+    "integrations/6b0208a6d8ccf83d-1"
    ],
    "files": [
-    "frontend:services/inlineErrorHandling.test.ts"
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/UserRoleConstraintIntegrationTest.java"
    ],
    "ranges": [
     [
-     "frontend:services/inlineErrorHandling.test.ts",
-     18,
-     23,
-     "8d89b7b9d3c94fe813afef33d8cfd5c979910e385348418ea9c78ab1257d3305"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/UserRoleConstraintIntegrationTest.java",
+     60,
+     63,
+     "501eac42002d63d2b770424bac40dd3155d86b832276560af7862676b52188ed"
     ]
    ],
-   "code_sha256": "8d89b7b9d3c94fe813afef33d8cfd5c979910e385348418ea9c78ab1257d3305",
+   "code_sha256": "501eac42002d63d2b770424bac40dd3155d86b832276560af7862676b52188ed",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
    "measures": {
-    "fidelity": {
-     "fact_supported": true,
-     "consigne_supported": true,
-     "reason": "Le fait énonce que le mock de apiClient ne fournit que post et patch, donc que le transport de l'option vers delete, utilisé par deleteProduct et deleteCategory, n'est couvert par aucun test du fichier, ce que l'extrait vi.mock illustre. La consigne d'ajouter delete au mock découle directement de cette lacune, la phrase sur la valeur d'un test vert en est une conséquence logique sans ajout de fait nouveau.",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
+    "fidelity": null,
     "deduce": null,
     "rediscover": null,
     "comment": [],
@@ -2386,16 +2633,16 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Le mock (L18-23) ne fournit que post et patch ; aucun autre test de services ne mocke delete pour deleteProduct ou deleteCategory (seul userService.test.ts mocke delete). Les deux fonctions transmettent bien options à delete (productService L97).",
-      "Le mock de inlineErrorHandling.test.ts L18-23 ne fournit que post et patch. Les autres tests de deleteProduct et deleteCategory mockent le service entier (useArchiveProduct.test.tsx, useDeleteCategory.test.tsx), aucun ne teste le transport vers apiClient.delete.",
-      "Le mock L18-23 ne fournit que post et patch ; les autres tests mockent le service (deleteProductMock, deleteCategoryMock), pas apiClient.delete, donc le transport vers delete n'est pas testé."
+      "UserRoleConstraintIntegrationTest l.60-63 : nullRole_isRejected asserte seulement isInstanceOf(Exception.class). Le ck_users_role cité ailleurs concerne les rôles hors enum, pas le NULL, et aucun autre test n'asserte le type d'erreur.",
+      "nullRole_isRejected L61-63 n'asserte que isInstanceOf(Exception.class), alors que la javadoc annonce un rejet NOT NULL.",
+      "nullRole_isRejected (L60-63) n'asserte que isInstanceOf(Exception.class), donc il ne prouve pas la cause NOT NULL. La classe est en plus @Transactional."
      ],
      "evidence": [
       "",
       "",
-      "post: (...a: unknown[]) => postMock(...a),"
+      ""
      ],
-     "consigne_verdict": "supported",
+     "consigne_verdict": "n/a",
      "question_verdict": "n/a",
      "searched": true,
      "search": {
@@ -2408,22 +2655,22 @@
        [
         {
          "tool": "Grep",
-         "target": "delete mock dans frontend/src/services/*.test.ts",
-         "found": "seul userService.test.ts:14 mocke delete, sans rapport avec produits/catégories"
+         "target": "ck_users_role|users_role (backend/src)",
+         "found": "Migration V12 (NOT NULL et CHECK), le test cite la contrainte en commentaire sans asserter la cause."
         }
        ],
        [
         {
-         "tool": "Grep",
-         "target": "deleteProduct|deleteCategory dans les tests frontend",
-         "found": "Seulement des mocks au niveau service ou hook, aucun test du transport vers apiClient.delete."
+         "tool": "Read",
+         "target": "UserRoleConstraintIntegrationTest.java L30-90",
+         "found": "Les tests de rejet n'asserent que Exception.class, sans cause précisée."
         }
        ],
        [
         {
-         "tool": "Grep",
-         "target": "restoreProduct|deleteProduct|deleteCategory dans frontend/src",
-         "found": "les tests de hooks mockent le service, aucun test ne mocke apiClient.delete ; productService.deleteProduct passe options à apiClient.delete (L97)"
+         "tool": "Read",
+         "target": "UserRoleConstraintIntegrationTest L30-80",
+         "found": "tous les tests de rejet n'assertent que Exception.class"
         }
        ]
       ],
@@ -2432,47 +2679,152 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-08T08:44:30Z"
     }
    },
    "contrary": null,
    "check": "guards",
    "placed": {
-    "pack_line": 115,
+    "pack_line": 128,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "integrations:rules:annex:ced829d8",
-   "section": "rules",
-   "rank": 7,
-   "text": "- Le renderer est choisi par supports parmi la liste injectée, et un format sans renderer lève ExportFormatNotSupportedException. [#93753e4c74dda84a-1] [#2159cc39fc42ef57-1]",
-   "fact_text": "Le renderer est choisi par supports parmi la liste injectée, et un format sans renderer lève ExportFormatNotSupportedException",
-   "consigne": null,
+   "id": "integrations:alerts:3",
+   "section": "alerts",
+   "rank": 3,
+   "text": "- Selon la javadoc, le test de conflit de verrou optimiste n'est volontairement pas @Transactional car il faut de vrais commits, et le code étend bien AbstractPostgresIntegrationTest sans cette annotation ⇒ Ajouter @Transactional à la classe masquerait le conflit (`backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventOptimisticLockConflictIntegrationTest.java:50-54`) [#67ab29dec5293812-1]",
+   "fact_text": "Selon la javadoc, le test de conflit de verrou optimiste n'est volontairement pas @Transactional car il faut de vrais commits, et le code étend bien AbstractPostgresIntegrationTest sans cette annotation",
+   "consigne": "Ajouter @Transactional à la classe masquerait le conflit (EventOptimisticLockConflictIntegrationTest.java)",
    "consigne_dropped": false,
    "cites": [
-    "integrations/93753e4c74dda84a-1",
-    "integrations/2159cc39fc42ef57-1"
+    "integrations/67ab29dec5293812-1"
    ],
    "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportRendererRegistry.java"
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventOptimisticLockConflictIntegrationTest.java"
    ],
    "ranges": [
     [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportRendererRegistry.java",
-     32,
-     38,
-     "b996a853769865bbc15d09d19d02fcd9d304265f19495ddeb404096ff109df68"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportRendererRegistry.java",
-     32,
-     37,
-     "72746527e0a9a6e3133c78931194478b902899a3703c558bd319a245665bcfcb"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventOptimisticLockConflictIntegrationTest.java",
+     50,
+     54,
+     "5f094d90d163c68e5aff2271c876bf88a7b1eb1b9cb3266d5be66b8e5fe35a1e"
     ]
    ],
-   "code_sha256": "e6cb080c5f08e11aa5fe477937745f2dab472b54fb67480482b995fedc4c7996",
+   "code_sha256": "5f094d90d163c68e5aff2271c876bf88a7b1eb1b9cb3266d5be66b8e5fe35a1e",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": {
+     "fact_supported": true,
+     "consigne_supported": true,
+     "reason": "Le fait 1 rapporte la javadoc (pas de @Transactional car des commits réels sont requis) et le code qui étend AbstractPostgresIntegrationTest sans cette annotation, ce qui porte le constat. La consigne de ne pas ajouter @Transactional découle de cette motivation, puisqu'une transaction englobante empêcherait les commits réels nécessaires au conflit.",
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    },
+    "deduce": null,
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "integrations/67ab29dec5293812-1",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "Les l.50-54 montrent la javadoc sur l'absence de @Transactional, avec @SpringBootTest seul et extends AbstractPostgresIntegrationTest. La consigne découle directement de la javadoc.",
+      "Javadoc L50-52 et classe L53-54 : @SpringBootTest extends AbstractPostgresIntegrationTest, sans @Transactional. La consigne découle de la raison donnée (commits réels).",
+      "La javadoc L50-51 dit pas de @Transactional et la classe L53-54 est annotée @SpringBootTest seulement, étendant AbstractPostgresIntegrationTest, sans @Transactional."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "supported",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "guards",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [],
+       [
+        {
+         "tool": "Read",
+         "target": "EventOptimisticLockConflictIntegrationTest.java L50-54 (extrait)",
+         "found": "Pas de @Transactional sur la classe, commits réels requis."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "EventOptimisticLockConflictIntegrationTest L30-70",
+         "found": "@SpringBootTest sans @Transactional, TransactionTemplate utilisé pour des commits réels"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     },
+     "reused": true,
+     "reused_from": "2026-12-08T08:44:30Z"
+    }
+   },
+   "contrary": null,
+   "check": "guards",
+   "placed": {
+    "pack_line": 129,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "integrations:rules:annex:d56518a9",
+   "section": "rules",
+   "rank": 1,
+   "text": "- Deux beans StoragePort coexistent (avatars et exports), chacun sur sa propre propriété de chemin, et selon la javadoc chaque injection se désambiguïse par un qualificatif. [#c18dfab551049351-1] [#9629f63163105d82-1] [#e8e2c5107fa7ce69-1]",
+   "fact_text": "Deux beans StoragePort coexistent (avatars et exports), chacun sur sa propre propriété de chemin, et selon la javadoc chaque injection se désambiguïse par un qualificatif",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "integrations/c18dfab551049351-1",
+    "integrations/9629f63163105d82-1",
+    "integrations/e8e2c5107fa7ce69-1"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/StorageConfig.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/StorageConfig.java",
+     33,
+     36,
+     "0529bf583b014294ab135eec77701d3e19943f5deeebaa0a74230f36dc8d4523"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/StorageConfig.java",
+     43,
+     46,
+     "50bc89885aae506aecad2e6a33c5b0978e8fb46f9fb77ebecbe3bf17329fc073"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/StorageConfig.java",
+     26,
+     27,
+     "036f79e4d877573ef2160547f6fc0aff3369170c6038d891b015c1fd5c8d0092"
+    ]
+   ],
+   "code_sha256": "c21575c83082bcf45fcd14f0d88e94ed6d4442539eb354889682ca1913533107",
    "verdict": "annex",
    "reason": "deducible",
    "final": true,
@@ -2483,26 +2835,33 @@
      "overlap": {
       "identifiers": 1.0,
       "values": null,
-      "terms": 0.714,
+      "terms": 0.615,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 7
+       "terms": 13
       }
      },
-     "restatement": "ExportRendererRegistry.render parcourt la liste des renderers, prend le premier qui supporte le format demandé, et lève ExportFormatNotSupportedException avec le nom du format si aucun ne correspond. Il appelle ensuite render(data) sur le renderer trouvé. Le second bloc est le même extrait, tronqué avant l'accolade fermante.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-20T12:45:00Z"
+     "restatement": "StorageConfig déclare deux beans StoragePort, avatarStorage et exportStorage, construits chacun avec LocalStorageAdapter sur un chemin distinct issu de app.storage.avatar-path ou app.storage.export-path ; le Javadoc impose de désambiguïser chaque injection par @Qualifier.",
+     "confidence": "high"
     },
     "rediscover": null,
-    "comment": [],
-    "refute": null
+    "comment": [
+     {
+      "id": "integrations/e8e2c5107fa7ce69-1",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Tous les éléments se retrouvent : deux beans StoragePort, chacun sur son propre chemin, et désambiguïsation par qualificatif selon le Javadoc.",
+     "demote": "deducible"
+    }
    },
    "contrary": null,
    "check": "scope",
-   "general": "pattern_pack",
+   "general": "words:chaque",
    "placed": {
     "pack_line": null,
     "annex_table": {
@@ -2511,31 +2870,38 @@
     }
    },
    "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
+   "carried_from": "2026-12-08T08:44:30Z"
   },
   {
-   "id": "integrations:rules:annex:289a9789",
+   "id": "integrations:rules:annex:8eb6b69f",
    "section": "rules",
-   "rank": 10,
-   "text": "- Une RestClientException est journalisée par nom de classe et n'est pas propagée au contrôleur. [#825c5740d504fe2d-2]",
-   "fact_text": "Une RestClientException est journalisée par nom de classe et n'est pas propagée au contrôleur",
+   "rank": 7,
+   "text": "- Le CSV préfixe d'une apostrophe tout champ commençant par un caractère de formule, puis met entre guillemets les champs à séparateur. [#0bcf5a6ce1ee7408-1] [#1323a64f4a7c32e4-1]",
+   "fact_text": "Le CSV préfixe d'une apostrophe tout champ commençant par un caractère de formule, puis met entre guillemets les champs à séparateur",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/825c5740d504fe2d-2"
+    "integrations/0bcf5a6ce1ee7408-1",
+    "integrations/1323a64f4a7c32e4-1"
    ],
    "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java"
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/CsvExportRenderer.java"
    ],
    "ranges": [
     [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java",
-     99,
-     105,
-     "0f1d352d7517f79ee399e24cb7bce9db26f1265f5b9d4dc6cd731ee9d1ba70eb"
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/CsvExportRenderer.java",
+     118,
+     128,
+     "cacb3c96e0119b5356ed7277f7f5c20f25ca2f7944f6b8d76fc5e9f514a2d194"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/CsvExportRenderer.java",
+     97,
+     108,
+     "099af696543a7d7b455ffd504eb9e9b66d32da690c049c7af976060674346873"
     ]
    ],
-   "code_sha256": "0f1d352d7517f79ee399e24cb7bce9db26f1265f5b9d4dc6cd731ee9d1ba70eb",
+   "code_sha256": "9c72d9d0955de4f7ddeaaa8bf1cc0aecf3f879c027ac6bc9b86e51d87f9fd7c1",
    "verdict": "annex",
    "reason": "deducible",
    "final": true,
@@ -2546,23 +2912,28 @@
      "overlap": {
       "identifiers": 1.0,
       "values": null,
-      "terms": 0.5,
+      "terms": 0.625,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 4
+       "terms": 8
       }
      },
-     "restatement": "Dans sendPasswordResetEmail, une RestClientException est capturée et seul le nom simple de la classe d'exception est journalisé en erreur. L'exception n'est pas propagée vers l'appelant.",
+     "restatement": "CsvExportRenderer.neutralizeFormula préfixe d'une apostrophe toute valeur commençant par '=', '+', '-', '@', tabulation, retour chariot ou saut de ligne (protection contre l'injection de formules CSV) ; escape applique cette neutralisation puis entoure de guillemets les valeurs contenant virgule, guillemet, LF ou CR, en doublant les guillemets internes. Une valeur null devient chaîne vide.",
      "confidence": "high"
     },
     "rediscover": null,
     "comment": [],
-    "refute": null
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La préfixe d'apostrophe pour les débuts de formule et les guillemets pour les champs contenant un séparateur (virgule) sont présents ; la réponse ajoute les caractères de formule et le cas null, sans contredire la ligne.",
+     "demote": "deducible"
+    }
    },
    "contrary": null,
    "check": "scope",
-   "general": "pattern_pack",
+   "general": "words:tout",
    "placed": {
     "pack_line": null,
     "annex_table": {
@@ -2571,108 +2942,31 @@
     }
    },
    "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
+   "carried_from": "2026-12-08T08:44:30Z"
   },
   {
-   "id": "integrations:tests:annex:4e826415",
-   "section": "tests",
-   "rank": 4,
-   "text": "- Selon le commentaire du test, le refresh révoque l'ancien jti. [#a76028b650713dd2-2]",
-   "fact_text": "Selon le commentaire du test, le refresh révoque l'ancien jti",
+   "id": "integrations:rules:annex:56c5957b",
+   "section": "rules",
+   "rank": 8,
+   "text": "- L'archive ZIP contient data.json, data.md et data.csv. [#19b3fc4ec346a739-1]",
+   "fact_text": "L'archive ZIP contient data.json, data.md et data.csv",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/a76028b650713dd2-2"
+    "integrations/19b3fc4ec346a739-1"
    ],
    "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java"
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/ZipExportRenderer.java"
    ],
    "ranges": [
     [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java",
-     186,
-     190,
-     "1ff9c8d673068b85119fcbc14d8a7e4875d23bfc3e9b562ed8419275015ab1f7"
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/ZipExportRenderer.java",
+     43,
+     54,
+     "7b028496179a355262586a51053a01a348d53ccec3334ee27b986e7e647b44f9"
     ]
    ],
-   "code_sha256": "1ff9c8d673068b85119fcbc14d8a7e4875d23bfc3e9b562ed8419275015ab1f7",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.8,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 5
-      }
-     },
-     "restatement": "Le test refresh_withTokenOfPreviousKey_issuesCookieSignedByCurrentKey vérifie que le cookie renvoyé donne 200 sur /api/sessions. Après ce refresh, l'ancien cookie reçoit 401, car son jti est révoqué. L'appel au endpoint de refresh lui-même n'apparaît pas dans l'extrait.",
-     "confidence": "medium"
-    },
-    "rediscover": null,
-    "comment": [
-     {
-      "id": "integrations/a76028b650713dd2-2",
-      "verdict": "confirmed"
-     }
-    ],
-    "refute": null
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "integrations.details.md",
-     "row": 3
-    }
-   },
-   "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
-  },
-  {
-   "id": "integrations:tests:annex:14960cfc",
-   "section": "tests",
-   "rank": 7,
-   "text": "- Les tests fixent que le stockage local rejette extension et références de traversée par IllegalArgumentException, et que delete est idempotent. [#6088a4bc8a147988-1] [#43b2edbc9209445c-1] [#b194bc3ae8e99e9d-1]",
-   "fact_text": "Les tests fixent que le stockage local rejette extension et références de traversée par IllegalArgumentException, et que delete est idempotent",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "integrations/6088a4bc8a147988-1",
-    "integrations/43b2edbc9209445c-1",
-    "integrations/b194bc3ae8e99e9d-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapterTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapterTest.java",
-     60,
-     64,
-     "4fb76822e220d298f43762fbda6c2ed8523a131ba2c7b65dd1743ae1c0a8fb35"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapterTest.java",
-     66,
-     76,
-     "2aef9d2f77ef810aa5219d8209c3dc76dcfb4092a8e42fe11673554aea3cde44"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapterTest.java",
-     50,
-     57,
-     "b54d9f5c0ee1390753fef2bee080adf52238fca8a0811e37e540fffddb1ff5fe"
-    ]
-   ],
-   "code_sha256": "c155d5d4b8d3bfb459d16bd842551395bef01849d3ab484a1b5315500f4aefb2",
+   "code_sha256": "7b028496179a355262586a51053a01a348d53ccec3334ee27b986e7e647b44f9",
    "verdict": "annex",
    "reason": "deducible",
    "final": true,
@@ -2685,125 +2979,59 @@
       "values": null,
       "terms": 0.5,
       "n": {
-       "identifiers": 1,
+       "identifiers": 4,
        "values": 0,
-       "terms": 10
+       "terms": 2
       }
      },
-     "restatement": "LocalStorageAdapterTest vérifie que store avec l'extension « ../etc », load et delete avec une référence de traversée (« ../../etc/passwd », « ../secret ») lèvent IllegalArgumentException. Un autre test vérifie que delete supprime le fichier et qu'un second delete ne lève pas d'exception.",
+     "restatement": "ZipExportRenderer.render produit une archive ZIP en mémoire contenant trois entrées data.json, data.md et data.csv rendues par les renderers respectifs, avec le content type ZIP et un nom de fichier généré par ExportFilenames ; une IOException devient UncheckedIOException « zip export rendering failed ».",
      "confidence": "high"
     },
     "rediscover": null,
     "comment": [],
-    "refute": null
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Les trois entrées data.json, data.md et data.csv sont bien citées, la réponse ajoute seulement le content type et la gestion d'erreur.",
+     "demote": "deducible"
+    }
    },
    "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
    "placed": {
     "pack_line": null,
     "annex_table": {
      "part": "integrations.details.md",
-     "row": 4
+     "row": 3
     }
    },
    "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
+   "carried_from": "2026-12-08T08:44:30Z"
   },
   {
-   "id": "integrations:tests:annex:9a4b562d",
-   "section": "tests",
-   "rank": 9,
-   "text": "- Pour un FormData le timeout vaut 0 et le Content-Type n'est pas JSON. [#55f5e5ec1f18de4b-1] [#55f5e5ec1f18de4b-2]",
-   "fact_text": "Pour un FormData le timeout vaut 0 et le Content-Type n'est pas JSON",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "integrations/55f5e5ec1f18de4b-1",
-    "integrations/55f5e5ec1f18de4b-2"
-   ],
-   "files": [
-    "frontend:services/apiClient.multipart.test.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:services/apiClient.multipart.test.ts",
-     76,
-     81,
-     "7648e4e21919a3694ff6ccb44d909fb7cc3049bd79aa2ba36faaa23c920d5a1e"
-    ],
-    [
-     "frontend:services/apiClient.multipart.test.ts",
-     85,
-     92,
-     "c7838a02bf36efc31693c794d690247008c16ae20136c9dea5135b506b16399d"
-    ]
-   ],
-   "code_sha256": "7b500b6d21e77efe78c0ecd1a80195c52c2ad5b85d88c4ae2962952f56b4a81b",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": 1.0,
-      "terms": 0.75,
-      "n": {
-       "identifiers": 2,
-       "values": 1,
-       "terms": 4
-      }
-     },
-     "restatement": "Le test multipart vérifie que pour un envoi de FormData via apiClient.post, l'en-tête Content-Type ne contient pas application/json et que config.data est bien une instance de FormData. Un second test vérifie que le timeout global est mis à 0 pour un FormData (#76, upload lent légitime).",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "integrations.details.md",
-     "row": 5
-    }
-   },
-   "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
-  },
-  {
-   "id": "integrations:rules:annex:ced829d8",
+   "id": "integrations:rules:annex:05d410f7",
    "section": "rules",
-   "rank": 7,
-   "text": "- Le renderer est choisi par supports parmi la liste injectée, et un format sans renderer lève ExportFormatNotSupportedException. [#93753e4c74dda84a-1] [#2159cc39fc42ef57-1]",
-   "fact_text": "Le renderer est choisi par supports parmi la liste injectée, et un format sans renderer lève ExportFormatNotSupportedException",
+   "rank": 14,
+   "text": "- Un corps FormData retire le Content-Type et désactive le timeout. [#708cf9ff39788961-1]",
+   "fact_text": "Un corps FormData retire le Content-Type et désactive le timeout",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "integrations/93753e4c74dda84a-1",
-    "integrations/2159cc39fc42ef57-1"
+    "integrations/708cf9ff39788961-1"
    ],
    "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportRendererRegistry.java"
+    "frontend:services/apiClient.ts"
    ],
    "ranges": [
     [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportRendererRegistry.java",
-     32,
-     38,
-     "b996a853769865bbc15d09d19d02fcd9d304265f19495ddeb404096ff109df68"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/ExportRendererRegistry.java",
-     32,
-     37,
-     "72746527e0a9a6e3133c78931194478b902899a3703c558bd319a245665bcfcb"
+     "frontend:services/apiClient.ts",
+     54,
+     61,
+     "2c41bc9451250e1aa1a04df3c30d51326bd178ef51082f2e1b8357178b017713"
     ]
    ],
-   "code_sha256": "e6cb080c5f08e11aa5fe477937745f2dab472b54fb67480482b995fedc4c7996",
+   "code_sha256": "2c41bc9451250e1aa1a04df3c30d51326bd178ef51082f2e1b8357178b017713",
    "verdict": "annex",
    "reason": "deducible",
    "final": true,
@@ -2814,20 +3042,24 @@
      "overlap": {
       "identifiers": 1.0,
       "values": null,
-      "terms": 0.714,
+      "terms": 0.667,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 7
+       "terms": 6
       }
      },
-     "restatement": "ExportRendererRegistry.render parcourt la liste des renderers, prend le premier qui supporte le format demandé, et lève ExportFormatNotSupportedException avec le nom du format si aucun ne correspond. Il appelle ensuite render(data) sur le renderer trouvé. Le second bloc est le même extrait, tronqué avant l'accolade fermante.",
-     "confidence": "high",
-     "files_read_missing": true
+     "restatement": "Un intercepteur de requête d'apiClient détecte un corps FormData. Dans ce cas il force config.timeout à 0 et supprime l'en-tête Content-Type, pour laisser le navigateur générer la frontière multipart.",
+     "confidence": "high"
     },
     "rediscover": null,
     "comment": [],
-    "refute": null
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La réponse dit que le timeout est mis à 0 et le Content-Type retiré pour un corps FormData, comme la ligne.",
+     "demote": "deducible"
+    }
    },
    "contrary": null,
    "check": "scope",
@@ -2836,46 +3068,96 @@
     "pack_line": null,
     "annex_table": {
      "part": "integrations.details.md",
-     "row": 5
+     "row": 4
     }
    },
    "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
+   "carried_from": "2026-12-08T08:44:30Z"
   }
  ],
- "comment_facts": [],
+ "comment_facts": [
+  {
+   "id": "integrations/bdb861ee54c6c577-2",
+   "verdict": "confirmed",
+   "code_says": "Dans le bloc catch de getProducts, le code n'journalise pas l'objet axios brut : il appelle console.error avec un message issu de safeErrorMessage(error), puis relance l'erreur avec throw error.",
+   "code_line_start": 20,
+   "code_line_end": 20,
+   "code_evidence": "console.error('Erreur lors de la récupération des produits :', safeErrorMessage(error))",
+   "evidence_check": null,
+   "code_file": "frontend:services/productService.ts",
+   "invalid": false,
+   "cache_digest": "0c931816689c3ceaa0fd0dcef89cbcd8cb3127a1aff23c1e68c8718348bfdfe4",
+   "reused": true,
+   "reused_from": "2026-12-08T08:44:30Z",
+   "cited_by": [
+    "integrations:rules:1"
+   ],
+   "structure_rows_removed": []
+  },
+  {
+   "id": "integrations/67ab29dec5293812-1",
+   "verdict": "confirmed",
+   "code_says": "La classe est annotée uniquement @SpringBootTest (pas de @Transactional) et étend AbstractPostgresIntegrationTest. Elle utilise txTemplate et des commits réels pour faire évoluer la version.",
+   "code_line_start": 53,
+   "code_line_end": 54,
+   "code_evidence": "class EventOptimisticLockConflictIntegrationTest extends AbstractPostgresIntegrationTest {",
+   "evidence_check": null,
+   "code_file": "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventOptimisticLockConflictIntegrationTest.java",
+   "invalid": false,
+   "cache_digest": "82064a1e626196d121a4e0a08d2ee1f4b740ba11ead077ec0f683e9bf46d9e13",
+   "reused": true,
+   "reused_from": "2026-12-08T08:44:30Z",
+   "cited_by": [
+    "integrations:alerts:3"
+   ],
+   "structure_rows_removed": []
+  }
+ ],
  "facts_validated": [
-  "integrations/ebe8f14e30148918-3",
+  "integrations/bdb861ee54c6c577-2",
+  "integrations/0d952a09524edf62-1",
   "integrations/68cad5d7a30c3ac4-1",
   "integrations/68cad5d7a30c3ac4-2",
-  "integrations/0bcf5a6ce1ee7408-1",
-  "integrations/1323a64f4a7c32e4-1",
-  "integrations/25504d1bcaa2eac3-1",
+  "integrations/b7c7165d3a6fcdda-1",
+  "integrations/93753e4c74dda84a-1",
+  "integrations/2159cc39fc42ef57-1",
+  "integrations/d01536aff913607e-1",
+  "integrations/422854ae40cf9c80-1",
+  "session/ca4e294476944c3f-3",
+  "authorization/6bf025d08b434efd-1",
   "integrations/8e6a9b9608499d60-1",
-  "integrations/12e77eb7b9e6d0c0-1",
-  "integrations/12e77eb7b9e6d0c0-2",
-  "integrations/55d8b6063ef603d7-1",
-  "integrations/55d8b6063ef603d7-2",
   "integrations/1a4b52a04a5ce838-1",
+  "integrations/5049264d01165a15-1",
   "integrations/b4948134aa5100d5-1",
+  "integrations/09a37a45eae01aae-1",
   "integrations/8803c3c2db66a608-1",
   "integrations/d0b0e4666b224c10-1",
-  "integrations/778f32aa13a579b0-1",
-  "integrations/fc8e923984346ff1-4",
-  "integrations/8ef7ed59392ccacb-1",
-  "integrations/f2246d8f6a77ed7d-2",
+  "integrations/d1466f3125d055e6-1",
+  "integrations/6088a4bc8a147988-1",
+  "integrations/43b2edbc9209445c-1",
+  "integrations/b194bc3ae8e99e9d-1",
+  "integrations/55f5e5ec1f18de4b-2",
+  "integrations/1faea9b005c2fedd-2",
+  "integrations/935d8f1c3b232423-1",
   "integrations/bdb861ee54c6c577-1",
-  "integrations/75dbb39e88e401fb-1",
-  "integrations/145742ba350d6f89-1",
-  "integrations/e882b29be28028b9-1"
+  "integrations/4fbf396f6a3e1bc6-1",
+  "integrations/6b0208a6d8ccf83d-1",
+  "integrations/67ab29dec5293812-1"
  ],
  "counts": {
-  "units": 29,
-  "admit": 22,
-  "annex": 7,
+  "units": 28,
+  "admit": 24,
+  "annex": 4,
   "drop": 0,
   "hold": 0,
   "pending": 0,
+  "hold_new": 0,
+  "hold_carried": 0,
+  "guard_unconfirmed": 0,
+  "guard_kept": 5,
+  "equivalence_sent": 0,
+  "equivalence_confirmed": 8,
+  "equivalence_kept": 0,
   "consigne_before_unsupported": 0,
   "consigne_after_dropped": 0,
   "structure_rows_removed": 0,
@@ -2886,7 +3168,7 @@
   "counterexample": 0,
   "promoted": 0,
   "kept_for": {
-   "rediscovered": 6
+   "rediscovered": 8
   },
   "pointers_removed": 0,
   "restored_alerts": 0,
@@ -2896,11 +3178,19 @@
  "budget_cut": [],
  "structure_rows_removed": [],
  "notes": [],
- "base_sha256_after": "236f8d72a311a95ce3f7f86e23c60e23dbf5d165dd15f9480ace940e95325f03",
+ "base_sha256_after": "0164bbab2e2a2f220be0d5e1bc15bbebd7d246e5a7290feff01ca3f247e25504",
  "bases_touched": {
+  "authorization": {
+   "fingerprint": "a35514793cb8d821311e33ef643f26005b16588bb5d5de6657c9f128981238ff",
+   "sha256_after": "85dae58b5c66b7a5e794bf0c6d414b08d4b30039033ae9bdd9ac4f130bebca99"
+  },
   "integrations": {
-   "fingerprint": "10e0c8db6c7512a2d7d41bae0a39c438365551a84d036423e340d918e7cdf48a",
-   "sha256_after": "236f8d72a311a95ce3f7f86e23c60e23dbf5d165dd15f9480ace940e95325f03"
+   "fingerprint": "8cebc92bc4309012b9ebdc8483dd2c459994c769fd6e0bf7e61aa46233b3b03d",
+   "sha256_after": "0164bbab2e2a2f220be0d5e1bc15bbebd7d246e5a7290feff01ca3f247e25504"
+  },
+  "session": {
+   "fingerprint": "fcf2521fbe5a611e39dd2e1ae30c05296df728e2d0e41076646fe59d911034ff",
+   "sha256_after": "f2cc24f83af5977a8bc0be19f96e5ecdda46f07546ce5d5773b5a0e01764508e"
   }
  },
  "lint": {

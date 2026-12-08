@@ -106,6 +106,7 @@
   }
  },
  "label": {
+  "backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductDetailResponse.java": "Product",
   "backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductResponse.java": "Product",
   "backend:src/main/java/com/matimeline/eventmanager/application/dtos/AuthRequest.java": "User",
   "backend:src/main/java/com/matimeline/eventmanager/application/dtos/AuthResponse.java": "User",
@@ -262,6 +263,7 @@
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java": "User",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java": "Session",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/PasswordResetEndpointsIntegrationTest.java": "User",
+  "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductArchivedDetailIntegrationTest.java": "Product",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerCommandMappingTest.java": "Product",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java": "Product",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerPathOwnershipMatrixTest.java": "Product",
@@ -298,6 +300,7 @@
   "frontend:services/authService.ts": "User",
   "frontend:services/categoryService.ts": "Category",
   "frontend:services/eventService.ts": "Event",
+  "frontend:services/productService.test.ts": "Product",
   "frontend:services/productService.ts": "Product",
   "frontend:services/sessionService.ts": "Session",
   "frontend:services/userService.test.ts": "User",
@@ -366,6 +369,7 @@
   "frontend:i18n/locales.test.ts": "User"
  },
  "how": {
+  "backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductDetailResponse.java": "name",
   "backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductResponse.java": "name",
   "backend:src/main/java/com/matimeline/eventmanager/application/dtos/AuthRequest.java": "name",
   "backend:src/main/java/com/matimeline/eventmanager/application/dtos/AuthResponse.java": "name",
@@ -522,6 +526,7 @@
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ForgotPasswordAsyncTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/PasswordResetEndpointsIntegrationTest.java": "name",
+  "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductArchivedDetailIntegrationTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerCommandMappingTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerPathOwnershipMatrixTest.java": "name",
@@ -558,6 +563,7 @@
   "frontend:services/authService.ts": "name",
   "frontend:services/categoryService.ts": "name",
   "frontend:services/eventService.ts": "name",
+  "frontend:services/productService.test.ts": "name",
   "frontend:services/productService.ts": "name",
   "frontend:services/sessionService.ts": "name",
   "frontend:services/userService.test.ts": "name",
@@ -668,17 +674,17 @@
     "ProductEntity"
    ],
    "seed_folders": [],
-   "n_files": 28,
-   "bytes": 174654,
+   "n_files": 31,
+   "bytes": 190943,
    "by_repo": {
-    "backend": 27,
-    "frontend": 1
+    "backend": 29,
+    "frontend": 2
    },
    "by_layer": {
-    "backend/infrastructure": 11,
-    "backend/application": 9,
+    "backend/infrastructure": 12,
+    "backend/application": 10,
     "backend/domain": 7,
-    "frontend/services/services": 1
+    "frontend/services/services": 2
    },
    "controllers": [
     "ProductController"
@@ -700,21 +706,22 @@
     "backend:application.dtos",
     "backend:domain.models",
     "backend:application.services",
+    "frontend:services",
     "backend:application.mappers",
     "backend:domain.exceptions",
-    "backend:domain.ports.repositories",
-    "backend:domain.ports.services"
+    "backend:domain.ports.repositories"
    ],
    "overlay_hits": {
-    "integrations": 49,
-    "authorization": 12
+    "integrations": 54,
+    "authorization": 14
    },
    "how": {
-    "name": 25,
+    "name": 28,
     "fanin": 2,
     "imports": 1
    },
    "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductDetailResponse.java",
     "backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductResponse.java",
     "backend:src/main/java/com/matimeline/eventmanager/application/dtos/ProductCreationRequest.java",
     "backend:src/main/java/com/matimeline/eventmanager/application/dtos/ProductResponse.java",
@@ -736,12 +743,14 @@
     "backend:src/test/java/com/matimeline/eventmanager/application/services/ProductServiceImplTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/domain/models/ProductCommandsTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/GlobalExceptionHandlerValidationTest.java",
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductArchivedDetailIntegrationTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerCommandMappingTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerPathOwnershipMatrixTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductPathOwnershipIntegrationTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductRestoreIntegrationTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductArchivedFilterIntegrationTest.java",
+    "frontend:services/productService.test.ts",
     "frontend:services/productService.ts"
    ]
   },
@@ -910,7 +919,7 @@
    ],
    "seed_folders": [],
    "n_files": 21,
-   "bytes": 99652,
+   "bytes": 104545,
    "by_repo": {
     "backend": 20,
     "frontend": 1
@@ -948,7 +957,8 @@
     "backend:domain.ports.services"
    ],
    "overlay_hits": {
-    "integrations": 24
+    "integrations": 24,
+    "authorization": 2
    },
    "how": {
     "name": 21
@@ -989,7 +999,7 @@
    ],
    "seed_folders": [],
    "n_files": 70,
-   "bytes": 344333,
+   "bytes": 344403,
    "by_repo": {
     "backend": 69,
     "frontend": 1
@@ -1307,7 +1317,7 @@
   {
    "from": "Product",
    "to": "Event",
-   "n": 27
+   "n": 30
   },
   {
    "from": "Event",
@@ -1317,12 +1327,12 @@
   {
    "from": "Product",
    "to": "User",
-   "n": 19
+   "n": 20
   },
   {
    "from": "Product",
    "to": "Category",
-   "n": 17
+   "n": 18
   },
   {
    "from": "User",
@@ -1411,7 +1421,7 @@
   },
   {
    "id": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ErrorCode.java",
-   "bytes": 2143,
+   "bytes": 2837,
    "layer": "backend/infrastructure",
    "test": false,
    "fanin_groups": [],
@@ -1648,7 +1658,7 @@
   },
   {
    "id": "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AccountDeletionIntegrationTest.java",
-   "bytes": 11128,
+   "bytes": 14063,
    "layer": "backend/infrastructure",
    "test": true,
    "fanin_groups": [],
@@ -2071,6 +2081,57 @@
    "candidates": null
   },
   {
+   "id": "frontend:__tests__/e2e-dev-warmup-scope.test.ts",
+   "bytes": 1078,
+   "layer": "frontend/__tests__/__tests__",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "e",
+    "2",
+    "e",
+    "dev",
+    "warmup",
+    "scope"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:__tests__/e2e-local-warmup-config.test.ts",
+   "bytes": 5881,
+   "layer": "frontend/__tests__/__tests__",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "e",
+    "2",
+    "e",
+    "local",
+    "warmup",
+    "config"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:__tests__/e2e-navigation-budget-guard.test.ts",
+   "bytes": 2688,
+   "layer": "frontend/__tests__/__tests__",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "e",
+    "2",
+    "e",
+    "navigation",
+    "budget",
+    "guard"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:__tests__/e2e-pixel-guards.test.ts",
    "bytes": 19015,
    "layer": "frontend/__tests__/__tests__",
@@ -2088,7 +2149,7 @@
   },
   {
    "id": "frontend:__tests__/e2e-rate-limit-budget.test.ts",
-   "bytes": 86184,
+   "bytes": 86418,
    "layer": "frontend/__tests__/__tests__",
    "test": true,
    "fanin_groups": [],
@@ -2100,6 +2161,22 @@
     "rate",
     "limit",
     "budget"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:__tests__/i18n-key-parity.test.ts",
+   "bytes": 5402,
+   "layer": "frontend/__tests__/__tests__",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "i",
+    "18",
+    "n",
+    "key",
+    "parity"
    ],
    "candidates": null
   },
@@ -2149,6 +2226,20 @@
    "candidates": null
   },
   {
+   "id": "frontend:__tests__/seed-cleanup-recorder.test.ts",
+   "bytes": 1747,
+   "layer": "frontend/__tests__/__tests__",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "seed",
+    "cleanup",
+    "recorder"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:__tests__/smoke.test.tsx",
    "bytes": 518,
    "layer": "frontend/__tests__/__tests__",
@@ -2157,6 +2248,20 @@
    "overlay": {},
    "tokens": [
     "smoke"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:__tests__/support/mediaQuerySource.ts",
+   "bytes": 16653,
+   "layer": "frontend/__tests__/__tests__",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "media",
+    "query",
+    "source"
    ],
    "candidates": null
   },
@@ -2232,6 +2337,80 @@
    "candidates": null
   },
   {
+   "id": "frontend:components/auth/AuthIdealDayTimeline.test.tsx",
+   "bytes": 1255,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "auth",
+    "ideal",
+    "day",
+    "timeline"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/auth/AuthIdealDayTimeline.tsx",
+   "bytes": 1478,
+   "layer": "frontend/components/components",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "auth",
+    "ideal",
+    "day",
+    "timeline"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/auth/AuthSplitLayout.test.tsx",
+   "bytes": 2981,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "auth",
+    "split",
+    "layout"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/auth/AuthSplitLayout.tsx",
+   "bytes": 1729,
+   "layer": "frontend/components/components",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "auth",
+    "split",
+    "layout"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/auth/auth-quote.i18n.test.ts",
+   "bytes": 1226,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "auth",
+    "quote",
+    "i",
+    "18",
+    "n"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:components/categories/CategoryDrawer.forbidden.test.tsx",
    "bytes": 5271,
    "layer": "frontend/components/components",
@@ -2272,6 +2451,35 @@
    "tokens": [
     "category",
     "drawer"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/categories/CategorySuggestions.feedback.test.tsx",
+   "bytes": 6321,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {
+    "integrations": 5
+   },
+   "tokens": [
+    "category",
+    "suggestion",
+    "feedback"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/categories/CategorySuggestions.tsx",
+   "bytes": 3867,
+   "layer": "frontend/components/components",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "category",
+    "suggestion"
    ],
    "candidates": null
   },
@@ -2317,7 +2525,7 @@
   },
   {
    "id": "frontend:components/dashboard/DensityRibbon.tsx",
-   "bytes": 17022,
+   "bytes": 17233,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -2449,7 +2657,7 @@
   },
   {
    "id": "frontend:components/dashboard/dashboard-components.test.tsx",
-   "bytes": 7505,
+   "bytes": 8033,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -2496,6 +2704,47 @@
    "tokens": [
     "dashboard",
     "mobile"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/dashboard/densityOccurrences.recurringDuration.test.ts",
+   "bytes": 3331,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "density",
+    "occurrence",
+    "recurring",
+    "duration"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/dashboard/densityOccurrences.test.ts",
+   "bytes": 8658,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "density",
+    "occurrence"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/dashboard/densityOccurrences.ts",
+   "bytes": 3562,
+   "layer": "frontend/components/components",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "density",
+    "occurrence"
    ],
    "candidates": null
   },
@@ -2564,7 +2813,7 @@
   },
   {
    "id": "frontend:components/dashboard/kpis.ts",
-   "bytes": 7449,
+   "bytes": 7456,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -2670,7 +2919,7 @@
   },
   {
    "id": "frontend:components/events/EventFormDrawer.tsx",
-   "bytes": 11043,
+   "bytes": 11116,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -2779,7 +3028,7 @@
   },
   {
    "id": "frontend:components/landing/CtaSection.tsx",
-   "bytes": 3518,
+   "bytes": 3513,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -2805,7 +3054,7 @@
   },
   {
    "id": "frontend:components/landing/FooterSection.tsx",
-   "bytes": 5831,
+   "bytes": 5891,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -2831,7 +3080,7 @@
   },
   {
    "id": "frontend:components/landing/HeaderSection.tsx",
-   "bytes": 23837,
+   "bytes": 24415,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -2873,7 +3122,7 @@
   },
   {
    "id": "frontend:components/landing/HeroSection.tsx",
-   "bytes": 11490,
+   "bytes": 11485,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -2929,7 +3178,7 @@
   },
   {
    "id": "frontend:components/landing/HowItWorksSection.tsx",
-   "bytes": 6307,
+   "bytes": 6302,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -2998,7 +3247,7 @@
   },
   {
    "id": "frontend:components/layout/AppShell.tsx",
-   "bytes": 21986,
+   "bytes": 22056,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -3105,6 +3354,51 @@
    "candidates": null
   },
   {
+   "id": "frontend:components/products/ArchivedProductDetailView.test.tsx",
+   "bytes": 8487,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "archived",
+    "product",
+    "detail",
+    "view"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/products/ArchivedProductDetailView.tsx",
+   "bytes": 5746,
+   "layer": "frontend/components/components",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "archived",
+    "product",
+    "detail",
+    "view"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/products/ArchivedProductsView.filter.test.tsx",
+   "bytes": 3055,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "archived",
+    "product",
+    "view",
+    "filter"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:components/products/ArchivedProductsView.intl.test.tsx",
    "bytes": 4823,
    "layer": "frontend/components/components",
@@ -3121,7 +3415,7 @@
   },
   {
    "id": "frontend:components/products/ArchivedProductsView.test.tsx",
-   "bytes": 5839,
+   "bytes": 9126,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -3135,7 +3429,7 @@
   },
   {
    "id": "frontend:components/products/ArchivedProductsView.tsx",
-   "bytes": 6907,
+   "bytes": 9285,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -3148,8 +3442,65 @@
    "candidates": null
   },
   {
+   "id": "frontend:components/products/CategoriesView.archivedAction.test.tsx",
+   "bytes": 3502,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "category",
+    "view",
+    "archived",
+    "action"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/products/CategoriesView.assign.test.tsx",
+   "bytes": 7532,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "category",
+    "view",
+    "assign"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/products/CategoriesView.intl.test.tsx",
+   "bytes": 4901,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "category",
+    "view",
+    "intl"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:components/products/CategoriesView.suggestions.test.tsx",
+   "bytes": 5558,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "category",
+    "view",
+    "suggestion"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:components/products/CategoriesView.test.tsx",
-   "bytes": 14766,
+   "bytes": 30946,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -3162,7 +3513,7 @@
   },
   {
    "id": "frontend:components/products/CategoriesView.tsx",
-   "bytes": 14829,
+   "bytes": 22129,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -3175,7 +3526,7 @@
   },
   {
    "id": "frontend:components/products/ProductDetailView.test.tsx",
-   "bytes": 35157,
+   "bytes": 39191,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -3189,7 +3540,7 @@
   },
   {
    "id": "frontend:components/products/ProductDetailView.tsx",
-   "bytes": 28421,
+   "bytes": 30301,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -3373,7 +3724,7 @@
   },
   {
    "id": "frontend:components/products/isPastEvent.ts",
-   "bytes": 3671,
+   "bytes": 234,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -3824,7 +4175,7 @@
   },
   {
    "id": "frontend:components/shared/DeleteConfirmDialog.test.tsx",
-   "bytes": 16175,
+   "bytes": 18480,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -3838,7 +4189,7 @@
   },
   {
    "id": "frontend:components/shared/DeleteConfirmDialog.tsx",
-   "bytes": 14164,
+   "bytes": 14476,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -4092,7 +4443,7 @@
   },
   {
    "id": "frontend:components/timeline/EventPill.test.tsx",
-   "bytes": 19403,
+   "bytes": 25463,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -4105,7 +4456,7 @@
   },
   {
    "id": "frontend:components/timeline/EventPill.tsx",
-   "bytes": 11517,
+   "bytes": 12281,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -4255,6 +4606,21 @@
    "candidates": null
   },
   {
+   "id": "frontend:components/timeline/TimelineFooterCounter.intl.test.tsx",
+   "bytes": 4259,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "timeline",
+    "footer",
+    "counter",
+    "intl"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:components/timeline/TimelineGroupHead.test.tsx",
    "bytes": 17207,
    "layer": "frontend/components/components",
@@ -4299,7 +4665,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineMobileLandscape.test.tsx",
-   "bytes": 18496,
+   "bytes": 19349,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -4313,7 +4679,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineMobileLandscape.tsx",
-   "bytes": 22284,
+   "bytes": 22578,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -4342,7 +4708,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineMobilePortrait.test.tsx",
-   "bytes": 18976,
+   "bytes": 19828,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -4356,7 +4722,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineMobilePortrait.tsx",
-   "bytes": 22065,
+   "bytes": 22359,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -4370,7 +4736,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineResponsive.rotation.test.tsx",
-   "bytes": 10349,
+   "bytes": 16147,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -4384,7 +4750,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineResponsive.tsx",
-   "bytes": 5088,
+   "bytes": 5030,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -4410,7 +4776,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineSidebar.tsx",
-   "bytes": 11517,
+   "bytes": 11586,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -4450,7 +4816,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineView.fit-shortcut.test.tsx",
-   "bytes": 8961,
+   "bytes": 9325,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -4480,7 +4846,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineView.modal-shortcuts.test.tsx",
-   "bytes": 9951,
+   "bytes": 10258,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -4510,7 +4876,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineView.test.tsx",
-   "bytes": 54192,
+   "bytes": 62031,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -4523,7 +4889,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineView.tsx",
-   "bytes": 96886,
+   "bytes": 103586,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -4535,8 +4901,23 @@
    "candidates": null
   },
   {
+   "id": "frontend:components/timeline/TimelineView.wheel-zoom.test.tsx",
+   "bytes": 7756,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "timeline",
+    "view",
+    "wheel",
+    "zoom"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:components/timeline/TimelineView.zoom-cache.test.tsx",
-   "bytes": 5166,
+   "bytes": 6912,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -4575,7 +4956,7 @@
   },
   {
    "id": "frontend:components/timeline/label-reserve.test.ts",
-   "bytes": 14444,
+   "bytes": 14465,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -4627,7 +5008,7 @@
   },
   {
    "id": "frontend:components/timeline/lib-a11y.test.ts",
-   "bytes": 9391,
+   "bytes": 9964,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -4642,7 +5023,7 @@
   },
   {
    "id": "frontend:components/timeline/lib.ts",
-   "bytes": 17871,
+   "bytes": 16823,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -4809,7 +5190,7 @@
   },
   {
    "id": "frontend:components/timeline/useTimelineViewport.ts",
-   "bytes": 13822,
+   "bytes": 14182,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -4823,7 +5204,7 @@
   },
   {
    "id": "frontend:components/timeline/virtualization.test.ts",
-   "bytes": 10339,
+   "bytes": 12138,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -4859,8 +5240,21 @@
    "candidates": null
   },
   {
+   "id": "frontend:components/timeline/zoom-status.test.ts",
+   "bytes": 3484,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "zoom",
+    "statu"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:components/timeline/zoom.test.ts",
-   "bytes": 23982,
+   "bytes": 31893,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -4872,7 +5266,7 @@
   },
   {
    "id": "frontend:components/timeline/zoom.ts",
-   "bytes": 23575,
+   "bytes": 35051,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -5178,7 +5572,7 @@
   },
   {
    "id": "frontend:components/ui/language-selector.i18n.test.ts",
-   "bytes": 3198,
+   "bytes": 3189,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -5707,6 +6101,38 @@
    "candidates": null
   },
   {
+   "id": "frontend:hooks/useArchivedProductDetail.test.tsx",
+   "bytes": 3266,
+   "layer": "frontend/hooks/hooks",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "use",
+    "archived",
+    "product",
+    "detail"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:hooks/useArchivedProductDetail.ts",
+   "bytes": 1844,
+   "layer": "frontend/hooks/hooks",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {
+    "integrations": 1
+   },
+   "tokens": [
+    "use",
+    "archived",
+    "product",
+    "detail"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:hooks/useArchivedProducts.ts",
    "bytes": 883,
    "layer": "frontend/hooks/hooks",
@@ -5717,6 +6143,36 @@
     "use",
     "archived",
     "product"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:hooks/useAssignProductCategory.test.tsx",
+   "bytes": 3596,
+   "layer": "frontend/hooks/hooks",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "use",
+    "assign",
+    "product",
+    "category"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:hooks/useAssignProductCategory.ts",
+   "bytes": 4632,
+   "layer": "frontend/hooks/hooks",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "use",
+    "assign",
+    "product",
+    "category"
    ],
    "candidates": null
   },
@@ -6085,7 +6541,7 @@
   },
   {
    "id": "frontend:hooks/useRestoreProduct.test.tsx",
-   "bytes": 5539,
+   "bytes": 6281,
    "layer": "frontend/hooks/hooks",
    "test": true,
    "fanin_groups": [],
@@ -6099,7 +6555,7 @@
   },
   {
    "id": "frontend:hooks/useRestoreProduct.ts",
-   "bytes": 3188,
+   "bytes": 3408,
    "layer": "frontend/hooks/hooks",
    "test": false,
    "fanin_groups": [],
@@ -6319,6 +6775,32 @@
    "candidates": null
   },
   {
+   "id": "frontend:i18n/key-parity.ts",
+   "bytes": 1487,
+   "layer": "frontend/i18n/i18n",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "key",
+    "parity"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:i18n/locale-orphans.test.ts",
+   "bytes": 18274,
+   "layer": "frontend/i18n/i18n",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "locale",
+    "orphan"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:lib/auth-guard-paths.test.ts",
    "bytes": 40193,
    "layer": "frontend/lib/lib",
@@ -6401,6 +6883,18 @@
    "candidates": null
   },
   {
+   "id": "frontend:lib/breakpoints.ts",
+   "bytes": 3021,
+   "layer": "frontend/lib/lib",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "breakpoint"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:lib/canonical-host.test.ts",
    "bytes": 14216,
    "layer": "frontend/lib/lib",
@@ -6423,6 +6917,19 @@
    "tokens": [
     "canonical",
     "host"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:lib/category-suggestions.ts",
+   "bytes": 863,
+   "layer": "frontend/lib/lib",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "category",
+    "suggestion"
    ],
    "candidates": null
   },
@@ -6553,6 +7060,20 @@
    "candidates": null
   },
   {
+   "id": "frontend:lib/isPastEvent.ts",
+   "bytes": 3671,
+   "layer": "frontend/lib/lib",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "is",
+    "past",
+    "event"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:lib/legal-pages.test.ts",
    "bytes": 16277,
    "layer": "frontend/lib/lib",
@@ -6593,7 +7114,7 @@
   },
   {
    "id": "frontend:lib/next-occurrence.ts",
-   "bytes": 4965,
+   "bytes": 6537,
    "layer": "frontend/lib/lib",
    "test": false,
    "fanin_groups": [],
@@ -6605,8 +7126,21 @@
    "candidates": null
   },
   {
+   "id": "frontend:lib/products-locales.test.ts",
+   "bytes": 1003,
+   "layer": "frontend/lib/lib",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "product",
+    "locale"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:lib/query-keys.ts",
-   "bytes": 3070,
+   "bytes": 3298,
    "layer": "frontend/lib/lib",
    "test": false,
    "fanin_groups": [],
@@ -6753,7 +7287,7 @@
   },
   {
    "id": "frontend:lib/touchTarget.ts",
-   "bytes": 2529,
+   "bytes": 2588,
    "layer": "frontend/lib/lib",
    "test": false,
    "fanin_groups": [],
@@ -6773,6 +7307,30 @@
    "overlay": {},
    "tokens": [
     "util"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:lib/uuid.test.ts",
+   "bytes": 491,
+   "layer": "frontend/lib/lib",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "uuid"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:lib/uuid.ts",
+   "bytes": 265,
+   "layer": "frontend/lib/lib",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "uuid"
    ],
    "candidates": null
   },
@@ -6993,6 +7551,32 @@
    "candidates": null
   },
   {
+   "id": "frontend:styles/__tests__/breakpoints.test.ts",
+   "bytes": 28357,
+   "layer": "frontend/styles/styles",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "breakpoint"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:styles/__tests__/container-xs-neutralised.test.ts",
+   "bytes": 3124,
+   "layer": "frontend/styles/styles",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "container",
+    "xs",
+    "neutralised"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:styles/__tests__/control-border-tier.test.ts",
    "bytes": 17249,
    "layer": "frontend/styles/styles",
@@ -7123,6 +7707,34 @@
    "candidates": null
   },
   {
+   "id": "frontend:styles/viewport-variants.ts",
+   "bytes": 620,
+   "layer": "frontend/styles/styles",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "viewport",
+    "variant"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:types/api-error.ts",
+   "bytes": 1804,
+   "layer": "frontend/types/types",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {
+    "integrations": 1
+   },
+   "tokens": [
+    "api",
+    "error"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:types/auth.ts",
    "bytes": 1547,
    "layer": "frontend/types/types",
@@ -7152,7 +7764,7 @@
   },
   {
    "id": "frontend:types/event.test.ts",
-   "bytes": 11147,
+   "bytes": 11525,
    "layer": "frontend/types/types",
    "test": true,
    "fanin_groups": [],
@@ -7164,7 +7776,7 @@
   },
   {
    "id": "frontend:types/event.ts",
-   "bytes": 22694,
+   "bytes": 22814,
    "layer": "frontend/types/types",
    "test": false,
    "fanin_groups": [
@@ -7190,7 +7802,7 @@
   },
   {
    "id": "frontend:types/product.ts",
-   "bytes": 4476,
+   "bytes": 4859,
    "layer": "frontend/types/types",
    "test": false,
    "fanin_groups": [
@@ -7298,11 +7910,13 @@
   },
   {
    "id": "frontend-app:global-not-found-screen.tsx",
-   "bytes": 8340,
+   "bytes": 10763,
    "layer": "frontend-app/(root)",
    "test": false,
    "fanin_groups": [],
-   "overlay": {},
+   "overlay": {
+    "integrations": 2
+   },
    "tokens": [
     "global",
     "not",
@@ -7313,11 +7927,13 @@
   },
   {
    "id": "frontend-app:global-not-found.test.tsx",
-   "bytes": 7514,
+   "bytes": 14118,
    "layer": "frontend-app/(root)",
    "test": true,
    "fanin_groups": [],
-   "overlay": {},
+   "overlay": {
+    "integrations": 5
+   },
    "tokens": [
     "global",
     "not",
@@ -7478,7 +8094,7 @@
   },
   {
    "id": "backend:src/test/java/com/matimeline/eventmanager/architecture/ArchitectureTest.java",
-   "bytes": 12594,
+   "bytes": 12547,
    "layer": "backend/architecture",
    "test": true,
    "fanin_groups": [],
@@ -7558,7 +8174,7 @@
   },
   {
    "id": "frontend-app:[locale]/(app)/dashboard/loading.test.tsx",
-   "bytes": 2301,
+   "bytes": 17222,
    "layer": "frontend-app/[locale]",
    "test": true,
    "fanin_groups": [],
@@ -7570,7 +8186,7 @@
   },
   {
    "id": "frontend-app:[locale]/(app)/dashboard/loading.tsx",
-   "bytes": 4145,
+   "bytes": 10686,
    "layer": "frontend-app/[locale]",
    "test": false,
    "fanin_groups": [],
@@ -7594,7 +8210,7 @@
   },
   {
    "id": "frontend-app:[locale]/(app)/dashboard/page.tsx",
-   "bytes": 13180,
+   "bytes": 13256,
    "layer": "frontend-app/[locale]",
    "test": false,
    "fanin_groups": [],
@@ -7677,8 +8293,34 @@
    "candidates": null
   },
   {
+   "id": "frontend-app:[locale]/(app)/products/page.archived-filter.test.tsx",
+   "bytes": 5504,
+   "layer": "frontend-app/[locale]",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "page",
+    "archived",
+    "filter"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend-app:[locale]/(app)/products/page.test.tsx",
+   "bytes": 5109,
+   "layer": "frontend-app/[locale]",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "page"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend-app:[locale]/(app)/products/page.tsx",
-   "bytes": 3209,
+   "bytes": 5002,
    "layer": "frontend-app/[locale]",
    "test": false,
    "fanin_groups": [],
@@ -7714,7 +8356,7 @@
   },
   {
    "id": "frontend-app:[locale]/(app)/settings/page.tsx",
-   "bytes": 3732,
+   "bytes": 3806,
    "layer": "frontend-app/[locale]",
    "test": false,
    "fanin_groups": [],
@@ -7800,7 +8442,7 @@
   },
   {
    "id": "frontend-app:[locale]/forgot-password/page.test.tsx",
-   "bytes": 3231,
+   "bytes": 3796,
    "layer": "frontend-app/[locale]",
    "test": true,
    "fanin_groups": [],
@@ -7812,7 +8454,7 @@
   },
   {
    "id": "frontend-app:[locale]/forgot-password/page.tsx",
-   "bytes": 6697,
+   "bytes": 6432,
    "layer": "frontend-app/[locale]",
    "test": false,
    "fanin_groups": [],
@@ -7850,7 +8492,7 @@
   },
   {
    "id": "frontend-app:[locale]/login/page.test.tsx",
-   "bytes": 4341,
+   "bytes": 4895,
    "layer": "frontend-app/[locale]",
    "test": true,
    "fanin_groups": [],
@@ -7864,7 +8506,7 @@
   },
   {
    "id": "frontend-app:[locale]/login/page.tsx",
-   "bytes": 7461,
+   "bytes": 7115,
    "layer": "frontend-app/[locale]",
    "test": false,
    "fanin_groups": [],
@@ -7902,7 +8544,7 @@
   },
   {
    "id": "frontend-app:[locale]/register/page.test.tsx",
-   "bytes": 4724,
+   "bytes": 5287,
    "layer": "frontend-app/[locale]",
    "test": true,
    "fanin_groups": [],
@@ -7916,7 +8558,7 @@
   },
   {
    "id": "frontend-app:[locale]/register/page.tsx",
-   "bytes": 9970,
+   "bytes": 9577,
    "layer": "frontend-app/[locale]",
    "test": false,
    "fanin_groups": [],
@@ -7930,7 +8572,7 @@
   },
   {
    "id": "frontend-app:[locale]/reset-password/page.test.tsx",
-   "bytes": 4233,
+   "bytes": 4795,
    "layer": "frontend-app/[locale]",
    "test": true,
    "fanin_groups": [],
@@ -7944,7 +8586,7 @@
   },
   {
    "id": "frontend-app:[locale]/reset-password/page.tsx",
-   "bytes": 8286,
+   "bytes": 8157,
    "layer": "frontend-app/[locale]",
    "test": false,
    "fanin_groups": [],
@@ -8129,7 +8771,7 @@
    }
   },
   "integrations": {
-   "n_files": 109,
+   "n_files": 112,
    "n_files_10plus": 4,
    "top": [
     {
@@ -8223,6 +8865,16 @@
      "group": "User"
     },
     {
+     "id": "frontend:components/categories/CategorySuggestions.feedback.test.tsx",
+     "hits": 5,
+     "group": "(tech/non rattaché)"
+    },
+    {
+     "id": "frontend-app:global-not-found.test.tsx",
+     "hits": 5,
+     "group": "(tech/non rattaché)"
+    },
+    {
      "id": "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eTestSupportPackageGuardTest.java",
      "hits": 5,
      "group": "(tech/non rattaché)"
@@ -8246,24 +8898,14 @@
      "id": "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/PasswordResetTokenConcurrencyIntegrationTest.java",
      "hits": 5,
      "group": "Event"
-    },
-    {
-     "id": "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/EventQuotaCountScopeIntegrationTest.java",
-     "hits": 5,
-     "group": "Event"
-    },
-    {
-     "id": "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/EventQuotaCountIntegrationTest.java",
-     "hits": 5,
-     "group": "Event"
     }
    ],
    "by_group": {
-    "(tech/non rattaché)": 27,
+    "(tech/non rattaché)": 29,
     "Event": 25,
     "User": 23,
     "ExportJob": 12,
-    "Product": 10,
+    "Product": 11,
     "Session": 7,
     "Category": 5
    }
@@ -8327,12 +8969,12 @@
   }
  },
  "metrics": {
-  "files": 730,
-  "bytes": 4768799,
+  "files": 777,
+  "bytes": 5128896,
   "by_repo": {
-   "backend": 299,
-   "frontend": 390,
-   "frontend-app": 41
+   "backend": 301,
+   "frontend": 433,
+   "frontend-app": 43
   },
   "entities": 7,
   "seeds": 7,
@@ -8346,20 +8988,20 @@
   "folders_on_entity_seeds": [],
   "groups": 6,
   "groups_with_files": 6,
-  "labelled": 258,
+  "labelled": 261,
   "by_how": {
-   "name": 196,
+   "name": 199,
    "fanin": 22,
    "imports": 40
   },
-  "tech": 426,
+  "tech": 468,
   "transversal_home": 0,
   "ambiguous": 0,
-  "unassigned": 46,
-  "unassigned_rate": 0.063,
-  "unassigned_bytes_rate": 0.0405,
+  "unassigned": 48,
+  "unassigned_rate": 0.0618,
+  "unassigned_bytes_rate": 0.0445,
   "edges_source": "regex",
-  "file_edges": 1762,
+  "file_edges": 1872,
   "graphify": {},
   "motifs": [
    "authorization",
@@ -8368,7 +9010,7 @@
    "state-machine"
   ],
   "notes": [],
-  "duration_s": 1.16
+  "duration_s": 1.09
  },
  "aliases": [
   {

@@ -615,9 +615,9 @@
     "backend-core"
    ],
    "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductResponse.java"
+    "backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductDetailResponse.java"
    ],
-   "text": "Modifier le fichier backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductResponse.java.",
+   "text": "Modifier le fichier backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductDetailResponse.java.",
    "selected": {
     "product": "fichier affecté",
     "backend-core": "path_rules ^backend:(?!src/main/resources/db/migration/)src/(main|test)/(java|resources)/"

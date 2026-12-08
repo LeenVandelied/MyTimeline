@@ -3,14 +3,14 @@
  "schema": 1,
  "kind": "transversal",
  "lang": "fr",
- "generated_at": "2026-11-24T17:40:00",
- "base_sha256": "9e97af04975c41ce788ad93bf53b2ef7d1625d32f0a7a5a5f85c5fdbae16de10",
- "pack_bytes": 8204,
+ "generated_at": "2026-12-07T10:05:56Z",
+ "base_sha256": "17826bf8acc52c37dfb01b5ad2f165427256ec208c3f11980148d9f15cb17f81",
+ "pack_bytes": 7228,
  "pack_budget_bytes": 26000,
  "details": [
   {
    "file": "batch.details.md",
-   "bytes": 9549
+   "bytes": 8452
   }
  ],
  "sections": [
@@ -31,8 +31,7 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false,
-   "copied": false
+   "never_truncate": false
   },
   {
    "id": "lexicon",
@@ -59,8 +58,7 @@
     "rejected": 0,
     "unreviewed": 0
    },
-   "never_truncate": false,
-   "copied": true
+   "never_truncate": false
   },
   {
    "id": "rules",
@@ -69,7 +67,7 @@
    "heading": "## 3. Règles du motif {#rules}",
    "line_start": 28,
    "line_end": 40,
-   "bytes": 1088,
+   "bytes": 1373,
    "budget_bytes": 2500,
    "cut_lines": 0,
    "writer": "agent",
@@ -83,30 +81,33 @@
     "convention",
     "config"
    ],
-   "facts_available": 21,
+   "facts_available": 22,
    "facts_cited": [
-    "ca82cae005b299e2-1",
-    "00195f9f0d4bce64-1",
-    "92871d4006ddb92f-1",
     "92871d4006ddb92f-2",
+    "44dd721f941d7c5b-1",
+    "92871d4006ddb92f-3",
     "975432c3f0e38e69-1",
-    "69a4d4a588e40595-1",
+    "2bdf2db83a151dc3-1",
+    "5715b77c36e0dbb9-2",
+    "d40ee25765e10173-1",
     "99a2df300c170ed7-1",
     "7c0346410c8ee205-1",
-    "ca82cae005b299e2-2",
+    "69a4d4a588e40595-1",
     "eeb34aa142262593-2",
-    "c856ebdf3b1791e2-1"
+    "c856ebdf3b1791e2-1",
+    "eda0213cb31236d8-1",
+    "dee487f1a42e30d1-3",
+    "dee487f1a42e30d1-2"
    ],
    "lots": 1,
    "merged": false,
    "review": {
-    "lines": 16,
-    "kept": 15,
-    "rejected": 1,
-    "unreviewed": 4
+    "lines": 12,
+    "kept": 12,
+    "rejected": 0,
+    "unreviewed": 3
    },
-   "never_truncate": false,
-   "copied": true
+   "never_truncate": false
   },
   {
    "id": "structure",
@@ -114,8 +115,8 @@
    "title": "Structure",
    "heading": "## 4. Structure {#structure}",
    "line_start": 41,
-   "line_end": 49,
-   "bytes": 835,
+   "line_end": 48,
+   "bytes": 650,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "script",
@@ -126,26 +127,24 @@
     "entity",
     "store_action"
    ],
-   "facts_available": 3,
+   "facts_available": 2,
    "facts_cited": [
-    "92871d4006ddb92f-1",
     "92871d4006ddb92f-2",
     "92871d4006ddb92f-3"
    ],
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false,
-   "copied": false
+   "never_truncate": false
   },
   {
    "id": "surface",
    "order": 5,
    "title": "Mise en œuvre par domaine",
    "heading": "## 5. Mise en œuvre par domaine {#surface}",
-   "line_start": 50,
-   "line_end": 54,
-   "bytes": 367,
+   "line_start": 49,
+   "line_end": 52,
+   "bytes": 97,
    "budget_bytes": 4000,
    "cut_lines": 0,
    "writer": "agent",
@@ -156,29 +155,26 @@
     "persistence_query",
     "service_method"
    ],
-   "facts_available": 2,
-   "facts_cited": [
-    "9f17520211d2f332-1"
-   ],
-   "lots": 1,
+   "facts_available": 0,
+   "facts_cited": [],
+   "lots": 0,
    "merged": false,
    "review": {
-    "lines": 4,
-    "kept": 4,
+    "lines": 0,
+    "kept": 0,
     "rejected": 0,
-    "unreviewed": 2
+    "unreviewed": 0
    },
-   "never_truncate": false,
-   "copied": false
+   "never_truncate": false
   },
   {
    "id": "files",
    "order": 6,
    "title": "Fichiers critiques",
    "heading": "## 6. Fichiers critiques {#files}",
-   "line_start": 55,
-   "line_end": 68,
-   "bytes": 1256,
+   "line_start": 53,
+   "line_end": 66,
+   "bytes": 1263,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "script",
@@ -188,16 +184,15 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false,
-   "copied": false
+   "never_truncate": false
   },
   {
    "id": "relations",
    "order": 7,
    "title": "Relations avec d'autres packs",
    "heading": "## 7. Relations avec d'autres packs {#relations}",
-   "line_start": 69,
-   "line_end": 80,
+   "line_start": 67,
+   "line_end": 78,
    "bytes": 384,
    "budget_bytes": 1500,
    "cut_lines": 0,
@@ -208,17 +203,16 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false,
-   "copied": false
+   "never_truncate": false
   },
   {
    "id": "tests",
    "order": 8,
    "title": "Tests attendus",
    "heading": "## 8. Tests attendus {#tests}",
-   "line_start": 81,
-   "line_end": 87,
-   "bytes": 1338,
+   "line_start": 79,
+   "line_end": 86,
+   "bytes": 1423,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "agent",
@@ -227,11 +221,13 @@
    ],
    "facts_available": 7,
    "facts_cited": [
+    "815e9e20772d0aa5-1",
     "976217c793029b36-1",
     "4d438c4f5ca95c37-1",
+    "3e2957bcbbbe0496-1",
     "1ffca7439a8f14e1-1",
     "0457acca23533817-1",
-    "9c0729d39059d8b1-1"
+    "0ef78d8bbde88b98-1"
    ],
    "lots": 1,
    "merged": false,
@@ -241,57 +237,50 @@
     "rejected": 1,
     "unreviewed": 0
    },
-   "never_truncate": false,
-   "copied": true
+   "never_truncate": false
   },
   {
    "id": "questions",
    "order": 9,
    "title": "Questions ouvertes",
    "heading": "## 9. Questions ouvertes {#questions}",
-   "line_start": 88,
-   "line_end": 91,
-   "bytes": 401,
+   "line_start": 87,
+   "line_end": 90,
+   "bytes": 91,
    "budget_bytes": 1500,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
     "suspicious"
    ],
-   "facts_available": 3,
-   "facts_cited": [
-    "eda0213cb31236d8-1"
-   ],
+   "facts_available": 2,
+   "facts_cited": [],
    "lots": 1,
    "merged": false,
    "review": {
-    "lines": 1,
-    "kept": 1,
+    "lines": 0,
+    "kept": 0,
     "rejected": 0,
     "unreviewed": 0
    },
-   "never_truncate": false,
-   "copied": true
+   "never_truncate": false
   },
   {
    "id": "alerts",
    "order": 10,
    "title": "Alertes",
    "heading": "## 10. Alertes {#alerts}",
-   "line_start": 92,
-   "line_end": 96,
-   "bytes": 1092,
+   "line_start": 91,
+   "line_end": 94,
+   "bytes": 533,
    "budget_bytes": 4000,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
     "suspicious"
    ],
-   "facts_available": 3,
+   "facts_available": 2,
    "facts_cited": [
-    "b3a9a5da67f3212a-1",
-    "c856ebdf3b1791e2-1",
-    "9c0729d39059d8b1-2",
     "9c0729d39059d8b1-1"
    ],
    "lots": 1,
@@ -302,17 +291,16 @@
     "rejected": 0,
     "unreviewed": 0
    },
-   "never_truncate": true,
-   "copied": true
+   "never_truncate": true
   },
   {
    "id": "coverage",
    "order": 11,
    "title": "Couverture",
    "heading": "## 11. Couverture {#coverage}",
-   "line_start": 97,
-   "line_end": 104,
-   "bytes": 655,
+   "line_start": 95,
+   "line_end": 102,
+   "bytes": 624,
    "budget_bytes": 1500,
    "cut_lines": 0,
    "writer": "script",
@@ -322,35 +310,20 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false,
-   "copied": false
+   "never_truncate": false
   }
  ],
  "dedup": {
-  "base": 36,
+  "base": 31,
   "taken_in": 0,
-  "out_of_scope": 2,
-  "pool_before": 34,
-  "pool_after": 34,
-  "related_pairs": 18
+  "out_of_scope": 0,
+  "pool_before": 31,
+  "pool_after": 31,
+  "related_pairs": 21
  },
  "lint": {
   "ok": true,
   "errors": 0,
   "warnings": 0
- },
- "refresh": {
-  "mode": "only-changed",
-  "at": "2026-11-24T17:40:00",
-  "rewritten": [
-   "surface"
-  ],
-  "copied": [
-   "lexicon",
-   "rules",
-   "tests",
-   "questions",
-   "alerts"
-  ]
  }
 }
