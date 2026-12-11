@@ -1,78 +1,105 @@
 // @vitest-environment node
-import { readdirSync, readFileSync, existsSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 /**
- * #548 — hors Linux, les tests de comparaison d'images sont ignorés (skip), sans échec.
+ * #548 — hors Linux, les 10 tests de comparaison d'images sont ignorés (skipped) et ne
+ * comptent pas comme des échecs.
  *
- * Les références `*-chromium-linux.png` n'existent que pour Linux (CI). Sur une autre
- * plateforme, chaque `toHaveScreenshot` échoue sans cause applicative. Ce garde lit les
- * specs E2E (Node pur, sans navigateur ni serveur) et exige que toute spec qui compare une
- * capture porte une garde de plateforme, posée AVANT le premier test pour couvrir les 10
- * tests de comparaison (et le contrôle négatif qui lit les mêmes références).
+ * Les références `*-chromium-linux.png` n'existent que pour Linux (CI). On constate donc le
+ * comportement À L'EXÉCUTION : Playwright joue la seule spec visuelle (projet `chromium`,
+ * `--no-deps` pour éviter le provisioning des comptes) avec le rapporteur JSON, et on lit
+ * le statut de chaque test. Le test lui-même ne tourne que hors Linux : sous Linux (CI) les
+ * comparaisons sont censées s'exécuter, ce que couvre la spec elle-même.
  *
+ * Prérequis local : un site servi sur `PLAYWRIGHT_BASE_URL` (défaut http://localhost:3000).
  * Il vit ici et non sous `e2e/` : Vitest exclut `e2e/**` et Playwright prendrait un
  * `*.test.ts` sous son `testDir` pour une spec.
  */
 
-const E2E_DIR = resolve(__dirname, '../../e2e')
+const FRONTEND_DIR = resolve(__dirname, '../..')
+const PLAYWRIGHT_CLI = join(FRONTEND_DIR, 'node_modules/@playwright/test/cli.js')
+const SPEC = 'sprint-77-theme-visual'
+const CAPTURE_TESTS = 10
 
-/** Retire les commentaires : `toHaveScreenshot` apparaît aussi dans des blocs de doc. */
-function stripComments(src: string): string {
-  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1')
+interface JsonTest {
+  status: string
+}
+interface JsonSpec {
+  title: string
+  tests: JsonTest[]
+}
+interface JsonSuite {
+  specs?: JsonSpec[]
+  suites?: JsonSuite[]
+}
+interface JsonReport {
+  stats: { expected: number; unexpected: number; flaky: number; skipped: number }
+  suites: JsonSuite[]
 }
 
-/** Source de la spec, plus celle de ses imports relatifs (une garde peut être mutualisée). */
-function sourceWithRelativeImports(file: string): string {
-  const own = stripComments(readFileSync(file, 'utf8'))
-  const imported = [...own.matchAll(/from\s+['"](\.[^'"]+)['"]/g)]
-    .map((m) => resolve(dirname(file), m[1]))
-    .map((base) => [`${base}.ts`, join(base, 'index.ts')].find((p) => existsSync(p)))
-    .filter((p): p is string => p !== undefined)
-    .map((p) => stripComments(readFileSync(p, 'utf8')))
-  return [own, ...imported].join('\n')
+function collect(suites: JsonSuite[]): JsonSpec[] {
+  return suites.flatMap((s) => [...(s.specs ?? []), ...collect(s.suites ?? [])])
 }
 
-const SCREENSHOT_SPECS = readdirSync(E2E_DIR)
-  .filter((name) => name.endsWith('.spec.ts'))
-  .map((name) => join(E2E_DIR, name))
-  .filter((file) => /\.toHaveScreenshot\(/.test(stripComments(readFileSync(file, 'utf8'))))
+describe.skipIf(process.platform === 'linux')(
+  `#548 — comparaisons d'images ignorées hors Linux (plateforme : ${process.platform})`,
+  () => {
+    let dir = ''
+    let exitStderr = ''
+    let report: JsonReport
 
-// Un `test.skip(<condition sur la plateforme ≠ linux>, <motif>)`, ou son équivalent `test.fixme`.
-const PLATFORM_SKIP =
-  /test\s*\.\s*(?:skip|fixme)\s*\(\s*(?:\(\s*\)\s*=>\s*)?[^;]*?(?:process\.platform|platform\s*\(\s*\))\s*(?:!==?|===?)\s*['"]linux['"]/
+    beforeAll(() => {
+      dir = mkdtempSync(join(tmpdir(), 'pw-548-'))
+      const out = join(dir, 'report.json')
+      const run = spawnSync(
+        process.execPath,
+        [PLAYWRIGHT_CLI, 'test', SPEC, '--project=chromium', '--no-deps', '--reporter=json'],
+        {
+          cwd: FRONTEND_DIR,
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            PLAYWRIGHT_JSON_OUTPUT_NAME: out,
+            PLAYWRIGHT_BASE_URL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000',
+          },
+          timeout: 170_000,
+        },
+      )
+      exitStderr = `${run.stderr ?? ''}`.slice(-2000)
+      report = JSON.parse(readFileSync(out, 'utf8')) as JsonReport
+    }, 180_000)
 
-describe('#548 — comparaisons d’images ignorées hors Linux', () => {
-  it('repère les specs de comparaison d’images (sprint-77-theme-visual au moins)', () => {
-    expect(SCREENSHOT_SPECS.map((f) => f.split(/[\\/]/).pop())).toContain(
-      'sprint-77-theme-visual.spec.ts',
-    )
-  })
-
-  for (const file of SCREENSHOT_SPECS) {
-    const name = file.split(/[\\/]/).pop()
-
-    it(`${name} : une garde de plateforme ignore les tests hors Linux`, () => {
-      const own = stripComments(readFileSync(file, 'utf8'))
-      const guard = PLATFORM_SKIP.exec(sourceWithRelativeImports(file))
-
-      expect(
-        guard,
-        `${name} compare des captures mais n'ignore pas ses tests hors Linux : sur Mac ou ` +
-          `Windows, les 10 comparaisons échouent faute de référence (-chromium-linux.png seulement).`,
-      ).not.toBeNull()
-
-      // Garde de portée fichier : posée avant le premier test, elle couvre les 10 tests.
-      const firstTest = own.search(/\btest(?:\s*\.\s*describe)?\s*\(/)
-      // Garde mutualisée dans un import : seule sa présence est vérifiable ici.
-      const guardInSpec = PLATFORM_SKIP.exec(own)
-      if (guardInSpec !== null) {
-        expect(
-          guardInSpec.index,
-          `${name} : la garde de plateforme doit précéder le premier test() pour couvrir toutes les comparaisons.`,
-        ).toBeLessThan(firstTest === -1 ? Infinity : firstTest)
-      }
+    afterAll(() => {
+      if (dir) rmSync(dir, { recursive: true, force: true })
     })
-  }
-})
+
+    it('aucun test de la spec visuelle n’est en échec', () => {
+      expect(
+        report.stats.unexpected,
+        `des tests de comparaison échouent hors Linux au lieu d'être ignorés\n${exitStderr}`,
+      ).toBe(0)
+      expect(report.stats.flaky).toBe(0)
+    })
+
+    it(`les ${CAPTURE_TESTS} tests de capture sont ignorés (skipped)`, () => {
+      const captures = collect(report.suites).filter((s) => s.title.includes('capture de référence'))
+      expect(captures).toHaveLength(CAPTURE_TESTS)
+
+      const statuses = captures.flatMap((s) => s.tests.map((t) => t.status))
+      expect(statuses).toHaveLength(CAPTURE_TESTS)
+      expect(statuses.filter((s) => s !== 'skipped')).toEqual([])
+    })
+
+    it('le contrôle négatif, qui lit les mêmes références, est ignoré lui aussi', () => {
+      const all = collect(report.suites)
+      expect(all.length).toBeGreaterThan(CAPTURE_TESTS)
+      expect(all.flatMap((s) => s.tests.map((t) => t.status)).filter((s) => s !== 'skipped')).toEqual(
+        [],
+      )
+    })
+  },
+)
