@@ -117,3 +117,23 @@ Depuis #354 (Sprint 103), les CTA de la landing portent un `data-testid`
 burger). Le harnais ne dépend plus ni des `href` ni de la structure : déplacer un CTA
 ne le sort plus des mesures, en retirer l'identifiant fait rougir la spec. Toujours
 **jamais de libellé** : la suite doit rester valable en `fr`/`en`/`es`/`de`.
+
+## Comparaisons d'images ignorées hors Linux (#548)
+
+`sprint-77-theme-visual.spec.ts` compare des captures à des références
+`*-chromium-linux.png`. Elles sont générées dans le conteneur Playwright Linux
+(`mcr.microsoft.com/playwright:v1.61.1-noble`, voir l'en-tête de la spec), puis comparées
+en CI. Le rendu des polices et de l'anticrénelage change d'une plateforme à l'autre, donc
+la même page ne produit pas les mêmes pixels sous macOS ou Windows.
+
+Deux options étaient possibles. Ajouter des références `-darwin` et `-win32` aurait
+multiplié les images à maintenir (10 par plateforme) sans rien prouver de plus que la
+CI. Le choix retenu est de les ignorer hors Linux, avec une garde unique dans la spec
+(`test.skip(process.platform !== 'linux', …)`). Elle couvre les 10 captures et le
+contrôle négatif, qui lit les mêmes références. Sous Linux, rien ne change.
+
+Il est interdit de régénérer ces références depuis un Mac ou un poste Windows. Avec la
+garde, `--update-snapshots` lancé hors Linux n'écrit rien : les tests sont ignorés. Le
+vrai risque est d'ajouter à la main des fichiers `-darwin` ou `-win32` morts, que la CI
+ne compare jamais. Ne jamais les committer. La procédure de régénération se trouve dans
+`docs/runbook/e2e-local.md`, section « Régénérer les références visuelles ».
