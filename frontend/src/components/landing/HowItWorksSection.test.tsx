@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it, vi } from 'vitest'
 import { EVENT_PALETTE } from '@/lib/event-palette'
 import { HowItWorksSection, MILESTONES } from './HowItWorksSection'
+import { findReminderPromises } from './reminderPromiseGuard'
 import fr from '../../../public/locales/fr/common.json'
 import en from '../../../public/locales/en/common.json'
 import es from '../../../public/locales/es/common.json'
@@ -50,17 +51,6 @@ function renderWithMessages(locale: string, messages: Record<string, unknown>) {
 }
 
 const NS = 'common.landing.howItWorks'
-
-/**
- * Garde anti-promesse de rappel (#797, #867) : renvoie les termes de promesse trouvés
- * dans `text`, tableau vide si aucun.
- */
-const PROMISE_TERMS =
-  /rappel|prévenu|prévien|remind|warned|notif|alert|recordatorio|avisamos|erinnerung|informiert/gi
-
-function findReminderPromises(text: string): string[] {
-  return text.match(PROMISE_TERMS) ?? []
-}
 
 /** Toutes les valeurs texte d'un bloc de messages, à plat. */
 function collectStrings(node: unknown): string[] {
