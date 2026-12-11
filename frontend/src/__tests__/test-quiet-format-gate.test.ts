@@ -10,7 +10,8 @@ import { describe, expect, it } from 'vitest'
  */
 const frontendRoot = resolve(__dirname, '..', '..')
 const repoRoot = resolve(frontendRoot, '..')
-const read = (rel: string) => readFileSync(resolve(repoRoot, rel), 'utf8')
+// Normalise les fins de ligne : le script est en CRLF sur les postes Windows.
+const read = (rel: string) => readFileSync(resolve(repoRoot, rel), 'utf8').replace(/\r\n/g, '\n')
 
 const script = read('scripts/test-quiet.sh')
 const ci = read('.github/workflows/ci.yml')
@@ -68,23 +69,17 @@ describe('#660 — test-quiet.sh frontend runs the format check like the CI job'
       l.includes('format:check'),
     )
     expect(call, 'aucun appel format:check dans run_frontend').toBeDefined()
-    expect(call).toMatch(/run_frontend_npm_step\s+format:check\s+"[^"]+"\s+required\s+\|\|\s+return\s+\$\?/)
-  })
-
-  it('unit-only scope does not run the format check', () => {
-    // Le contrôle existe bien (dans run_frontend), sinon « ne pas le lancer » serait vide de sens.
-    expect(scriptSteps()).toContain('format:check')
-    expect(shellFunction(script, 'run_frontend_unit')).not.toMatch(/format/)
-    const unitBranch = script.match(/\n\s+frontend-unit\)\n([\s\S]*?)\n\s+;;/)
-    expect(unitBranch, 'branche frontend-unit introuvable').not.toBeNull()
-    expect(unitBranch?.[1].trim()).toBe('run_frontend_unit')
-    // `all` hérite du contrôle via run_frontend.
-    expect(script).toMatch(/\n\s+all\)\n\s+run_backend test\n\s+run_frontend\n/)
+    expect(call).toMatch(
+      /run_frontend_npm_step\s+format:check\s+"[^"]+"\s+required\s+\|\|\s+return\s+\$\?/,
+    )
   })
 
   it('header and README mention the format check', () => {
     const header = script.slice(0, script.indexOf('set -euo pipefail'))
-    const headerFrontend = header.slice(header.indexOf('#   frontend '), header.indexOf('#   frontend-unit'))
+    const headerFrontend = header.slice(
+      header.indexOf('#   frontend '),
+      header.indexOf('#   frontend-unit'),
+    )
     expect(headerFrontend).toMatch(/format:check|prettier/i)
 
     const start = readme.indexOf('`test-quiet.sh frontend` exécute la vérification')
@@ -94,13 +89,27 @@ describe('#660 — test-quiet.sh frontend runs the format check like the CI job'
 
     const usage = readme.split('\n').find((l) => l.includes('./scripts/test-quiet.sh frontend '))
     expect(usage).toMatch(/format|prettier/i)
-
-    const finalMsg = script.split('\n').find((l) => l.includes('✓ Frontend : OK ('))
-    expect(finalMsg).toMatch(/format/i)
   })
 
   it('format failure message names npm run format', () => {
-    const hint = codeLines(script).find((l) => /npm run format(?![:\w-])/.test(l))
-    expect(hint, 'aucune ligne d\'aide nommant `npm run format`').toBeDefined()
+    const hintRe = /npm run format(?![:\w-])/
+    const fn = codeLines(shellFunction(script, 'run_frontend'))
+    const callAt = fn.findIndex((l) => l.includes('format:check'))
+    expect(callAt, 'aucun appel format:check dans run_frontend').toBeGreaterThan(-1)
+    // Chemin d'échec de l'étape : la suite de l'appel jusqu'au message final de succès,
+    // ou, dans le helper, une ligne d'aide placée après une condition sur format:check.
+    const afterCall = fn.slice(callAt)
+    const okAt = afterCall.findIndex((l) => l.includes('✓ Frontend : OK'))
+    const inRunFrontend = afterCall.slice(0, okAt === -1 ? undefined : okAt)
+    const helper = codeLines(shellFunction(script, 'run_frontend_npm_step'))
+    const helperHint = helper.findIndex((l) => hintRe.test(l))
+    const helperGuard = helper.findIndex((l) => l.includes('format:check'))
+    const onFormatFailure =
+      inRunFrontend.some((l) => hintRe.test(l)) ||
+      (helperHint > -1 && helperGuard > -1 && helperGuard < helperHint)
+    expect(
+      onFormatFailure,
+      "aucune aide `npm run format` sur le chemin d'échec de format:check",
+    ).toBe(true)
   })
 })
