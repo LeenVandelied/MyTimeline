@@ -1,6 +1,13 @@
 import { existsSync } from 'node:fs'
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
 
+// #548 — les références n'existent que pour Linux (`*-chromium-linux.png`, rendu du runner CI).
+// Ailleurs le rendu des polices diffère : on ignore les 10 captures et le contrôle négatif.
+test.skip(
+  process.platform !== 'linux',
+  'références visuelles générées sous Linux uniquement (rendu des polices propre à la plateforme)',
+)
+
 /**
  * #294 — Diff visuel clair/sombre du hero de la landing et des 4 écrans d'authentification.
  *
