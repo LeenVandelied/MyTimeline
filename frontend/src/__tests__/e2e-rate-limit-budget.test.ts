@@ -951,8 +951,8 @@ interface Budget {
   detail: string[]
 }
 
-function computeBudget(slot: SlotName): Budget {
-  const passes = readCiPasses()
+function computeBudget(slot: SlotName, yaml?: string): Budget {
+  const passes = readCiPasses(yaml)
   const retries = readRetries()
   const firefox = readFirefoxMatch()
   const { perFile } = countSpecs(slot)
@@ -977,6 +977,84 @@ function computeBudget(slot: SlotName): Budget {
   })
   detail.push(`  specs émettrices : ${JSON.stringify(perFile)} ; retries CI : ${retries}`)
   return { nominal, worst, detail }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// #869 — borne register AVEC relances du setup, écrite en ligne lisible
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Format de la ligne, au plus près des lignes `BUDGET` (sans `nominal-ci` ni `defaut` : seul
+ * le pire cas avec relances existe) :
+ *   # BUDGET register-relances  pire-cas-ci=33
+ * Elle ne reprend pas `plafond` : la borne PEUT dépasser le plafond (risque accepté, #638),
+ * seule une valeur fausse fait échouer la garde.
+ */
+const RETRY_BOUND_LINE = /^#\s+BUDGET\s+register-relances\s+pire-cas-ci=(\d+)\s*$/
+
+/** ci.yml lu en LF : une copie de travail Windows l'écrit en CRLF, que le lecteur de passes ne tolère pas. */
+function readCiYamlLf(): string {
+  return readFileSync(CI_WORKFLOW, 'utf8').replace(/\r\n/g, '\n')
+}
+
+function readSetupAttempts(setupFile: string = SETUP_FILE): number {
+  const match = readFileSync(setupFile, 'utf8').match(/^const REGISTER_ATTEMPTS = (\d+)\s*$/m)
+  expect(match, `REGISTER_ATTEMPTS introuvable dans ${setupFile}`).not.toBeNull()
+  return Number(match![1])
+}
+
+/**
+ * Pire cas register en comptant les ré-émissions du setup sur échec de requête : le pire cas
+ * sans relance (computeBudget), plus (tentatives - 1) soumissions de plus par compte et par passe.
+ */
+function computeRetryBound(): number {
+  const yaml = readCiYamlLf()
+  const { worst } = computeBudget('register', yaml)
+  const perAccount = setupEmissionsPerAccount('register') * (1 + readSetupRetries())
+  const accounts = readCiPasses(yaml).reduce((sum, pass) => sum + setupAccountsOf(pass).length, 0)
+  return worst + accounts * perAccount * (readSetupAttempts() - 1)
+}
+
+/** Défauts de la borne dans `text` (le contenu de application-e2e.properties) ; vide = elle dit vrai. */
+function retryBoundViolations(text: string, recount: number): string[] {
+  const written = text.split(/\r?\n/).flatMap((line, index) => {
+    const match = line.match(RETRY_BOUND_LINE)
+    return match ? [{ line: index + 1, value: Number(match[1]) }] : []
+  })
+  if (written.length === 0) {
+    return ['ligne « BUDGET register-relances » absente de application-e2e.properties']
+  }
+  return written
+    .filter(({ value }) => value !== recount)
+    .map(
+      ({ line, value }) =>
+        `ligne ${line} « BUDGET register-relances » périmée : écrit ${value}, recompté ${recount}`,
+    )
+}
+
+/**
+ * Mention de la borne dans la prose, et chiffres qui l'annoncent (`borné à N`, `= N` total).
+ * Un sous-total (`= N pour le setup`) n'annonce pas la borne.
+ */
+const BOUND_MARKER = /en les comptant/i
+const BOUND_FIGURE = /(?:born[ée]e?\s+à|=)\s*(\d+)\b(?!\s+pour\b)/g
+
+/** Paragraphes de commentaires (lignes `*`, `//`, `#` consécutives), préfixes retirés. */
+function commentParagraphs(text: string): string[] {
+  const paragraphs: string[] = []
+  let current: string[] = []
+  const flush = () => {
+    if (current.length > 0) paragraphs.push(current.join(' '))
+    current = []
+  }
+  for (const raw of text.split(/\r?\n/)) {
+    const match = raw.match(/^\s*(?:\/\*\*?|\*\/|\*|\/\/|#)\s?(.*)$/)
+    const body = match ? match[1].trim() : ''
+    if (body === '') flush()
+    else current.push(body)
+  }
+  flush()
+  return paragraphs
 }
 
 const TUNABLE: { slot: SlotName; property: string }[] = [
@@ -1168,6 +1246,55 @@ describe(
           ceiling,
           defaultCeiling: readDefaultCeiling(slot),
         })
+      }
+    })
+
+    it('the register-with-setup-retries bound line says true', () => {
+      const recount = computeRetryBound()
+      expect(recount, 'recompte vide : passes CI ou sources du setup illisibles').toBeGreaterThan(0)
+      const written = readFileSync(E2E_PROPERTIES, 'utf8')
+        .split(/\r?\n/)
+        .map((line) => line.match(RETRY_BOUND_LINE))
+        .find((match) => match !== null)
+      expect(
+        written ? Number(written[1]) : null,
+        'ligne « BUDGET register-relances » absente ou périmée dans application-e2e.properties',
+      ).toBe(recount)
+    })
+
+    it('a stale setup-retries bound makes the guard fail', () => {
+      const recount = computeRetryBound()
+      // Copie en mémoire : la vraie configuration, sans sa ligne de borne, puis une ligne ajoutée.
+      const base = readFileSync(E2E_PROPERTIES, 'utf8')
+        .split(/\r?\n/)
+        .filter((line) => !RETRY_BOUND_LINE.test(line))
+      const withBound = (value: number) =>
+        [...base, `# BUDGET register-relances  pire-cas-ci=${value}`].join('\n')
+      expect(retryBoundViolations(withBound(recount), recount)).toEqual([])
+      const violations = retryBoundViolations(withBound(recount + 1), recount)
+      expect(violations).toHaveLength(1)
+      expect(violations[0]).toContain('register-relances')
+      expect(violations[0]).toContain(`ligne ${base.length + 1}`)
+    })
+
+    it('prose comments no longer quote a diverging bound', () => {
+      const recount = computeRetryBound()
+      for (const file of [SETUP_FILE, E2E_PROPERTIES]) {
+        const label = basename(file)
+        const mentions = commentParagraphs(readFileSync(file, 'utf8')).filter((p) =>
+          BOUND_MARKER.test(p),
+        )
+        expect(
+          mentions.length,
+          `${label} : aucune mention de la borne avec relances`,
+        ).toBeGreaterThan(0)
+        for (const paragraph of mentions) {
+          const figures = [...paragraph.matchAll(BOUND_FIGURE)].map((m) => Number(m[1]))
+          expect(
+            figures.filter((n) => n !== recount),
+            `${label} annonce une autre borne que le recompte (${recount}) : ${paragraph.slice(0, 200)}`,
+          ).toEqual([])
+        }
       }
     })
 
