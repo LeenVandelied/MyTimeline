@@ -937,12 +937,13 @@ jobs:
   # (empreintes épinglées à un commit, pour l'historique déjà exposé). Chaque entrée est adossée à
   # un § de l'audit ; les deux fichiers portent la règle de maintenance en en-tête.
   #
-  # CE QUE CE JOB N'ATTRAPE PAS (mesuré, cf. PIT-S58-004 : un garde-fou décrit mais fictif est pire
-  # que pas de garde-fou). gitleaks ne détecte PAS le `DB_PASSWORD` de l'audit §3.1 : 10 caractères
-  # alphabétiques purs, entropie trop basse pour la règle `generic-api-key`. Vérifié en rejouant le
-  # scan sur l'historique complet — sur les deux secrets historiques, seul le `jwt.secret` (hex 128)
-  # remonte. Ce job couvre les secrets à forte entropie et les préfixes connus (`xkeysib-`,
-  # `sk_live_`, `AKIA…`, clés privées PEM, JWT) ; il ne remplace pas la revue.
+  # MOTS DE PASSE COURTS EN CLAIR (#436). `generic-api-key` ne voit pas un mot de passe court
+  # ressemblant à un mot du dictionnaire (le `DB_PASSWORD` de l'audit §3.1, 10 caractères
+  # alphabétiques purs). La règle sur mesure `spring-config-password` de `.gitleaks.toml` le
+  # détecte dans les `application*.properties|yml` du backend. Les occurrences historiques sont
+  # épinglées dans `.gitleaksignore`. Ce job couvre aussi les secrets à forte entropie et les
+  # préfixes connus (`xkeysib-`, `sk_live_`, `AKIA…`, clés privées PEM, JWT) ; il ne remplace pas
+  # la revue.
   #
   # Tourne en parallèle (aucun `needs:`) et n'active AUCUNE branch protection.
   # `permissions: contents: read` hérité du niveau workflow (non élargi : un scan ne fait que lire).

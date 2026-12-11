@@ -13,11 +13,15 @@
 #     l'historique déjà exposé (immuable). Ne jamais y ajouter une occurrence encore au HEAD :
 #     l'empreinte changerait au prochain commit touchant le fichier et la CI rougirait.
 #
-# CE QUE CETTE CONFIG NE COUVRE PAS (mesuré, pas supposé — cf. PIT-S58-004) : gitleaks n'a PAS
-# détecté le `DB_PASSWORD` historique de l'audit §3.1 (10 caractères alphabétiques purs, entropie
-# trop basse pour `generic-api-key`). Le job attrape les secrets de forme aléatoire ou à préfixe
-# connu (`xkeysib-`, `sk_live_`, `AKIA…`, clés privées PEM, JWT) ; il n'attrape PAS un mot de passe
-# court ressemblant à un mot du dictionnaire. Ce n'est pas un substitut à la revue.
+# MOTS DE PASSE COURTS EN CLAIR (#436). `generic-api-key` ne voit pas un mot de passe court
+# ressemblant à un mot du dictionnaire : le `DB_PASSWORD` historique de l'audit §3.1 (10 caractères
+# alphabétiques purs) lui échappait. La règle sur mesure `spring-config-password` (en fin de
+# fichier) les détecte dans les `application*.properties|yml` du backend. Elle cible une clé qui se
+# termine par `password` et une valeur littérale non numérique ; trois exclusions (référence
+# `${VAR}` sans défaut, défaut en clair du fichier de développement, valeur numérique) sont
+# justifiées dans le bloc de la règle. Décision du plan #436 : le défaut `${DB_PASSWORD:…}` de
+# `application-dev.properties` est exclu par chemin, valeur jetable assumée, sans défaut en prod.
+# Le job reste borné aux motifs connus : il ne remplace pas la revue.
 
 [extend]
 useDefault = true
@@ -115,3 +119,44 @@ condition = "AND"
 regexTarget = "line"
 regexes = ['''"key_sha256": "[0-9a-f]{64}"''']
 paths = ['''(^|/)ai-knowledge/packs/[^/]+\.curation\.json$''']
+
+# --- 5. Règle sur mesure `spring-config-password` — mot de passe littéral en clair (#436, audit §3.1).
+#
+# Cible : une clé qui SE TERMINE par `password` (casse ignorée), valeur littérale non numérique,
+# dans les `application*.properties|yml` du backend uniquement. Les clés qui contiennent seulement
+# `password` en milieu (`reset-password-per-minute`) ne sont pas visées.
+# Pas de seuil d'entropie : c'est ce qui permet de voir un mot de passe de 10 lettres.
+# La clé commence la ligne : une phrase de commentaire (`# change-password : nominal …`) n'est pas
+# une affectation. Mesuré sur l'historique (#436) : sans cet ancrage, 5 détections sur 6 en étaient.
+#
+# Trois exclusions, portées par la règle (elles ne blanchissent rien pour les autres règles) :
+#   - référence `${VAR}` sans défaut : aucune valeur n'est committée, c'est le cas de prod.
+#   - défaut en clair `${VAR:valeur}` du seul `application-dev.properties` : mot de passe de
+#     développement local jetable, assumé (décision du plan #436). Il ne s'applique pas en prod,
+#     où la référence n'a pas de défaut. `condition = "AND"` : valeur de la forme `${VAR:…}` ET
+#     ce fichier ; le même défaut dans un autre fichier reste détecté.
+#   - valeur numérique : plafonds et durées, pas un mot de passe.
+[[rules]]
+id = "spring-config-password"
+description = "Mot de passe littéral en clair dans une configuration Spring du backend"
+regex = '''(?im)^[ \t]*[\w.\-]*password["']?[ \t]*[=:][ \t]*["']?([^\s"'#]+)'''
+keywords = ["password"]
+path = '''(^|/)backend/src/(main|test)/resources/application[^/]*\.(properties|yml)$'''
+secretGroup = 1
+
+[[rules.allowlists]]
+description = "référence d'environnement sans défaut"
+regexTarget = "secret"
+regexes = ['''^\$\{[^}:]+\}$''']
+
+[[rules.allowlists]]
+description = "défaut en clair, fichier de développement (valeur jetable assumée)"
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^\$\{[^}:]+:[^}]*\}$''']
+paths = ['''(^|/)backend/src/main/resources/application-dev\.properties$''']
+
+[[rules.allowlists]]
+description = "valeur numérique"
+regexTarget = "secret"
+regexes = ['''^\d+$''']
