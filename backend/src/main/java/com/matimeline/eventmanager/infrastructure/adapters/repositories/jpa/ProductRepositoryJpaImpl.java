@@ -79,7 +79,29 @@ public class ProductRepositoryJpaImpl
     // multiplie les lignes (produit à N events).
     @Override
     public List<Product> findByUserId(UUID userId, int page, int size) {
-        throw new UnsupportedOperationException("lecture par lots non implémentée");
+        // #266 : tri stable par id. Deux requêtes, car paginer un LEFT JOIN FETCH de collection
+        // se ferait en mémoire (Hibernate) : on pagine d'abord les ids, puis on charge les
+        // produits de la page avec leurs événements.
+        List<UUID> ids = entityManager.createQuery(
+                        "SELECT p.id FROM ProductEntity p WHERE p.user.id = :userId ORDER BY p.id",
+                        UUID.class)
+                .setParameter("userId", userId)
+                .setFirstResult(page * size)
+                .setMaxResults(size)
+                .getResultList();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return entityManager.createQuery(
+                        "SELECT DISTINCT p FROM ProductEntity p "
+                                + "LEFT JOIN FETCH p.events "
+                                + "WHERE p.id IN :ids ORDER BY p.id",
+                        ProductEntity.class)
+                .setParameter("ids", ids)
+                .getResultList()
+                .stream()
+                .map(productMapper::toDomain)
+                .toList();
     }
 
     @Override

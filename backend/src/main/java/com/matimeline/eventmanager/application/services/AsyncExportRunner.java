@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.matimeline.eventmanager.domain.models.export.ExportJob;
-import com.matimeline.eventmanager.domain.models.export.RenderedExport;
 import com.matimeline.eventmanager.domain.models.export.UserDataExport;
 import com.matimeline.eventmanager.domain.ports.repositories.ExportJobRepository;
 import com.matimeline.eventmanager.domain.ports.services.StoragePort;
@@ -74,8 +73,18 @@ public class AsyncExportRunner {
 
         try {
             UserDataExport data = assembler.assemble(job.getOwnerId());
-            RenderedExport rendered = rendererRegistry.render(job.getFormat(), data);
-            String storageRef = storagePort.store(rendered.content(), job.getFormat().extension());
+            // Plafond de volume (#266), contrôlé avant tout rendu. Code borné, jamais de PII.
+            long eventCount = data.products().stream().mapToLong(p -> p.events().size()).sum();
+            if (eventCount > maxEvents) {
+                job.markFailed("EXPORT_TOO_LARGE");
+                jobRepository.save(job);
+                log.warn("export job refusé (trop volumineux): job={} events={} max={}",
+                        jobId, eventCount, maxEvents);
+                return;
+            }
+            String storageRef = storagePort.storeStreaming(
+                    out -> rendererRegistry.renderTo(job.getFormat(), data, out),
+                    job.getFormat().extension());
 
             LocalDateTime now = LocalDateTime.now(clock);
             LocalDateTime expiresAt = now.plusHours(DOWNLOAD_TTL_HOURS);

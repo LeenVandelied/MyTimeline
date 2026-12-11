@@ -1,6 +1,8 @@
 package com.matimeline.eventmanager.infrastructure.adapters;
 
+import java.io.BufferedOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -58,7 +60,23 @@ public class LocalStorageAdapter implements StoragePort {
 
     @Override
     public String storeStreaming(ContentWriter writer, String extension) {
-        throw new UnsupportedOperationException("stockage par flux non implémenté");
+        // #266 : écriture au fil de l'eau dans le fichier final ; en cas d'échec le fichier
+        // partiel est supprimé (aucun fichier orphelin dans le stockage).
+        String reference = UUID.randomUUID() + "." + sanitizeExtension(extension);
+        Path target = resolveWithinBase(reference);
+        try {
+            Files.createDirectories(baseDir);
+            try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(target))) {
+                writer.writeTo(out);
+            }
+        } catch (IOException | RuntimeException e) {
+            deleteQuietly(target);
+            if (e instanceof RuntimeException runtime) {
+                throw runtime;
+            }
+            throw new UncheckedIOException("stockage indisponible", (IOException) e);
+        }
+        return reference;
     }
 
     @Override
@@ -80,6 +98,14 @@ public class LocalStorageAdapter implements StoragePort {
             Files.deleteIfExists(resolveWithinBase(reference)); // idempotent
         } catch (IOException e) {
             throw new UncheckedIOException("suppression impossible", e);
+        }
+    }
+
+    private static void deleteQuietly(Path target) {
+        try {
+            Files.deleteIfExists(target);
+        } catch (IOException ignored) {
+            // le fichier partiel sera repris par la purge des exports expirés
         }
     }
 

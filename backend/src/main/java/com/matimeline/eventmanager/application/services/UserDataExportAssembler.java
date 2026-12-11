@@ -2,6 +2,7 @@ package com.matimeline.eventmanager.application.services;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -56,7 +57,15 @@ public class UserDataExportAssembler {
         User user = userRepository.findDomainUserById(ownerId)
                 .orElseThrow(() -> new UserNotFoundException(ownerId));
 
-        List<Product> products = productRepository.findByUserId(ownerId);
+        // #266 : lecture par lots (les événements suivent leurs produits, lot par lot).
+        List<Product> products = new ArrayList<>();
+        for (int page = 0;; page++) {
+            List<Product> batch = productRepository.findByUserId(ownerId, page, PRODUCT_BATCH_SIZE);
+            products.addAll(batch);
+            if (batch.size() < PRODUCT_BATCH_SIZE) {
+                break;
+            }
+        }
 
         // findByOwnerIdOrSystem remonte owned + système : on ne garde QUE les possédées.
         List<Category> ownedCategories = categoryRepository.findByOwnerIdOrSystem(ownerId).stream()

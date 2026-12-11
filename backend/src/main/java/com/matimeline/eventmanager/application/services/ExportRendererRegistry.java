@@ -32,15 +32,18 @@ public class ExportRendererRegistry {
      *         (garde-fou : ne devrait pas arriver, les 4 formats ayant un renderer).
      */
     public RenderedExport render(ExportFormat format, UserDataExport data) {
-        return renderers.stream()
-                .filter(renderer -> renderer.supports(format))
-                .findFirst()
-                .orElseThrow(() -> new ExportFormatNotSupportedException(format.name()))
-                .render(data);
+        return rendererFor(format).render(data);
     }
 
     /** #266 : variante par flux de {@link #render}, pour les formats asynchrones (ZIP, CSV). */
     public void renderTo(ExportFormat format, UserDataExport data, OutputStream out) throws IOException {
-        throw new UnsupportedOperationException("rendu par flux non implémenté");
+        rendererFor(format).renderTo(data, out);
+    }
+
+    private ExportRenderer rendererFor(ExportFormat format) {
+        return renderers.stream()
+                .filter(renderer -> renderer.supports(format))
+                .findFirst()
+                .orElseThrow(() -> new ExportFormatNotSupportedException(format.name()));
     }
 }
