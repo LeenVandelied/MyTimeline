@@ -35,9 +35,18 @@ export const isTerminalStatus = (status: ExportJobStatus): boolean =>
   status === 'COMPLETED' || status === 'FAILED'
 
 /**
+ * Codes d'erreur bornés d'un job FAILED (#266). Liste blanche côté backend
+ * (`ExportJob.getPublicErrorCode`) : jamais de texte libre.
+ */
+export const EXPORT_TOO_LARGE = 'EXPORT_TOO_LARGE'
+export const exportErrorCodeSchema = z.enum([EXPORT_TOO_LARGE, 'GENERATION_ERROR'])
+export type ExportErrorCode = z.infer<typeof exportErrorCodeSchema>
+
+/**
  * Projection HTTP d'un job d'export async. Matche `ExportJobResponse` :
  * `jobId` (uuid), `status`, `format` (ZIP|CSV pour un job), `downloadUrl`
- * (nullable), `expiresAt` (nullable, ISO string sans offset).
+ * (nullable), `expiresAt` (nullable, ISO string sans offset), `errorCode` (nullable,
+ * non-null seulement pour un job FAILED).
  */
 export const exportJobResponseSchema = z.object({
   jobId: z.guid(),
@@ -45,5 +54,6 @@ export const exportJobResponseSchema = z.object({
   format: exportFormatSchema,
   downloadUrl: z.string().nullable(),
   expiresAt: z.string().nullable(),
+  errorCode: exportErrorCodeSchema.nullable(),
 })
 export type ExportJobResponse = z.infer<typeof exportJobResponseSchema>

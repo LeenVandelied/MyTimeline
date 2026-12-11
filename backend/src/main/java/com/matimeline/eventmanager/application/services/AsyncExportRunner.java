@@ -72,14 +72,17 @@ public class AsyncExportRunner {
         jobRepository.save(job);
 
         try {
+            // Plafond de volume (#266) : compté en base AVANT tout chargement.
+            long total = assembler.countEvents(job.getOwnerId());
+            if (total > maxEvents) {
+                failTooLarge(job, total);
+                return;
+            }
             UserDataExport data = assembler.assemble(job.getOwnerId());
-            // Plafond de volume (#266), contrôlé avant tout rendu. Code borné, jamais de PII.
-            long eventCount = data.products().stream().mapToLong(p -> p.events().size()).sum();
-            if (eventCount > maxEvents) {
-                job.markFailed("EXPORT_TOO_LARGE");
-                jobRepository.save(job);
-                log.warn("export job refusé (trop volumineux): job={} events={} max={}",
-                        jobId, eventCount, maxEvents);
+            // Filet : le compte a pu grossir entre le comptage et la lecture.
+            long loaded = data.products().stream().mapToLong(p -> p.events().size()).sum();
+            if (loaded > maxEvents) {
+                failTooLarge(job, loaded);
                 return;
             }
             String storageRef = storagePort.storeStreaming(
@@ -91,11 +94,21 @@ public class AsyncExportRunner {
             job.markCompleted(storageRef, now, expiresAt);
             jobRepository.save(job);
             log.info("export job terminé: job={} format={}", jobId, job.getFormat());
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | Error e) {
             // Code d'erreur BORNÉ (jamais le message/stack : évite toute fuite PII/interne).
-            job.markFailed("GENERATION_ERROR");
+            job.markFailed(ExportJob.ERROR_GENERATION);
             jobRepository.save(job);
             log.error("export job échoué: job={} cause={}", jobId, e.getClass().getSimpleName());
+            if (e instanceof Error error) {
+                throw error; // le job est FAILED, l'erreur grave remonte
+            }
         }
+    }
+
+    private void failTooLarge(ExportJob job, long events) {
+        job.markFailed(ExportJob.ERROR_EXPORT_TOO_LARGE);
+        jobRepository.save(job);
+        log.warn("export job refusé (trop volumineux): job={} events={} max={}",
+                job.getId(), events, maxEvents);
     }
 }

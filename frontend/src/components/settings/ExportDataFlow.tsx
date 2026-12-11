@@ -238,15 +238,18 @@ export function ExportDataFlow() {
             <AlertTriangle className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             {t(`errors.${flow.errorKey ?? 'network'}`)}
           </p>
-          <Button
-            className={SETTINGS_TOUCH_BUTTON}
-            type="button"
-            variant="outline"
-            onClick={flow.reset}
-            data-testid="export-retry"
-          >
-            {t('actions.retry')}
-          </Button>
+          {/* #266 : un export trop volumineux échouerait à l'identique, pas de relance. */}
+          {flow.errorKey !== 'tooLarge' && (
+            <Button
+              className={SETTINGS_TOUCH_BUTTON}
+              type="button"
+              variant="outline"
+              onClick={flow.reset}
+              data-testid="export-retry"
+            >
+              {t('actions.retry')}
+            </Button>
+          )}
         </div>
       )}
     </div>

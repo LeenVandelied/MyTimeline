@@ -68,18 +68,18 @@ public class ProductRepositoryJpaImpl
         return findAll().stream().map(productMapper::toDomain).toList();
     }
 
-    // #124 — Filtrage user_id EN SQL (remplace findAllProducts() + filtre Java du
-    // service). Le prédicat p.user.id se compile sur la colonne FK user_id (pas de
-    // jointure vers users), donc le WHERE porte directement sur user_id -> l'index
-    // idx_products_user (Sprint 5, #110) est éligible. @SQLRestriction("archived =
-    // false") de ProductEntity ajoute automatiquement archived = false au WHERE.
-    // #41 — LEFT JOIN FETCH p.events : ramène les produits SANS événement (INNER
-    // JOIN les exclurait) et pré-charge la collection (@OneToMany LAZY) pour éviter
-    // le N+1 au mapping. SELECT DISTINCT : dé-duplique le parent quand la jointure
-    // multiplie les lignes (produit à N events).
+    @Override
+    public long countEventsByUserId(UUID userId) {
+        return entityManager.createQuery(
+                        "SELECT COUNT(e) FROM ProductEntity p JOIN p.events e WHERE p.user.id = :userId",
+                        Long.class)
+                .setParameter("userId", userId)
+                .getSingleResult();
+    }
+
     @Override
     public List<Product> findByUserId(UUID userId, int page, int size) {
-        // #266 : tri stable par id. Deux requêtes, car paginer un LEFT JOIN FETCH de collection
+        // #266 : tri stable par id (décalage page * size : l'API par page est celle du port). Deux requêtes, car paginer un LEFT JOIN FETCH de collection
         // se ferait en mémoire (Hibernate) : on pagine d'abord les ids, puis on charge les
         // produits de la page avec leurs événements.
         List<UUID> ids = entityManager.createQuery(
@@ -95,8 +95,9 @@ public class ProductRepositoryJpaImpl
         return entityManager.createQuery(
                         "SELECT DISTINCT p FROM ProductEntity p "
                                 + "LEFT JOIN FETCH p.events "
-                                + "WHERE p.id IN :ids ORDER BY p.id",
+                                + "WHERE p.user.id = :userId AND p.id IN :ids ORDER BY p.id",
                         ProductEntity.class)
+                .setParameter("userId", userId)
                 .setParameter("ids", ids)
                 .getResultList()
                 .stream()
@@ -104,6 +105,15 @@ public class ProductRepositoryJpaImpl
                 .toList();
     }
 
+    // #124 — Filtrage user_id EN SQL (remplace findAllProducts() + filtre Java du
+    // service). Le prédicat p.user.id se compile sur la colonne FK user_id (pas de
+    // jointure vers users), donc le WHERE porte directement sur user_id -> l'index
+    // idx_products_user (Sprint 5, #110) est éligible. @SQLRestriction("archived =
+    // false") de ProductEntity ajoute automatiquement archived = false au WHERE.
+    // #41 — LEFT JOIN FETCH p.events : ramène les produits SANS événement (INNER
+    // JOIN les exclurait) et pré-charge la collection (@OneToMany LAZY) pour éviter
+    // le N+1 au mapping. SELECT DISTINCT : dé-duplique le parent quand la jointure
+    // multiplie les lignes (produit à N events).
     @Override
     public List<Product> findByUserId(UUID userId) {
         return entityManager.createQuery(

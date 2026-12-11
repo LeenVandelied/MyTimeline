@@ -165,7 +165,7 @@ const DYNAMIC_KEY_EXCEPTIONS: readonly DynamicKeyException[] = [
   },
   {
     prefix: 'export.errors.',
-    values: ['network', 'jobFailed'],
+    values: ['network', 'jobFailed', 'tooLarge'],
     file: 'src/components/settings/ExportDataFlow.tsx',
     reason: "t(`errors.${flow.errorKey ?? 'network'}`), valeurs de ExportErrorKey",
   },

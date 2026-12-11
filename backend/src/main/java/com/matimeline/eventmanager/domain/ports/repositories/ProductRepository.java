@@ -24,6 +24,12 @@ public interface ProductRepository {
     List<Product> findByUserId(UUID userId);
 
     /**
+     * #266 : nombre d'événements des produits (actifs) de {@code userId}, sans rien charger.
+     * Sert au plafond de volume de l'export RGPD, avant l'assemblage.
+     */
+    long countEventsByUserId(UUID userId);
+
+    /**
      * #266 : lecture par lots des produits d'un utilisateur (événements pré-chargés), pour
      * l'export RGPD. {@code page} est base 0 ; une page plus courte que {@code size} est la
      * dernière.

@@ -59,9 +59,13 @@ public class ZipExportRenderer implements ExportRenderer {
     @Override
     public void renderTo(UserDataExport data, OutputStream out) throws IOException {
         ZipOutputStream zip = new ZipOutputStream(out);
+        // JSON et Markdown restent rendus en mémoire (hors périmètre #266) ; seul le CSV, le
+        // plus volumineux, est écrit directement dans l'entrée de l'archive.
         addEntry(zip, "data.json", jsonRenderer.render(data).content());
         addEntry(zip, "data.md", markdownRenderer.render(data).content());
-        addEntry(zip, "data.csv", csvRenderer.render(data).content());
+        zip.putNextEntry(new ZipEntry("data.csv"));
+        csvRenderer.renderTo(data, zip);
+        zip.closeEntry();
         zip.finish(); // le flux appartient au stockage, qui le ferme
     }
 

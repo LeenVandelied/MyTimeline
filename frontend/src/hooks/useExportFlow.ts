@@ -10,7 +10,12 @@ import {
   submitAsyncExport,
   triggerBrowserDownload,
 } from '@/services/exportService'
-import { isSyncFormat, type ExportFormat, type ExportJobResponse } from '@/lib/schemas/export'
+import {
+  EXPORT_TOO_LARGE,
+  isSyncFormat,
+  type ExportFormat,
+  type ExportJobResponse,
+} from '@/lib/schemas/export'
 
 /**
  * #59 — Machine à états du flux d'export RGPD en 3 étapes, alignée sur le contrat
@@ -31,7 +36,7 @@ import { isSyncFormat, type ExportFormat, type ExportJobResponse } from '@/lib/s
 export type ExportPhase = 'confirm' | 'preparing' | 'ready' | 'error'
 
 /** Clé i18n de l'erreur courante (namespace `export.errors.*`). */
-export type ExportErrorKey = 'network' | 'jobFailed'
+export type ExportErrorKey = 'network' | 'jobFailed' | 'tooLarge'
 
 const POLL_INTERVAL_MS = 4000
 
@@ -110,7 +115,8 @@ export function useExportFlow(): UseExportFlowResult {
       setCompletedJob(data)
       setPhase('ready')
     } else if (data?.status === 'FAILED') {
-      setErrorKey('jobFailed')
+      // #266 : seul le dépassement du plafond a un message dédié ; le reste reste générique.
+      setErrorKey(data.errorCode === EXPORT_TOO_LARGE ? 'tooLarge' : 'jobFailed')
       setPhase('error')
     } else if (jobQuery.isError) {
       // Erreur réseau pendant le polling (ex. 404 job introuvable).

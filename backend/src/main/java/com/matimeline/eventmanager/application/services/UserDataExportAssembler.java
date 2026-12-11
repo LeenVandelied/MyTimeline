@@ -49,6 +49,12 @@ public class UserDataExportAssembler {
         this.clock = clock;
     }
 
+    /** Nombre d'événements à exporter pour {@code ownerId}, sans rien charger (plafond #266). */
+    @Transactional(readOnly = true)
+    public long countEvents(UUID ownerId) {
+        return productRepository.countEventsByUserId(ownerId);
+    }
+
     /**
      * @throws UserNotFoundException si {@code ownerId} ne correspond à aucun utilisateur.
      */

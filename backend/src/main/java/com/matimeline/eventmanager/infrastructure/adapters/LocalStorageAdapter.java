@@ -6,6 +6,7 @@ import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -60,21 +61,26 @@ public class LocalStorageAdapter implements StoragePort {
 
     @Override
     public String storeStreaming(ContentWriter writer, String extension) {
-        // #266 : écriture au fil de l'eau dans le fichier final ; en cas d'échec le fichier
-        // partiel est supprimé (aucun fichier orphelin dans le stockage).
+        // #266 : écriture au fil de l'eau dans un fichier temporaire du même dossier, renommé
+        // de façon atomique à la fin : le fichier final n'existe jamais à moitié écrit. Le
+        // temporaire est supprimé quel que soit l'échec (y compris Error).
         String reference = UUID.randomUUID() + "." + sanitizeExtension(extension);
         Path target = resolveWithinBase(reference);
+        Path temp = resolveWithinBase(reference + ".part");
+        boolean moved = false;
         try {
             Files.createDirectories(baseDir);
-            try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(target))) {
+            try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(temp))) {
                 writer.writeTo(out);
             }
-        } catch (IOException | RuntimeException e) {
-            deleteQuietly(target);
-            if (e instanceof RuntimeException runtime) {
-                throw runtime;
+            Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE);
+            moved = true;
+        } catch (IOException e) {
+            throw new UncheckedIOException("stockage indisponible", e);
+        } finally {
+            if (!moved) {
+                deleteQuietly(temp);
             }
-            throw new UncheckedIOException("stockage indisponible", (IOException) e);
         }
         return reference;
     }
@@ -105,7 +111,8 @@ public class LocalStorageAdapter implements StoragePort {
         try {
             Files.deleteIfExists(target);
         } catch (IOException ignored) {
-            // le fichier partiel sera repris par la purge des exports expirés
+            // best effort : la purge des exports expirés supprime par référence en base, elle ne
+            // balaie pas le dossier. Un .part resté après un arrêt brutal du processus y reste.
         }
     }
 
