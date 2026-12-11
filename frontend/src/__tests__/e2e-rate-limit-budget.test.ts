@@ -1006,13 +1006,21 @@ function readSetupAttempts(setupFile: string = SETUP_FILE): number {
 /**
  * Pire cas register en comptant les ré-émissions du setup sur échec de requête : le pire cas
  * sans relance (computeBudget), plus (tentatives - 1) soumissions de plus par compte et par passe.
+ * Rend aussi les sous-totaux que la prose détaille.
  */
-function computeRetryBound(): number {
+function retryBoundParts() {
   const yaml = readCiYamlLf()
   const { worst } = computeBudget('register', yaml)
   const perAccount = setupEmissionsPerAccount('register') * (1 + readSetupRetries())
   const accounts = readCiPasses(yaml).reduce((sum, pass) => sum + setupAccountsOf(pass).length, 0)
-  return worst + accounts * perAccount * (readSetupAttempts() - 1)
+  const setupBase = accounts * perAccount
+  const setup = setupBase * readSetupAttempts()
+  const specs = worst - setupBase
+  return { worst, setup, specs, total: setup + specs }
+}
+
+function computeRetryBound(): number {
+  return retryBoundParts().total
 }
 
 /** Défauts de la borne dans `text` (le contenu de application-e2e.properties) ; vide = elle dit vrai. */
@@ -1032,12 +1040,26 @@ function retryBoundViolations(text: string, recount: number): string[] {
     )
 }
 
-/**
- * Mention de la borne dans la prose, et chiffres qui l'annoncent (`borné à N`, `= N` total).
- * Un sous-total (`= N pour le setup`) n'annonce pas la borne.
- */
-const BOUND_MARKER = /en les comptant/i
-const BOUND_FIGURE = /(?:born[ée]e?\s+à|=)\s*(\d+)\b(?!\s+pour\b)/g
+/** Phrase qui parle de la borne avec relances (accents ou non : la configuration est en ASCII). */
+const BOUND_MARKER = /r[ée]-?[ée]mission|relance|borne passe|born[ée]e?\s+à|en les comptant/i
+
+/** Entier strict : ni suite de chiffres, ni décimale tronquée (`2,5`). */
+const INT = '(?<![\\d.,])(\\d+)(?![\\d]|[.,]\\d)'
+/** Chiffres annoncés comme borne : `borné à N`, `passe de X a N` (valeur d'arrivée), `= N` hors sous-total. */
+const BOUND_FIGURE = new RegExp(
+  `(?:born[ée]e?\\s+à\\s*|passe\\s+de\\s+\\d+\\s+[aà]\\s+|=\\s*)${INT}(?!\\s+(?:pour\\b|s\\b))`,
+  'g',
+)
+const WORST_WRITTEN = new RegExp(`pire cas [ée]crit\\s*\\(${INT}\\)`, 'gi')
+const SPECS_PART = new RegExp(`\\+\\s*${INT}\\s+(?:des|pour les)\\s+specs`, 'gi')
+const SETUP_PART = new RegExp(`${INT}\\s+pour le setup`, 'gi')
+
+/** Un chiffre précédé de « avant » dans sa phrase est historique : écarté. */
+function currentFigures(sentence: string, pattern: RegExp): number[] {
+  return [...sentence.matchAll(pattern)]
+    .filter((m) => !/\bavant\b[^.]*$/i.test(sentence.slice(0, m.index)))
+    .map((m) => Number(m[1]))
+}
 
 /** Paragraphes de commentaires (lignes `*`, `//`, `#` consécutives), préfixes retirés. */
 function commentParagraphs(text: string): string[] {
@@ -1252,14 +1274,7 @@ describe(
     it('the register-with-setup-retries bound line says true', () => {
       const recount = computeRetryBound()
       expect(recount, 'recompte vide : passes CI ou sources du setup illisibles').toBeGreaterThan(0)
-      const written = readFileSync(E2E_PROPERTIES, 'utf8')
-        .split(/\r?\n/)
-        .map((line) => line.match(RETRY_BOUND_LINE))
-        .find((match) => match !== null)
-      expect(
-        written ? Number(written[1]) : null,
-        'ligne « BUDGET register-relances » absente ou périmée dans application-e2e.properties',
-      ).toBe(recount)
+      expect(retryBoundViolations(readFileSync(E2E_PROPERTIES, 'utf8'), recount)).toEqual([])
     })
 
     it('a stale setup-retries bound makes the guard fail', () => {
@@ -1278,24 +1293,36 @@ describe(
     })
 
     it('prose comments no longer quote a diverging bound', () => {
-      const recount = computeRetryBound()
+      const parts = retryBoundParts()
+      const checks: [string, RegExp, number][] = [
+        ['borne annoncée', BOUND_FIGURE, parts.total],
+        ['pire cas écrit', WORST_WRITTEN, parts.worst],
+        ['sous-total des specs', SPECS_PART, parts.specs],
+        ['sous-total du setup', SETUP_PART, parts.setup],
+      ]
+      const diverging: string[] = []
       for (const file of [SETUP_FILE, E2E_PROPERTIES]) {
         const label = basename(file)
-        const mentions = commentParagraphs(readFileSync(file, 'utf8')).filter((p) =>
-          BOUND_MARKER.test(p),
-        )
+        // Une phrase compte dès qu'elle parle de la borne avec relances.
+        const sentences = commentParagraphs(readFileSync(file, 'utf8'))
+          .flatMap((paragraph) => paragraph.split(/\.\s+/))
+          .filter((sentence) => BOUND_MARKER.test(sentence))
         expect(
-          mentions.length,
+          sentences.length,
           `${label} : aucune mention de la borne avec relances`,
         ).toBeGreaterThan(0)
-        for (const paragraph of mentions) {
-          const figures = [...paragraph.matchAll(BOUND_FIGURE)].map((m) => Number(m[1]))
-          expect(
-            figures.filter((n) => n !== recount),
-            `${label} annonce une autre borne que le recompte (${recount}) : ${paragraph.slice(0, 200)}`,
-          ).toEqual([])
+        for (const sentence of sentences) {
+          for (const [what, pattern, expected] of checks) {
+            const wrong = currentFigures(sentence, pattern).filter((n) => n !== expected)
+            if (wrong.length > 0) {
+              diverging.push(
+                `${label} : ${what} ${wrong.join(',')}, recompté ${expected} : « ${sentence.slice(0, 160)} »`,
+              )
+            }
+          }
         }
       }
+      expect(diverging, 'prose en désaccord avec le recompte').toEqual([])
     })
 
     it("aucune spec ne consomme le créneau de la preuve d'armement (refresh)", () => {
