@@ -29,9 +29,10 @@ import {
  *      (arbitrage dev du 2026-09-14, revue S88 — elle ré-émettait jusqu'à 3 fois) ;
  *   2. le projet n'a AUCUN retry Playwright (`configure` ci-dessous) : depuis que 409 vaut
  *      succès, un `provision` retenté irait jusqu'au login et ré-émettrait register ET login.
- * ⚠ Ces ré-émissions sur échec consomment un jeton et sont EXCLUES du pire cas écrit (20) :
- * en les comptant, register est borné à 30 (3 soumissions × (4 + 1) comptes + 15 des specs),
- * soit le plafond, marge NULLE. Un backend qui renvoie des 5xx peut donc faire rougir le job ;
+ * ⚠ Ces ré-émissions sur échec consomment un jeton et sont EXCLUES du pire cas écrit (23) :
+ * en les comptant, register est borné à 33 (3 soumissions × (4 + 1) comptes = 15 pour le setup,
+ * + 18 des specs), soit 3 de plus que le plafond (30), risque accepté et documenté dans
+ * `application-e2e.properties`. Un backend qui renvoie des 5xx peut donc faire rougir le job ;
  * un 429 register dans ce contexte est un symptôme de l'instabilité, pas un défaut de budget.
  * En CI la passe 2 rejoue ce fichier contre le même backend (seaux partagés), restreint à
  * `SHARED` par `E2E_SETUP_ACCOUNTS=shared` (#839, cf. la boucle en fin de fichier). Le budget
