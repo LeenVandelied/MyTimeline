@@ -39,6 +39,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Pas de saut de version majeure (postgres : le répertoire de données demande une migration,
+    # Java 21 et Node 22 sont fixés par la stack). Mineures et empreintes restent automatiques.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: ":arrow_up: #deps —"
 
@@ -48,15 +53,27 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Pas de saut de version majeure (postgres : le répertoire de données demande une migration,
+    # Java 21 et Node 22 sont fixés par la stack). Mineures et empreintes restent automatiques.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: ":arrow_up: #deps —"
 
   # Composition de production (docker-compose.prod.yml : caddy, postgres).
   - package-ecosystem: docker-compose
     directory: /
+    # Seule la composition de production est lue (la composition de développement reste flottante).
+    exclude-paths: ["docker-compose.yml"]
     target-branch: dev
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Pas de saut de version majeure (postgres : le répertoire de données demande une migration,
+    # Java 21 et Node 22 sont fixés par la stack). Mineures et empreintes restent automatiques.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: ":arrow_up: #deps —"
