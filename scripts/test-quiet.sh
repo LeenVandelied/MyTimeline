@@ -16,7 +16,8 @@
 #   coverage                  → idem + rapport de couverture si jacoco est configuré
 #   frontend                  → vérification frontend COMPLÈTE, alignée sur le job CI `frontend` :
 #                               build (next build) → tests unitaires (vitest run) → typecheck
-#                               (tsc --noEmit) → lint (eslint .). S'arrête au premier échec.
+#                               (tsc --noEmit) → lint (eslint .) → format (prettier --check, `npm run format:check`).
+#                               S'arrête au premier échec.
 #                               E2E NON inclus. Ordre de grandeur mesuré (#434, cache .next
 #                               chaud, macOS/M-series) : ~90 s au total (build 49 s, vitest 27 s,
 #                               typecheck 7 s, lint 5 s). Un cache .next froid rallonge le build.
@@ -270,13 +271,13 @@ run_frontend_npm_step() {
      || ! grep -qE "\"${script}\"[[:space:]]*:" "${FRONTEND_DIR}/package.json"; then
     if [ "${required}" = "required" ]; then
       echo "✗ Frontend (${label}) : aucun script \"${script}\" dans ${FRONTEND_DIR}/package.json." >&2
-      echo "  Le scope 'frontend' annonce build + tests + typecheck + lint : une étape" >&2
+      echo "  Le scope 'frontend' annonce build + tests + typecheck + lint + format : une étape" >&2
       echo "  manquante rendrait son verdict faux. Rétablir le script, ou retirer l'étape" >&2
       echo "  de run_frontend ET de son message final." >&2
       return 3
     fi
-    # NOTE (revue S78, cycle 2) : cette branche n'a plus AUCUN appelant — les 3
-    # appels de run_frontend passent `required`. Conservée délibérément : elle est
+    # NOTE (revue S78, cycle 2) : cette branche n'a plus AUCUN appelant — les
+    # 5 appels de run_frontend passent `required`. Conservée délibérément : elle est
     # la politique par défaut de la fonction, et un futur scope optionnel qui
     # réutiliserait ce helper la voudrait. Si elle survit sans appelant plusieurs
     # sprints de plus, la supprimer plutôt que de la laisser documenter une
@@ -289,6 +290,9 @@ run_frontend_npm_step() {
   ( cd "${FRONTEND_DIR}" && npm run "${script}" ) || status=$?
   if [ "${status}" -ne 0 ]; then
     echo "✗ Frontend (${label}) : échec (exit ${status})." >&2
+    if [ "${script}" = "format:check" ]; then
+      echo "  Pour corriger la mise en forme : (cd frontend && npm run format)" >&2
+    fi
     return "${status}"
   fi
   echo "✓ Frontend (${label}) : OK"
@@ -302,7 +306,7 @@ run_frontend_npm_step() {
 # Arbitrage : étendre le scope plutôt que le renommer, pour que son nom redevienne
 # vrai (détail et coût : docs/memory/sprints/sprint-78/issue-434-done.md).
 #
-# ORDRE = celui du job CI `frontend` (build → tests → typecheck → lint), et pas
+# ORDRE = celui du job CI `frontend` (build → tests → typecheck → lint → format), et pas
 # l'ordre « le moins cher d'abord » : tsconfig.json inclut `.next/types/**`, donc
 # un typecheck lancé AVANT le build lit les types d'un build antérieur et peut
 # rougir sur une route fantôme (PIT-S60-007). Le build doit les régénérer d'abord.
@@ -314,23 +318,26 @@ run_frontend() {
     return "${pre}"
   fi
 
-  echo "▶ Frontend : vérification complète (build → tests → typecheck → lint)"
+  echo "▶ Frontend : vérification complète (build → tests → typecheck → lint → format)"
   # `|| return $?` EXPLICITE sur chaque étape (revue du S78, MAJEUR).
   # `set -euo pipefail` en tête de fichier suffisait tant que run_frontend est
   # appelé nûment (c'est le cas aujourd'hui : `case` plus bas), mais `set -e` est
   # DÉSARMÉ dès qu'une fonction est appelée en contexte conditionnel
   # (`run_frontend || x`, `if run_frontend`, `$(run_frontend)`). Le jour où un
-  # appelant l'enveloppe ainsi, les 4 étapes s'enchaîneraient malgré un rouge et
+  # appelant l'enveloppe ainsi, les 5 étapes s'enchaîneraient malgré un rouge et
   # la fonction rendrait 0 en affichant « ✓ OK ». La propagation ne doit pas
   # dépendre du contexte d'appel : on la rend explicite.
   run_frontend_npm_step build "build" required || return $?
-  # `required` : même exigence que les 3 étapes npm — un skip ici rendrait faux le
+  # `required` : même exigence que les étapes npm — un skip ici rendrait faux le
   # « tests unitaires » du message final. `preflight-done` : le préflight vient
   # d'être joué ci-dessus, inutile de relancer son spawn `node`.
   run_frontend_unit required preflight-done || return $?
   run_frontend_npm_step typecheck "typecheck" required || return $?
   run_frontend_npm_step lint "lint" required || return $?
-  echo "✓ Frontend : OK (build + tests unitaires + typecheck + lint)"
+  # Même dernière étape que le job CI `frontend` (#660). Prettier ne corrige pas : l'aide
+  # `npm run format` est affichée par run_frontend_npm_step en cas d'échec.
+  run_frontend_npm_step format:check "format" required || return $?
+  echo "✓ Frontend : OK (build + tests unitaires + typecheck + lint + format)"
   return 0
 }
 

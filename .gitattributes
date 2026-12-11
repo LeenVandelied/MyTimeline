@@ -1,2 +1,4 @@
 # Packs ai-stack : le lint compte les octets bruts, un CRLF au checkout dépasse les budgets.
 ai-knowledge/** text eol=lf
+# Frontend : LF au checkout, pour que Prettier (format:check) passe aussi sous Windows.
+frontend/** text=auto eol=lf
