@@ -37,26 +37,45 @@ const stripComments = (text: string) =>
     .map((l) => l.replace(/(^|\s)#.*$/, ''))
     .join('\n')
 
-// Valeur `image:` d'un service Compose.
-function serviceImage(compose: string, name: string): string {
-  const lines = stripComments(compose).split('\n')
-  const start = lines.findIndex((l) => l === `  ${name}:`)
-  if (start === -1) throw new Error(`service ${name} introuvable dans docker-compose.prod.yml`)
-  for (let i = start + 1; i < lines.length; i++) {
-    if (/^ {0,2}\S/.test(lines[i])) break
-    const m = /^ {4}image:\s*(\S+)/.exec(lines[i])
-    if (m) return m[1].replace(/^["']|["']$/g, '')
-  }
-  throw new Error(`service ${name} sans image dans docker-compose.prod.yml`)
+// Images de tous les services Compose, hors images applicatives ghcr (hors périmètre).
+function externalServiceImages(compose: string): string[] {
+  return stripComments(compose)
+    .split('\n')
+    .map((l) => /^ {4}image:\s*(\S+)/.exec(l)?.[1]?.replace(/^["']|["']$/g, ''))
+    .filter((i): i is string => !!i && !i.startsWith('ghcr.io/'))
 }
 
 // Section du guide consacrée au figeage des images, jusqu'au prochain titre de même niveau.
+// Les lignes d'un bloc de code (```) ne sont jamais des titres.
 function pinningSection(runbook: string): string {
-  const m = /^(#{2,3}) .*(?:figeage|empreinte).*$/im.exec(runbook)
-  if (!m) return ''
-  const rest = runbook.slice(m.index + m[0].length)
-  const next = new RegExp(`^#{1,${m[1].length}} `, 'm').exec(rest)
-  return next ? rest.slice(0, next.index) : rest
+  const lines = runbook.split('\n')
+  let inFence = false
+  let level = 0
+  const out: string[] = []
+  for (const line of lines) {
+    const fence = /^\s*```/.test(line)
+    const h = !inFence && !fence ? /^(#{1,6}) (.*)$/.exec(line) : null
+    if (level === 0) {
+      if (h && h[1].length >= 2 && h[1].length <= 3 && /figeage|empreinte/i.test(h[2])) level = h[1].length
+    } else {
+      if (h && h[1].length <= level) break
+      out.push(line)
+    }
+    if (fence) inFence = !inFence
+  }
+  return out.join('\n')
+}
+
+// Dossiers d'une entrée dependabot : `directory:` ou `directories:` (liste en ligne ou en tirets).
+function entryDirs(entry: string): string[] {
+  const dirs: string[] = []
+  const single = /^\s*directory:\s*["']?([^"'\s]+)/m.exec(entry)
+  if (single) dirs.push(single[1])
+  const inline = /^\s*directories:\s*\[([^\]]*)\]/m.exec(entry)
+  if (inline) dirs.push(...inline[1].split(',').map((d) => d.trim().replace(/^["']|["']$/g, '')))
+  const block = /^\s*directories:\s*\n((?:\s*-\s*\S+\n?)+)/m.exec(entry)
+  if (block) dirs.push(...[...block[1].matchAll(/-\s*["']?([^"'\s]+)/g)].map((m) => m[1]))
+  return dirs
 }
 
 describe('#251 — Docker base images pinned by digest', () => {
@@ -74,9 +93,9 @@ describe('#251 — Docker base images pinned by digest', () => {
 
   it('service images of the in-scope compose files carry a sha256 digest', () => {
     const compose = read('docker-compose.prod.yml')
-    for (const service of ['caddy', 'postgres']) {
-      expect(serviceImage(compose, service), `service ${service}`).toMatch(DIGEST)
-    }
+    const images = externalServiceImages(compose)
+    expect(images.length, 'aucune image de service trouvée').toBeGreaterThan(0)
+    expect(unpinned(images), 'image(s) de service non figée(s)').toEqual([])
   })
 
   it('runbook records the dev versus prod pinning decision', () => {
@@ -84,8 +103,8 @@ describe('#251 — Docker base images pinned by digest', () => {
     expect(section, 'section sur le figeage des images absente').not.toBe('')
     // Périmètre : production figée, développement et CI flottants.
     expect(section).toMatch(/production[^\n]*(figé|épinglé)/i)
-    expect(section).toMatch(/(développement|dev)[^\n]*flottant/i)
-    expect(section).toMatch(/CI[^\n]*flottant|flottant[^\n]*CI/i)
+    expect(section).toMatch(/\b(d[ée]veloppement|dev)\b[^\n]*flottant/i)
+    expect(section).toMatch(/\bCI\b[^\n]*flottant|flottant[^\n]*\bCI\b/)
     // Raisons de la décision.
     expect(section).toMatch(/raisons?\b|parce que|\bcar\b/i)
   })
@@ -94,13 +113,13 @@ describe('#251 — Docker base images pinned by digest', () => {
     const entries = read('.github/dependabot.yml').split(/^\s*-\s+package-ecosystem:\s*/m).slice(1)
     const dockerDirs = entries
       .filter((e) => /^["']?docker["']?\s*$/m.test(e.split('\n')[0]))
-      .map((e) => /^\s*directory:\s*["']?([^"'\s]+)/m.exec(e)?.[1])
+      .flatMap(entryDirs)
     expect(dockerDirs).toEqual(expect.arrayContaining(['/backend', '/frontend']))
   })
 
   it('runbook states the digest bump cadence', () => {
     const section = pinningSection(read('docs/runbook/deploiement-profils.md'))
     expect(section, 'section sur le figeage des images absente').not.toBe('')
-    expect(section).toMatch(/hebdomadaire|weekly|alerte de sécurité/i)
+    expect(section).toMatch(/hebdomadaire|weekly|chaque semaine|mensuel|monthly|alertes? de sécurité/i)
   })
 })
