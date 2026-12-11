@@ -1041,13 +1041,13 @@ function retryBoundViolations(text: string, recount: number): string[] {
 }
 
 /** Phrase qui parle de la borne avec relances (accents ou non : la configuration est en ASCII). */
-const BOUND_MARKER = /r[ée]-?[ée]mission|relance|borne passe|born[ée]e?\s+à|en les comptant/i
+const BOUND_MARKER = /r[ée]-?[ée]mission|relance|borne passe|born[ée]e?\s+[aà]|en les comptant/i
 
 /** Entier strict : ni suite de chiffres, ni décimale tronquée (`2,5`). */
 const INT = '(?<![\\d.,])(\\d+)(?![\\d]|[.,]\\d)'
 /** Chiffres annoncés comme borne : `borné à N`, `passe de X a N` (valeur d'arrivée), `= N` hors sous-total. */
 const BOUND_FIGURE = new RegExp(
-  `(?:born[ée]e?\\s+à\\s*|passe\\s+de\\s+\\d+\\s+[aà]\\s+|=\\s*)${INT}(?!\\s+(?:pour\\b|s\\b))`,
+  `(?:born[ée]e?\\s+[aà]\\s*|passe\\s+de\\s+\\d+\\s+[aà]\\s+|=\\s*)${INT}(?!\\s+pour\\s+(?:le setup|les specs)\\b)`,
   'g',
 )
 const WORST_WRITTEN = new RegExp(`pire cas [ée]crit\\s*\\(${INT}\\)`, 'gi')
