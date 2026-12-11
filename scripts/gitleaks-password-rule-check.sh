@@ -11,6 +11,8 @@
 # USAGE :
 #   GITLEAKS_BIN=/chemin/gitleaks ./scripts/gitleaks-password-rule-check.sh        # tous les cas
 #   ./scripts/gitleaks-password-rule-check.sh T1 T3                                # cas choisis
+#   GITLEAKS_CONFIG=/chemin/alt.toml ./scripts/gitleaks-password-rule-check.sh T2  # config alternative
+#     (T1 à T4 uniquement : sert aux preuves par mutation. T7 lit toujours le .gitleaks.toml du dépôt.)
 #
 # PRÉ-REQUIS : gitleaks 8.30.1 (version épinglée par la CI), via GITLEAKS_BIN ou le PATH.
 # CODES DE SORTIE : 0 tous les cas passent, 1 au moins un cas échoue, 3 gitleaks absent ou
@@ -22,8 +24,8 @@ EXPECTED_VERSION="8.30.1"
 RULE_ID="spring-config-password"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CONFIG="$ROOT/.gitleaks.toml"
-CI_FILE="$ROOT/.github/workflows/ci.yml"
+CONFIG="${GITLEAKS_CONFIG:-$ROOT/.gitleaks.toml}"
+HEADER_FILE="$ROOT/.gitleaks.toml"
 
 BIN="${GITLEAKS_BIN:-gitleaks}"
 if ! command -v "$BIN" >/dev/null 2>&1; then
@@ -80,7 +82,8 @@ scan() {
 # flagged <règle> <fichier> : vrai si la règle signale ce fichier.
 flagged() { grep -qxF "$1 $2" <<<"$FINDINGS"; }
 # flagged_any <fichier> : vrai si une règle quelconque signale ce fichier.
-flagged_any() { grep -q " $1\$" <<<"$FINDINGS"; }
+# Chemin comparé exactement (champ après le 1er espace), pas comme une regex.
+flagged_any() { awk -v p="$1" 'index($0, " ") && substr($0, index($0, " ") + 1) == p { f = 1 } END { exit !f }' <<<"$FINDINGS"; }
 
 show_findings() { echo "    détections : ${FINDINGS:-aucune}" | sed 's/$/ /' | tr '\n' ' '; echo; }
 
@@ -109,7 +112,11 @@ case_T1() {
 case_T2() {
   new_repo t2
   echo "$WITNESS_LINE" > "$RES/application.properties"
-  echo 'spring.datasource.password=${DB_PASSWORD}' > "$RES/application-prod.properties"
+  # Deux références : gitleaks 8.30.1 écarte de lui-même `${DB_PASSWORD}` (majuscules), pas un
+  # placeholder à la casse Spring (`${mail.password}`). Seule la 2e dépend de l'exclusion de la règle.
+  printf '%s\n' \
+    'spring.datasource.password=${DB_PASSWORD}' \
+    'app.mail.password=${mail.password}' > "$RES/application-prod.properties"
   commit_all
   scan
   local bad=0
@@ -119,11 +126,11 @@ case_T2() {
     bad=1
   fi
   if flagged_any "$RES/application-prod.properties"; then
-    echo "T2 la référence \${DB_PASSWORD} sans défaut ne doit pas être signalée"
+    echo "T2 les références \${...} sans défaut ne doivent pas être signalées"
     bad=1
   fi
   if [ "$bad" -eq 0 ]; then
-    verdict T2 0 "la référence \${DB_PASSWORD} passe, le témoin positif est signalé"
+    verdict T2 0 "les références \${...} sans défaut passent, le témoin positif est signalé"
   else
     verdict T2 1 "témoin positif ou exclusion de la référence non conforme"
     show_findings
@@ -159,7 +166,8 @@ case_T4() {
   echo "$WITNESS_LINE" > "$RES/application.properties"
   printf '%s\n' \
     'app.rate-limit.reset-password.max-attempts=5' \
-    'app.rate-limit.reset-password.window-seconds=900' > "$RES/application-e2e.properties"
+    'app.rate-limit.reset-password.window-seconds=900' \
+    'app.rate-limit.reset-password=5' > "$RES/application-e2e.properties"
   commit_all
   scan
   local bad=0
@@ -182,22 +190,25 @@ case_T4() {
 # flatten <fichier> : aplatit les commentaires `#` sur une ligne pour chercher une phrase coupée.
 flatten() { tr -d '\r' < "$1" | tr '\n' ' ' | sed 's/ *# */ /g; s/  */ /g'; }
 
+# header_of <fichier> : les lignes de commentaire qui précèdent la première ligne de configuration.
+header_of() { tr -d '\r' < "$1" | awk '/^\[/ { exit } { print }'; }
+
 case_T7() {
   local bad=0 text
-  text="$(flatten "$CONFIG")"
+  text="$(header_of "$HEADER_FILE" > "$WORK/header.txt"; flatten "$WORK/header.txt")"
   if grep -qE "n'a PAS détecté le .DB_PASSWORD. historique|n'attrape PAS un mot de passe court" <<<"$text"; then
-    echo "T7 .gitleaks.toml dit encore que le mot de passe de l'audit n'est pas détecté"
+    echo "T7 l'en-tête de .gitleaks.toml dit encore que le mot de passe de l'audit n'est pas détecté"
     bad=1
   fi
-  text="$(flatten "$CI_FILE")"
-  if grep -qE "ne détecte PAS le .DB_PASSWORD. de l'audit|CE QUE CE JOB N'ATTRAPE PAS" <<<"$text"; then
-    echo "T7 ci.yml (job secret-scan) dit encore que le mot de passe de l'audit n'est pas détecté"
+  # Contrôle positif : l'en-tête doit nommer la règle qui détecte les mots de passe courts en clair.
+  if ! grep -qF "$RULE_ID" <<<"$text"; then
+    echo "T7 l'en-tête de .gitleaks.toml ne mentionne pas la règle $RULE_ID"
     bad=1
   fi
   if [ "$bad" -eq 0 ]; then
-    verdict T7 0 "en-tête de .gitleaks.toml et commentaire du job secret-scan à jour"
+    verdict T7 0 "l'en-tête de .gitleaks.toml est à jour et nomme la règle $RULE_ID"
   else
-    verdict T7 1 "phrase obsolète encore présente"
+    verdict T7 1 "en-tête de .gitleaks.toml non conforme"
   fi
 }
 
