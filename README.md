@@ -1,5 +1,7 @@
 # MyTimeline
 
+[![CI](https://github.com/LeenVandelied/MyTimeline/actions/workflows/ci.yml/badge.svg)](https://github.com/LeenVandelied/MyTimeline/actions/workflows/ci.yml)
+
 Assistant d'organisation personnel. Vous déclarez des **produits** (véhicule, contrat
 d'assurance, aliment, équipement médical…) et les **événements** qui leur sont rattachés
 (échéance, renouvellement, contrôle). MyTimeline les restitue sur une **timeline** et un
@@ -36,6 +38,16 @@ ne résout pas. `/` redirige en 307 vers `/fr`. Locales livrées : `fr` (pilote)
 Backend en architecture **hexagonale stricte** : `domain/` (modèles + ports, aucun import
 Spring/JPA), `application/` (DTO, mappers, services), `infrastructure/` (entités JPA,
 repositories, controllers, sécurité). Décisions d'architecture : [`docs/adr/`](docs/adr/).
+
+## Structure du dépôt
+
+- `backend/` contient l'application Spring Boot en architecture hexagonale, avec les migrations Flyway et les tests JUnit.
+- `frontend/` contient l'application Next.js, ses tests Vitest et la suite Playwright (`e2e/`).
+- `docs/` rassemble les décisions d'architecture (`adr/`), les runbooks, les audits et la documentation de sécurité et de design.
+- `scripts/` contient les scripts d'aide, dont `test-quiet.sh` pour lancer les tests.
+- `.github/` contient les workflows de CI, la configuration Dependabot et le fichier des relecteurs.
+
+Pour proposer une modification, lisez [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Démarrage
 
