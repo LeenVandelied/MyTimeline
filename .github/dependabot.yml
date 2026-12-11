@@ -30,3 +30,33 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: ":arrow_up: #deps —"
+
+  # Images de base Docker figées par empreinte (#251) : la veille propose les montées de tag
+  # et recalcule l'empreinte. Voir docs/runbook/deploiement-profils.md.
+  - package-ecosystem: docker
+    directory: /backend
+    target-branch: dev
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ":arrow_up: #deps —"
+
+  - package-ecosystem: docker
+    directory: /frontend
+    target-branch: dev
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ":arrow_up: #deps —"
+
+  # Composition de production (docker-compose.prod.yml : caddy, postgres).
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ":arrow_up: #deps —"

@@ -261,3 +261,39 @@ l'environnement du process (conteneur / systemd / CI). Ne PAS retirer
 
 Aucun. En développement local, `ENVIRONMENT` n'est pas posé (ou vaut `staging`),
 donc le garde-fou ne se déclenche jamais et le fallback `:dev` reste effectif.
+
+## Figeage des images par empreinte
+
+Les images de base Docker sont désignées par leur tag et par leur empreinte sha256 (`image:tag@sha256:<empreinte>`). Deux constructions faites à des dates différentes donnent ainsi la même image. Le tag reste dans la référence pour la lisibilité et pour que la veille automatique propose les montées de version.
+
+### Périmètre
+
+- La production est figée. Cela couvre les cinq `FROM` de `backend/Dockerfile` (maven, temurin) et de `frontend/Dockerfile` (node, trois fois), ainsi que `caddy` et `postgres` dans `docker-compose.prod.yml`.
+- Le développement et la CI restent flottants. `docker-compose.yml` et les services de `.github/workflows/ci.yml` gardent des tags sans empreinte.
+- Les images applicatives ghcr (backend et frontend, tag de version) sont produites par le projet et ne sont pas concernées.
+
+Raisons de ce choix. Le proxy et la base de données sont exposés ou critiques en production, et une image qui change sans revue y est un risque. En développement et en CI, recevoir les correctifs de l'image sans attendre vaut mieux qu'une reproductibilité stricte. Figer partout ajouterait aussi des mises à jour d'empreinte sans gain équivalent.
+
+### Cadence
+
+- La veille Dependabot (`.github/dependabot.yml`) surveille les écosystèmes `docker` pour `/backend` et `/frontend`, et `docker-compose` pour `/`. Elle tourne chaque semaine et ouvre ses PR vers `dev`.
+- Sur alerte de sécurité touchant une image figée, l'empreinte se met à jour immédiatement, sans attendre le passage hebdomadaire.
+- La veille `docker-compose` lit `docker-compose.prod.yml` : le motif de nom de fichier de Dependabot (`(docker-)?compose(-[\w]+)?(\.[\w-]+)?\.ya?ml`) accepte ce nom. Il accepte aussi `docker-compose.yml`, donc la composition de développement peut recevoir des PR de montée de tag. Si Dependabot ne propose plus rien pour ce fichier, la mise à jour des empreintes de la composition de production se fait à la main avec la commande ci-dessous.
+
+### Relever une empreinte
+
+Il faut l'empreinte de l'index multi-architecture (ligne `Digest:` du résultat). Une empreinte propre à une seule architecture ferait échouer la construction sur l'autre, entre un poste de développement et un runner.
+
+```bash
+docker buildx imagetools inspect node:22-alpine
+# Name:      docker.io/library/node:22-alpine
+# MediaType: application/vnd.oci.image.index.v1+json
+# Digest:    sha256:<empreinte à reporter après le tag>
+```
+
+Sous Windows avec Docker dans WSL : `wsl -d Ubuntu -e docker buildx imagetools inspect <image:tag>`.
+
+### Sources
+
+- https://docs.github.com/en/code-security/dependabot/ecosystems-supported-by-dependabot/supported-ecosystems-and-repositories (écosystèmes `docker` et `docker-compose`)
+- https://github.com/dependabot/dependabot-core/blob/main/docker/lib/dependabot/docker_compose/file_fetcher.rb (motif de nom de fichier Compose, lu dans le code de Dependabot)
