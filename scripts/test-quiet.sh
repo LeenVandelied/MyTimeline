@@ -51,8 +51,27 @@
 set -euo pipefail
 
 # --- Résolution du repo root depuis l'emplacement réel du script -------------
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/.." >/dev/null 2>&1 && pwd)"
+# Sans sous-processus : sous Windows (Git Bash) chaque `$(…)`, `dirname` ou `grep` coûte
+# 0,1 à 0,2 s, et le test #272 lance ce script plusieurs fois (délai Vitest de 5 s).
+# Chemin Windows natif (antislashs) accepté, comme le faisait `dirname`. Conversion limitée à
+# Git Bash / Cygwin : sous Linux un nom de dossier peut contenir un antislash.
+_script_path="${BASH_SOURCE[0]}"
+case "${OSTYPE:-}" in
+  msys*|cygwin*) _script_path="${_script_path//\\//}" ;;
+esac
+case "${_script_path}" in
+  */*) _script_dir="${_script_path%/*}" ;;
+  *) _script_dir="." ;;
+esac
+_start_dir="${PWD}"
+cd "${_script_dir:-/}" >/dev/null 2>&1
+SCRIPT_DIR="${PWD}"
+cd .. >/dev/null 2>&1
+REPO_ROOT="${PWD}"
+if ! cd "${_start_dir}" >/dev/null 2>&1; then
+  echo "✗ Impossible de revenir au répertoire de départ : ${_start_dir}" >&2
+  exit 1
+fi
 BACKEND_DIR="${REPO_ROOT}/backend"
 FRONTEND_DIR="${REPO_ROOT}/frontend"
 
@@ -149,9 +168,25 @@ EOF
 FRONTEND_INSTALL_LOCK=".install-deps.lock"
 FRONTEND_INSTALL_LOCK_WAIT=300 # secondes
 
+# Équivalent de `ls -A` non vide, sans sous-processus (le lien mort compte comme une entrée).
 frontend_deps_present() {
-  [ -d "${FRONTEND_DIR}/node_modules" ] \
-    && [ -n "$(ls -A "${FRONTEND_DIR}/node_modules" 2>/dev/null)" ]
+  local dir="${FRONTEND_DIR}/node_modules" entry
+  [ -d "${dir}" ] || return 1
+  for entry in "${dir}"/* "${dir}"/.[!.]* "${dir}"/..?*; do
+    if [ -e "${entry}" ] || [ -L "${entry}" ]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Le package.json du frontend déclare-t-il ce script npm ? Lecture par `read`, sans `grep`.
+frontend_has_script() {
+  local pkg="${FRONTEND_DIR}/package.json" content re
+  [ -f "${pkg}" ] || return 1
+  read -r -d '' content <"${pkg}" || true
+  re="\"$1\"[[:blank:]]*:"
+  [[ "${content}" =~ ${re} ]]
 }
 
 frontend_release_lock() {
@@ -234,6 +269,9 @@ frontend_preflight() {
   # ci-dessus, pas une vérification d'intégrité de node_modules.
   local missing=""
   local probe_status=0
+  # Sans eslint.config.mjs le sondage n'a rien à lire (il sortait déjà à vide) : pas de spawn `node`.
+  # Le corps du `if` n'est pas indenté : le heredoc quoté se termine par PREFLIGHT_JS en colonne 0.
+  if [ -f "${FRONTEND_DIR}/eslint.config.mjs" ]; then
   missing="$(PREFLIGHT_FRONTEND_DIR="${FRONTEND_DIR}" node - <<'PREFLIGHT_JS'
 const fs = require('fs')
 const path = require('path')
@@ -264,6 +302,7 @@ for (const spec of specs) {
 process.stdout.write(missing.join(' '))
 PREFLIGHT_JS
   )" || probe_status=$?
+  fi
 
   if [ "${probe_status}" -ne 0 ]; then
     # Le préflight ne doit jamais empêcher de lancer les tests : on prévient et on passe.
@@ -294,8 +333,7 @@ run_frontend_unit() {
   # Suite unitaire Vitest. Skip explicite si aucun script "test" (plutôt qu'un
   # faux échec) — sauf en mode `required`, cf. run_frontend_npm_step. Code de
   # sortie de Vitest propagé : un test rouge => script rouge (critère #133).
-  if [ -f "${FRONTEND_DIR}/package.json" ] \
-     && grep -qE '"test"[[:space:]]*:' "${FRONTEND_DIR}/package.json"; then
+  if frontend_has_script test; then
     # #308 — échouer avec un diagnostic actionnable plutôt que de laisser Vitest
     # cracher un « Cannot find package » qui accuse le code.
     if [ "${preflight_done}" != "preflight-done" ]; then
@@ -341,8 +379,7 @@ run_frontend_npm_step() {
   local script="$1"
   local label="$2"
   local required="${3:-}"
-  if [ ! -f "${FRONTEND_DIR}/package.json" ] \
-     || ! grep -qE "\"${script}\"[[:space:]]*:" "${FRONTEND_DIR}/package.json"; then
+  if ! frontend_has_script "${script}"; then
     if [ "${required}" = "required" ]; then
       echo "✗ Frontend (${label}) : aucun script \"${script}\" dans ${FRONTEND_DIR}/package.json." >&2
       echo "  Le scope 'frontend' annonce build + tests + typecheck + lint + format : une étape" >&2
@@ -421,8 +458,7 @@ run_e2e() {
   # (backend + frontend) accessibles là où le script tourne (local + CI, cf. job
   # `e2e` de .github/workflows/ci.yml). Skip explicite si aucun script "test:e2e".
   # Code de sortie de Playwright propagé (critère #207).
-  if [ -f "${FRONTEND_DIR}/package.json" ] \
-     && grep -qE '"test:e2e"[[:space:]]*:' "${FRONTEND_DIR}/package.json"; then
+  if frontend_has_script test:e2e; then
     echo "▶ E2E : npm run test:e2e  (Playwright, cwd=frontend)"
     local status=0
     ( cd "${FRONTEND_DIR}" && npm run test:e2e ) || status=$?
