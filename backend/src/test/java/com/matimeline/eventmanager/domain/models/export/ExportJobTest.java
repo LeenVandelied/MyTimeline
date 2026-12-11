@@ -1,6 +1,7 @@
 package com.matimeline.eventmanager.domain.models.export;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -29,5 +30,17 @@ class ExportJobTest {
         assertEquals(completedAt, job.getCompletedAt(),
                 "completedAt doit être la valeur passée, pas expiresAt.minusHours(24)");
         assertEquals(expiresAt, job.getExpiresAt());
+    }
+
+    @Test
+    void publicErrorCode_exposesOnlyWhitelistedCodes() {
+        ExportJob job = ExportJob.pending(UUID.randomUUID(), ExportFormat.ZIP, LocalDateTime.of(2026, 12, 11, 10, 0));
+        assertNull(job.getPublicErrorCode());
+
+        job.markFailed(ExportJob.ERROR_EXPORT_TOO_LARGE);
+        assertEquals("EXPORT_TOO_LARGE", job.getPublicErrorCode());
+
+        job.markFailed("anything@example.test");
+        assertNull(job.getPublicErrorCode(), "un code hors liste blanche n'est jamais exposé");
     }
 }

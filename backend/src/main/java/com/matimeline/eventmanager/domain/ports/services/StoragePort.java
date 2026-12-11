@@ -1,5 +1,7 @@
 package com.matimeline.eventmanager.domain.ports.services;
 
+import java.io.IOException;
+import java.io.OutputStream;
 import java.util.Optional;
 
 /**
@@ -26,6 +28,19 @@ public interface StoragePort {
      * @return référence opaque (nom de fichier généré) à persister côté métier
      */
     String store(byte[] content, String extension);
+
+    /** Écrit un contenu au fil de l'eau dans le flux fourni par le stockage (#266). */
+    @FunctionalInterface
+    interface ContentWriter {
+        void writeTo(OutputStream out) throws IOException;
+    }
+
+    /**
+     * #266 : persiste le contenu produit par {@code writer} SANS tableau d'octets complet en
+     * mémoire, et renvoie la référence opaque. Si {@code writer} échoue, aucun fichier partiel
+     * ne doit rester dans le stockage.
+     */
+    String storeStreaming(ContentWriter writer, String extension);
 
     /**
      * Relit le contenu associé à {@code reference}, ou {@link Optional#empty()} si la

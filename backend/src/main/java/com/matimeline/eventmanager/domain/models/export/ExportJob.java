@@ -1,6 +1,7 @@
 package com.matimeline.eventmanager.domain.models.export;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -14,6 +15,11 @@ import java.util.UUID;
  * {@code errorCode} est un code technique borné (jamais de PII ni de stack).
  */
 public class ExportJob {
+
+    /** Codes d'erreur bornés (#266) : seuls ces codes sont exposés à l'API, jamais de texte libre. */
+    public static final String ERROR_EXPORT_TOO_LARGE = "EXPORT_TOO_LARGE";
+    public static final String ERROR_GENERATION = "GENERATION_ERROR";
+    private static final Set<String> PUBLIC_ERROR_CODES = Set.of(ERROR_EXPORT_TOO_LARGE, ERROR_GENERATION);
 
     private final UUID id;
     private final UUID ownerId;
@@ -91,6 +97,11 @@ public class ExportJob {
 
     public String getErrorCode() {
         return errorCode;
+    }
+
+    /** Code d'erreur exposable à l'API : le code stocké s'il est dans la liste blanche, sinon {@code null}. */
+    public String getPublicErrorCode() {
+        return errorCode != null && PUBLIC_ERROR_CODES.contains(errorCode) ? errorCode : null;
     }
 
     public LocalDateTime getCreatedAt() {

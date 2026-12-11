@@ -2,6 +2,7 @@ package com.matimeline.eventmanager.infrastructure.adapters.export;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -51,6 +52,21 @@ public class ZipExportRenderer implements ExportRenderer {
         }
         return new RenderedExport(baos.toByteArray(), ExportFormat.ZIP.contentType(),
                 ExportFilenames.forFormat(ExportFormat.ZIP, data.generatedAt()));
+    }
+
+    // #266 : écrit l'archive directement dans le flux. Même entrées que render(), qui reste
+    // la référence (pas de délégation de render() vers renderTo()).
+    @Override
+    public void renderTo(UserDataExport data, OutputStream out) throws IOException {
+        ZipOutputStream zip = new ZipOutputStream(out);
+        // JSON et Markdown restent rendus en mémoire (hors périmètre #266) ; seul le CSV, le
+        // plus volumineux, est écrit directement dans l'entrée de l'archive.
+        addEntry(zip, "data.json", jsonRenderer.render(data).content());
+        addEntry(zip, "data.md", markdownRenderer.render(data).content());
+        zip.putNextEntry(new ZipEntry("data.csv"));
+        csvRenderer.renderTo(data, zip);
+        zip.closeEntry();
+        zip.finish(); // le flux appartient au stockage, qui le ferme
     }
 
     private void addEntry(ZipOutputStream zip, String name, byte[] content) throws IOException {

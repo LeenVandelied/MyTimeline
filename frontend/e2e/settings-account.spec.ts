@@ -104,6 +104,7 @@ interface FakeJob {
   status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED'
   downloadUrl?: string | null
   expiresAt?: string | null
+  errorCode?: 'EXPORT_TOO_LARGE' | 'GENERATION_ERROR' | null
 }
 
 /**
@@ -123,7 +124,14 @@ async function withFakeAsyncExport(
       seen.posted.push(format)
       return route.fulfill({
         status: 202,
-        json: { jobId: JOB_ID, status: 'PENDING', format, downloadUrl: null, expiresAt: null },
+        json: {
+          jobId: JOB_ID,
+          status: 'PENDING',
+          format,
+          downloadUrl: null,
+          expiresAt: null,
+          errorCode: null,
+        },
       })
     }
     if (req.method() === 'GET' && url.pathname === `/api/export/job/${JOB_ID}`) {
@@ -134,6 +142,7 @@ async function withFakeAsyncExport(
           format: 'ZIP',
           downloadUrl: null,
           expiresAt: null,
+          errorCode: null,
           ...job,
         },
       })
