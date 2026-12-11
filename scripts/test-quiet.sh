@@ -16,7 +16,8 @@
 #   coverage                  → idem + rapport de couverture si jacoco est configuré
 #   frontend                  → vérification frontend COMPLÈTE, alignée sur le job CI `frontend` :
 #                               build (next build) → tests unitaires (vitest run) → typecheck
-#                               (tsc --noEmit) → lint (eslint .). S'arrête au premier échec.
+#                               (tsc --noEmit) → lint (eslint .) → format (prettier --check, `npm run format:check`).
+#                               S'arrête au premier échec.
 #                               E2E NON inclus. Ordre de grandeur mesuré (#434, cache .next
 #                               chaud, macOS/M-series) : ~90 s au total (build 49 s, vitest 27 s,
 #                               typecheck 7 s, lint 5 s). Un cache .next froid rallonge le build.
@@ -270,7 +271,7 @@ run_frontend_npm_step() {
      || ! grep -qE "\"${script}\"[[:space:]]*:" "${FRONTEND_DIR}/package.json"; then
     if [ "${required}" = "required" ]; then
       echo "✗ Frontend (${label}) : aucun script \"${script}\" dans ${FRONTEND_DIR}/package.json." >&2
-      echo "  Le scope 'frontend' annonce build + tests + typecheck + lint : une étape" >&2
+      echo "  Le scope 'frontend' annonce build + tests + typecheck + lint + format : une étape" >&2
       echo "  manquante rendrait son verdict faux. Rétablir le script, ou retirer l'étape" >&2
       echo "  de run_frontend ET de son message final." >&2
       return 3
@@ -289,6 +290,9 @@ run_frontend_npm_step() {
   ( cd "${FRONTEND_DIR}" && npm run "${script}" ) || status=$?
   if [ "${status}" -ne 0 ]; then
     echo "✗ Frontend (${label}) : échec (exit ${status})." >&2
+    if [ "${script}" = "format:check" ]; then
+      echo "  Pour corriger la mise en forme : ( cd \"${FRONTEND_DIR}\" && npm run format )" >&2
+    fi
     return "${status}"
   fi
   echo "✓ Frontend (${label}) : OK"
@@ -314,7 +318,7 @@ run_frontend() {
     return "${pre}"
   fi
 
-  echo "▶ Frontend : vérification complète (build → tests → typecheck → lint)"
+  echo "▶ Frontend : vérification complète (build → tests → typecheck → lint → format)"
   # `|| return $?` EXPLICITE sur chaque étape (revue du S78, MAJEUR).
   # `set -euo pipefail` en tête de fichier suffisait tant que run_frontend est
   # appelé nûment (c'est le cas aujourd'hui : `case` plus bas), mais `set -e` est
@@ -330,7 +334,10 @@ run_frontend() {
   run_frontend_unit required preflight-done || return $?
   run_frontend_npm_step typecheck "typecheck" required || return $?
   run_frontend_npm_step lint "lint" required || return $?
-  echo "✓ Frontend : OK (build + tests unitaires + typecheck + lint)"
+  # Même dernière étape que le job CI `frontend` (#660). Prettier ne corrige pas : l'aide
+  # `npm run format` est affichée par run_frontend_npm_step en cas d'échec.
+  run_frontend_npm_step format:check "format" required || return $?
+  echo "✓ Frontend : OK (build + tests unitaires + typecheck + lint + format)"
   return 0
 }
 
