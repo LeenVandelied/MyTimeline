@@ -1964,6 +1964,10 @@ describe(
       for (const source of good) {
         expect(rawSessionViolations('good.spec.ts', source), source).toEqual([])
       }
+      // Le bloc se referme : une forme brute écrite APRÈS lui reste signalée.
+      const afterBlock =
+        '/*\n  prose sans étoile\n*/\ntest.use({ storageState: PROD.storageState })'
+      expect(rawSessionViolations('bad.spec.ts', afterBlock), afterBlock).toHaveLength(1)
     })
 
     // #867 : `newContext({` replié par prettier, `storageState` sur sa propre ligne.

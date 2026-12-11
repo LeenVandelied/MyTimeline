@@ -52,13 +52,15 @@ function renderWithMessages(locale: string, messages: Record<string, unknown>) {
 const NS = 'common.landing.howItWorks'
 
 /**
- * #867 — garde anti-promesse de rappel, à EXTRAIRE en fonction pure (pas encore écrite) :
- * `findReminderPromises(text: string): string[]` renvoie les termes de promesse trouvés
- * dans `text` (tableau vide si aucun). Termes visés : rappel, notification, avertir et
- * leurs équivalents `fr`/`en`/`es`/`de`, dont averti, benachrichtig, warnt, Mitteilung,
- * avisa et notified. Pas de terme générique (« alerte ») : décision du plan.
+ * Garde anti-promesse de rappel (#797, #867) : renvoie les termes de promesse trouvés
+ * dans `text`, tableau vide si aucun.
  */
-declare function findReminderPromises(text: string): string[]
+const PROMISE_TERMS =
+  /rappel|prévenu|prévien|remind|warned|notif|alert|recordatorio|avisamos|erinnerung|informiert/gi
+
+function findReminderPromises(text: string): string[] {
+  return text.match(PROMISE_TERMS) ?? []
+}
 
 /** Toutes les valeurs texte d'un bloc de messages, à plat. */
 function collectStrings(node: unknown): string[] {
@@ -150,25 +152,28 @@ describe('HowItWorksSection — frise de cas d’usage (#612)', () => {
     // notification — la frise ne doit pas en promettre. Vérifié sur le texte RENDU.
     it(`ne promet ni rappel ni notification en \`${locale}\` (#797)`, () => {
       renderWithMessages(locale, messages)
-      expect(document.body.textContent).not.toMatch(
-        /rappel|prévenu|prévien|remind|warned|notif|alert|recordatorio|avisamos|erinnerung|informiert/i,
-      )
+      expect(findReminderPromises(document.body.textContent ?? '')).toEqual([])
     })
   }
 
   // #867 : la garde doit échouer sur les formulations qui lui échappaient.
   it('rejects averti, benachrichtig, warnt, Mitteilung, avisa and notified promises', () => {
-    const promises = [
-      'Vous serez averti avant chaque échéance',
-      'Sie werden rechtzeitig benachrichtigt',
-      'Die App warnt Sie vor Terminen',
-      'Eine Mitteilung erreicht Sie per E-Mail',
-      'La aplicación te avisa antes de cada fecha',
-      'You will be notified before each deadline',
+    const promises: Array<[text: string, term: string]> = [
+      ['Vous serez averti avant chaque échéance', 'averti'],
+      ['Sie werden rechtzeitig benachrichtigt', 'benachrichtigt'],
+      ['Die App warnt Sie vor Terminen', 'warnt'],
+      ['Eine Mitteilung erreicht Sie per E-Mail', 'Mitteilung'],
+      ['La aplicación te avisa antes de cada fecha', 'avisa'],
+      ['You will be notified before each deadline', 'notified'],
     ]
-    for (const text of promises) {
-      expect(findReminderPromises(text), text).not.toEqual([])
-    }
+    const missed = promises
+      .filter(
+        ([text, term]) =>
+          // Le terme trouvé doit être (un préfixe de) celui attendu, pas n'importe quelle trace.
+          !findReminderPromises(text).some((hit) => term.toLowerCase().includes(hit.toLowerCase())),
+      )
+      .map(([, term]) => term)
+    expect(missed, 'termes de promesse qui échappent encore à la garde').toEqual([])
     // Un texte sans promesse ne doit pas être signalé.
     expect(findReminderPromises('Une frise pour suivre votre projet')).toEqual([])
   })
@@ -176,7 +181,13 @@ describe('HowItWorksSection — frise de cas d’usage (#612)', () => {
   // #867 : la garde couvre tout le bloc `landing`, pas seulement la frise.
   it('no reminder promise anywhere in the landing locale block', () => {
     for (const [locale, messages] of Object.entries({ fr, en, es, de })) {
-      const texts = collectStrings(messages.landing)
+      // Audit des composants de la landing : tout le texte vient de `landing`, sauf
+      // `footer.allRightsReserved` (FooterSection) et `login.title` (HeaderSection).
+      const texts = collectStrings([
+        messages.landing,
+        messages.footer?.allRightsReserved,
+        messages.login?.title,
+      ])
       // Garde de vacuité : le bloc doit avoir été réellement parcouru.
       expect(texts.length, `${locale} : textes de landing parcourus`).toBeGreaterThan(20)
       for (const text of texts) {
