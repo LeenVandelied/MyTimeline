@@ -51,6 +51,11 @@ services:
       EXPORT_TOKEN_SECRET: ${EXPORT_TOKEN_SECRET:-ZGV2LW9ubHktaW5zZWN1cmUtZXhwb3J0LXRva2VuLXNlY3JldC1jaGFuZ2UtbWUhIQ==}
       # Avatars persistés sur le volume monté ci-dessous.
       STORAGE_AVATAR_PATH: /app/var/avatars
+      # Email Brevo (#404). Clé vide = envoi désactivé (no-op). Expéditeur : mêmes défauts
+      # que application.properties, car une valeur vide écraserait ces défauts.
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL:-no-reply@mytimeline.app}
+      BREVO_SENDER_NAME: ${BREVO_SENDER_NAME:-MyTimeline}
     ports:
       - "8080:8080"
     volumes:
