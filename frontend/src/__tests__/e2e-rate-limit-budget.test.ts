@@ -1905,6 +1905,8 @@ describe(
         "test.use({ storageState: PROD['storageState'] })",
         'const ctx = await browser.newContext({ storageState: ACCOUNTS.shared.storageState })',
         "const ctx = await browser.newContext({ storageState: PROD['storageState'] })",
+        // Contrôle d'un autre compte imbriqué : ne couvre pas ACCOUNTS.shared.
+        'assertUsableSession(ACCOUNTS.prod)\nconst a = await browser.newContext({ storageState: ACCOUNTS.shared.storageState })',
       ]
       for (const source of bad) {
         expect(rawSessionViolations('bad.spec.ts', source), source).toHaveLength(1)
@@ -1945,14 +1947,26 @@ describe(
     // compte à propriété imbriquée). La 3e n'est démontrée qu'une fois la forme imbriquée
     // détectée (cf. cas « nested account » ci-dessus).
     it('raw session guard accepts equivalent assertUsableSession forms', () => {
-      const good = [
-        'assertUsableSession(PROD);\nconst a = await browser.newContext({ storageState: PROD.storageState })',
-        'await assertUsableSession(PROD)\nconst a = await browser.newContext({ storageState: PROD.storageState })',
-        'assertUsableSession(ACCOUNTS.shared)\nconst a = await browser.newContext({ storageState: ACCOUNTS.shared.storageState })',
-      ]
-      for (const source of good) {
-        expect(rawSessionViolations('good.spec.ts', source), source).toEqual([])
+      const ctx = (account: string) =>
+        `const a = await browser.newContext({ storageState: ${account}.storageState })`
+      const accepted: Record<string, string> = {
+        'point-virgule': `assertUsableSession(PROD);\n${ctx('PROD')}`,
+        await: `await assertUsableSession(PROD)\n${ctx('PROD')}`,
+        'compte imbriqué': `assertUsableSession(ACCOUNTS.shared)\n${ctx('ACCOUNTS.shared')}`,
       }
+      const refused: Record<string, string> = {
+        'nom préfixé': `notassertUsableSession(PROD)\n${ctx('PROD')}`,
+        conditionnel: `if (x) assertUsableSession(PROD)\n${ctx('PROD')}`,
+      }
+      // Regroupé : le rouge montre chaque variante en défaut, pas la première seulement.
+      const wronglyRefused = Object.keys(accepted).filter(
+        (name) => rawSessionViolations('good.spec.ts', accepted[name]).length !== 0,
+      )
+      const wronglyAccepted = Object.keys(refused).filter(
+        (name) => rawSessionViolations('bad.spec.ts', refused[name]).length !== 1,
+      )
+      expect(wronglyRefused, 'formes équivalentes refusées à tort').toEqual([])
+      expect(wronglyAccepted, 'formes non équivalentes acceptées à tort').toEqual([])
     })
   },
 )

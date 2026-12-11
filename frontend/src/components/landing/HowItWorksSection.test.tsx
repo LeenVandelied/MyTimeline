@@ -156,13 +156,12 @@ describe('HowItWorksSection — frise de cas d’usage (#612)', () => {
       ['La aplicación te avisa antes de cada fecha', 'avisa'],
       ['You will be notified before each deadline', 'notified'],
     ]
-    const missed = promises
-      .filter(
-        ([text, term]) =>
-          // Le terme trouvé doit être (un préfixe de) celui attendu, pas n'importe quelle trace.
-          !findReminderPromises(text).some((hit) => term.toLowerCase().includes(hit.toLowerCase())),
+    // Le terme trouvé doit être le mot attendu ou son préfixe d'au moins 4 caractères.
+    const found = (text: string, term: string): boolean =>
+      findReminderPromises(text).some(
+        (hit) => hit.length >= 4 && term.toLowerCase().startsWith(hit.toLowerCase()),
       )
-      .map(([, term]) => term)
+    const missed = promises.filter(([text, term]) => !found(text, term)).map(([, term]) => term)
     expect(missed, 'termes de promesse qui échappent encore à la garde').toEqual([])
     // Un texte sans promesse ne doit pas être signalé.
     expect(findReminderPromises('Une frise pour suivre votre projet')).toEqual([])
