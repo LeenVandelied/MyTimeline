@@ -186,17 +186,21 @@ partagé avec le dépôt principal. Deux conséquences, l'une gênante, l'autre 
   credentials `#160`/`#258` alors que seul l'environnement est en cause — le cas s'est produit
   deux fois, dont un rapport d'agent entièrement faux mais plausible.
 
-`test-quiet.sh frontend` échoue désormais **avant toute étape** (le préflight précède `next build`),
-en sortie 3, avec le répertoire testé, la commande de correction et le rappel ci-dessus.
-Correctif : `( cd frontend && npm ci )` dans la copie concernée.
+Le préflight précède `next build` : un environnement Node inutilisable est détecté **avant toute
+étape**, en sortie 3, avec le répertoire testé, la commande de correction et le rappel ci-dessus.
+Si `node_modules` est absent ou vide, ce même préflight **prépare automatiquement** les
+dépendances de la copie neuve : il lance `npm ci` dans `frontend/`, puis poursuit (réseau requis,
+première exécution plus longue). Cette installation exige le réseau et exécute les scripts d'installation des paquets. Un `node_modules` déjà rempli n'est jamais réinstallé, et un `node_modules` en lien symbolique est refusé en sortie 3 (à supprimer pour laisser le script installer). Si
+l'installation échoue, la sortie reste 3, avec le diagnostic et la commande manuelle
+`( cd frontend && npm ci )`.
 
 La sortie **3** couvre deux causes distinctes, au diagnostic différent : ce préflight
-(`node_modules` absent ou incomplet → `npm ci`), **et** un script npm attendu manquant dans
+(installation automatique échouée, ou paquet manquant malgré un `node_modules` rempli → `npm ci`), **et** un script npm attendu manquant dans
 `frontend/package.json` (`build`, `test`, `typecheck`, `lint` → rétablir le script, ou passer au
 scope `frontend-unit`). Le second cas ne se répare pas par un `npm ci`.
 
-L'**approvisionnement automatique** de `node_modules` dans les worktrees n'est pas traité : c'est
-l'objet de l'issue #272. Le préflight se contente de nommer le problème au lieu de le déguiser.
+`.gitignore` ignore `node_modules` sans barre finale : un lien symbolique du même nom ne peut pas être
+commité par erreur (#272).
 
 Ce que le préflight **n'attrape pas** : il ne lit que les `import` **mono-ligne** de
 `frontend/eslint.config.mjs`. Un import réparti sur plusieurs lignes, ou un `import()` dynamique,
