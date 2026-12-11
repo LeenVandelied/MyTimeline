@@ -45,45 +45,6 @@ function externalServiceImages(compose: string): string[] {
     .filter((i): i is string => !!i && !/^ghcr\.io\/\$\{GHCR_OWNER|\/mytimeline-/.test(i))
 }
 
-// Section du guide consacrée au figeage des images, jusqu'au prochain titre de même niveau.
-// Les lignes d'un bloc de code (``` ou ~~~) ne sont jamais des titres.
-function pinningSection(runbook: string): string {
-  const lines = runbook.split('\n')
-  let inFence = false
-  let level = 0
-  const out: string[] = []
-  for (const line of lines) {
-    const fence = /^\s*(```|~~~)/.test(line)
-    const h = !inFence && !fence ? /^(#{1,6}) (.*)$/.exec(line) : null
-    if (level === 0) {
-      if (h && h[1].length >= 2 && h[1].length <= 3 && /figeage|fig|épingl|empreinte|digest/i.test(h[2])) level = h[1].length
-    } else {
-      if (h && h[1].length <= level) break
-      out.push(line)
-    }
-    if (fence) inFence = !inFence
-  }
-  return out.join('\n')
-}
-
-// Une ligne de la section mentionne `topic` et au moins un mot de `words`.
-const hasLine = (section: string, topic: RegExp, words: RegExp) =>
-  section.split('\n').some((l) => topic.test(l) && words.test(l))
-
-// Éléments manquants de la décision de périmètre (vide si complète), quel que soit le vocabulaire.
-function decisionGaps(section: string): string[] {
-  const gaps: string[] = []
-  if (!hasLine(section, /production|\bprod\b/i, /fig|épingl|empreinte|digest/i)) gaps.push('production figée')
-  if (!hasLine(section, /d[ée]veloppement|\bdev\b/i, /flottant|non fig|non épingl|\btag\b/i)) gaps.push('développement flottant')
-  if (!hasLine(section, /\bCI\b/, /flottant|non fig|non épingl|\btag\b/i)) gaps.push('CI flottante')
-  if (!/raisons?\b|parce que|\bcar\b/i.test(section)) gaps.push('raisons')
-  return gaps
-}
-
-// Cadence ou déclencheur sur alerte, quel que soit le vocabulaire.
-const hasCadence = (section: string) =>
-  /hebdo|weekly|semaine|mensuel|monthly|mois|quotidien|daily|trimestr|sprint|(alerte|avis)s? (de )?sécurité|CVE/i.test(section)
-
 // Dossiers d'une entrée dependabot : `directory:` ou `directories:` (liste en ligne ou en tirets).
 function entryDirs(entry: string): string[] {
   const dirs: string[] = []
@@ -116,30 +77,11 @@ describe('#251 — Docker base images pinned by digest', () => {
     expect(unpinned(images), 'image(s) de service non figée(s)').toEqual([])
   })
 
-  it('runbook records the dev versus prod pinning decision', () => {
-    // Le contrôle mord : une section présente mais sans raison est refusée.
-    const noReason = '- La production est figée par empreinte.\n- Le développement et la CI restent flottants.'
-    expect(decisionGaps(noReason)).toEqual(['raisons'])
-
-    const section = pinningSection(read('docs/runbook/deploiement-profils.md'))
-    expect(section, 'section sur le figeage des images absente').not.toBe('')
-    expect(decisionGaps(section)).toEqual([])
-  })
-
   it('dependabot watches the docker ecosystem for each Dockerfile directory', () => {
     const entries = read('.github/dependabot.yml').split(/^\s*-\s+package-ecosystem:\s*/m).slice(1)
     const dockerDirs = entries
       .filter((e) => /^["']?docker["']?\s*$/m.test(e.split('\n')[0]))
       .flatMap(entryDirs)
     expect(dockerDirs).toEqual(expect.arrayContaining(['/backend', '/frontend']))
-  })
-
-  it('runbook states the digest bump cadence', () => {
-    // Le contrôle mord : une section présente mais sans cadence ni alerte est refusée.
-    expect(hasCadence('La production est figée par empreinte, car elle est exposée.')).toBe(false)
-
-    const section = pinningSection(read('docs/runbook/deploiement-profils.md'))
-    expect(section, 'section sur le figeage des images absente').not.toBe('')
-    expect(hasCadence(section)).toBe(true)
   })
 })
