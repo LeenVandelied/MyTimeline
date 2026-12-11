@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Random;
 import java.util.Optional;
 
@@ -97,6 +98,15 @@ class LocalStorageAdapterTest {
                 random.nextBytes(chunk);
                 expected.update(chunk);
                 out.write(chunk);
+                if (i == chunks / 2) {
+                    // Écriture progressive : à mi-parcours, un fichier non vide existe déjà sur disque.
+                    out.flush();
+                    try (var files = Files.list(tempDir)) {
+                        List<Path> present = files.toList();
+                        assertEquals(1, present.size(), "un fichier en cours d'écriture dans le stockage");
+                        assertTrue(Files.size(present.get(0)) > 0, "taille non nulle avant la fin de l'écriture");
+                    }
+                }
             }
         }, "zip");
 

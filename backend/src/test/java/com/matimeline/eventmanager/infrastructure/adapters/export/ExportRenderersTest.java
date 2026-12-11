@@ -242,6 +242,8 @@ class ExportRenderersTest {
     }
 
     // ----- #266 : rendu par flux identique au rendu actuel (ZIP et CSV) -----
+    // render() actuel sert de RÉFÉRENCE : il ne doit pas déléguer à renderTo(). Sinon la
+    // comparaison ci-dessous deviendrait tautologique.
 
     private static Map<String, String> zipEntries(byte[] zipBytes) throws IOException {
         Map<String, String> entries = new LinkedHashMap<>();

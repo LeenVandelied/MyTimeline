@@ -3,6 +3,7 @@ package com.matimeline.eventmanager.application.services;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -22,9 +23,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -60,6 +63,12 @@ class AsyncExportRunnerTest {
     private ExportRendererRegistry registry;
     private Clock clock;
 
+    /** État du job à chaque appel de {@code jobRepository.save} (l'objet est mutable). */
+    private record Saved(ExportJobStatus status, String storageRef, String errorCode) {
+    }
+
+    private final List<Saved> saved = new ArrayList<>();
+
     private UUID jobId;
     private UUID ownerId;
     private ExportJob job;
@@ -76,6 +85,12 @@ class AsyncExportRunnerTest {
         job = new ExportJob(jobId, ownerId, ExportFormat.ZIP, ExportJobStatus.PENDING,
                 null, null, LocalDateTime.of(2026, 12, 11, 10, 0), null, null);
         when(jobRepository.findDomainById(jobId)).thenReturn(Optional.of(job));
+        saved.clear();
+        when(jobRepository.save(any(ExportJob.class))).thenAnswer(inv -> {
+            ExportJob j = inv.getArgument(0);
+            saved.add(new Saved(j.getStatus(), j.getStorageRef(), j.getErrorCode()));
+            return j;
+        });
     }
 
     private AsyncExportRunner runner(StoragePort storage, long maxEvents) {
@@ -101,20 +116,25 @@ class AsyncExportRunnerTest {
         StoragePort storage = mock(StoragePort.class);
         UserDataExport data = dataWithEvents(2);
         when(assembler.assemble(ownerId)).thenReturn(data);
+        AtomicReference<OutputStream> storageStream = new AtomicReference<>();
         when(storage.storeStreaming(any(StoragePort.ContentWriter.class), eq("zip"))).thenAnswer(inv -> {
             StoragePort.ContentWriter writer = inv.getArgument(0);
-            writer.writeTo(new ByteArrayOutputStream());
+            storageStream.set(new ByteArrayOutputStream());
+            writer.writeTo(storageStream.get());
             return "stored-ref.zip";
         });
 
         runner(storage, 100_000).run(jobId);
 
         verify(storage).storeStreaming(any(StoragePort.ContentWriter.class), eq("zip"));
-        verify(registry).renderTo(eq(ExportFormat.ZIP), eq(data), any(OutputStream.class));
+        // Le rendu écrit dans le flux fourni par le stockage, pas dans un autre.
+        verify(registry).renderTo(eq(ExportFormat.ZIP), eq(data), same(storageStream.get()));
         verify(storage, never()).store(any(byte[].class), anyString());
         assertEquals(ExportJobStatus.COMPLETED, job.getStatus());
         assertEquals("stored-ref.zip", job.getStorageRef());
         assertNotNull(job.getExpiresAt());
+        assertEquals(new Saved(ExportJobStatus.COMPLETED, "stored-ref.zip", null), saved.get(saved.size() - 1),
+                "le job est sauvegardé à l'état final COMPLETED");
     }
 
     @Test
@@ -130,6 +150,8 @@ class AsyncExportRunnerTest {
         assertFalse(job.getErrorCode().contains(OWNER_EMAIL), "aucun e-mail dans le code");
         assertFalse(job.getErrorCode().contains("Ownerella"), "aucun nom dans le code");
         assertFalse(job.getErrorCode().contains(ownerId.toString()), "aucun identifiant utilisateur");
+        assertEquals(new Saved(ExportJobStatus.FAILED, null, "EXPORT_TOO_LARGE"), saved.get(saved.size() - 1),
+                "le job est sauvegardé à l'état final FAILED");
         verify(registry, never()).renderTo(any(), any(), any(OutputStream.class));
         verify(storage, never()).storeStreaming(any(StoragePort.ContentWriter.class), anyString());
         verify(storage, never()).store(any(byte[].class), anyString());
@@ -153,6 +175,8 @@ class AsyncExportRunnerTest {
         verify(registry).renderTo(eq(ExportFormat.ZIP), eq(data), any(OutputStream.class));
         assertEquals(ExportJobStatus.FAILED, job.getStatus());
         assertEquals("GENERATION_ERROR", job.getErrorCode());
+        assertEquals(new Saved(ExportJobStatus.FAILED, null, "GENERATION_ERROR"), saved.get(saved.size() - 1),
+                "le job est sauvegardé à l'état final FAILED");
         try (var files = Files.list(tempDir)) {
             assertEquals(List.of(), files.toList(), "aucun fichier partiel dans le stockage");
         }
