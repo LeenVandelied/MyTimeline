@@ -30,6 +30,9 @@ import com.matimeline.eventmanager.domain.ports.repositories.UserRepository;
 @Component
 public class UserDataExportAssembler {
 
+    /** Taille d'un lot de lecture des produits (#266). */
+    public static final int PRODUCT_BATCH_SIZE = 500;
+
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;

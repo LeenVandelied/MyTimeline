@@ -57,6 +57,11 @@ public class LocalStorageAdapter implements StoragePort {
     }
 
     @Override
+    public String storeStreaming(ContentWriter writer, String extension) {
+        throw new UnsupportedOperationException("stockage par flux non implémenté");
+    }
+
+    @Override
     public Optional<byte[]> load(String reference) {
         Path target = resolveWithinBase(reference);
         if (!Files.exists(target)) {

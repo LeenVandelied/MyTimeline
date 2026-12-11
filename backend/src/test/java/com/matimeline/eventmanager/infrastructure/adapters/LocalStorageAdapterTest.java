@@ -1,14 +1,20 @@
 package com.matimeline.eventmanager.infrastructure.adapters;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.Random;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -73,5 +79,41 @@ class LocalStorageAdapterTest {
     void delete_rejectsPathTraversalReference() {
         assertThrows(IllegalArgumentException.class,
                 () -> adapter.delete("../secret"));
+    }
+
+    // ---- #266 : écriture par flux ----
+
+    @Test
+    @DisplayName("T1 stores content from a stream without requiring a full byte array")
+    void storeStreaming_writesLargeContentCompletely() throws Exception {
+        int chunkSize = 8 * 1024;
+        int chunks = 640; // ~5 Mo, écrits morceau par morceau (jamais un tableau complet)
+        MessageDigest expected = MessageDigest.getInstance("SHA-256");
+        Random random = new Random(266);
+
+        String ref = adapter.storeStreaming(out -> {
+            byte[] chunk = new byte[chunkSize];
+            for (int i = 0; i < chunks; i++) {
+                random.nextBytes(chunk);
+                expected.update(chunk);
+                out.write(chunk);
+            }
+        }, "zip");
+
+        assertTrue(ref.endsWith(".zip"), "extension conservée");
+        assertFalse(ref.contains("/") || ref.contains("\\"), "référence sans séparateur");
+        Path stored = tempDir.resolve(ref);
+        assertTrue(Files.exists(stored), "fichier présent");
+        assertEquals((long) chunkSize * chunks, Files.size(stored), "taille complète");
+        MessageDigest actual = MessageDigest.getInstance("SHA-256");
+        try (var in = Files.newInputStream(stored)) {
+            byte[] buffer = new byte[chunkSize];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                actual.update(buffer, 0, read);
+            }
+        }
+        assertEquals(HexFormat.of().formatHex(expected.digest()),
+                HexFormat.of().formatHex(actual.digest()), "empreinte identique");
     }
 }

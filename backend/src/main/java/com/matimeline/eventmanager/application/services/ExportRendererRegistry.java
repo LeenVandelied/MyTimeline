@@ -1,5 +1,7 @@
 package com.matimeline.eventmanager.application.services;
 
+import java.io.IOException;
+import java.io.OutputStream;
 import java.util.List;
 
 import org.springframework.stereotype.Component;
@@ -35,5 +37,10 @@ public class ExportRendererRegistry {
                 .findFirst()
                 .orElseThrow(() -> new ExportFormatNotSupportedException(format.name()))
                 .render(data);
+    }
+
+    /** #266 : variante par flux de {@link #render}, pour les formats asynchrones (ZIP, CSV). */
+    public void renderTo(ExportFormat format, UserDataExport data, OutputStream out) throws IOException {
+        throw new UnsupportedOperationException("rendu par flux non implémenté");
     }
 }

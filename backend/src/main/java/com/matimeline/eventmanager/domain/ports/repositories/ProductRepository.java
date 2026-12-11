@@ -23,6 +23,13 @@ public interface ProductRepository {
      */
     List<Product> findByUserId(UUID userId);
 
+    /**
+     * #266 : lecture par lots des produits d'un utilisateur (événements pré-chargés), pour
+     * l'export RGPD. {@code page} est base 0 ; une page plus courte que {@code size} est la
+     * dernière.
+     */
+    List<Product> findByUserId(UUID userId, int page, int size);
+
     Product save(Product product);
     void deleteById(UUID id);
     boolean existsById(UUID id);

@@ -78,6 +78,11 @@ public class ProductRepositoryJpaImpl
     // le N+1 au mapping. SELECT DISTINCT : dé-duplique le parent quand la jointure
     // multiplie les lignes (produit à N events).
     @Override
+    public List<Product> findByUserId(UUID userId, int page, int size) {
+        throw new UnsupportedOperationException("lecture par lots non implémentée");
+    }
+
+    @Override
     public List<Product> findByUserId(UUID userId) {
         return entityManager.createQuery(
                         "SELECT DISTINCT p FROM ProductEntity p "

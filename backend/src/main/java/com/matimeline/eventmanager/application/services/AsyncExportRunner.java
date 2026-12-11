@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,17 +40,21 @@ public class AsyncExportRunner {
     private final ExportRendererRegistry rendererRegistry;
     private final StoragePort storagePort;
     private final Clock clock;
+    // Plafond d'événements par export (#266), contrôlé avant rendu.
+    private final long maxEvents;
 
     public AsyncExportRunner(ExportJobRepository jobRepository,
                              UserDataExportAssembler assembler,
                              ExportRendererRegistry rendererRegistry,
                              @Qualifier("exportStorage") StoragePort storagePort,
-                             Clock clock) {
+                             Clock clock,
+                             @Value("${app.export.max-events:100000}") long maxEvents) {
         this.jobRepository = jobRepository;
         this.assembler = assembler;
         this.rendererRegistry = rendererRegistry;
         this.storagePort = storagePort;
         this.clock = clock;
+        this.maxEvents = maxEvents;
     }
 
     /**
