@@ -1,13 +1,6 @@
 import { existsSync } from 'node:fs'
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
 
-// #548 — les références n'existent que pour Linux (`*-chromium-linux.png`, rendu du runner CI).
-// Ailleurs le rendu des polices diffère : on ignore les 10 captures et le contrôle négatif.
-test.skip(
-  process.platform !== 'linux',
-  'références visuelles générées sous Linux uniquement (rendu des polices propre à la plateforme)',
-)
-
 /**
  * #294 — Diff visuel clair/sombre du hero de la landing et des 4 écrans d'authentification.
  *
@@ -119,11 +112,18 @@ test.skip(
  *
  * ⚠ Les références sont suffixées `-linux` : elles ont été générées en conteneur
  * (`mcr.microsoft.com/playwright:v1.61.1-noble`) pour être COMPARABLES en CI, qui tourne
- * sur `ubuntu-latest`. Un rejeu sur macOS demanderait des références `-darwin` que le
- * dépôt ne porte pas — Playwright les ÉCRIRAIT au premier run (et échouerait), il ne
- * faut donc pas committer ce qu'un run macOS produit. Régénérer passe par le conteneur ;
- * la recette exacte est dans `docs/memory/sprints/sprint-77/issue-294-done.md`.
+ * sur `ubuntu-latest`. Hors Linux, les 11 tests (10 captures et contrôle négatif) sont
+ * IGNORÉS par la garde posée juste après ce bloc (#548) : aucun run local n'écrit donc de
+ * référence `-darwin` ou `-win32`, `--update-snapshots` compris. Régénérer passe par le
+ * conteneur : voir `docs/runbook/e2e-local.md`, section « Régénérer les références visuelles ».
  */
+
+// #548 — garde de plateforme (voir « LANCEMENT LOCAL » ci-dessus). Le rendu des polices
+// diffère hors Linux : ces tests ne comparent qu'aux références `-linux`.
+test.skip(
+  process.platform !== 'linux',
+  'références visuelles générées sous Linux uniquement (rendu des polices propre à la plateforme)',
+)
 
 const SCHEMES = ['light', 'dark'] as const
 type Scheme = (typeof SCHEMES)[number]
