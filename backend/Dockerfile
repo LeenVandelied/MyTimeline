@@ -4,7 +4,7 @@
 # =============================================================
 
 # ---- Stage build ----
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 AS build
 WORKDIR /build
 
 # Cache des dépendances : on copie d'abord le pom seul, puis go-offline.
@@ -18,7 +18,7 @@ COPY src ./src
 RUN mvn -B -q clean package -DskipTests
 
 # ---- Stage runtime ----
-FROM eclipse-temurin:21-jre AS runtime
+FROM eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b AS runtime
 WORKDIR /app
 
 # curl pour le HEALTHCHECK (image temurin-jre = base Ubuntu sans curl).

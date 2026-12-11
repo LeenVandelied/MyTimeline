@@ -4,6 +4,8 @@
 > d'environnement de production obligatoires** (section dédiée ci-dessous). Les
 > détails CORS / cookie / SameSite vivent dans
 > [`cors-cookie-samesite.md`](cors-cookie-samesite.md) — référencé, pas dupliqué.
+> Le figeage des images de base par empreinte et sa mise à jour sont décrits dans la section
+> [« Figeage des images par empreinte »](#figeage-des-images-par-empreinte).
 
 ## Variables d'environnement de production (liste complète)
 
@@ -261,3 +263,42 @@ l'environnement du process (conteneur / systemd / CI). Ne PAS retirer
 
 Aucun. En développement local, `ENVIRONMENT` n'est pas posé (ou vaut `staging`),
 donc le garde-fou ne se déclenche jamais et le fallback `:dev` reste effectif.
+
+## Figeage des images par empreinte
+
+Les images de base Docker sont désignées par leur tag et par leur empreinte sha256 (`image:tag@sha256:<empreinte>`). Deux constructions faites à des dates différentes donnent ainsi la même image. Le tag reste dans la référence pour la lisibilité et pour que la veille automatique propose les montées de version.
+
+### Périmètre
+
+- La production est figée. Cela couvre les cinq `FROM` de `backend/Dockerfile` (maven, temurin) et de `frontend/Dockerfile` (node, trois fois), ainsi que `caddy` et `postgres` dans `docker-compose.prod.yml`.
+- Le développement et la CI restent flottants. `docker-compose.yml` et les services de `.github/workflows/ci.yml` gardent des tags sans empreinte.
+- Les images applicatives de développement héritent pourtant des bases figées, puisqu'elles sont construites depuis les mêmes Dockerfiles. Seules les images de service de la composition de développement (comme postgres) restent flottantes.
+- Les images applicatives ghcr (backend et frontend, tag de version) sont produites par le projet et ne sont pas concernées.
+
+Raisons de ce choix. Le proxy et la base de données sont exposés ou critiques en production, et une image qui change sans revue y est un risque. En développement et en CI, recevoir les correctifs de l'image sans attendre vaut mieux qu'une reproductibilité stricte. Figer partout ajouterait aussi des mises à jour d'empreinte sans gain équivalent.
+
+### Mises à jour
+
+- La veille Dependabot (`.github/dependabot.yml`) surveille les écosystèmes `docker` pour `/backend` et `/frontend`, et `docker-compose` pour `/`. Elle tourne chaque semaine et ouvre ses PR vers `dev`. Les montées mineures et le recalcul des empreintes restent automatiques.
+- Les montées majeures sont ignorées (`ignore` sur `version-update:semver-major`). Le répertoire de données de postgres demande une migration d'une version majeure à l'autre, et la stack est fixée en Java 21 et Node 22. Une montée majeure se décide et se fait à la main.
+- Seule `docker-compose.prod.yml` est lue par la veille de composition. `docker-compose.yml` est exclu (`exclude-paths`), donc la composition de développement ne reçoit aucune PR.
+- Il n'y a pas de mise à jour immédiate automatique sur alerte de sécurité. Dependabot ne fait pas de mises à jour de sécurité pour les écosystèmes `docker` et `docker-compose`, et le Trivy de la CI (`trivy fs`) scanne les fichiers du dépôt, pas les images. Quand une faille est annoncée en amont sur une image figée, la mise à jour est manuelle : relever la nouvelle empreinte avec la commande ci-dessous, la reporter dans les fichiers concernés et ouvrir une PR vers `dev`.
+
+### Relever une empreinte
+
+Il faut l'empreinte de l'index multi-architecture (ligne `Digest:` du résultat). La production tourne en arm64 (`deploy.yml`, ADR-009), alors que les postes de développement sont souvent en amd64. Une empreinte propre à une seule architecture ferait échouer la construction sur l'autre.
+
+```bash
+docker buildx imagetools inspect node:22-alpine
+# Name:      docker.io/library/node:22-alpine
+# MediaType: application/vnd.oci.image.index.v1+json
+# Digest:    sha256:<empreinte à reporter après le tag>
+```
+
+Sous Windows avec Docker dans WSL : `wsl -d Ubuntu -e docker buildx imagetools inspect <image:tag>`.
+
+### Sources
+
+- https://docs.github.com/en/code-security/dependabot/ecosystems-supported-by-dependabot/supported-ecosystems-and-repositories (écosystèmes `docker` et `docker-compose`, colonne des mises à jour de sécurité)
+- https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference (options `ignore` avec `*` dans `dependency-name`, et `exclude-paths`)
+- https://github.com/dependabot/dependabot-core/blob/main/docker/lib/dependabot/docker_compose/file_fetcher.rb (motif de nom de fichier Compose, lu dans le code de Dependabot)
