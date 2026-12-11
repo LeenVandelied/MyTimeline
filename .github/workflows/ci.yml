@@ -598,9 +598,12 @@ jobs:
       #     ajouté en CI (playwright.config.ts). Avant #461 le seul reporter CI était
       #     `github`, qui n'écrit RIEN sur disque : ce chemin était vide ou absent et
       #     l'artefact ne contenait donc aucun contexte exploitable.
-      #   - `test-results/` : les traces (`trace: 'on-first-retry'`), captures et
-      #     vidéos. C'est le SEUL endroit où elles atterrissent, et il n'était uploadé
-      #     nulle part — d'où les diagnostics « indéterminé » du Sprint 63.
+      #   - `test-results/` : les captures d'écran en cas d'échec. Depuis #686 il n'y a
+      #     plus de trace en CI (elle embarque cookies de session et mots de passe de
+      #     test) : les exclusions `.zip` ci-dessous restent par précaution, pour le
+      #     rapport HTML (`**/data/`) comme pour `test-results/`. Ce dossier n'était
+      #     uploadé nulle part avant #461 — d'où les diagnostics « indéterminé » du
+      #     Sprint 63.
       # `if-no-files-found: warn` : sans lui, un dossier absent fait ROUGIR le step
       # d'upload et masque l'échec de test réellement à diagnostiquer.
       #
@@ -618,7 +621,7 @@ jobs:
           path: |
             frontend/playwright-report/
             frontend/test-results/
-            !frontend/playwright-report/data/**/*.zip
+            !frontend/playwright-report/**/data/**/*.zip
             !frontend/test-results/**/*.zip
           if-no-files-found: warn
           retention-days: 7
