@@ -269,7 +269,9 @@ export default defineConfig({
   // dépôt sans avoir été calibrée pour rien.
   use: {
     baseURL,
-    trace: 'on-first-retry',
+    // #686 — pas de trace en CI : elle embarque cookies de session et mots de passe de
+    // test. Les captures d'écran restent. En local, comportement inchangé.
+    trace: process.env.CI ? 'off' : 'on-first-retry',
   },
   projects: [
     // Projet `setup` : provisionne UNE fois les comptes E2E fixes (register+login)

@@ -618,6 +618,8 @@ jobs:
           path: |
             frontend/playwright-report/
             frontend/test-results/
+            !frontend/playwright-report/data/**/*.zip
+            !frontend/test-results/**/*.zip
           if-no-files-found: warn
           retention-days: 7
 

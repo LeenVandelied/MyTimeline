@@ -117,6 +117,14 @@ rotatif forgé → `10×401 puis 429`, le plafond s'applique sur la vraie IP.
 > `trusted_proxies` côté Caddy, surtout pas un `header_up` qui écraserait le XFF
 > légitime du proxy amont.
 
+**Invariant à préserver (#686).** Cette confiance n'est sûre que si le backend n'est
+joignable que par le proxy : aucun port du backend n'est publié vers l'hôte dans la
+composition de production, et Caddy remplace `X-Forwarded-For` par l'adresse réelle
+de la connexion. Un port publié permettrait à un client de joindre le backend sans
+passer par Caddy et de forger l'en-tête. Si un proxy amont est ajouté devant Caddy,
+déclarer `trusted_proxies` côté Caddy et revoir ces deux points avant le déploiement.
+`frontend/src/__tests__/prod-proxy-invariant.test.ts` échoue si l'un d'eux est rompu.
+
 `SERVER_FORWARD_HEADERS_STRATEGY=framework` est posée en complément pour que Spring
 restitue le schéma et l'hôte d'origine à partir des en-têtes `X-Forwarded-*`.
 
