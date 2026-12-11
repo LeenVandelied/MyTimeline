@@ -51,6 +51,22 @@ function renderWithMessages(locale: string, messages: Record<string, unknown>) {
 
 const NS = 'common.landing.howItWorks'
 
+/**
+ * #867 — garde anti-promesse de rappel, à EXTRAIRE en fonction pure (pas encore écrite) :
+ * `findReminderPromises(text: string): string[]` renvoie les termes de promesse trouvés
+ * dans `text` (tableau vide si aucun). Termes visés : rappel, notification, avertir et
+ * leurs équivalents `fr`/`en`/`es`/`de`, dont averti, benachrichtig, warnt, Mitteilung,
+ * avisa et notified. Pas de terme générique (« alerte ») : décision du plan.
+ */
+declare function findReminderPromises(text: string): string[]
+
+/** Toutes les valeurs texte d'un bloc de messages, à plat. */
+function collectStrings(node: unknown): string[] {
+  if (typeof node === 'string') return [node]
+  if (node && typeof node === 'object') return Object.values(node).flatMap(collectStrings)
+  return []
+}
+
 describe('HowItWorksSection — frise de cas d’usage (#612)', () => {
   it('porte l’ancre #how-it-works ciblée par la navigation et le CTA secondaire du hero', () => {
     const { container } = render(<HowItWorksSection />)
@@ -139,4 +155,33 @@ describe('HowItWorksSection — frise de cas d’usage (#612)', () => {
       )
     })
   }
+
+  // #867 : la garde doit échouer sur les formulations qui lui échappaient.
+  it('rejects averti, benachrichtig, warnt, Mitteilung, avisa and notified promises', () => {
+    const promises = [
+      'Vous serez averti avant chaque échéance',
+      'Sie werden rechtzeitig benachrichtigt',
+      'Die App warnt Sie vor Terminen',
+      'Eine Mitteilung erreicht Sie per E-Mail',
+      'La aplicación te avisa antes de cada fecha',
+      'You will be notified before each deadline',
+    ]
+    for (const text of promises) {
+      expect(findReminderPromises(text), text).not.toEqual([])
+    }
+    // Un texte sans promesse ne doit pas être signalé.
+    expect(findReminderPromises('Une frise pour suivre votre projet')).toEqual([])
+  })
+
+  // #867 : la garde couvre tout le bloc `landing`, pas seulement la frise.
+  it('no reminder promise anywhere in the landing locale block', () => {
+    for (const [locale, messages] of Object.entries({ fr, en, es, de })) {
+      const texts = collectStrings(messages.landing)
+      // Garde de vacuité : le bloc doit avoir été réellement parcouru.
+      expect(texts.length, `${locale} : textes de landing parcourus`).toBeGreaterThan(20)
+      for (const text of texts) {
+        expect(findReminderPromises(text), `${locale} : ${text}`).toEqual([])
+      }
+    }
+  })
 })

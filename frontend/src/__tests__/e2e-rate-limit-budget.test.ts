@@ -1941,5 +1941,58 @@ describe(
         expect(rawSessionViolations('good.spec.ts', source), source).toEqual([])
       }
     })
+
+    // #867 : formes brutes qui échappaient au motif `IDENT.storageState`.
+    it('raw session guard flags nested account and bracket forms', () => {
+      const bad = [
+        'test.use({ storageState: ACCOUNTS.shared.storageState })',
+        "test.use({ storageState: PROD['storageState'] })",
+        'const ctx = await browser.newContext({ storageState: ACCOUNTS.shared.storageState })',
+        "const ctx = await browser.newContext({ storageState: PROD['storageState'] })",
+      ]
+      for (const source of bad) {
+        expect(rawSessionViolations('bad.spec.ts', source), source).toHaveLength(1)
+      }
+    })
+
+    // #867 : un bloc `/* */` sans `*` initial n'est pas du code.
+    it('raw session guard ignores prose in star-less block comments', () => {
+      const good = [
+        '/*\n  ancien : test.use({ storageState: PROD.storageState })\n*/\ntest.use({ storageState: sessionState(PROD) })',
+        '/* ancienne forme\n   storageState: PROD.storageState\n   à ne plus écrire */\nconst x = 1',
+      ]
+      for (const source of good) {
+        expect(rawSessionViolations('good.spec.ts', source), source).toEqual([])
+      }
+    })
+
+    // #867 : `newContext({` replié par prettier, `storageState` sur sa propre ligne.
+    it('wrapped newContext reports the assertUsableSession remedy', () => {
+      const wrapped = (before: string) =>
+        `${before}const ctx = await browser.newContext({\n  storageState: PROD.storageState,\n  viewport: MOBILE,\n})`
+      const [violation, ...others] = rawSessionViolations('bad.spec.ts', wrapped(''))
+      expect(others).toEqual([])
+      expect(violation, 'un newContext replié sans contrôle est signalé').toBeDefined()
+      expect(violation).toMatch(/assertUsableSession\(PROD\)/)
+      expect(violation).not.toMatch(/écrire sessionState/)
+      // Contrôlé juste avant, la forme repliée est acceptée.
+      expect(rawSessionViolations('good.spec.ts', wrapped('assertUsableSession(PROD)\n'))).toEqual(
+        [],
+      )
+    })
+
+    // #867 : formes équivalentes du contrôle de retour arrière (point-virgule, await,
+    // compte à propriété imbriquée). La 3e n'est démontrée qu'une fois la forme imbriquée
+    // détectée (cf. cas « nested account » ci-dessus).
+    it('raw session guard accepts equivalent assertUsableSession forms', () => {
+      const good = [
+        'assertUsableSession(PROD);\nconst a = await browser.newContext({ storageState: PROD.storageState })',
+        'await assertUsableSession(PROD)\nconst a = await browser.newContext({ storageState: PROD.storageState })',
+        'assertUsableSession(ACCOUNTS.shared)\nconst a = await browser.newContext({ storageState: ACCOUNTS.shared.storageState })',
+      ]
+      for (const source of good) {
+        expect(rawSessionViolations('good.spec.ts', source), source).toEqual([])
+      }
+    })
   },
 )

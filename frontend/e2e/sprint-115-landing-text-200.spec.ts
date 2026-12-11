@@ -67,7 +67,7 @@ interface Offender {
   what: string
 }
 
-for (const locale of ['fr', 'de'] as const) {
+for (const locale of ['fr', 'de', 'es'] as const) {
   for (const width of [375, 1024] as const) {
     test(`${width} px, ${locale}, texte ×2 — aucun débordement horizontal (5 sections)`, async ({
       page,
