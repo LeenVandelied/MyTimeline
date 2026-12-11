@@ -276,8 +276,8 @@ run_frontend_npm_step() {
       echo "  de run_frontend ET de son message final." >&2
       return 3
     fi
-    # NOTE (revue S78, cycle 2) : cette branche n'a plus AUCUN appelant — les 3
-    # appels de run_frontend passent `required`. Conservée délibérément : elle est
+    # NOTE (revue S78, cycle 2) : cette branche n'a plus AUCUN appelant — les
+    # 5 appels de run_frontend passent `required`. Conservée délibérément : elle est
     # la politique par défaut de la fonction, et un futur scope optionnel qui
     # réutiliserait ce helper la voudrait. Si elle survit sans appelant plusieurs
     # sprints de plus, la supprimer plutôt que de la laisser documenter une
@@ -291,7 +291,7 @@ run_frontend_npm_step() {
   if [ "${status}" -ne 0 ]; then
     echo "✗ Frontend (${label}) : échec (exit ${status})." >&2
     if [ "${script}" = "format:check" ]; then
-      echo "  Pour corriger la mise en forme : ( cd \"${FRONTEND_DIR}\" && npm run format )" >&2
+      echo "  Pour corriger la mise en forme : (cd frontend && npm run format)" >&2
     fi
     return "${status}"
   fi
@@ -306,7 +306,7 @@ run_frontend_npm_step() {
 # Arbitrage : étendre le scope plutôt que le renommer, pour que son nom redevienne
 # vrai (détail et coût : docs/memory/sprints/sprint-78/issue-434-done.md).
 #
-# ORDRE = celui du job CI `frontend` (build → tests → typecheck → lint), et pas
+# ORDRE = celui du job CI `frontend` (build → tests → typecheck → lint → format), et pas
 # l'ordre « le moins cher d'abord » : tsconfig.json inclut `.next/types/**`, donc
 # un typecheck lancé AVANT le build lit les types d'un build antérieur et peut
 # rougir sur une route fantôme (PIT-S60-007). Le build doit les régénérer d'abord.
@@ -324,11 +324,11 @@ run_frontend() {
   # appelé nûment (c'est le cas aujourd'hui : `case` plus bas), mais `set -e` est
   # DÉSARMÉ dès qu'une fonction est appelée en contexte conditionnel
   # (`run_frontend || x`, `if run_frontend`, `$(run_frontend)`). Le jour où un
-  # appelant l'enveloppe ainsi, les 4 étapes s'enchaîneraient malgré un rouge et
+  # appelant l'enveloppe ainsi, les 5 étapes s'enchaîneraient malgré un rouge et
   # la fonction rendrait 0 en affichant « ✓ OK ». La propagation ne doit pas
   # dépendre du contexte d'appel : on la rend explicite.
   run_frontend_npm_step build "build" required || return $?
-  # `required` : même exigence que les 3 étapes npm — un skip ici rendrait faux le
+  # `required` : même exigence que les étapes npm — un skip ici rendrait faux le
   # « tests unitaires » du message final. `preflight-done` : le préflight vient
   # d'être joué ci-dessus, inutile de relancer son spawn `node`.
   run_frontend_unit required preflight-done || return $?

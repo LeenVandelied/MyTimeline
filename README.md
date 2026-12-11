@@ -295,6 +295,7 @@ cd frontend && npm run build       # next build (lint bloquant + typecheck inclu
 cd frontend && npm test            # Vitest
 cd frontend && npm run typecheck   # tsc --noEmit
 cd frontend && npm run lint        # eslint .
+cd frontend && npm run format:check # prettier --check .
 ```
 
 Avant de lancer la suite E2E, **lire** :
@@ -306,8 +307,9 @@ Avant de lancer la suite E2E, **lire** :
   troncature des CTA.
 
 `test-quiet.sh frontend` exécute la vérification **complète** dans l'ordre du job CI `frontend` :
-`next build` → Vitest → `tsc --noEmit` → `eslint .` → `prettier --check` (`npm run format:check`). Il s'arrête au premier échec et remonte le
-code de sortie de l'étape rouge. L'ordre n'est pas « le moins cher d'abord » à dessein :
+`next build` → Vitest → `tsc --noEmit` → `eslint .` → `prettier --check` (`npm run format:check`).
+Il s'arrête au premier échec et remonte le code de sortie de l'étape rouge. L'ordre n'est pas
+« le moins cher d'abord » à dessein :
 `tsconfig.json` inclut `.next/types/**`, donc un typecheck lancé avant le build lit les types d'un
 build antérieur et peut rougir sur une route qui n'existe plus — le build doit les régénérer
 d'abord. Il sort en **3**, avant toute étape, si les dépendances de la copie testée sont absentes
