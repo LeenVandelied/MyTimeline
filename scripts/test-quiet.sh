@@ -113,7 +113,10 @@ run_backend() {
 # qui se lit comme une régression de la garde anti-fuite credentials #160/#258
 # alors que seul l'environnement est en cause. Cas déjà survenu deux fois
 # (PIT-S41-004, PIT-S53-006 : rapport d'agent entièrement faux mais plausible).
-# On échoue donc AVANT vitest, avec le diagnostic et le correctif.
+# #272 — dépendances absentes ou vides : le préflight lance lui-même `npm ci` dans la copie
+# testée, puis poursuit. Si l'installation échoue (hors ligne, erreur), sortie 3 avec le
+# diagnostic et la commande manuelle. Un node_modules déjà rempli n'est jamais réinstallé.
+# Un paquet manquant malgré un dossier rempli échoue toujours AVANT vitest, avec le diagnostic.
 frontend_env_hint() {
   cat >&2 <<EOF
   ─────────────────────────────────────────────────────────────────────────────
@@ -129,23 +132,23 @@ frontend_env_hint() {
   et inversement. Vérifier le dépôt visé :
     /usr/bin/git -C "${REPO_ROOT}" rev-parse --show-toplevel
     /usr/bin/git -C "${REPO_ROOT}" branch --show-current
-  Approvisionnement automatique de node_modules dans les worktrees : issue #272
-  (hors périmètre de ce préflight, qui se contente de nommer le problème).
+  Le script installe lui-même les dépendances d'une copie neuve (#272). Ce message
+  n'apparaît que si cette installation a échoué ou si le dossier est incomplet.
   ─────────────────────────────────────────────────────────────────────────────
 EOF
 }
 
 frontend_preflight() {
-  if [ ! -d "${FRONTEND_DIR}/node_modules" ]; then
-    echo "✗ Frontend : ${FRONTEND_DIR}/node_modules est absent — dépendances jamais installées ici." >&2
-    frontend_env_hint
-    return 3
-  fi
-  # Répertoire présent mais vide (symlink cassé, install interrompue) : même cause.
-  if [ -z "$(ls -A "${FRONTEND_DIR}/node_modules" 2>/dev/null)" ]; then
-    echo "✗ Frontend : ${FRONTEND_DIR}/node_modules existe mais est VIDE." >&2
-    frontend_env_hint
-    return 3
+  # Absent, ou présent mais vide (symlink cassé, install interrompue) : installation propre
+  # dans cette copie, sans nouvel essai en cas d'échec.
+  if [ ! -d "${FRONTEND_DIR}/node_modules" ] \
+     || [ -z "$(ls -A "${FRONTEND_DIR}/node_modules" 2>/dev/null)" ]; then
+    echo "▶ Frontend : dépendances absentes ou vides — installation pour cette copie (npm ci, cwd=frontend)"
+    if ! ( cd "${FRONTEND_DIR}" && npm ci ); then
+      echo "✗ Frontend : l'installation automatique des dépendances (npm ci) a échoué." >&2
+      frontend_env_hint
+      return 3
+    fi
   fi
 
   if ! command -v node >/dev/null 2>&1; then
