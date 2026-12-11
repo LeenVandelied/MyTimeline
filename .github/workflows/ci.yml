@@ -937,13 +937,8 @@ jobs:
   # (empreintes épinglées à un commit, pour l'historique déjà exposé). Chaque entrée est adossée à
   # un § de l'audit ; les deux fichiers portent la règle de maintenance en en-tête.
   #
-  # MOTS DE PASSE COURTS EN CLAIR (#436). `generic-api-key` ne voit pas un mot de passe court
-  # ressemblant à un mot du dictionnaire (le `DB_PASSWORD` de l'audit §3.1, 10 caractères
-  # alphabétiques purs). La règle sur mesure `spring-config-password` de `.gitleaks.toml` le
-  # détecte dans les `application*.properties|yml` du backend. Les occurrences historiques sont
-  # épinglées dans `.gitleaksignore`. Ce job couvre aussi les secrets à forte entropie et les
-  # préfixes connus (`xkeysib-`, `sk_live_`, `AKIA…`, clés privées PEM, JWT) ; il ne remplace pas
-  # la revue.
+  # MOTS DE PASSE COURTS EN CLAIR (#436) : voir la règle `spring-config-password` et son en-tête
+  # dans `.gitleaks.toml`. Ce job ne remplace pas la revue.
   #
   # Tourne en parallèle (aucun `needs:`) et n'active AUCUNE branch protection.
   # `permissions: contents: read` hérité du niveau workflow (non élargi : un scan ne fait que lire).
@@ -980,6 +975,11 @@ jobs:
           sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
           rm -f "$tarball" gitleaks
           gitleaks version
+
+      # Cas de test de la règle `spring-config-password` (#436) : sans cette étape, une régression de
+      # `.gitleaks.toml` ne serait vue qu'à la main. Le script exige gitleaks 8.30.1 (installé ci-dessus).
+      - name: Cas de test de la règle spring-config-password
+        run: GITLEAKS_BIN=gitleaks bash scripts/gitleaks-password-rule-check.sh
 
       # `gitleaks git` (et NON `gitleaks dir`) : le mode git ne voit que le contenu SUIVI par git.
       # `dir` scanne le système de fichiers sans respecter `.gitignore` — mesuré en local, il

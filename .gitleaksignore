@@ -1,4 +1,4 @@
-# Empreintes gitleaks éépinglées — historique DÉJÀ EXPOSÉ (#362, sprint 60).
+# Empreintes gitleaks épinglées — historique DÉJÀ EXPOSÉ (#362, sprint 60).
 #
 # Format : commit:fichier:règle:ligne. Chaque ligne désigne UN commit précis et immuable ;
 # aucune n'accorde de blanc-seing à un fichier. Un secret réintroduit dans ces mêmes fichiers

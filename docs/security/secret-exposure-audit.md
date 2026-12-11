@@ -342,30 +342,27 @@ maintenance en en-tête. **Aucune n'a été ajoutée pour « faire passer la CI 
   3. Fixture `SECRET` d'`ExportTokenServiceTest`, ancré sur le marqueur `test-only-insecure` de la
      valeur (en base64) **et** sur ce seul fichier. La constante ne s'appelant pas
      `EXPORT_TOKEN_SECRET`, l'exclusion 1 — qui filtre par nom de clé — ne la couvrait pas.
-- **`.gitleaksignore`** — **11** empreintes `commit:fichier:règle:ligne`, **épinglées à des commits
-  immuables** : le `jwt.secret` de §3.2 (2), les `JWT_SECRET` hors code source de §4.1 (4), les
-  fixtures `jwt.secret=` de tests d'intégration (5). Aucun de ces fichiers n'est blanchi pour
-  l'avenir : une réintroduction produit une empreinte différente et fait rougir la CI. **Toutes ces
-  occurrences sont absentes du HEAD**, vérifié.
+  4. Règle sur mesure `spring-config-password` (#436), et ses **trois exclusions internes** : référence
+     `${VAR}` sans défaut, défaut `${DB_PASSWORD:…}` du seul `application-dev.properties` (valeur
+     jetable assumée, décision du plan) et valeur numérique de 1 à 6 chiffres. Ce n'est pas une
+     exclusion de règle existante mais une règle ajoutée, listée ici pour le décompte.
+  5. Faux positif `generic-api-key` sur les empreintes `key_sha256` des packs `ai-knowledge`
+     (bloc 4 de `.gitleaks.toml`, ajouté après cet audit).
 
-  > **Correction apportée par l'audit sécurité de fin de sprint.** Une 12ᵉ empreinte visait le
-  > fixture `SECRET` d'`ExportTokenServiceTest`, **encore présent au HEAD** — ce que la règle en
-  > tête de `.gitleaksignore` interdit explicitement. Le défaut était discret plutôt que bruyant :
-  > la ligne n'ayant jamais été retouchée depuis son commit d'introduction, l'empreinte restait
-  > valide indéfiniment, donc le masquage devenait **permanent** au lieu de rougir au premier
-  > reformatage. Remplacée par l'exclusion durable 3 ci-dessus, vérifiée dans les deux sens : la
-  > même valeur dans `application-prod.properties` reste détectée, et une clé Stripe placée dans
-  > `ExportTokenServiceTest.java` reste détectée.
+  Au total, `.gitleaks.toml` porte **5 familles** d'exclusion ou de règle (1 à 5 ci-dessus).
 
-### 9.3 Limite mesurée — ce que le job N'attrape PAS
+### 9.3 Limite mesurée — ce que le job n'attrape pas
 
-⚠️ À lire avant de considérer §3 comme « couvert ». Le scan **ne détecte pas** le `DB_PASSWORD` de
-**§3.1** : 10 caractères alphabétiques purs, entropie trop basse pour `generic-api-key`. Vérifié en
-rejouant le scan sur l'historique complet — des deux secrets de §1, seul le `jwt.secret` (hex 128)
-remonte. Le job couvre les secrets à forte entropie et les préfixes connus (`xkeysib-`, `sk_live_`,
-`AKIA…`, armures PEM, JWT) ; **un mot de passe court ressemblant à un mot du dictionnaire lui
-échappe**. Ce n'est pas un substitut à la revue, et §6 (« ce que cet audit ne couvre pas ») reste
-valable.
+⚠️ À lire avant de considérer §3 comme « couvert ». `generic-api-key` seule ne voit pas un mot de
+passe court ressemblant à un mot du dictionnaire, comme le `DB_PASSWORD` de **§3.1** (10 caractères
+alphabétiques purs, entropie trop basse). Depuis #436, la règle sur mesure **`spring-config-password`**
+de `.gitleaks.toml` le détecte dans les `application*.properties|yml|yaml` des ressources du backend
+(clé qui se termine par `password`, valeur littérale non numérique). Le balayage de l'historique
+complet avec cette règle donne une seule détection légitime, la valeur de §3.1, épinglée dans
+`.gitleaksignore`. Le job couvre aussi les secrets à forte entropie et les préfixes connus
+(`xkeysib-`, `sk_live_`, `AKIA…`, armures PEM, JWT). Il reste borné à ces motifs : un mot de passe
+hors de ces fichiers de configuration, ou écrit sous une forme YAML rare, lui échappe. Ce n'est pas
+un substitut à la revue, et §6 (« ce que cet audit ne couvre pas ») reste valable.
 
 ### 9.4 Vérifications exécutées (2026-08-17)
 

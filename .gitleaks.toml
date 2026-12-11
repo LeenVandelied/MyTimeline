@@ -122,26 +122,42 @@ paths = ['''(^|/)ai-knowledge/packs/[^/]+\.curation\.json$''']
 
 # --- 5. Règle sur mesure `spring-config-password` — mot de passe littéral en clair (#436, audit §3.1).
 #
-# Cible : une clé qui SE TERMINE par `password` (casse ignorée), valeur littérale non numérique,
-# dans les `application*.properties|yml` du backend uniquement. Les clés qui contiennent seulement
-# `password` en milieu (`reset-password-per-minute`) ne sont pas visées.
-# Pas de seuil d'entropie : c'est ce qui permet de voir un mot de passe de 10 lettres.
-# La clé commence la ligne : une phrase de commentaire (`# change-password : nominal …`) n'est pas
-# une affectation. Mesuré sur l'historique (#436) : sans cet ancrage, 5 détections sur 6 en étaient.
+# Cible : une clé qui SE TERMINE par `password` (casse ignorée), valeur littérale non numérique.
+# Les clés qui contiennent seulement `password` en milieu (`reset-password-per-minute`) ne sont pas
+# visées. Pas de seuil d'entropie : c'est ce qui permet de voir un mot de passe de 10 lettres.
+#
+# Deux formes, en une seule regex :
+#   - affectation en début de ligne (`key=valeur`, `key = valeur`, `key: valeur`) ;
+#   - affectation mise en commentaire, SANS espace autour de `=` (`#spring.datasource.password=…`).
+# Une phrase de commentaire (`# change-password  : nominal CI …`) n'est pas une affectation : la clé
+# doit commencer la ligne (après `#` pour la 2e forme) et `=` doit la suivre. Mesuré sur l'historique
+# (#436) : sans cet ancrage, 5 détections sur 6 étaient de la prose.
+#
+# CAPTURE. Le groupe 1 prend la valeur ENTIÈRE jusqu'à la fin de ligne (espaces de fin exclus),
+# `#` et espaces internes compris ; entre guillemets, le contenu des guillemets. Raison : le job
+# tourne avec `--verbose` et les journaux de CI sont publics. gitleaks ne masque que le groupe
+# capturé : une capture qui s'arrête au 1er espace ou `#` laisserait la fin du mot de passe lisible
+# (`password = quiet river` donnerait `REDACTED river`). Preuve : evidence/redaction-check.txt.
+#
+# CHEMIN. Limité aux ressources du backend (`backend/src/(main|test)/resources`). Le ticket visait
+# `**/application*.properties`, mais seules ces ressources contiennent de tels fichiers dans le
+# dépôt. Étendre le chemin élargirait la règle à des fichiers sans rapport avec Spring.
+# Extensions : `.properties`, `.yml`, `.yaml`. `application.properties.example` n'est pas visé.
 #
 # Trois exclusions, portées par la règle (elles ne blanchissent rien pour les autres règles) :
 #   - référence `${VAR}` sans défaut : aucune valeur n'est committée, c'est le cas de prod.
-#   - défaut en clair `${VAR:valeur}` du seul `application-dev.properties` : mot de passe de
-#     développement local jetable, assumé (décision du plan #436). Il ne s'applique pas en prod,
-#     où la référence n'a pas de défaut. `condition = "AND"` : valeur de la forme `${VAR:…}` ET
-#     ce fichier ; le même défaut dans un autre fichier reste détecté.
-#   - valeur numérique : plafonds et durées, pas un mot de passe.
+#   - défaut en clair `${DB_PASSWORD:valeur}` du seul `application-dev.properties` : mot de passe
+#     de développement local jetable, assumé (décision du plan #436), limité au mot de passe de
+#     base. Il ne s'applique pas en prod, où la référence n'a pas de défaut. `condition = "AND"` :
+#     valeur de cette forme ET ce fichier ; le même défaut ailleurs, ou un autre nom de variable
+#     dans ce fichier, reste détecté.
+#   - valeur numérique de 1 à 6 chiffres : plafonds et durées. Un long nombre reste détecté.
 [[rules]]
 id = "spring-config-password"
 description = "Mot de passe littéral en clair dans une configuration Spring du backend"
-regex = '''(?im)^[ \t]*[\w.\-]*password["']?[ \t]*[=:][ \t]*["']?([^\s"'#]+)'''
+regex = '''(?im)^[ \t]*(?:[\w.\-]*password["']?[ \t]*[=:]|#+[ \t]*[\w.\-]*password=)[ \t]*["']?([^\r\n]+?)["']?[ \t]*\r?$'''
 keywords = ["password"]
-path = '''(^|/)backend/src/(main|test)/resources/application[^/]*\.(properties|yml)$'''
+path = '''(^|/)backend/src/(main|test)/resources/application[^/]*\.(properties|yml|yaml)$'''
 secretGroup = 1
 
 [[rules.allowlists]]
@@ -150,13 +166,13 @@ regexTarget = "secret"
 regexes = ['''^\$\{[^}:]+\}$''']
 
 [[rules.allowlists]]
-description = "défaut en clair, fichier de développement (valeur jetable assumée)"
+description = "défaut en clair du mot de passe de base, fichier de développement (valeur jetable assumée)"
 condition = "AND"
 regexTarget = "secret"
-regexes = ['''^\$\{[^}:]+:[^}]*\}$''']
+regexes = ['''^\$\{DB_PASSWORD:[^}]*\}$''']
 paths = ['''(^|/)backend/src/main/resources/application-dev\.properties$''']
 
 [[rules.allowlists]]
-description = "valeur numérique"
+description = "valeur numérique de 1 à 6 chiffres"
 regexTarget = "secret"
-regexes = ['''^\d+$''']
+regexes = ['''^\d{1,6}$''']
