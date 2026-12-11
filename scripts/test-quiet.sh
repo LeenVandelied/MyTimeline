@@ -53,8 +53,12 @@ set -euo pipefail
 # --- Résolution du repo root depuis l'emplacement réel du script -------------
 # Sans sous-processus : sous Windows (Git Bash) chaque `$(…)`, `dirname` ou `grep` coûte
 # 0,1 à 0,2 s, et le test #272 lance ce script plusieurs fois (délai Vitest de 5 s).
-# Chemin Windows natif (antislashs) accepté, comme le faisait `dirname`.
-_script_path="${BASH_SOURCE[0]//\\//}"
+# Chemin Windows natif (antislashs) accepté, comme le faisait `dirname`. Conversion limitée à
+# Git Bash / Cygwin : sous Linux un nom de dossier peut contenir un antislash.
+_script_path="${BASH_SOURCE[0]}"
+case "${OSTYPE:-}" in
+  msys*|cygwin*) _script_path="${_script_path//\\//}" ;;
+esac
 case "${_script_path}" in
   */*) _script_dir="${_script_path%/*}" ;;
   *) _script_dir="." ;;
@@ -64,7 +68,10 @@ cd "${_script_dir:-/}" >/dev/null 2>&1
 SCRIPT_DIR="${PWD}"
 cd .. >/dev/null 2>&1
 REPO_ROOT="${PWD}"
-cd "${_start_dir}" >/dev/null 2>&1
+if ! cd "${_start_dir}" >/dev/null 2>&1; then
+  echo "✗ Impossible de revenir au répertoire de départ : ${_start_dir}" >&2
+  exit 1
+fi
 BACKEND_DIR="${REPO_ROOT}/backend"
 FRONTEND_DIR="${REPO_ROOT}/frontend"
 
@@ -263,6 +270,7 @@ frontend_preflight() {
   local missing=""
   local probe_status=0
   # Sans eslint.config.mjs le sondage n'a rien à lire (il sortait déjà à vide) : pas de spawn `node`.
+  # Le corps du `if` n'est pas indenté : le heredoc quoté se termine par PREFLIGHT_JS en colonne 0.
   if [ -f "${FRONTEND_DIR}/eslint.config.mjs" ]; then
   missing="$(PREFLIGHT_FRONTEND_DIR="${FRONTEND_DIR}" node - <<'PREFLIGHT_JS'
 const fs = require('fs')
