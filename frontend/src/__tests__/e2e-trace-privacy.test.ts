@@ -50,19 +50,22 @@ describe('#686 — e2e traces are not recorded nor published in CI', () => {
     const patterns = (pathBlock as RegExpExecArray)[1]
       .split('\n')
       .map((l) => l.trim())
-      .filter(Boolean)
+      .filter((l) => l && !/^[\w-]+:/.test(l))
     const excluded = patterns.filter((p) => p.startsWith('!')).map((p) => p.slice(1))
-    const designatesTrace = (p: string) => /trace/i.test(p)
-    // Un dossier qui reçoit des traces (`test-results/`, `playwright-report/`) ne peut
-    // être publié que si une exclusion explicite écarte les archives de trace.
-    const traceHolders = patterns.filter(
-      (p) => !p.startsWith('!') && /(test-results|playwright-report)/.test(p),
+    const published = patterns.filter((p) => !p.startsWith('!'))
+    // Chaque dossier publié reçoit des traces : `test-results/` (trace.zip) et
+    // `playwright-report/data/` (archives du rapport HTML, nom haché sans « trace »).
+    // Il faut, pour CHAQUE dossier, soit ne plus l'envoyer, soit une exclusion préfixée
+    // par ce dossier qui vise les archives `.zip` (et `data/` pour le rapport).
+    const covers = (folder: string, exclusion: string) =>
+      exclusion.startsWith(folder) &&
+      exclusion.endsWith('.zip') &&
+      (!folder.includes('playwright-report') || exclusion.includes('/data/'))
+    const offenders = published.filter(
+      (p) => /trace/i.test(p) || !excluded.some((e) => covers(p, e)),
     )
-    const traceExcluded = excluded.some(designatesTrace)
-    const offenders = [
-      ...patterns.filter((p) => !p.startsWith('!') && designatesTrace(p)),
-      ...(traceExcluded ? [] : traceHolders),
-    ]
+    // Aucun dossier ne doit échapper au contrôle : on attend les deux dossiers connus
+    // tant qu'ils sont publiés.
     expect(offenders).toEqual([])
   })
 })
