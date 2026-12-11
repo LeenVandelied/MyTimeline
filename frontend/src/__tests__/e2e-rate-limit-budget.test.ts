@@ -24,6 +24,7 @@ import {
 } from '../../e2e/support/accounts'
 import { acceptedRegisterStatus, classifyRegisterResponse } from '../../e2e/support/register-retry'
 import { assertUsableSession, sessionState } from '../../e2e/support/session'
+import { rawSessionViolations } from './support/rawSessionGuard'
 
 /**
  * #475 → #547 — LE BUDGET RATE-LIMIT DE LA SUITE E2E, RECOMPTÉ DEPUIS LES SOURCES.
@@ -2012,51 +2013,6 @@ describe('#832 — sessionState refuse une session inutilisable avec la cause no
   })
 })
 
-/**
- * #840 (S115) — PLUS AUCUNE SESSION BRUTE. Toute spec prend sa session par
- * `test.use({ storageState: sessionState(X) })` (#832) : la forme brute
- * `storageState: X.storageState` démarre le test ANONYME quand le fichier manque ou a
- * expiré, et l'échec se lit « dashboard introuvable » loin de sa cause.
- *
- * Seule exception : `browser.newContext({ storageState: X.storageState, … })`, qui ne
- * passe pas par une fixture — la ligne non vide et non commentée qui la précède doit
- * alors être `assertUsableSession(X)` (même contrôle, explicite).
- *
- * Lecture TEXTE, ligne à ligne (PIT-S112-010 : pas d'AST du dépôt entier pour une règle
- * de forme) ; les sessions anonymes `{ cookies: [], origins: [] }` ne correspondent pas
- * au motif.
- */
-const RAW_SESSION = /storageState:\s*([A-Za-z_$][\w$]*)\.storageState\b/
-
-function rawSessionViolations(file: string, text: string): string[] {
-  const violations: string[] = []
-  const lines = text.split('\n')
-  const isCode = (line: string): boolean => {
-    const t = line.trim()
-    return t.length > 0 && !t.startsWith('//') && !t.startsWith('*') && !t.startsWith('/*')
-  }
-  lines.forEach((line, i) => {
-    if (!isCode(line)) return
-    const match = line.match(RAW_SESSION)
-    if (match === null) return
-    const account = match[1]
-    const where = `${file}:${i + 1}`
-    if (!/browser\.newContext\(/.test(line)) {
-      violations.push(
-        `${where} — \`storageState: ${account}.storageState\` : écrire sessionState(${account})`,
-      )
-      return
-    }
-    // Remonter au-dessus des `newContext` consécutifs jusqu'à la première ligne de code.
-    let j = i - 1
-    while (j >= 0 && (!isCode(lines[j]) || /browser\.newContext\(/.test(lines[j]))) j--
-    if (j < 0 || lines[j].trim() !== `assertUsableSession(${account})`) {
-      violations.push(`${where} — newContext sans assertUsableSession(${account}) juste avant`)
-    }
-  })
-  return violations
-}
-
 describe(
   '#840 — aucune spec ne charge une session brute',
   { timeout: REAL_REPO_TIMEOUT_MS },
@@ -2094,6 +2050,77 @@ describe(
       for (const source of good) {
         expect(rawSessionViolations('good.spec.ts', source), source).toEqual([])
       }
+    })
+
+    // #867 : formes brutes qui échappaient au motif `IDENT.storageState`.
+    it('raw session guard flags nested account and bracket forms', () => {
+      const bad = [
+        'test.use({ storageState: ACCOUNTS.shared.storageState })',
+        "test.use({ storageState: PROD['storageState'] })",
+        'const ctx = await browser.newContext({ storageState: ACCOUNTS.shared.storageState })',
+        "const ctx = await browser.newContext({ storageState: PROD['storageState'] })",
+        // Contrôle d'un autre compte imbriqué : ne couvre pas ACCOUNTS.shared.
+        'assertUsableSession(ACCOUNTS.prod)\nconst a = await browser.newContext({ storageState: ACCOUNTS.shared.storageState })',
+      ]
+      for (const source of bad) {
+        expect(rawSessionViolations('bad.spec.ts', source), source).toHaveLength(1)
+      }
+    })
+
+    // #867 : un bloc `/* */` sans `*` initial n'est pas du code.
+    it('raw session guard ignores prose in star-less block comments', () => {
+      const good = [
+        '/*\n  ancien : test.use({ storageState: PROD.storageState })\n*/\ntest.use({ storageState: sessionState(PROD) })',
+        '/* ancienne forme\n   storageState: PROD.storageState\n   à ne plus écrire */\nconst x = 1',
+      ]
+      for (const source of good) {
+        expect(rawSessionViolations('good.spec.ts', source), source).toEqual([])
+      }
+      // Le bloc se referme : une forme brute écrite APRÈS lui reste signalée.
+      const afterBlock =
+        '/*\n  prose sans étoile\n*/\ntest.use({ storageState: PROD.storageState })'
+      expect(rawSessionViolations('bad.spec.ts', afterBlock), afterBlock).toHaveLength(1)
+    })
+
+    // #867 : `newContext({` replié par prettier, `storageState` sur sa propre ligne.
+    it('wrapped newContext reports the assertUsableSession remedy', () => {
+      const wrapped = (before: string) =>
+        `${before}const ctx = await browser.newContext({\n  storageState: PROD.storageState,\n  viewport: MOBILE,\n})`
+      const [violation, ...others] = rawSessionViolations('bad.spec.ts', wrapped(''))
+      expect(others).toEqual([])
+      expect(violation, 'un newContext replié sans contrôle est signalé').toBeDefined()
+      expect(violation).toMatch(/assertUsableSession\(PROD\)/)
+      expect(violation).not.toMatch(/écrire sessionState/)
+      // Contrôlé juste avant, la forme repliée est acceptée.
+      expect(rawSessionViolations('good.spec.ts', wrapped('assertUsableSession(PROD)\n'))).toEqual(
+        [],
+      )
+    })
+
+    // #867 : formes équivalentes du contrôle de retour arrière (point-virgule, await,
+    // compte à propriété imbriquée). La 3e n'est démontrée qu'une fois la forme imbriquée
+    // détectée (cf. cas « nested account » ci-dessus).
+    it('raw session guard accepts equivalent assertUsableSession forms', () => {
+      const ctx = (account: string) =>
+        `const a = await browser.newContext({ storageState: ${account}.storageState })`
+      const accepted: Record<string, string> = {
+        'point-virgule': `assertUsableSession(PROD);\n${ctx('PROD')}`,
+        await: `await assertUsableSession(PROD)\n${ctx('PROD')}`,
+        'compte imbriqué': `assertUsableSession(ACCOUNTS.shared)\n${ctx('ACCOUNTS.shared')}`,
+      }
+      const refused: Record<string, string> = {
+        'nom préfixé': `notassertUsableSession(PROD)\n${ctx('PROD')}`,
+        conditionnel: `if (x) assertUsableSession(PROD)\n${ctx('PROD')}`,
+      }
+      // Regroupé : le rouge montre chaque variante en défaut, pas la première seulement.
+      const wronglyRefused = Object.keys(accepted).filter(
+        (name) => rawSessionViolations('good.spec.ts', accepted[name]).length !== 0,
+      )
+      const wronglyAccepted = Object.keys(refused).filter(
+        (name) => rawSessionViolations('bad.spec.ts', refused[name]).length !== 1,
+      )
+      expect(wronglyRefused, 'formes équivalentes refusées à tort').toEqual([])
+      expect(wronglyAccepted, 'formes non équivalentes acceptées à tort').toEqual([])
     })
   },
 )
