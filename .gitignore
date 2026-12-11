@@ -79,6 +79,8 @@ backend/logs/
 # Sans barre finale : `node_modules/` ne couvre qu'un dossier, pas un lien symbolique
 # (#272, worktree dont node_modules pointerait vers une autre copie).
 frontend/node_modules
+# Verrou d'installation de test-quiet.sh (#272), présent le temps d'une installation.
+frontend/.install-deps.lock
 frontend/.next/
 frontend/out/
 frontend/build/

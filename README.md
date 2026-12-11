@@ -190,7 +190,7 @@ Le préflight précède `next build` : un environnement Node inutilisable est d�
 étape**, en sortie 3, avec le répertoire testé, la commande de correction et le rappel ci-dessus.
 Si `node_modules` est absent ou vide, ce même préflight **prépare automatiquement** les
 dépendances de la copie neuve : il lance `npm ci` dans `frontend/`, puis poursuit (réseau requis,
-première exécution plus longue). Un `node_modules` déjà rempli n'est jamais réinstallé. Si
+première exécution plus longue). Cette installation exige le réseau et exécute les scripts d'installation des paquets. Un `node_modules` déjà rempli n'est jamais réinstallé, et un `node_modules` en lien symbolique est refusé en sortie 3 (à supprimer pour laisser le script installer). Si
 l'installation échoue, la sortie reste 3, avec le diagnostic et la commande manuelle
 `( cd frontend && npm ci )`.
 

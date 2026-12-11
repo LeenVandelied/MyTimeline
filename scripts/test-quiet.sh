@@ -28,6 +28,10 @@
 #                               vert » sur ce scope — c'est exactement le malentendu PIT-S60-009
 #                               que le scope `frontend` ci-dessus corrige.
 #   e2e                       → tests E2E Playwright (npm run test:e2e ; navigateurs + stack requis)
+#   ⚠ `frontend`, `frontend-unit` et `all` INSTALLENT les dépendances (`npm ci` dans frontend/) si
+#     node_modules est absent ou vide (#272) : le réseau est requis, la première exécution est plus
+#     longue, et les scripts d'installation des paquets s'exécutent. Un node_modules rempli n'est
+#     jamais réinstallé. Un node_modules en lien symbolique est refusé (sortie 3).
 #   all                       → backend puis vérification frontend complète (idem scope `frontend`).
 #                               E2E NON inclus (nécessite la stack complète — lancer `e2e` séparément).
 #
@@ -138,17 +142,84 @@ frontend_env_hint() {
 EOF
 }
 
-frontend_preflight() {
-  # Absent, ou présent mais vide (symlink cassé, install interrompue) : installation propre
-  # dans cette copie, sans nouvel essai en cas d'échec.
-  if [ ! -d "${FRONTEND_DIR}/node_modules" ] \
-     || [ -z "$(ls -A "${FRONTEND_DIR}/node_modules" 2>/dev/null)" ]; then
-    echo "▶ Frontend : dépendances absentes ou vides — installation pour cette copie (npm ci, cwd=frontend)"
-    if ! ( cd "${FRONTEND_DIR}" && npm ci ); then
-      echo "✗ Frontend : l'installation automatique des dépendances (npm ci) a échoué." >&2
-      frontend_env_hint
+# --- Installation automatique des dépendances frontend (#272) ----------------
+# Verrou par `mkdir` (atomique, portable : pas de `flock` sous Git Bash) dans frontend/, ignoré par
+# git. Le second appelant attend (délai borné) puis revérifie node_modules au lieu de réinstaller.
+# Un verrou périmé (processus tué sans trap) se supprime à la main : le message d'échec le dit.
+FRONTEND_INSTALL_LOCK=".install-deps.lock"
+FRONTEND_INSTALL_LOCK_WAIT=300 # secondes
+
+frontend_deps_present() {
+  [ -d "${FRONTEND_DIR}/node_modules" ] \
+    && [ -n "$(ls -A "${FRONTEND_DIR}/node_modules" 2>/dev/null)" ]
+}
+
+frontend_release_lock() {
+  rmdir "${FRONTEND_DIR}/${FRONTEND_INSTALL_LOCK}" 2>/dev/null || true
+}
+
+frontend_run_install() {
+  if ! command -v npm >/dev/null 2>&1; then
+    echo "✗ Frontend : 'npm' introuvable dans le PATH — impossible d'installer les dépendances." >&2
+    return 127
+  fi
+  local logfile
+  logfile="$(mktemp -t mytimeline-frontend-install.XXXXXX.log)"
+  echo "▶ Frontend : dépendances absentes ou vides — installation pour cette copie (npm ci, cwd=frontend)"
+  echo "  log complet → ${logfile}"
+  if ! ( cd "${FRONTEND_DIR}" && npm ci ) >"${logfile}" 2>&1; then
+    echo "✗ Frontend : l'installation automatique des dépendances (npm ci) a échoué. Sortie complète : ${logfile}" >&2
+    tail -n 20 "${logfile}" >&2 || true
+    frontend_env_hint
+    return 3
+  fi
+  rm -f "${logfile}"
+  echo "✓ Frontend : dépendances installées (npm ci)"
+  return 0
+}
+
+frontend_install_deps() {
+  local lock="${FRONTEND_DIR}/${FRONTEND_INSTALL_LOCK}"
+  local waited=0
+  until mkdir "${lock}" 2>/dev/null; do
+    if [ "${waited}" -ge "${FRONTEND_INSTALL_LOCK_WAIT}" ]; then
+      echo "✗ Frontend : verrou d'installation ${lock} tenu depuis plus de ${FRONTEND_INSTALL_LOCK_WAIT} s." >&2
+      echo "  Si aucune installation ne tourne, le supprimer : rmdir \"${lock}\"" >&2
       return 3
     fi
+    [ "${waited}" -eq 0 ] && echo "⏳ Frontend : une autre installation est en cours dans cette copie — attente du verrou."
+    sleep 2
+    waited=$((waited + 2))
+  done
+  # Verrou libéré à la sortie, y compris sur interruption.
+  trap frontend_release_lock EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+
+  local status=0
+  # Revérification sous verrou : l'appelant précédent a pu terminer l'installation.
+  if frontend_deps_present && [ "${waited}" -gt 0 ]; then
+    echo "✓ Frontend : dépendances installées par un autre appelant — pas de réinstallation."
+  elif ! frontend_deps_present; then
+    frontend_run_install || status=$?
+  fi
+  frontend_release_lock
+  trap - EXIT INT TERM
+  return "${status}"
+}
+
+frontend_preflight() {
+  # Un lien symbolique est refusé : l'installation écrirait à travers le lien, dans une autre
+  # copie, et le lien pourrait être commité. Chaque copie a son propre dossier.
+  if [ -L "${FRONTEND_DIR}/node_modules" ]; then
+    echo "✗ Frontend : ${FRONTEND_DIR}/node_modules est un lien symbolique — refus (rien n'est installé à travers le lien)." >&2
+    echo "  Le supprimer (rm \"${FRONTEND_DIR}/node_modules\") : le script installera les dépendances de cette copie." >&2
+    return 3
+  fi
+  # Absent, ou présent mais vide (install interrompue), ou installation en cours par un autre
+  # appelant (verrou) : installation propre dans cette copie, sans nouvel essai en cas d'échec.
+  if ! frontend_deps_present || [ -d "${FRONTEND_DIR}/${FRONTEND_INSTALL_LOCK}" ]; then
+    frontend_install_deps || return $?
   fi
 
   if ! command -v node >/dev/null 2>&1; then
@@ -397,7 +468,7 @@ case "${SCOPE}" in
     run_frontend
     ;;
   -h|--help|help)
-    sed -n '2,45p' "${BASH_SOURCE[0]}"
+    sed -n '2,/^set -euo pipefail/{/^set -euo pipefail/!p}' "${BASH_SOURCE[0]}"
     ;;
   *)
     echo "Scope inconnu : '${SCOPE}'. Scopes valides : unit | backend | coverage | e2e | frontend | frontend-unit | all" >&2
