@@ -43,7 +43,8 @@ repositories, controllers, sécurité). Décisions d'architecture : [`docs/adr/`
 
 - `backend/` contient l'application Spring Boot en architecture hexagonale, avec les migrations Flyway et les tests JUnit.
 - `frontend/` contient l'application Next.js, ses tests Vitest et la suite Playwright (`e2e/`).
-- `docs/` rassemble les décisions d'architecture (`adr/`), les runbooks, les audits et la documentation de sécurité et de design.
+- `docs/` rassemble les décisions d'architecture (`adr/`), les runbooks, les audits, la documentation d'exploitation (`ops/`), la sécurité et le design.
+- `ai-knowledge/` contient les context packs versionnés du plugin ai-stack, qui décrivent le projet pour les assistants de développement.
 - `scripts/` contient les scripts d'aide, dont `test-quiet.sh` pour lancer les tests.
 - `.github/` contient les workflows de CI, la configuration Dependabot et le fichier des relecteurs.
 
