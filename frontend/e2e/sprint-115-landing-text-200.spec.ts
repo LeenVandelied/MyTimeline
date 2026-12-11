@@ -4,7 +4,7 @@ import { applyTextX2 } from './support/text-zoom'
 
 /**
  * #799 — WCAG 1.4.4 : la landing reste lisible SANS défilement horizontal à 200 % de
- * texte, en `fr` et en `de`, à 375 et à 1024 px.
+ * texte, en `fr`, `de` et `es`, à 375 et à 1024 px.
  *
  * Simulation : tokens `--text-*` doublés (`support/text-zoom.ts`, PIT-S104-003 —
  * `html{font-size:200%}` ne change rien dans ce dépôt).

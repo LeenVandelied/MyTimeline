@@ -11,12 +11,17 @@
  * Lecture TEXTE, ligne à ligne (PIT-S112-010 : pas d'AST du dépôt entier pour une règle
  * de forme) ; les sessions anonymes `{ cookies: [], origins: [] }` ne correspondent pas
  * au motif. #867 : compte imbriqué (`ACCOUNTS.shared`), forme à crochets
- * (`PROD['storageState']`), blocs de commentaire sans étoile suivis, `newContext` replié.
+ * (`PROD['storageState']`), chaînage optionnel (`PROD?.storageState`), clé entre guillemets,
+ * blocs de commentaire sans étoile suivis, `newContext` replié.
+ *
+ * Limites assumées, non détectées : indirection par variable (`const s = PROD.storageState`),
+ * déstructuration (`const { storageState } = PROD`), compte à crochets indexé
+ * (`ACCOUNTS[key].storageState`), contrôle conditionnel écrit sur deux lignes.
  */
 // Compte : identifiant, éventuellement imbriqué (`PROD`, `ACCOUNTS.shared`).
 const ACCOUNT = String.raw`[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*`
 const RAW_SESSION = new RegExp(
-  String.raw`storageState:\s*(${ACCOUNT})(?:\.storageState\b|\[\s*['"]storageState['"]\s*\])`,
+  String.raw`['"]?storageState['"]?:\s*(${ACCOUNT})(?:\??\.storageState\b|\??\.?\[\s*['"]storageState['"]\s*\])`,
 )
 const NEW_CONTEXT = /browser\.newContext\(/
 
