@@ -27,6 +27,7 @@ const repoRoot = resolve(frontendRoot, '..')
 const read = (rel: string) => readFileSync(resolve(repoRoot, rel), 'utf8').replace(/\r\n/g, '\n')
 
 const tmpDirs: string[] = []
+const tmpFiles: string[] = []
 const makeTmp = () => {
   const dir = mkdtempSync(join(tmpdir(), 'wt-nm-guard-'))
   tmpDirs.push(dir)
@@ -34,6 +35,7 @@ const makeTmp = () => {
 }
 afterAll(() => {
   for (const dir of tmpDirs) rmSync(dir, { recursive: true, force: true })
+  for (const file of tmpFiles) rmSync(file, { force: true })
 })
 
 describe('#272 — node_modules cannot be committed by mistake', () => {
@@ -43,57 +45,90 @@ describe('#272 — node_modules cannot be committed by mistake', () => {
     // pas un dossier non plus. Le motif `node_modules/` (slash final) ne couvre que les dossiers,
     // donc les deux formes distinguent la règle manquante de la règle suffisante.
     const repo = makeTmp()
-    const git = (...args: string[]) => spawnSync('git', args, { cwd: repo, encoding: 'utf8' })
+    // Git isolé du poste : aucune config globale ni système (core.excludesFile compris).
+    const emptyConfig = join(repo, '..', `empty-gitconfig-${process.pid}`)
+    writeFileSync(emptyConfig, '')
+    tmpFiles.push(emptyConfig)
+    const env = {
+      ...process.env,
+      GIT_CONFIG_GLOBAL: emptyConfig,
+      GIT_CONFIG_SYSTEM: emptyConfig,
+      GIT_CONFIG_NOSYSTEM: '1',
+    }
+    const git = (...args: string[]) =>
+      spawnSync('git', ['-c', 'core.excludesFile=', ...args], { cwd: repo, encoding: 'utf8', env })
     expect(git('init', '--quiet').status).toBe(0)
     copyFileSync(resolve(repoRoot, '.gitignore'), join(repo, '.gitignore'))
     mkdirSync(join(repo, 'frontend'))
     const target = join(repo, 'elsewhere')
     mkdirSync(target)
     const link = join(repo, 'frontend', 'node_modules')
+    let form = 'lien symbolique'
     try {
       symlinkSync(target, link, 'dir')
     } catch {
       writeFileSync(link, '')
+      form = 'fichier de repli (lien impossible à créer sur ce poste)'
     }
 
     // Sans barre finale : c'est le chemin tel que git le voit pour un lien ou un fichier.
     const res = git('check-ignore', '--no-index', '--verbose', 'frontend/node_modules')
-    expect(res.status, `frontend/node_modules non ignoré en tant que lien\n${res.stdout}`).toBe(0)
+    const detail = `forme testée : ${form}\nstdout : ${res.stdout}\nstderr : ${res.stderr}`
+    expect(res.status, `frontend/node_modules non ignoré\n${detail}`).toBe(0)
+    // La règle qui ignore doit venir du .gitignore du dépôt, pas d'une config du poste.
+    expect(res.stdout, `règle hors .gitignore\n${detail}`).toMatch(/^\.gitignore:\d+:/)
   })
 })
 
 describe('#272 — a populated node_modules is not reinstalled', () => {
   it('script skips install when node_modules is populated', () => {
-    // Copie minimale du dépôt : le script résout ses chemins depuis sa propre position.
-    const root = makeTmp()
-    mkdirSync(join(root, 'scripts'))
-    copyFileSync(
-      resolve(repoRoot, 'scripts', 'test-quiet.sh'),
-      join(root, 'scripts', 'test-quiet.sh'),
-    )
-    mkdirSync(join(root, 'frontend', 'node_modules', 'some-dep'), { recursive: true })
-    writeFileSync(join(root, 'frontend', 'node_modules', 'some-dep', 'index.js'), '')
-    writeFileSync(join(root, 'frontend', 'package.json'), '{"scripts":{"test":"vitest run"}}\n')
-
     // `npm` factice en tête du PATH : journalise ses arguments et réussit.
     const bin = makeTmp()
     const log = join(bin, 'npm.log')
     writeFileSync(join(bin, 'npm'), '#!/usr/bin/env bash\necho "$*" >> "$NPM_FAKE_LOG"\nexit 0\n')
     chmodSync(join(bin, 'npm'), 0o755)
 
-    const res = spawnSync('bash', [join(root, 'scripts', 'test-quiet.sh'), 'frontend-unit'], {
-      encoding: 'utf8',
-      env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}`, NPM_FAKE_LOG: log },
-    })
-    const calls = existsSync(log)
-      ? readFileSync(log, 'utf8').split('\n').filter(Boolean)
-      : []
+    // Les deux portées passent par le préflight : `frontend-unit` et `frontend` (5 étapes).
+    for (const scope of ['frontend-unit', 'frontend']) {
+      // Copie minimale du dépôt : le script résout ses chemins depuis sa propre position.
+      const root = makeTmp()
+      mkdirSync(join(root, 'scripts'))
+      copyFileSync(
+        resolve(repoRoot, 'scripts', 'test-quiet.sh'),
+        join(root, 'scripts', 'test-quiet.sh'),
+      )
+      // Jeu de données proche d'une installation réelle : lockfile racine et lockfile caché
+      // identiques, un paquet installé.
+      const lock = '{"name":"fake","lockfileVersion":3,"packages":{}}\n'
+      const fe = join(root, 'frontend')
+      mkdirSync(join(fe, 'node_modules', 'some-dep'), { recursive: true })
+      writeFileSync(join(fe, 'node_modules', 'some-dep', 'index.js'), '')
+      writeFileSync(join(fe, 'package-lock.json'), lock)
+      writeFileSync(join(fe, 'node_modules', '.package-lock.json'), lock)
+      const scripts = {
+        build: 'next build',
+        test: 'vitest run',
+        typecheck: 'tsc --noEmit',
+        lint: 'eslint .',
+        'format:check': 'prettier --check .',
+      }
+      writeFileSync(join(fe, 'package.json'), JSON.stringify({ scripts }) + '\n')
 
-    // Preuve que le faux npm est bien celui appelé : la suite unitaire a été lancée.
-    expect(calls, `sortie du script\n${res.stdout}\n${res.stderr}`).toContain('test --silent')
-    // Aucune installation (npm ci, npm install, npm i) n'a été lancée.
-    expect(calls.filter((c) => /^(ci|install|i|add)\b/.test(c))).toEqual([])
-    expect(res.status).toBe(0)
+      rmSync(log, { force: true })
+      const res = spawnSync('bash', [join(root, 'scripts', 'test-quiet.sh'), scope], {
+        encoding: 'utf8',
+        env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}`, NPM_FAKE_LOG: log },
+      })
+      const calls = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean) : []
+      const out = `portée ${scope}\nsortie du script\n${res.stdout}\n${res.stderr}`
+
+      // Preuve que le faux npm est bien celui appelé : la suite unitaire a été lancée.
+      expect(calls, out).toContain('test --silent')
+      // Aucune commande d'installation, où qu'elle soit dans les arguments.
+      const installs = calls.filter((c) => /(^|\s)(ci|install|i|add|clean-install)(\s|$)/.test(c))
+      expect(installs, out).toEqual([])
+      expect(res.status, out).toBe(0)
+    }
   })
 })
 
@@ -107,9 +142,11 @@ describe('#272 — README describes automatic provisioning', () => {
 
     // Les dépendances sont préparées (installées) automatiquement par le script.
     expect(section).toMatch(
-      /(install|prépar)\w*[\s\S]{0,80}automatiquement|automatiquement[\s\S]{0,80}(install|prépar)/i,
+      /(install|prépar)\w*[\s\S]{0,80}automatique(ment)?|automatique(ment)?[\s\S]{0,80}(install|prépar)/i,
     )
+    // Pas de négation proche (« ne sont pas … automatiquement »).
+    expect(section).not.toMatch(/\bne\s+(sont|est)\s+pas\b[^.]{0,80}automatique/i)
     // L'ancienne mention « pas traité » (issue #272) ne doit plus subsister.
-    expect(section).not.toMatch(/n'est pas traité/)
+    expect(section).not.toMatch(/n['’]est pas traité/)
   })
 })
