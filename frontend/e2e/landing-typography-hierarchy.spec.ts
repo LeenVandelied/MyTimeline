@@ -654,3 +654,47 @@ test.describe('Landing — invariance des métriques typographiques au thème', 
     expect.soft(dark.footerWordmark, 'wordmark du footer en thème sombre').toBe(want.footerWordmark)
   })
 })
+
+/**
+ * #802 — INTERLIGNE DU PARAGRAPHE DU BANDEAU FINAL, 2 PALIERS × 4 LOCALES.
+ *
+ * Le `<p>` du bandeau final ne portait aucun `leading-*`. Sous `md` il hérite 1,5 du corps
+ * de page ; à partir de `md` son `md:text-lg` pose l'interligne APPARIÉ au défaut Tailwind
+ * (1,5556), soit ~1,5 px de plus par ligne à 27 px. Seule la mesure rendue le voit.
+ * Ancrage structurel : le `<p>` est le frère qui précède le bouton `landing-final-cta-register`.
+ */
+test.describe('Landing — interligne du bandeau final', () => {
+  test.use({ colorScheme: 'light' })
+
+  test('le paragraphe du bandeau final a un interligne de 1,5 à 375 puis 1280 px, dans les 4 locales', async ({
+    page,
+  }) => {
+    const relevé: string[] = []
+
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 900 })
+
+      for (const locale of LOCALES) {
+        await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' })
+        await waitForFonts(page)
+        await page.mouse.move(0, 0)
+
+        const paragraph = page
+          .getByTestId('landing-final-cta-register')
+          .locator('xpath=preceding-sibling::p[1]')
+        const ratio = await paragraph.evaluate((el) => {
+          const style = getComputedStyle(el)
+          return +(parseFloat(style.lineHeight) / parseFloat(style.fontSize)).toFixed(4)
+        })
+        relevé.push(`${locale} à ${width} px : ${ratio}`)
+
+        // `expect.soft` : on veut le tableau COMPLET des paliers et locales fautifs.
+        expect
+          .soft(ratio, `interligne rendu du paragraphe du bandeau final, ${locale} à ${width} px`)
+          .toBe(1.5)
+      }
+    }
+
+    expect(relevé).toHaveLength(8)
+  })
+})
