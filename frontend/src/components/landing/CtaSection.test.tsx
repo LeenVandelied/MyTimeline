@@ -35,4 +35,12 @@ describe('CtaSection', () => {
     const { container } = render(<CtaSection locale="fr" />)
     expect(container.innerHTML).not.toMatch(/#[0-9a-fA-F]{3,6}\b/)
   })
+
+  /** #802 — l'interligne du `<p>` ne doit plus dépendre de l'héritage ni du `text-*` apparié. */
+  it('fixe lui-même l’interligne du paragraphe du bandeau final (#802)', () => {
+    render(<CtaSection locale="fr" />)
+    const paragraph = screen.getByText('common.landing.cta.subtitle')
+    expect(paragraph.tagName).toBe('P')
+    expect(paragraph.classList.contains('leading-normal')).toBe(true)
+  })
 })
