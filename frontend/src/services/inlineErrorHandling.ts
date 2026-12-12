@@ -28,8 +28,7 @@ import type { AxiosRequestConfig } from 'axios'
  * CETTE requête : un échec déclaré sans conséquence visible ne doit pas afficher
  * « erreur serveur ». Les autres requêtes continuent d'alimenter le bus (la santé
  * serveur reste globale) ; l'opt-out ne vaut que pour le 500, pas pour 502/503/504.
- * #870 — la décision et sa raison (502/503/504 restent signalés) sont écrites dans le
- * commentaire de la condition de l'intercepteur, `apiClient.ts`.
+ * La raison est écrite à côté de la condition de l'intercepteur, dans `apiClient.ts` (#870).
  * Le 403 opt-out, lui, n'a jamais touché le bus (seules les ≥ 500 l'alimentent).
  */
 export type InlineHandledStatus = 403 | 500

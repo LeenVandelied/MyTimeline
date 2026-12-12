@@ -197,11 +197,11 @@ apiClient.interceptors.response.use(
     } else if (
       typeof status === 'number' &&
       status >= 500 &&
-      // #870 — décision : seul le 500 déclaré traité par la requête est exempté
+      // #838, décision confirmée par #870 : seul le 500 déclaré traité par la requête est exempté
       // (`inlineHandledStatuses: [500]`, aujourd'hui `PUT /me/preferences` via
       // `persistThemeChoice`, #838). 502, 503 et 504 restent signalés : une passerelle
       // ou un serveur indisponible est un vrai incident à montrer, même sur cette
-      // requête. Pour le 500, sans cela `OfflineBanner` affichait « erreur serveur »
+      // requête. Pour le 500, sans cette exemption `OfflineBanner` affichait « erreur serveur »
       // pour un échec sans conséquence visible (thème local conservé).
       // Coût assumé (arbitrage dev S116) : si cette requête est la SEULE en échec, un
       // serveur malade passe inaperçu. Toute autre requête continue d'alimenter le bus,
