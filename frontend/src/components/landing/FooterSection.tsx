@@ -58,7 +58,7 @@ export function FooterSection({ locale }: FooterSectionProps = {}) {
       <div className="container-landing">
         <div className="flex flex-col items-center justify-between md:flex-row">
           <div className="mb-6 md:mb-0">
-            <div className="text-accent text-md mb-2 font-bold sm:text-lg">Ma Timeline</div>
+            <div className="text-ink text-md mb-2 font-bold sm:text-lg">Ma Timeline</div>
             <p className="text-ink-muted">{t('common.landing.footer.description')}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-8">
