@@ -72,8 +72,8 @@ public class UserRepositoryJpaImpl
     // @Version + @GeneratedValue(AUTO). Reconstruire une UserEntity via le mapper produit
     // une entité DÉTACHÉE (version=null). SimpleJpaRepository.save la classe via isNew
     // (version==null -> true) et la route vers persist() ; or persist() sur un id DÉJÀ
-    // assigné (le domaine génère l'UUID en amont, ex. register -> new User(UUID.randomUUID(),
-    // ...)) fait lever Hibernate : "Detached entity with generated id ... has an
+    // assigné (un domaine qui générerait l'UUID en amont) fait lever
+    // Hibernate : "Detached entity with generated id ... has an
     // uninitialized version value 'null'". On distingue donc création et mise à jour.
     @Override
     public User save(User domainUser) {
