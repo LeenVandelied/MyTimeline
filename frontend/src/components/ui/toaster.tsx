@@ -100,7 +100,8 @@ import { Toast } from '@/components/ui/toast'
  *     ⚠ Ce n'est PAS un « swipe-down » : le geste N'EXISTE PAS dans le dépôt (zéro
  *     handler tactile sur `ProductDrawer` / `ui/dialog`, `vaul` absent de `package.json`,
  *     et Radix Dialog n'implémente pas le swipe-to-dismiss). Deux commentaires
- *     l'affirmaient ; corrigés en #714.
+ *     l'affirmaient ; corrigés en #714. Ceux des tiroirs Produit et Catégorie et de la
+ *     fenêtre de confirmation de suppression l'ont été en #759.
  *     BORNE DE DURÉE : un toast d'ERREUR vit 4 s — valeur de la BIBLIOTHÈQUE
  *     (`react-hot-toast/dist/index.js`, `{blank:4e3, error:4e3, success:2e3, …}`), pas
  *     d'un commentaire ; `TOAST_OPTIONS` ne surcharge QUE `success`. Sans bouton fermer
