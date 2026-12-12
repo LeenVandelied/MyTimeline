@@ -13,7 +13,7 @@ import {
   scaleAfterSteps,
   scaleReadout,
 } from './support/timeline-zoom'
-import { FIT_MIN_PX_PER_DAY } from '../src/components/timeline/zoom'
+import { DESKTOP_RANGE_PAD_DAYS, FIT_MIN_PX_PER_DAY } from '../src/components/timeline/zoom'
 
 /**
  * #314 (Sprint 47) — PASSE E2E UNIQUE de l'écran `/timeline` et du drawer de
@@ -1173,16 +1173,21 @@ test.describe('#330 (étape 1bis, #331) — options de récurrence WEEK et YEAR'
  * gouttière est alors inatteignable à
  * la SOURIS À TOUT NIVEAU DE SCROLL : défiler vers la droite déplace l'en-tête
  * avec le viewport, il recouvre toujours autant. `computeRange` (zoom.ts) pose
- * `rangeStart` à 30 jours avant le 1er event (jusqu'à #806 : la frise ordinateur en
- * réserve depuis 130, donc 130 * dayWidth ≥ 286 px, au-delà de la gouttière à tout niveau ;
- * le tableau ci-dessous reste celui du défaut d'origine à 30 jours) → le 1er event est à
- * `30 * dayWidth` px, ce qui passe SOUS la gouttière à deux niveaux de zoom
+ * `rangeStart` à `padDays` avant le 1er event. Au constat, c'était 30 jours : le 1er event
+ * était à `30 * dayWidth` px, ce qui passe SOUS la gouttière à deux niveaux de zoom
  * (classement identique à 168 et à 176 px — #674 n'en fait basculer aucun) :
  *   Trimestre 30*5   = 150px  < 176  ✗
  *   Année     30*2.2 =  66px  < 176  ✗
  *   Mois      30*12  = 360px         ✓
  *   Semaine   30*34  = 1020px        ✓
  *   Jour      30*96  = 2880px        ✓
+ *
+ * DEPUIS #806 la frise ordinateur réserve `DESKTOP_RANGE_PAD_DAYS` (130) jours : aucune
+ * pastille n'est plus à moins de 130 * 2,2 = 286 px de l'origine de la piste, donc plus
+ * sous la gouttière à `scrollLeft` 0. Le décalage de piste `LANE_TRACK_OFFSET_PX` (#392)
+ * garde pourtant son rôle : il pose l'ORIGINE de la piste (jour 0 de l'étendue) après la
+ * gouttière. Les parcours le vérifient sur cette origine, déduite de la pastille
+ * (`pillRailX - DESKTOP_RANGE_PAD_DAYS * dayWidth`), plus sur la pastille elle-même.
  *
  * ⚠ E2E OBLIGATOIRE (pas de test jsdom) : jsdom ne fait AUCUN hit-testing —
  * un test unitaire ne verra JAMAIS « intercepts pointer events » et serait un
@@ -1203,8 +1208,8 @@ const STICKY_EVENT_ID = '3a1f0000-0000-4000-8000-000000000393'
 const STICKY_CATEGORY_ID = '3a1f0000-0000-4000-8000-000000000394'
 
 /**
- * Stub : UN produit, UN événement daté du jour → `rangeStart = aujourd'hui - 30`
- * (`computeRange`, padDays=30) et donc `dayOffset = 30` exactement.
+ * Stub : UN produit, UN événement daté du jour → `rangeStart = aujourd'hui - 130`
+ * (`computeRange`, `DESKTOP_RANGE_PAD_DAYS`) et donc `dayOffset = 130` exactement.
  * Couleur `#1D4ED8` (ratio 6.70 > AA) : évite le libellé extérieur de secours,
  * qui ajouterait un nœud parasite au voisinage de la pastille (cf. #81 point 6).
  * `extraProducts` : produits ajoutés APRÈS celui-ci (le recadrage `F` à l'échelle la
@@ -1244,12 +1249,15 @@ async function stubStickyLaneFixture(
  * INDÉPENDANTE du scroll courant) :
  *   - `pillRailX`  : abscisse de la pastille depuis l'origine du rail
  *     (`pill.x - scroll.x + scrollLeft`) ;
+ *   - `trackOriginX` : abscisse de l'origine de la piste (jour 0 de l'étendue) depuis
+ *     l'origine du rail, soit `pillRailX` moins les 130 jours de marge à `dayWidthPx` ;
  *   - `headWidth`  : largeur de l'en-tête sticky = épaisseur de la bande que
  *     l'en-tête recouvre EN PERMANENCE au bord gauche du viewport.
  *
- * `pillRailX >= headWidth` est l'invariant de reachability : il signifie qu'à
- * `scrollLeft = 0` (position la plus à gauche atteignable) la pastille est
- * entièrement hors de la bande recouverte. C'est le SEUL énoncé durable —
+ * `trackOriginX >= headWidth` est l'invariant de reachability : il signifie qu'à
+ * `scrollLeft = 0` (position la plus à gauche atteignable) le début de l'étendue, donc
+ * tout event qui s'y poserait, est entièrement hors de la bande recouverte. Sans le
+ * décalage #392, `trackOriginX` vaut 0 et l'invariant rougit. C'est le SEUL énoncé durable —
  * comparer les boîtes écran ne vaut qu'au scroll courant, et à un scroll
  * quelconque TOUTE pastille peut passer sous l'en-tête (c'est le principe même
  * d'un en-tête sticky, pas le bug).
@@ -1257,7 +1265,8 @@ async function stubStickyLaneFixture(
 async function laneOcclusionGeometry(
   page: Page,
   productName: string,
-): Promise<{ pillRailX: number; headWidth: number }> {
+  dayWidthPx: number,
+): Promise<{ pillRailX: number; trackOriginX: number; headWidth: number }> {
   const head = resourceHead(page, productName)
   const scroll = page.getByTestId('timeline-scroll')
   const pill = resourceRow(page, productName).locator('[data-testid="timeline-event"]').first()
@@ -1269,8 +1278,12 @@ async function laneOcclusionGeometry(
   expect(pillBox, 'la pastille doit être mesurable').not.toBeNull()
   expect(scrollBox, 'le conteneur de scroll doit être mesurable').not.toBeNull()
   const scrollLeft = await scroll.evaluate((el) => el.scrollLeft)
+  const pillRailX = pillBox!.x - scrollBox!.x + scrollLeft
+  // Le pin est centré sur sa date (#594) : l'origine se déduit de son centre, pas de son bord.
+  const pillCenterRailX = pillRailX + pillBox!.width / 2
   return {
-    pillRailX: pillBox!.x - scrollBox!.x + scrollLeft,
+    pillRailX,
+    trackOriginX: pillCenterRailX - DESKTOP_RANGE_PAD_DAYS * dayWidthPx,
     headWidth: headBox!.width,
   }
 }
@@ -1296,15 +1309,18 @@ test.describe('#392 /timeline — en-tête de lane sticky et pastilles atteignab
       scaleReadout(scaleAfterSteps(-3)),
     )
 
-    // #806 — la marge de 130 jours de la frise ordinateur place la pastille à
-    // 130j * 5px = 650px de l'origine du rail, au-delà de la gouttière (#674) : la zone
-    // recouverte à scrollLeft 0 ne contient plus la pastille. La prémisse d'origine (rail
-    // tenant dans le viewport, pastille sous l'en-tête) n'existe plus ; on garde l'invariant
-    // d'atteignabilité, le clic ci-dessous restant l'oracle.
-    const { pillRailX, headWidth } = await laneOcclusionGeometry(page, productName)
+    // #806 — la marge de 130 jours place la pastille à 130j * 5px = 650px de l'origine de
+    // la piste : elle n'est plus sous la gouttière à scrollLeft 0, la prémisse d'origine
+    // (rail tenant dans le viewport) n'existe plus. La protection du #392 reste vérifiée sur
+    // l'ORIGINE de la piste (jour 0), qui doit démarrer après l'en-tête sticky.
+    const { trackOriginX, headWidth } = await laneOcclusionGeometry(
+      page,
+      productName,
+      scaleAfterSteps(-3),
+    )
     expect(
-      pillRailX,
-      'la pastille démarre hors de la bande recouverte par l’en-tête',
+      trackOriginX,
+      'le début de l’étendue démarre hors de la bande recouverte par l’en-tête',
     ).toBeGreaterThanOrEqual(headWidth - 0.5)
 
     const pill = resourceRow(page, productName).locator('[data-testid="timeline-event"]').first()
@@ -1347,16 +1363,16 @@ test.describe('#392 /timeline — en-tête de lane sticky et pastilles atteignab
       const expected = scaleReadout(scale)
       await expect(level).toHaveText(expected)
 
-      // Aux zooms étroits la pastille (30 j après `rangeStart`) sort de la bande
+      // Aux zooms étroits la pastille (130 j après `rangeStart`) sort de la bande
       // de virtualisation horizontale et n'est PAS montée : elle n'est donc pas
       // mesurable sans amener la fenêtre sur elle. Raccourci « T » (GO_TO_TODAY)
       // — chemin produit réel, aucun scroll bricolé par le test.
       await page.keyboard.press('t')
 
-      const { pillRailX, headWidth } = await laneOcclusionGeometry(page, productName)
+      const { trackOriginX, headWidth } = await laneOcclusionGeometry(page, productName, scale)
       expect(
-        pillRailX,
-        `zoom ${expected} : la pastille démarre à ${pillRailX}px de l'origine du rail, ` +
+        trackOriginX,
+        `zoom ${expected} : la piste démarre à ${trackOriginX}px de l'origine du rail, ` +
           `sous les ${headWidth}px recouverts en permanence par l'en-tête sticky`,
       ).toBeGreaterThanOrEqual(headWidth - 0.5)
     }
@@ -1365,8 +1381,8 @@ test.describe('#392 /timeline — en-tête de lane sticky et pastilles atteignab
   /**
    * #593 — l'ancien niveau année (2,2 px/j) ne s'atteint plus qu'au recadrage `F`. Une
    * étendue longue (événement futur à J+1500, autre produit) fait descendre `F` à
-   * `FIT_MIN_PX_PER_DAY` : la pastille du jour, 30 j × 2,2 = 66 px après l'origine,
-   * tomberait sous l'en-tête sans le décalage de piste de #392.
+   * `FIT_MIN_PX_PER_DAY` : l'origine de la piste, sans le décalage de #392, serait à 0 px
+   * et la marge de 130 j × 2,2 = 286 px (#806) ne suffirait pas à la protéger.
    */
   test('recadrage F à 2,2 px/j : la pastille ne démarre pas sous l’en-tête sticky', async ({
     page,
@@ -1403,10 +1419,14 @@ test.describe('#392 /timeline — en-tête de lane sticky et pastilles atteignab
       scaleReadout(FIT_MIN_PX_PER_DAY),
     )
 
-    const { pillRailX, headWidth } = await laneOcclusionGeometry(page, productName)
+    const { trackOriginX, headWidth } = await laneOcclusionGeometry(
+      page,
+      productName,
+      FIT_MIN_PX_PER_DAY,
+    )
     expect(
-      pillRailX,
-      `F à 2,2 px/j : la pastille démarre à ${pillRailX}px de l'origine du rail, ` +
+      trackOriginX,
+      `F à 2,2 px/j : la piste démarre à ${trackOriginX}px de l'origine du rail, ` +
         `sous les ${headWidth}px recouverts en permanence par l'en-tête sticky`,
     ).toBeGreaterThanOrEqual(headWidth - 0.5)
   })
@@ -1456,9 +1476,11 @@ test.describe('#392 /timeline — en-tête de lane sticky et pastilles atteignab
  * (`OVERSCAN_X_PX = 600`) : elles ne sont plus MONTÉES. La frise paraît vide
  * alors que les lanes restent visibles.
  *
- * Sans le correctif : `scrollLeft` = 26691 pour un `scrollWidth - clientWidth`
- * de 26691 (rabattu à l'unité près), pastille du jour montée 0 fois.
- * Avec : 24865 (= 4973,08 j × 5 px/j), pastille du jour toujours montée.
+ * Sans le correctif : `scrollLeft` égal à `scrollWidth - clientWidth` (rabattu au
+ * bord droit), pastille du jour montée 0 fois.
+ * Avec : `scrollLeft` ré-ancré sur le jour regardé, pastille du jour toujours montée. Les
+ * valeurs en px mesurées à l'origine dépendaient de l'étendue d'alors (marge de 30 jours) :
+ * depuis #806 l'étendue fait 5701 jours, soit 5701 × 5 + 176 px de rail au zoom Trimestre.
  *
  * ⚠ E2E OBLIGATOIRE, jamais jsdom : jsdom NE CLAMPE PAS `scrollLeft` (il relit
  * ce qu'on lui écrit) — le défaut y est structurellement invisible et un test
@@ -1587,8 +1609,8 @@ test.describe('#449 /timeline — le zoom arrière conserve la zone temporelle',
  * ÉTAT DES LIEUX (vérifié, contrôle négatif rejoué le 2026-09-02). Le correctif
  * de #449 (`3dcc5ea`) est en place et la spec ci-dessus l'épingle bien : en
  * neutralisant la re-projection d'ancre (`useLayoutEffect` sur `[dayWidth]`,
- * `TimelineView.tsx:894`), elle rougit sur `scrollLeft=26691` pour un maximum de
- * `26691`. Le corps de l'issue #451 (« `scrollToToday()` en `useEffect(…, [])`,
+ * `TimelineView.tsx:894`), elle rougit sur un `scrollLeft` égal à son maximum
+ * (`scrollWidth - clientWidth`, mesuré à l'origine sur l'étendue de 30 jours de marge). Le corps de l'issue #451 (« `scrollToToday()` en `useEffect(…, [])`,
  * lignes 795-820 ») décrit un code qui n'existe plus.
  *
  * CE QUI MANQUAIT MALGRÉ TOUT. La spec #449 ne prouve QU'UNE chose : que la
@@ -1605,7 +1627,7 @@ test.describe('#449 /timeline — le zoom arrière conserve la zone temporelle',
  * DÉBUT DE L'ÉTENDUE (jour 300 sur 5701), atteinte par le raccourci `]` — donc
  * un contrôle produit réel, ce qui vaut aussi non-régression de `[` / `]`. À
  * cette position AUCUN rabattement n'est possible : `scrollLeft` (3600 px au
- * zoom Mois) reste très en dessous du maximum du zoom Trimestre (26691 px), et
+ * zoom Mois) reste très en dessous du maximum du zoom Trimestre (5701 j × 5 px/j + gouttière − viewport), et
  * la spec l'ASSERTE en prémisse. L'oracle n'est donc plus « la frise n'a pas
  * sauté au bord droit » mais « le jour qu'on regardait est toujours celui qu'on
  * regarde » — la seule formulation qu'un recentrage sur aujourd'hui ne peut pas
@@ -1679,7 +1701,7 @@ async function stubEarlyRangeFixture(page: Page, oracleTitle: string): Promise<v
       color: '#1D4ED8',
       category: { id: `${EARLY_PRODUCT_ID}-cat`, name: 'Early Cat', color: '#1D4ED8' },
       events: [
-        // rangeStart = ce jour − 130 → l'oracle tombe au jour 300 de l'étendue.
+        // rangeStart = « Borne debut » − 130 j → l'oracle tombe au jour 300 de l'étendue.
         mkEvent('start', 'Borne debut', -4970),
         mkEvent('oracle', oracleTitle, -4800),
         mkEvent('end', 'Borne futur', 470),
@@ -1888,7 +1910,7 @@ async function stubZoomInRangeFixture(page: Page, oracleTitle: string): Promise<
       color: '#1D4ED8',
       category: { id: `${ZOOM_IN_PRODUCT_ID}-cat`, name: 'Zoom In Cat', color: '#1D4ED8' },
       events: [
-        // rangeStart = ce jour − 130 → l'oracle tombe au jour 150 de l'étendue.
+        // rangeStart = « Borne debut » − 130 j → l'oracle tombe au jour 150 de l'étendue.
         mkEvent('start', 'Borne debut', -600),
         mkEvent('oracle', oracleTitle, -580),
         mkEvent('end', 'Borne futur', 70),
