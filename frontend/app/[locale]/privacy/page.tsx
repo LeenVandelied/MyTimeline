@@ -81,7 +81,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
               ≤ 375 px, où `hyphens-auto` (l'attribut `lang` est posé sur `<html>`,
               `app/[locale]/layout.tsx:50`) coupe à la syllabe quand le moteur dispose du
               dictionnaire, et retombe sur la coupure brute sinon. */}
-          <h1 className="gradient-text w-full min-w-0 text-xl font-bold break-words hyphens-auto sm:w-auto md:text-2xl lg:text-3xl">
+          <h1 className="w-full min-w-0 text-xl font-bold break-words hyphens-auto sm:w-auto md:text-2xl lg:text-3xl">
             {t('privacy.title')}
           </h1>
         </div>
