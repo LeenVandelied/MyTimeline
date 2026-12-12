@@ -252,6 +252,21 @@ describe('AppShell — libellés de nav (#575)', () => {
     }
   })
 
+  // #663 — le lien Réglages du pied suit le style des liens de la nav.
+  it('the settings footer link label carries the nav label style like the nav links', () => {
+    mockPathname = '/fr/dashboard'
+    renderShell()
+    const link = screen.getByTestId('shell-sidebar-settings-link')
+    // Le libellé est le 1er `span` (l'icône est un SVG).
+    const label = link.querySelector('span')
+    expect(label?.textContent).toBe('shell.settings')
+    expect(label?.className).toContain('mt-nav-label')
+    expect(label?.className).toContain('text-2xs')
+    // Le palier icon-only (#298) est conservé.
+    expect(label?.className).toContain('hidden')
+    expect(label?.className).toContain('lg:inline')
+  })
+
   it('le libellé ne porte AUCUNE couleur : l’encre de la pilule active reste celle du lien', () => {
     mockPathname = '/fr/dashboard'
     renderShell()

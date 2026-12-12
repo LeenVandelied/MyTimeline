@@ -132,8 +132,10 @@ import {
  * `.mt-nav-label` (DS `i18n.css` §2bis) + `text-2xs` (13px, token le plus proche :
  * l'échelle n'a pas de 12px). Classe dédiée et non `.mt-eyebrow`, dont la couleur
  * hors layer battrait l'encre de la pilule active. Périmètre : les 3 liens de
- * `NAV_ITEMS` ; le lien « Réglages » du pied n'est pas un lien de la `<nav>` et
- * garde son sentence case (point non tranché par la maquette recopiée).
+ * `NAV_ITEMS`, et le lien « Réglages » du pied (hors `<nav>`), alignement
+ * décidé au plan du sprint du 2026-12-12 (#663), la maquette `App.dc.html` n'étant
+ * pas versionnée. La comparaison visuelle (clair et sombre, fr et de) reste une
+ * vérification manuelle avant livraison.
  *
  * Overlay du bouton = `NewEventDrawer` (drawer 452px du handoff §6, #300 —
  * remplace le Dialog minimal placeholder de #210).
@@ -311,7 +313,7 @@ export function AppShell({ children }: AppShellProps) {
             className="text-ink-muted hover:bg-surface-2 flex h-11 items-center justify-center gap-3 rounded-md px-0 text-sm transition-colors lg:justify-start lg:px-3"
           >
             <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="hidden lg:inline">{t('settings')}</span>
+            <span className="mt-nav-label text-2xs hidden lg:inline">{t('settings')}</span>
           </Link>
 
           <div className="flex flex-col items-center gap-2 px-0 pt-1 lg:flex-row lg:gap-3 lg:px-1">
