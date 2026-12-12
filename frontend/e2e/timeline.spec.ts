@@ -16,18 +16,6 @@ import {
 import { FIT_MIN_PX_PER_DAY } from '../src/components/timeline/zoom'
 
 /**
- * #330 (lot b) — stub PAGE de l'API Fullscreen pour `timeline-fullscreen` (cf.
- * rationale dans la spec). Déclaré au niveau module : `page.addInitScript` sérialise
- * la fonction, mais son typage (donc l'absence de `any`) est vérifié ICI.
- */
-declare global {
-  interface Window {
-    __fullscreenCalls?: number
-    __fullscreenExits?: number
-  }
-}
-
-/**
  * #314 (Sprint 47) — PASSE E2E UNIQUE de l'écran `/timeline` et du drawer de
  * CRÉATION d'événement du shell (testids livrés au Sprint 44, #300/#301, PR #313 :
  * aucun n'était référencé par une spec).
@@ -136,6 +124,11 @@ async function gotoTimeline(page: Page): Promise<void> {
   await ensureAuthenticated(page)
   await page.goto('/fr/timeline', { waitUntil: 'domcontentloaded' })
   await expect(page.getByTestId('timeline-screen')).toBeVisible()
+}
+
+/** L'élément en plein écran, décrit par son `data-testid` (ou `null`). */
+function fullscreenTestId(page: Page): Promise<string | null> {
+  return page.evaluate(() => document.fullscreenElement?.getAttribute('data-testid') ?? null)
 }
 
 /** Ouvre le drawer de création depuis le bouton « Nouvel événement » du shell. */
@@ -747,121 +740,86 @@ test.describe('#330 Toolbar desktop — zoom-out / today / weekend / aide / plei
     await expect(pop).toHaveCSS('opacity', '0')
   })
 
-  test('plein écran : bascule requestFullscreen/exitFullscreen (API stubée, rationale ci-dessous)', async ({
-    page,
-  }) => {
-    // L'API Fullscreen réelle n'offre AUCUNE garantie de support/activation en
-    // Chromium headless. On stube au niveau PAGE (pas composant) : le vrai bouton,
-    // le vrai handler, la VRAIE invocation de l'API sont exercés — seule
-    // l'implémentation navigateur est simulée, à l'identique de la technique déjà
-    // validée en RTL (`TimelineView.test.tsx`: `Element.prototype.requestFullscreen
-    // = vi.fn()`), transposée ici pour couvrir le clic RÉEL bout en bout (bouton ->
-    // handler -> API), toggle complet (entrée ET sortie), pas juste l'entrée.
-    //
-    // #330-fix (Sprint 54) — PRÉMISSE FAUSSE : poser ce stub via `page.addInitScript`
-    // (exécuté avant TOUT script de page, y compris le bundle Next/React) échoue de
-    // façon déterministe ici — `requestFullscreen` EST bien invoqué (compteur à 1,
-    // confirmé), mais la relecture de `document.fullscreenElement` retombe ensuite
-    // sur `false` malgré un getter qui, lui, s'exécute et voit la bonne valeur
-    // (reproduit hors suite : le même override posé par un `page.evaluate()` APRÈS
-    // le chargement de la page fonctionne à l'identique, à 100%). La cause exacte
-    // (probablement un script du bundle dev qui retouche `Element.prototype`/
-    // `document` après l'`addInitScript` mais avant le clic) n'affecte QUE le
-    // MOMENT où le stub doit être posé, pas le comportement du composant : le
-    // bouton n'appelle jamais l'API tant qu'on ne clique pas, donc poser le stub
-    // juste avant le clic (au lieu d'avant le tout premier rendu) exerce exactement
-    // la même chaîne RÉELLE bouton -> handler -> API, sans rien affaiblir.
+  // #726 — VRAI plein écran, sans simulation. Mesuré au Sprint 94 (cf.
+  // `sprint-94-fullscreen-overlays.spec.ts`) : `requestFullscreen` et `exitFullscreen`
+  // fonctionnent en Chromium headless. Une simulation masquait que la sortie est
+  // ASYNCHRONE (la promesse d'`exitFullscreen` se résout après coup).
+  test('plein écran : le bouton entre dans le vrai plein écran puis en sort', async ({ page }) => {
     await gotoTimelineWithProduct(page)
-    await page.evaluate(() => {
-      // Pas de `this` aliasé (identité de l'élément non pertinente ici, seule la
-      // TRUTHINESS de `document.fullscreenElement` est consommée par le handler).
-      let active = false
-      const root = document.documentElement
-      Object.defineProperty(document, 'fullscreenElement', {
-        configurable: true,
-        get: () => (active ? root : null),
-      })
-      // #395 — le stub DOIT émettre `fullscreenchange` à chaque transition, comme
-      // le fait un vrai navigateur. Sans cela il est INFIDÈLE : un composant qui
-      // dérive correctement son état de cet événement (source de vérité) resterait
-      // figé sous le stub, et le test rougirait sur du code JUSTE. Émettre l'événement
-      // rend le stub plus proche du réel, PAS plus permissif.
-      Element.prototype.requestFullscreen = function requestFullscreenStub() {
-        active = true
-        window.__fullscreenCalls = (window.__fullscreenCalls ?? 0) + 1
-        document.dispatchEvent(new Event('fullscreenchange'))
-        return Promise.resolve()
-      }
-      document.exitFullscreen = function exitFullscreenStub() {
-        active = false
-        window.__fullscreenExits = (window.__fullscreenExits ?? 0) + 1
-        document.dispatchEvent(new Event('fullscreenchange'))
-        return Promise.resolve()
-      }
-    })
 
     // #395 — état observable AVANT toute interaction : le bouton s'annonce non actif.
     const fsButton = page.getByTestId('timeline-fullscreen')
     await expect(fsButton).toHaveAttribute('aria-pressed', 'false')
+    expect(await fullscreenTestId(page)).toBeNull()
 
-    await page.getByTestId('timeline-fullscreen').click()
-    await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true)
-    expect(await page.evaluate(() => window.__fullscreenCalls)).toBe(1)
-    // Oracle #395 : un changement d'état RÉELLEMENT visible dans l'UI, pas seulement
-    // l'appel d'une API stubée. Ce test rougirait si le clic ne changeait plus l'UI.
+    await fsButton.click()
+    await expect.poll(() => fullscreenTestId(page)).toBe('timeline-view')
     await expect(fsButton).toHaveAttribute('aria-pressed', 'true')
 
-    await page.getByTestId('timeline-fullscreen').click()
-    await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(false)
-    expect(await page.evaluate(() => window.__fullscreenExits)).toBe(1)
+    await fsButton.click()
+    await expect.poll(() => fullscreenTestId(page)).toBeNull()
     await expect(fsButton).toHaveAttribute('aria-pressed', 'false')
   })
 
-  test('plein écran : `aria-pressed` suit une SORTIE qui ne passe pas par le bouton (#395)', async ({
+  test('plein écran : l’état du bouton suit une sortie qui ne passe pas par le bouton', async ({
     page,
   }) => {
-    // Cas DISCRIMINANT de l'issue #395 : c'est lui — et lui seul — qui distingue un
-    // état dérivé de `fullscreenchange` d'un `useState` basculé dans le handler du
-    // bouton. Le plein écran se quitte aussi par la touche Échap (gérée par le
-    // composant), l'Échap NATIF du navigateur, F11 ou le menu du navigateur : aucun
-    // de ces chemins ne repasse par `onClick`. Un état optimiste resterait à `true`
-    // et le bouton annoncerait « activé » hors plein écran (attribut MENSONGER,
-    // annoncé tel quel par un lecteur d'écran). Ici on sort SANS toucher le bouton.
+    // Cas DISCRIMINANT de #395 : un état dérivé de `fullscreenchange` suit une sortie
+    // faite hors du bouton, un `useState` basculé dans le handler resterait à `true`.
+    // La sortie est demandée à la page elle-même (le navigateur), sans toucher le
+    // bouton : l'Échap est géré par le composant, il ne prouverait rien ici.
     await gotoTimelineWithProduct(page)
-    await page.evaluate(() => {
-      let active = false
-      const root = document.documentElement
-      Object.defineProperty(document, 'fullscreenElement', {
-        configurable: true,
-        get: () => (active ? root : null),
-      })
-      Element.prototype.requestFullscreen = function requestFullscreenStub() {
-        active = true
-        window.__fullscreenCalls = (window.__fullscreenCalls ?? 0) + 1
-        document.dispatchEvent(new Event('fullscreenchange'))
-        return Promise.resolve()
-      }
-      document.exitFullscreen = function exitFullscreenStub() {
-        active = false
-        window.__fullscreenExits = (window.__fullscreenExits ?? 0) + 1
-        document.dispatchEvent(new Event('fullscreenchange'))
-        return Promise.resolve()
-      }
-    })
 
     const fsButton = page.getByTestId('timeline-fullscreen')
     await fsButton.click()
+    await expect.poll(() => fullscreenTestId(page)).toBe('timeline-view')
     await expect(fsButton).toHaveAttribute('aria-pressed', 'true')
 
-    // Sortie HORS bouton (équivalent Échap natif / F11 / menu navigateur).
     await page.evaluate(() => document.exitFullscreen())
-    await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(false)
+    await expect.poll(() => fullscreenTestId(page)).toBeNull()
     await expect(fsButton).toHaveAttribute('aria-pressed', 'false')
-    // Le bouton reste fonctionnel APRÈS une sortie externe : il ré-entre en plein
-    // écran (et n'essaie pas de « sortir » d'un état qu'il croirait encore actif).
+
+    // Le bouton reste utilisable : il ré-entre en plein écran réel.
     await fsButton.click()
+    await expect.poll(() => fullscreenTestId(page)).toBe('timeline-view')
     await expect(fsButton).toHaveAttribute('aria-pressed', 'true')
-    expect(await page.evaluate(() => window.__fullscreenCalls)).toBe(2)
+  })
+
+  test('plein écran actif : ouvrir la création quitte le plein écran avant d’ouvrir le panneau', async ({
+    page,
+  }) => {
+    await gotoTimelineWithProduct(page)
+
+    const fsButton = page.getByTestId('timeline-fullscreen')
+    await fsButton.click()
+    await expect.poll(() => fullscreenTestId(page)).toBe('timeline-view')
+
+    // `exitFullscreen()` est asynchrone : lire `fullscreenElement` APRÈS l'apparition du
+    // panneau ne distingue pas « on a attendu la sortie » de « la sortie a fini entre
+    // deux lectures ». On note donc l'état du plein écran à l'instant exact où le
+    // panneau entre dans le DOM.
+    await page.evaluate(() => {
+      const mark = () => {
+        if (!document.querySelector('[data-testid="shell-new-event-drawer"]')) return false
+        document.documentElement.dataset.fsAtDrawerMount = String(
+          Boolean(document.fullscreenElement),
+        )
+        return true
+      }
+      const observer = new MutationObserver(() => {
+        if (mark()) observer.disconnect()
+      })
+      observer.observe(document.documentElement, { childList: true, subtree: true })
+    })
+
+    await page.getByTestId('timeline-new-event').click()
+    await expect(page.getByTestId('shell-new-event-drawer')).toBeVisible()
+
+    expect(
+      await page.evaluate(() => document.documentElement.dataset.fsAtDrawerMount),
+      'le panneau ne doit être monté qu’une fois le plein écran quitté',
+    ).toBe('false')
+    expect(await fullscreenTestId(page)).toBeNull()
   })
 })
 
