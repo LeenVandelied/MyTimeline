@@ -18,9 +18,15 @@ import { MAX_OCCURRENCES, occurrenceStart, seriesHorizon } from '@/lib/recurrenc
  *  - événement archivé (BR-EVE-013) : jamais d'échéance ;
  *  - récurrence (BR-EVE-006) : occurrences calculées DEPUIS L'ORIGINE par `occurrenceStart`
  *    (même clamp de fin de mois que les frises : une série « tous les 31 » reste au 31) ;
- *  - borne : `seriesHorizon` — `recurrenceEndDate` INCLUSE (BR-EVE-012), sinon horizon de
- *    5 ans, comme les fantômes de la frise ; au-delà, pas d'occurrence. Plafond
- *    `MAX_OCCURRENCES` (miroir backend).
+ *  - borne : `recurrenceEndDate` INCLUSE (BR-EVE-012), sinon horizon glissant (max de
+ *    début + 5 ans et aujourd'hui + 5 ans, #715) ; au-delà, pas d'occurrence. Plafond
+ *    `MAX_OCCURRENCES` (miroir backend) ;
+ *  - l'horizon glissant est LOCAL à ce module, volontairement non porté dans `seriesHorizon`
+ *    (`recurrence.ts`) : le périmètre de #715 tranché par la personne se limite à la
+ *    prochaine échéance et à la bande de densité. La frise (`ghostOccurrenceStarts`), le
+ *    compteur du mois (`occurrencesInMonth`), `occurrenceCoversDay` et `isPastEvent` (statut
+ *    « en cours ») gardent `seriesHorizon` (début + 5 ans) : écart assumé, ticket de suite
+ *    prévu pour aligner le reste.
  *
  * Aucune boucle pas-à-pas depuis l'origine : l'indice de départ est estimé (toujours
  * STRICTEMENT avant aujourd'hui), puis 1 à 3 pas suffisent.
@@ -62,14 +68,21 @@ function lowerBoundIndex(start: Date, unit: RecurrenceUnit, today: Date): number
   }
 }
 
-/** Borne de la série en ms : `recurrenceEndDate` incluse (BR-EVE-012), sinon horizon de 5 ans. */
-function horizonOf(event: NextStartInput, start: Date, unit: RecurrenceUnit): number {
+/**
+ * Borne de la série en ms : `recurrenceEndDate` incluse (BR-EVE-012). Sans fin, horizon
+ * glissant : le plus lointain de 5 ans après le début et de 5 ans après `from` (jour de
+ * consultation), pour qu'une série ancienne garde sa prochaine échéance (#715).
+ * Règle locale, non portée dans `seriesHorizon` : le périmètre de #715 (tranché par la
+ * personne) ne couvre que la prochaine échéance et la bande de densité. L'écart avec la
+ * frise, le compteur du mois et le statut « en cours » est assumé, un ticket de suite
+ * alignera le reste.
+ */
+function horizonOf(event: NextStartInput, start: Date, unit: RecurrenceUnit, from: Date): number {
   const end = event.recurrenceEndDate ? parseLocalDate(event.recurrenceEndDate) : null
-  return seriesHorizon({
-    start,
-    unit,
-    endDate: end !== null && !Number.isNaN(end.getTime()) ? end : null,
-  }).getTime()
+  const endDate = end !== null && !Number.isNaN(end.getTime()) ? end : null
+  const horizon = seriesHorizon({ start, unit, endDate }).getTime()
+  if (endDate !== null) return horizon
+  return Math.max(horizon, seriesHorizon({ start: from, unit, endDate: null }).getTime())
 }
 
 /**
@@ -86,7 +99,7 @@ export function nextStart(event: NextStartInput, now: Date): Date | null {
   const unit = event.isRecurring ? event.recurrenceUnit : null
   if (!unit) return null
 
-  const horizon = horizonOf(event, start, unit)
+  const horizon = horizonOf(event, start, unit, today)
 
   for (let k = lowerBoundIndex(start, unit, today); k < MAX_OCCURRENCES; k++) {
     const occurrence = occurrenceStart(start, unit, k)
@@ -114,7 +127,7 @@ export function occurrencesInRange(event: NextStartInput, from: Date, to: Date):
     return start.getTime() >= first.getTime() && start.getTime() <= last.getTime() ? [start] : []
   }
 
-  const horizon = Math.min(horizonOf(event, start, unit), last.getTime())
+  const horizon = Math.min(horizonOf(event, start, unit, first), last.getTime())
   const found: Date[] = []
   const k0 = start.getTime() >= first.getTime() ? 0 : lowerBoundIndex(start, unit, first)
   for (let k = k0; k < MAX_OCCURRENCES; k++) {
