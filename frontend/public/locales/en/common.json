@@ -130,6 +130,7 @@
       "register": "Sign up"
     },
     "hero": {
+      "eyebrow": "Organization assistant",
       "title": "Organize your life with My Timeline",
       "subtitle": "Your personal assistant to manage deadlines, optimize your time, and achieve your goals more efficiently.",
       "cta": "Start for free",
