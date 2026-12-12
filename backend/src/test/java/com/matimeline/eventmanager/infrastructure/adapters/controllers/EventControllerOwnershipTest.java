@@ -1,5 +1,6 @@
 package com.matimeline.eventmanager.infrastructure.adapters.controllers;
 
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -247,6 +248,19 @@ class EventControllerOwnershipTest extends AbstractPostgresIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(eventId.toString()))
                 .andExpect(jsonPath("$.title").value("Anniv"))
+                .andExpect(jsonPath("$.type").value("single"))
+                .andExpect(jsonPath("$.durationValue").value(1))
+                .andExpect(jsonPath("$.durationUnit").value("days"))
+                .andExpect(jsonPath("$.isRecurring").value(false))
+                .andExpect(jsonPath("$.recurrenceUnit").value(nullValue()))
+                .andExpect(jsonPath("$.recurrenceEndDate").value(nullValue()))
+                .andExpect(jsonPath("$.startDate").value("2026-07-02"))
+                .andExpect(jsonPath("$.endDate").value("2026-07-02"))
+                .andExpect(jsonPath("$.productId").value(productId.toString()))
+                .andExpect(jsonPath("$.isAllDay").value(true))
+                .andExpect(jsonPath("$.color").value("#abcdef"))
+                .andExpect(jsonPath("$.archived").value(false))
+                .andExpect(jsonPath("$.version").value(nullValue()))
                 .andExpect(jsonPath("$.createdAt").value("2026-03-14T09:30:15"));
     }
 }

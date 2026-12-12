@@ -33,9 +33,12 @@ import { queryKeys } from '@/lib/query-keys'
  * ses libellés, on assert sur les clés (indépendant de la locale).
  */
 
+// Locale pilotable : #678 vérifie que la date suit la langue de l'utilisateur.
+const intl = vi.hoisted(() => ({ locale: 'fr' }))
+
 vi.mock('next-intl', () => ({
   useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}`,
-  useLocale: () => 'fr',
+  useLocale: () => intl.locale,
 }))
 
 vi.mock('./TimelineResponsive', () => {
@@ -207,6 +210,7 @@ function renderUnderAuth(resources: TimelineResponsiveProps['resources'] = []) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  intl.locale = 'fr'
 })
 
 describe('TimelineEditHost — invariant AuthProvider (#review S42)', () => {
@@ -333,19 +337,41 @@ describe('TimelineEditHost — pré-remplissage de la borne de série (#676 / BR
 })
 
 // #678 — l'en-tête d'édition rappelle la date de création et l'identifiant (maquette
-// « CRÉÉ LE <date> · <id> »). next-intl est mocké en clés : la date (`Intl`, locale `fr`) et
+// « CRÉÉ LE <date> · <id> »). next-intl est mocké en clés : la date (`Intl`, locale courante) et
 // l'identifiant sont dans des éléments distincts du libellé.
 describe('TimelineEditHost — ligne de création de l’en-tête (#678)', () => {
-  it('affiche « créé le », la date lisible dans la langue de l’utilisateur puis l’identifiant complet', async () => {
-    renderUnderAuth()
-    fireEvent.click(screen.getByTestId('desktop-edit-trigger-created'))
-    await screen.findByTestId('timeline-edit-dialog')
+  const eventId = '7f3c2a9e-5b1d-4c8a-9e60-2d4f1a8b3c75'
 
-    const line = screen.queryByTestId('timeline-edit-dialog-created')
-    expect(line).toBeInTheDocument()
-    expect(line).toHaveTextContent('products.edit.createdOn')
-    expect(line?.querySelector('time')).toHaveTextContent('14 mars 2026')
-    expect(line?.querySelector('code')).toHaveTextContent('7f3c2a9e-5b1d-4c8a-9e60-2d4f1a8b3c75')
+  it('affiche « créé le », la date lisible dans la langue de l’utilisateur puis l’identifiant complet', async () => {
+    // Même instant (14 mars 2026), deux langues : une date figée dans une seule locale échouerait.
+    const expectations = [
+      { locale: 'fr', date: '14 mars 2026' },
+      { locale: 'de', date: '14.03.2026' },
+    ]
+    for (const { locale, date } of expectations) {
+      intl.locale = locale
+      const { unmount } = renderUnderAuth()
+      fireEvent.click(screen.getByTestId('desktop-edit-trigger-created'))
+      await screen.findByTestId('timeline-edit-dialog')
+
+      const line = screen.queryByTestId('timeline-edit-dialog-created')
+      expect(line, `ligne de création (${locale})`).toBeInTheDocument()
+      expect(line?.querySelector('time'), `date (${locale})`).toHaveTextContent(date)
+      expect(line?.querySelector('code'), `identifiant (${locale})`).toHaveTextContent(eventId)
+
+      // Ordre : libellé, puis date, puis identifiant.
+      const text = line?.textContent ?? ''
+      const at = {
+        label: text.indexOf('products.edit.createdOn'),
+        date: text.indexOf(date),
+        id: text.indexOf(eventId),
+      }
+      expect(at.label, `libellé (${locale})`).toBeGreaterThanOrEqual(0)
+      expect(at.date, `date après le libellé (${locale})`).toBeGreaterThan(at.label)
+      expect(at.id, `identifiant après la date (${locale})`).toBeGreaterThan(at.date)
+
+      unmount()
+    }
   })
 
   it('sans date de création : aucune ligne de création (ni date inventée, ni identifiant seul)', async () => {
