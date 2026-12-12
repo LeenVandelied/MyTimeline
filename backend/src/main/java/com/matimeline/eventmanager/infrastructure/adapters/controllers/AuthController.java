@@ -218,6 +218,8 @@ public class AuthController {
 
             String hashedPassword = passwordEncoder.encode(registerRequest.getPassword());
 
+            // BR-AUT-006 : le rôle est forcé à ROLE_USER à l'inscription. Le RegisterRequest
+            // ne porte aucun champ de rôle, le client ne peut donc pas en choisir un.
             User newUser = new User(
                 UUID.randomUUID(),
                 registerRequest.getName(),

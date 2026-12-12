@@ -207,6 +207,8 @@ public class ProductController {
         return ResponseEntity.noContent().build();
     }
 
+    // BR-PRO-008 : la règle veut une liste vide en 200. Le 404 renvoyé plus bas sur liste vide
+    // la contredit. Comportement conservé ici (le frontend le reçoit) : un ticket de suivi doit en décider.
     @GetMapping("/users/{userId}/products/{productId}/events")
     public ResponseEntity<List<EventResponse>> getEventsByProductId(
             @PathVariable UUID userId,

@@ -95,6 +95,7 @@ public class CategoryController {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
+    // BR-CAT-006 : modification d'une catégorie via PATCH.
     @PatchMapping("/{id}")
     public ResponseEntity<?> updateCategory(@PathVariable UUID id,
                                             @Valid @RequestBody CategoryUpdateRequest request) {
