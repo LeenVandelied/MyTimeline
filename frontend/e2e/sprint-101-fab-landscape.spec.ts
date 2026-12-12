@@ -485,6 +485,13 @@ for (const viewport of LANDSCAPES) {
       test.setTimeout(150_000)
       await gotoLandscapeDashboard(page)
       await scrollAllToBottom(page)
+      // Compte e2e partagé entre workers : le nombre de rangées d'agenda varie et la fenêtre
+      // peut déjà être au défilement maximal. Une réserve de bas de page rend le défilement possible.
+      await page.evaluate((reserve) => {
+        const main = document.querySelector<HTMLElement>('[data-testid="shell-main"]')
+        if (!main) throw new Error('shell-main absent')
+        main.style.paddingBottom = `${reserve}px`
+      }, viewport.height)
       const fab = await fabBox(page)
       const headerBottom = await dashboardHeaderBottom(page)
       const centerOf = (r: Reading) => (r.box.top + r.box.bottom) / 2
