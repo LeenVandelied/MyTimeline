@@ -140,7 +140,7 @@
     "live": {
       "zoom": "Nivel de zoom:",
       "selected": "Evento seleccionado:",
-      "nothingToFit": "No hay eventos visibles: nada que reencuadrar.",
+      "nothingToFit": "No hay eventos mostrados: nada que encuadrar.",
       "maxZoom": "Zoom máximo alcanzado.",
       "minZoom": "Zoom mínimo alcanzado."
     },
