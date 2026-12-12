@@ -28,17 +28,11 @@
 .mt-tl-ruler__min{position:absolute; bottom:0; height:6px; border-left:1px solid var(--color-rule);}
 .mt-tl-ruler__min:nth-child(2){left:25%;} .mt-tl-ruler__min:nth-child(3){left:50%;} .mt-tl-ruler__min:nth-child(4){left:75%;}
 
-/* ---------------- TimelineLane ---------------- */
-.mt-lane{display:flex; border:1px solid var(--color-rule); border-top:0;}
-.mt-lane:first-of-type{border-top:1px solid var(--color-rule);}
-.mt-lane__head{width:var(--lane-header-w); flex:0 0 auto; padding:11px 14px; border-right:1px solid var(--color-rule); background:var(--color-surface); display:flex; flex-direction:column; justify-content:center; gap:2px;}
-.mt-lane__name{font-family:var(--font-display); font-size:15px; font-weight:var(--weight-semibold); color:var(--color-ink); line-height:1.2;}
-.mt-lane__cat{font-family:var(--font-mono); font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:var(--color-ink-muted);}
-.mt-lane__track{flex:1; position:relative; min-height:var(--lane-height);}
+/* ---------------- Zébrure des lanes ---------------- */
 /* #596 — ZÉBRURES DE LANES (handoff Graphite : « Lanes en zébrures très subtiles
    (`ink 2.6%`) pour le suivi visuel »). Elles REMPLACENT la grille verticale de
-   jours (`linear-gradient` 1 px par jour) qui peignait le fond des trois familles
-   de lanes : la règle porte déjà les graduations, la grille doublait l'information
+   jours (`linear-gradient` 1 px par jour) qui peignait le fond des lanes des
+   frises desktop (`.mt-tlv`) et mobile (`.mt-tlm`) : la règle porte déjà les graduations, la grille doublait l'information
    et concurrençait les barres. Une lane sur deux reçoit un APLAT d'encre à 2,6 %
    (`background-color`, pas de dégradé : c'est aussi ce qui laisse le harnais de
    contraste E2E compositer le fond réel, PIT-S91-011).
@@ -48,9 +42,7 @@
    bande sont montées — un `:nth-child(even)` inverserait la zébrure en cours de
    défilement. L'index vient du rang de la lane DANS SA CATÉGORIE (`aria-posinset`
    − 1), stable au scroll et au pliage : chaque catégorie repart sur une lane
-   claire sous son en-tête (`surface-2`), ce qui garde la hiérarchie lisible.
-   `.mt-lane` (primitive DS, sans consommateur TSX aujourd'hui) suit la même règle. */
-.mt-lane--alt > .mt-lane__track,
+   claire sous son en-tête (`surface-2`), ce qui garde la hiérarchie lisible. */
 .mt-tlv__lane--alt,
 .mt-tlm__lane--alt{background-color:color-mix(in srgb, var(--color-ink) 2.6%, transparent);}
 
@@ -220,7 +212,7 @@
 .mt-tlv__today{position:absolute; top:0; bottom:0; width:2px; background:var(--color-accent); z-index:var(--z-cursor); pointer-events:none;}
 .mt-tlv__today-badge{position:absolute; top:2px; left:50%; transform:translateX(-50%); font-family:var(--font-mono); font-size:9px; letter-spacing:.1em; color:var(--color-accent-ink); background:var(--color-accent); padding:2px 6px; border-radius:var(--radius-xs); white-space:nowrap;}
 
-/* Lanes de la vue (compose .mt-lane du DS ; accordéon de catégorie au-dessus). */
+/* Lanes de la vue (accordéon de catégorie au-dessus). */
 /* #601 — EN-TÊTE DE CATÉGORIE (maquette §B, `buildRows`, `CATH = 40`).
    La RANGÉE est le bouton (largeur du rail, posée en ligne) : cible de clic
    entière, et élément MESURÉ par `useTimelineViewport` (`headHeight`). D'où la
