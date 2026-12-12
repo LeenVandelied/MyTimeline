@@ -110,6 +110,20 @@ async function scrollToTrackDay(day: number, offsetPx: number): Promise<void> {
   await nextFrame()
 }
 
+/**
+ * Premier et dernier jour visibles à droite de l'en-tête de ligne fixe (largeur `offsetPx`) :
+ * l'en-tête cache les `offsetPx` premiers pixels de la zone défilante, donc la piste visible
+ * va de `scrollLeft` à `scrollLeft + clientWidth - offsetPx`, en pixels de piste.
+ */
+function visibleTrackDays(offsetPx: number): Range {
+  const scale = pxPerDay(offsetPx)
+  const { scrollLeft } = scroller()
+  return {
+    from: addDays(rangeStart, Math.floor(scrollLeft / scale)),
+    to: addDays(rangeStart, Math.floor((scrollLeft + CLIENT_WIDTH_PX - offsetPx) / scale)),
+  }
+}
+
 describe('#824 TimelineView — période visible annoncée au parent', () => {
   it('reportsVisibleRangeOnMount : la période reçue est la fenêtre, plus courte que l’étendue totale', async () => {
     const onVisibleRangeChange = vi.fn()
@@ -130,16 +144,13 @@ describe('#824 TimelineView — période visible annoncée au parent', () => {
     // Dans l'étendue de la frise, sans la dépasser.
     expect(range.from.getTime()).toBeGreaterThanOrEqual(rangeStart.getTime())
     expect(range.to.getTime()).toBeLessThanOrEqual(end.getTime())
-    // Les bornes sont celles de la fenêtre réelle : largeur visible / échelle depuis la position
-    // de défilement posée (gouttière retirée), à un jour d'arrondi près.
-    const startDay = 200
-    await scrollToTrackDay(startDay, LANE_TRACK_OFFSET_PX)
+    // Les bornes sont les jours réellement visibles à droite de l'en-tête de ligne fixe, à un
+    // jour d'arrondi près.
+    await scrollToTrackDay(200, LANE_TRACK_OFFSET_PX)
     const scrolled = lastRange(onVisibleRangeChange)
-    const visibleDays = Math.ceil(CLIENT_WIDTH_PX / pxPerDay(LANE_TRACK_OFFSET_PX))
-    const expectedFrom = addDays(rangeStart, startDay)
-    const expectedTo = addDays(rangeStart, startDay + visibleDays - 1)
-    expect(Math.abs(daysBetween(expectedFrom, scrolled.from))).toBeLessThanOrEqual(1)
-    expect(Math.abs(daysBetween(expectedTo, scrolled.to))).toBeLessThanOrEqual(1)
+    const expected = visibleTrackDays(LANE_TRACK_OFFSET_PX)
+    expect(Math.abs(daysBetween(expected.from, scrolled.from))).toBeLessThanOrEqual(1)
+    expect(Math.abs(daysBetween(expected.to, scrolled.to))).toBeLessThanOrEqual(1)
     // Une fenêtre de quelques mois sur plus de deux ans d'événements.
     expect(lengthInDays(range)).toBeGreaterThan(0)
     expect(lengthInDays(range)).toBeLessThan(totalDays / 2)
@@ -236,6 +247,30 @@ describe('#824 TimelineResponsive — frises mobiles', () => {
       expect(scrolled.from.getTime()).not.toBe(initial.from.getTime())
       // Même largeur de fenêtre, à un jour partiel près selon l'alignement sur les jours.
       expect(Math.abs(lengthInDays(scrolled) - lengthInDays(initial))).toBeLessThanOrEqual(1)
+    },
+  )
+
+  it.each(['portrait', 'landscape'] as const)(
+    'mobileVariantsReportVisibleEndDate : mobile %s, début et fin hors gouttière de piste',
+    async (orientation) => {
+      restore = mockOrientation(orientation)
+      const onVisibleRangeChange = vi.fn()
+      render(
+        <TimelineResponsive
+          events={EVENTS}
+          resources={RESOURCES}
+          locale="fr-FR"
+          today={TODAY}
+          onVisibleRangeChange={onVisibleRangeChange}
+        />,
+      )
+      await nextFrame()
+
+      await scrollToTrackDay(300, MOBILE_LANE_TRACK_OFFSET_PX)
+      const scrolled = lastRange(onVisibleRangeChange)
+      const expected = visibleTrackDays(MOBILE_LANE_TRACK_OFFSET_PX)
+      expect(Math.abs(daysBetween(expected.from, scrolled.from))).toBeLessThanOrEqual(1)
+      expect(Math.abs(daysBetween(expected.to, scrolled.to))).toBeLessThanOrEqual(1)
     },
   )
 })
