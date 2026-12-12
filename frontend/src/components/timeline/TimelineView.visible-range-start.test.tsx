@@ -126,7 +126,10 @@ function visibleTrackDays(offsetPx: number): Range {
   const { scrollLeft } = scroller()
   return {
     from: addDays(rangeOf(offsetPx).rangeStart, Math.floor(scrollLeft / scale)),
-    to: addDays(rangeOf(offsetPx).rangeStart, Math.floor((scrollLeft + CLIENT_WIDTH_PX - offsetPx) / scale)),
+    to: addDays(
+      rangeOf(offsetPx).rangeStart,
+      Math.floor((scrollLeft + CLIENT_WIDTH_PX - offsetPx) / scale),
+    ),
   }
 }
 

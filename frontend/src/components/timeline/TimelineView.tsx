@@ -704,6 +704,11 @@ export interface TimelineViewProps {
   layout?: 'embedded' | 'screen'
   /** #824 — période visible à l'écran (zoom et défilement compris), annoncée au parent. */
   onVisibleRangeChange?: (range: DateSpan) => void
+  /**
+   * #806 — marge de l'étendue, en jours de part et d'autre des events. Défaut : celle du
+   * recadrage (`DESKTOP_RANGE_PAD_DAYS`). La fiche produit passe `DEFAULT_RANGE_PAD_DAYS`.
+   */
+  rangePadDays?: number
 }
 
 export const TimelineView: React.FC<TimelineViewProps> = ({
@@ -714,6 +719,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   onEditEvent,
   layout = 'embedded',
   onVisibleRangeChange,
+  rangePadDays = DESKTOP_RANGE_PAD_DAYS,
 }) => {
   const isScreen = layout === 'screen'
   const t = useTranslations()
@@ -770,7 +776,10 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
   const dayWidth = zoom.pxPerDay
 
-  const { rangeStart, totalDays } = useMemo(() => computeRange(events, now, DESKTOP_RANGE_PAD_DAYS), [events, now])
+  const { rangeStart, totalDays } = useMemo(
+    () => computeRange(events, now, rangePadDays),
+    [events, now, rangePadDays],
+  )
 
   // #392 — `trackWidth` = étendue TEMPORELLE en px (repère piste) ; `railWidth`
   // = largeur réellement défilable, gouttière d'en-tête comprise (repère rail).

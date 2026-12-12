@@ -339,13 +339,18 @@ export function isWeekend(d: Date): boolean {
   return day === 0 || day === 6
 }
 
+/** Marge de l'étendue de la frise, en jours de part et d'autre des events (téléphone, fiche produit). */
+export const DEFAULT_RANGE_PAD_DAYS = 30
+
 /**
- * Marge de l'étendue de la frise ORDINATEUR, en jours de part et d'autre des events (#806).
+ * Marge de l'étendue de la frise ORDINATEUR PRINCIPALE, en jours de part et d'autre des events (#806).
  * Valeur retenue : 130 jours. Le recadrage (touche F) réserve à droite au plus
- * 11 (décalage du libellé) + 240 (largeur maximale) + 35 (air) = 286 px. À l'échelle
- * la plus large du recadrage (2,2 px/jour) il faut donc 286 / 2,2 = 130 jours de marge de
- * queue, sinon le navigateur rabat le défilement et le recadrage ne centre plus.
- * Téléphone et autres appelants gardent le défaut de `computeRange` (30 jours).
+ * PIN_LABEL_OFFSET_PX (11, décalage du libellé) + LABEL_MAX_WIDTH_PX (240, largeur maximale)
+ * + FIT_EDGE_AIR_PX (35, air) = 286 px. À l'échelle la plus large du recadrage
+ * (FIT_MIN_PX_PER_DAY = 2,2 px/jour) il faut donc 286 / 2,2 = 130 jours de marge de queue,
+ * sinon le navigateur rabat le défilement et le recadrage ne centre plus.
+ * La marge est la même à gauche : l'étendue reste symétrique autour des events.
+ * Téléphone et fiche produit gardent `DEFAULT_RANGE_PAD_DAYS` (30 jours).
  */
 export const DESKTOP_RANGE_PAD_DAYS = 130
 
@@ -357,7 +362,7 @@ export const DESKTOP_RANGE_PAD_DAYS = 130
 export function computeRange(
   events: Pick<FullCalendarEvent, 'start' | 'end'>[],
   today: Date,
-  padDays = 30,
+  padDays = DEFAULT_RANGE_PAD_DAYS,
 ): { rangeStart: Date; rangeEnd: Date; totalDays: number } {
   let min = Infinity
   let max = -Infinity
