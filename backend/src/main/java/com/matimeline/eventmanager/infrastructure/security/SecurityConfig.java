@@ -19,7 +19,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import com.matimeline.eventmanager.domain.ports.repositories.UserRepository;
 import com.matimeline.eventmanager.infrastructure.adapters.controllers.JwksController;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -240,11 +239,6 @@ public class SecurityConfig {
         // le flux SPA. Runbook : docs/runbook/cors-cookie-samesite.md.
         source.registerCorsConfiguration("/**", config);
         return source;
-    }
-
-    @Bean
-    public UserDetailsService userDetailsService(UserRepository userRepository) {
-        return new CustomUserDetailsService(userRepository);
     }
 
     /**
