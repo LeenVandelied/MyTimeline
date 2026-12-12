@@ -132,6 +132,10 @@ describe('DeleteConfirmDialog — intégration next-intl réelle (#441)', () => 
         'Cette catégorie contient 3 produits actifs et 1 produit archivé. Les produits archivés comptent aussi : ils doivent être déplacés vers une autre catégorie avant la suppression.',
       archivedOnly:
         'Cette catégorie ne contient que 2 produits archivés. Ils doivent quand même être déplacés vers une autre catégorie avant la suppression.',
+      activeOnly:
+        'Cette catégorie contient 2 produits actifs. Ils doivent être déplacés vers une autre catégorie avant la suppression.',
+      activeOnlySingular:
+        'Cette catégorie contient 1 produit actif. Il doit être déplacé vers une autre catégorie avant la suppression.',
     },
     {
       locale: 'en',
@@ -140,6 +144,10 @@ describe('DeleteConfirmDialog — intégration next-intl réelle (#441)', () => 
         'This category contains 3 active products and 1 archived product. Archived products count too: they must be moved to another category before deletion.',
       archivedOnly:
         'This category contains only 2 archived products. They still have to be moved to another category before deletion.',
+      activeOnly:
+        'This category contains 2 active products. They must be moved to another category before deletion.',
+      activeOnlySingular:
+        'This category contains 1 active product. It must be moved to another category before deletion.',
     },
     {
       locale: 'de',
@@ -148,6 +156,10 @@ describe('DeleteConfirmDialog — intégration next-intl réelle (#441)', () => 
         'Diese Kategorie enthält 3 aktive Produkte und 1 archiviertes Produkt. Archivierte Produkte zählen ebenfalls: Sie müssen vor dem Löschen in eine andere Kategorie verschoben werden.',
       archivedOnly:
         'Diese Kategorie enthält nur 2 archivierte Produkte. Sie müssen trotzdem vor dem Löschen in eine andere Kategorie verschoben werden.',
+      activeOnly:
+        'Diese Kategorie enthält 2 aktive Produkte. Sie müssen vor dem Löschen in eine andere Kategorie verschoben werden.',
+      activeOnlySingular:
+        'Diese Kategorie enthält 1 aktives Produkt. Es muss vor dem Löschen in eine andere Kategorie verschoben werden.',
     },
     {
       locale: 'es',
@@ -156,6 +168,10 @@ describe('DeleteConfirmDialog — intégration next-intl réelle (#441)', () => 
         'Esta categoría contiene 3 productos activos y 1 producto archivado. Los productos archivados también cuentan: deben moverse a otra categoría antes de eliminarla.',
       archivedOnly:
         'Esta categoría contiene solo 2 productos archivados. Aun así, deben moverse a otra categoría antes de eliminarla.',
+      activeOnly:
+        'Esta categoría contiene 2 productos activos. Deben moverse a otra categoría antes de eliminarla.',
+      activeOnlySingular:
+        'Esta categoría contiene 1 producto activo. Debe moverse a otra categoría antes de eliminarla.',
     },
   ])('variante catégorie : explication de la réassignation TRADUITE ($locale)', (lang) => {
     const render4 = (active: number, archived: number) =>
@@ -174,6 +190,22 @@ describe('DeleteConfirmDialog — intégration next-intl réelle (#441)', () => 
     it('actifs et archivés : texte traduit avec les deux pluriels, aucune erreur de traduction', () => {
       const errors = render4(3, 1)
       expect(screen.queryByTestId('delete-reassign-explanation')?.textContent).toBe(lang.mixed)
+      expect(errors).toEqual([])
+    })
+
+    it('actifs seuls, pluriel : texte traduit, aucune erreur de traduction', () => {
+      const errors = render4(2, 0)
+      expect(screen.queryByTestId('delete-reassign-explanation')?.textContent).toBe(
+        lang.activeOnly,
+      )
+      expect(errors).toEqual([])
+    })
+
+    it('actifs seuls, singulier : texte traduit, aucune erreur de traduction', () => {
+      const errors = render4(1, 0)
+      expect(screen.queryByTestId('delete-reassign-explanation')?.textContent).toBe(
+        lang.activeOnlySingular,
+      )
       expect(errors).toEqual([])
     })
 
