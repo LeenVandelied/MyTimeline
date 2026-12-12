@@ -30,9 +30,10 @@ import {
 
 /** Titre « allemand long » (44 caractères) : dépasse l'emprise historique de 100 px. */
 const LONG_DE = 'Kfz-Haftpflichtversicherungsbeitragserhöhung'
-const SHORT = 'Garantie'
+/** Titres en minuscules : l'estimation de base (caractères × chasse) s'y applique seule (#752). */
+const SHORT = 'garantie'
 /** Titre moyen (23 caractères) : au-delà du plancher, en deçà du plafond. */
-const MID = 'Steuererklärung abgeben'
+const MID = 'steuererklärung abgeben'
 
 describe('#746 estimation de largeur de libellé (pure, sans DOM)', () => {
   it('nombre de caractères × chasse moyenne de la vue, arrondi au pixel supérieur', () => {
@@ -344,5 +345,40 @@ describe('#804 (suite) — réserve de queue du recadrage F', () => {
     expect(labelEndPx(fitMarginsForTrailReserve(reserve))).toBeLessThanOrEqual(
       824 - FIT_EDGE_AIR_PX + 1e-9,
     )
+  })
+})
+
+describe('#752 estimation contre les largeurs mesurées dans le navigateur', () => {
+  /** Largeurs réelles (px, Chromium, 12 px, police des libellés de pin) de titres en capitales. */
+  const MEASURED_UPPERCASE: ReadonlyArray<readonly [string, number]> = [
+    ['RENOUVELLEMENT ASSURANCE HABITATION', 268.4],
+    ['CONTRÔLE TECHNIQUE', 140.7],
+    ['GARANTIE LAVE-LINGE', 136.9],
+    ['KFZ-HAFTPFLICHTVERSICHERUNG', 205.3],
+    ['STEUERERKLÄRUNG ABGEBEN', 187.0],
+    ['CAR INSURANCE RENEWAL', 161.9],
+    ['BOILER ANNUAL SERVICE', 152.2],
+    ['REVISIÓN TÉCNICA DEL VEHÍCULO', 203.5],
+    ['RENOVACIÓN DEL SEGURO DE HOGAR', 227.9],
+  ]
+  /** Largeur réelle (px) du glyphe de série `↻ ` dans la police du libellé. */
+  const MEASURED_RECURRENCE_GLYPH_PX = 12.4
+  /** Seuil retenu au plan : écart relatif toléré entre estimation et mesure. */
+  const GAP = 0.1
+
+  it('l’estimation des capitales et du glyphe de série reste dans l’écart retenu des largeurs mesurées', () => {
+    const glyph = RECURRENCE_PREFIX_CHARS * LABEL_CHAR_WIDTH_PX.desktop
+    expect(
+      Math.abs(glyph - MEASURED_RECURRENCE_GLYPH_PX) / MEASURED_RECURRENCE_GLYPH_PX,
+    ).toBeLessThanOrEqual(GAP)
+
+    // Jamais en dessous de la mesure (sinon le libellé est coupé à tort).
+    for (const [title, measured] of MEASURED_UPPERCASE) {
+      expect(estimateLabelWidthPx(title, false, 'desktop'), title).toBeGreaterThanOrEqual(measured)
+    }
+    const gaps = MEASURED_UPPERCASE.map(
+      ([title, measured]) => (estimateLabelWidthPx(title, false, 'desktop') - measured) / measured,
+    )
+    expect(gaps.reduce((a, b) => a + b, 0) / gaps.length).toBeLessThanOrEqual(GAP)
   })
 })
