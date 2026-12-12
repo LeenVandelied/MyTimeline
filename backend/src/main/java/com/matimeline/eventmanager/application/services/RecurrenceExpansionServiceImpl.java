@@ -13,8 +13,8 @@ import com.matimeline.eventmanager.domain.ports.services.RecurrenceExpansionServ
 /**
  * Expansion bornée des occurrences d'une récurrence (#54).
  *
- * <p>Génère les dates de proche en proche via {@code plusWeeks/plusMonths/plusYears}
- * (report calendaire correct : fin de mois, années bissextiles).
+ * <p>Calcule chaque occurrence k depuis la date d'origine via {@code plusWeeks/plusMonths/plusYears(k)}
+ * (le jour d'origine reste le repère : 31 janvier, 28 février, 31 mars ; années bissextiles).
  *
  * <p>DEUX bornes complémentaires, chacune sur son cas (#452) :
  * <ul>
@@ -51,18 +51,20 @@ public class RecurrenceExpansionServiceImpl implements RecurrenceExpansionServic
                 : recurrenceEndDate;
 
         List<LocalDate> occurrences = new ArrayList<>();
-        LocalDate current = startDate;
         boolean capped = false;
 
-        while (!current.isAfter(effectiveEnd)) {
+        for (int k = 0;; k++) {
+            LocalDate current = occurrence(startDate, unit, k);
+            if (current.isAfter(effectiveEnd)) {
+                break;
+            }
             occurrences.add(current);
             if (occurrences.size() >= RecurrenceExpansion.MAX_OCCURRENCES) {
                 // Plafond d'occurrences atteint. Il n'est "cappé" que s'il reste des
                 // occurrences à générer : prochaine occurrence encore dans la fenêtre.
-                capped = !advance(current, unit).isAfter(effectiveEnd);
+                capped = !occurrence(startDate, unit, k + 1).isAfter(effectiveEnd);
                 break;
             }
-            current = advance(current, unit);
         }
 
         // Une série indéfinie est par définition infinie : l'horizon la tronque TOUJOURS,
@@ -75,14 +77,14 @@ public class RecurrenceExpansionServiceImpl implements RecurrenceExpansionServic
         return new RecurrenceExpansion(occurrences, capped);
     }
 
-    private LocalDate advance(LocalDate date, RecurrenceUnit unit) {
+    private LocalDate occurrence(LocalDate start, RecurrenceUnit unit, int k) {
         switch (unit) {
             case WEEK:
-                return date.plusWeeks(1);
+                return start.plusWeeks(k);
             case MONTH:
-                return date.plusMonths(1);
+                return start.plusMonths(k);
             case YEAR:
-                return date.plusYears(1);
+                return start.plusYears(k);
             default:
                 // Enum exhaustif (WEEK/MONTH/YEAR) — inatteignable, garde-fou défensif.
                 throw new IllegalArgumentException("RecurrenceUnit non gérée : " + unit);
