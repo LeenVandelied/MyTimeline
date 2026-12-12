@@ -28,11 +28,11 @@
 .mt-tl-ruler__min{position:absolute; bottom:0; height:6px; border-left:1px solid var(--color-rule);}
 .mt-tl-ruler__min:nth-child(2){left:25%;} .mt-tl-ruler__min:nth-child(3){left:50%;} .mt-tl-ruler__min:nth-child(4){left:75%;}
 
-/* ---------------- TimelineLane ---------------- */
+/* ---------------- Zébrure des lanes ---------------- */
 /* #596 — ZÉBRURES DE LANES (handoff Graphite : « Lanes en zébrures très subtiles
    (`ink 2.6%`) pour le suivi visuel »). Elles REMPLACENT la grille verticale de
-   jours (`linear-gradient` 1 px par jour) qui peignait le fond des trois familles
-   de lanes : la règle porte déjà les graduations, la grille doublait l'information
+   jours (`linear-gradient` 1 px par jour) qui peignait le fond des lanes des
+   frises desktop (`.mt-tlv`) et mobile (`.mt-tlm`) : la règle porte déjà les graduations, la grille doublait l'information
    et concurrençait les barres. Une lane sur deux reçoit un APLAT d'encre à 2,6 %
    (`background-color`, pas de dégradé : c'est aussi ce qui laisse le harnais de
    contraste E2E compositer le fond réel, PIT-S91-011).
