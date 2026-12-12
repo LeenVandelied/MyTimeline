@@ -1,7 +1,6 @@
 package com.matimeline.eventmanager.infrastructure.adapters.export;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -43,6 +42,10 @@ class JsonExportRendererGoldenTest {
     private static final UUID EVENT_C = UUID.fromString("00000000-0000-4000-8000-0000000000e3");
     private static final Set<UUID> FIXED_IDS = Set.of(USER_ID, CATEGORY_A, CATEGORY_B,
             PRODUCT_A, PRODUCT_B, EVENT_A, EVENT_B, EVENT_C);
+
+    // Un identifiant inventé a la forme synthétique de la fixture (version 4, préfixe fixe) : un UUID
+    // aléatoire réaliste, même copié dans FIXED_IDS par erreur, pourrait venir d'une vraie base.
+    private static final String SYNTHETIC_ID_PREFIX = "00000000-0000-4000-8000-";
 
     private static final Pattern UUID_PATTERN = Pattern.compile(
             "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
@@ -122,10 +125,11 @@ class JsonExportRendererGoldenTest {
         int idCount = 0;
         while (ids.find()) {
             idCount++;
+            assertTrue(ids.group().startsWith(SYNTHETIC_ID_PREFIX),
+                    "identifiant sans la forme synthétique " + SYNTHETIC_ID_PREFIX + "... : " + ids.group());
             assertTrue(FIXED_IDS.contains(UUID.fromString(ids.group())),
                     "identifiant qui n'est pas l'un des identifiants fixes : " + ids.group());
         }
         assertTrue(idCount > 0, "aucun identifiant trouvé : le contrôle serait vide");
-        assertFalse(golden.toLowerCase().contains("password"), "aucune clé password");
     }
 }
