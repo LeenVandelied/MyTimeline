@@ -56,10 +56,7 @@ export default function TimelinePage() {
   if (!user) return null
 
   return (
-    <section
-      className="flex flex-1 w-full flex-col gap-6 px-6 py-8"
-      data-testid="timeline-screen"
-    >
+    <section className="flex w-full flex-1 flex-col gap-6 px-6 py-8" data-testid="timeline-screen">
       <header className="flex flex-col gap-1">
         {/* #632 — `.mt-eyebrow` (DS, se détend en `de`) ; identique à `loading.tsx` :
             pas de saut au chargement. */}
