@@ -245,4 +245,17 @@ describe('HeaderSection', () => {
     await user.keyboard('{Escape}')
     expect(document.activeElement).toBe(toggle)
   })
+
+  /**
+   * #801 — écart voulu avec le gabarit large `cta-lg` du bloc principal : cible tactile de
+   * 44 px sous 1024 px, 36 px au-dessus, marges réduites sous 360 px (budget de largeur à 320 px).
+   */
+  it('register button keeps compact touch metrics, not the large template', () => {
+    render(<HeaderSection locale="fr" />)
+    const classes = [...screen.getByTestId('landing-header-cta-register').classList]
+    expect(classes).toContain('h-11')
+    expect(classes).toContain('lg:h-9')
+    expect(classes).toContain('max-xs:px-2')
+    expect(classes).not.toContain('cta-lg')
+  })
 })

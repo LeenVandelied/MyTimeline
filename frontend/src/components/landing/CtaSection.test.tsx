@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { CtaSection } from './CtaSection'
+import { HeroSection } from './HeroSection'
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -42,5 +43,35 @@ describe('CtaSection', () => {
     const paragraph = screen.getByText('common.landing.cta.subtitle')
     expect(paragraph.tagName).toBe('P')
     expect(paragraph.classList.contains('leading-normal')).toBe(true)
+  })
+
+  /**
+   * #801 — le gabarit large du DS a UNE source : l'utilitaire `cta-lg` de `globals.css`,
+   * déjà portée par le bouton principal du bloc principal. Le bouton du bandeau final la
+   * porte aussi et n'ajoute aucune valeur de taille écrite à la main : son ensemble de
+   * classes de taille (texte, marges, hauteurs, avec ou sans préfixe de palier) est
+   * identique à celui du bouton principal du bloc principal. Les classes par défaut du
+   * composant Button (text-sm, px-4, py-2) sont communes aux deux, donc neutres.
+   */
+  it('final button shares the large button template without arbitrary sizing values', () => {
+    const sizeClasses = (el: HTMLElement) =>
+      [...el.classList]
+        .filter((c) =>
+          /^(?:[a-z0-9-]+:)*(?:text-(?:xs|sm|base|md|lg|xl|\d+xl|\[.*)|p[xylrtb]?-|size-|h-|min-h-|max-h-)/.test(
+            c,
+          ),
+        )
+        .sort()
+
+    const { unmount } = render(<HeroSection locale="fr" />)
+    const heroButton = screen.getByTestId('landing-hero-cta-primary')
+    expect([...heroButton.classList]).toContain('cta-lg')
+    const heroSizes = sizeClasses(heroButton)
+    unmount()
+
+    render(<CtaSection locale="fr" />)
+    const finalButton = screen.getByTestId('landing-final-cta-register')
+    expect([...finalButton.classList]).toContain('cta-lg')
+    expect(sizeClasses(finalButton)).toEqual(heroSizes)
   })
 })

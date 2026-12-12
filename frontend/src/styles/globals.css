@@ -299,7 +299,7 @@ html[data-density='comfortable'] {
 }
 
 /* #682 — Gabarit `lg` du DS Graphite pour un CTA de la landing : UNE source pour
-   les deux appels à l'action du hero (maquette : `Button variant="accent" size="lg"`).
+   les deux appels à l'action du hero et le bouton du bandeau final (maquette : `Button variant="accent" size="lg"`).
    Reprend la métrique de `ds/components/core.css` `.mt-btn--lg` (padding 12/22 px,
    corps 14 px) et de `ds/components/i18n.css` `.mt-btn--wrap.mt-btn--lg` (repli
    autorisé, centré, hauteur minimale 46 px — qui tient aussi la cible tactile ≥ 44 px).
@@ -318,7 +318,8 @@ html[data-density='comfortable'] {
      (0,1,1) contre (0,1,0) tranche sans dépendre de cet ordre, tout en restant
      dans le layer `utilities` (une variante `hover:` à (0,2,0) garde la main).
    Verrous : `HeroSection.test.tsx` (structure), `e2e/sprint-104-hero-cta-single-line.spec.ts`
-   (une ligne entre 1024 et 1279 px, 4 locales). */
+   (une ligne entre 1024 et 1279 px, 4 locales), `CtaSection.test.tsx` et
+   `e2e/landing-final-cta-size.spec.ts` (bouton du bandeau final). */
 @utility cta-lg {
   &:is(a, button) {
     height: auto;
