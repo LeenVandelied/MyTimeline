@@ -170,6 +170,7 @@
       "register": "Inscription"
     },
     "hero": {
+      "eyebrow": "Assistant d'organisation",
       "title": "Organisez votre vie avec Ma Timeline",
       "subtitle": "Votre assistant personnel pour gérer vos échéances, optimiser votre temps et atteindre vos objectifs plus efficacement.",
       "cta": "Commencer gratuitement",
