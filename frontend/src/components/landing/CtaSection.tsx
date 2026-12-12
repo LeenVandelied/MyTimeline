@@ -24,7 +24,9 @@ interface CtaSectionProps {
  * mini, texte 14 px, marges 12 et 22 px), comme les deux boutons du bloc principal
  * (HeroSection). L'ancienne taille (texte 27 px, marges 40 et 24 px) venait du
  * monolithe `HomePage`, sans décision de design. `cta-lg` ne déclare aucune couleur :
- * les classes de couleur restent ici.
+ * les classes de couleur restent ici. Le rayon est celui du variant, comme au hero.
+ * `min-w-min` du hero n'est pas repris : ce bouton n'est pas un élément flex (son parent
+ * est un bloc centré), le filet de largeur est `[overflow-wrap:anywhere]` (#799).
  *
  * Contraste du titre : le `<h2>` ne portait AUCUNE classe de couleur et héritait donc
  * de `text-ink` sur le fond `bg-accent` → **2.41:1 mesuré au navigateur**, sous le seuil
@@ -63,7 +65,7 @@ export function CtaSection({ locale }: CtaSectionProps) {
         </p>
         <Button
           asChild
-          className="bg-primary text-primary-ink hover:bg-primary-hover cta-lg rounded-lg [overflow-wrap:anywhere] transition-all"
+          className="bg-primary text-primary-ink hover:bg-primary-hover cta-lg [overflow-wrap:anywhere] transition-all"
         >
           <Link href={`/${locale}/register`} data-testid="landing-final-cta-register">
             {t('common.landing.cta.button')}
