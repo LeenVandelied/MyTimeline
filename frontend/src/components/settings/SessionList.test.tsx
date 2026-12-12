@@ -159,9 +159,10 @@ describe('SessionList', () => {
   })
 
   it('#755 — le repère de la session en cours ne se rétrécit pas quand la place manque', () => {
+    const longName = 'A'.repeat(90)
     render(
       <SessionList
-        sessions={[{ ...SESSIONS[0], deviceInfo: 'A'.repeat(90) }]}
+        sessions={[{ ...SESSIONS[0], deviceInfo: longName }]}
         isLoading={false}
         isError={false}
         revokingId={null}
@@ -170,6 +171,11 @@ describe('SessionList', () => {
         isRevokingOthers={false}
       />,
     )
+    // Le nom peut rétrécir (min-w-0 sur lui ou un ancêtre) et se tronquer.
+    const nameElement = screen.getByText(longName).closest('.truncate')
+    expect(nameElement).not.toBeNull()
+    expect(nameElement?.closest('.min-w-0')).not.toBeNull()
+    // Le repère, lui, refuse de rétrécir.
     expect(screen.getByText('settings.security.sessions.current')).toHaveClass('shrink-0')
   })
 
