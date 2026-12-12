@@ -106,17 +106,19 @@ export function SessionList({
             <div className="flex min-w-0 items-center gap-3">
               <Monitor className="text-ink-muted h-5 w-5 shrink-0" aria-hidden="true" />
               <div className="min-w-0">
-                <p
-                  className="truncate text-sm font-medium"
-                  title={session.deviceInfo ?? t('security.sessions.unknownDevice')}
-                >
-                  {session.deviceInfo ?? t('security.sessions.unknownDevice')}
+                <div className="flex items-center gap-2">
+                  <p
+                    className="min-w-0 truncate text-sm font-medium"
+                    title={session.deviceInfo ?? t('security.sessions.unknownDevice')}
+                  >
+                    {session.deviceInfo ?? t('security.sessions.unknownDevice')}
+                  </p>
                   {session.current && (
-                    <span className="text-accent ml-2 text-xs font-semibold">
+                    <span className="text-accent shrink-0 text-xs font-semibold whitespace-nowrap">
                       {t('security.sessions.current')}
                     </span>
                   )}
-                </p>
+                </div>
                 <p
                   className="text-ink-muted truncate text-xs"
                   title={`${session.ipAddress ?? t('security.sessions.unknownIp')} · ${serverDateTime(session.lastActivity, locale).label}`}
