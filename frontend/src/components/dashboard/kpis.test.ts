@@ -159,6 +159,70 @@ describe('#640 — « … couvertures sont en cours actuellement »', () => {
   })
 })
 
+describe('#820 — couvertures récurrentes « en cours actuellement »', () => {
+  const ongoing = (event: FullCalendarEvent) => computeDashboardKpis([event], now()).ongoing
+
+  it('une couverture annuelle dont l’occurrence courante a commencé il y a un mois est comptée', () => {
+    // Un an moins un jour, commencée le 15 juin 2025 : l’origine est finie, la 2e occurrence
+    // court du 15 juin 2026 au 14 juin 2027.
+    const event = evt('assurance', '2025-06-15', {
+      type: 'duration',
+      end: '2026-06-14',
+      unit: 'YEAR',
+    })
+    expect(isOngoing(event, now())).toBe(true)
+    expect(ongoing(event)).toBe(1)
+  })
+
+  it('une couverture mensuelle n’est pas comptée entre deux occurrences', () => {
+    // 3 jours, le 6 de chaque mois : finie le 8 juillet, repart le 6 août.
+    const event = evt('entre-deux', '2026-06-06', {
+      type: 'duration',
+      end: '2026-06-08',
+      unit: 'MONTH',
+    })
+    expect(isOngoing(event, now())).toBe(false)
+    expect(ongoing(event)).toBe(0)
+  })
+
+  it('une couverture dont la série est terminée n’est plus comptée', () => {
+    // Série arrêtée le 20 juin : dernière occurrence 14 → 16 juin. Sans cette borne,
+    // l’occurrence du 14 au 16 juillet contiendrait aujourd’hui.
+    const event = evt('serie-finie', '2026-04-14', {
+      type: 'duration',
+      end: '2026-04-16',
+      unit: 'MONTH',
+      recurrenceEndDate: '2026-06-20',
+    })
+    expect(isOngoing(event, now())).toBe(false)
+    expect(ongoing(event)).toBe(0)
+  })
+
+  it('la dernière occurrence, commencée avant la fin de la série, est comptée jusqu’à sa fin', () => {
+    // 10 jours, le 11 de chaque mois, série arrêtée le 18 juillet : dernière occurrence
+    // du 11 au 20 juillet, commencée il y a 4 jours.
+    const event = evt('derniere', '2026-05-11', {
+      type: 'duration',
+      end: '2026-05-20',
+      unit: 'MONTH',
+      recurrenceEndDate: '2026-07-18',
+    })
+    expect(isOngoing(event, now())).toBe(true)
+    expect(ongoing(event)).toBe(1)
+  })
+
+  it('une couverture dont deux occurrences se recouvrent n’ajoute qu’un au compteur', () => {
+    // 40 jours, le 10 de chaque mois : 10 juin → 19 juillet et 10 juillet → 18 août
+    // contiennent toutes deux aujourd’hui ; l’origine (10 mai → 18 juin) est finie.
+    const event = evt('chevauche', '2026-05-10', {
+      type: 'duration',
+      end: '2026-06-18',
+      unit: 'MONTH',
+    })
+    expect(ongoing(event)).toBe(1)
+  })
+})
+
 describe('#640 — « Catégorie la plus chargée ce mois »', () => {
   it('compte les occurrences du MOIS CALENDAIRE courant, récurrences comprises', () => {
     const events = [
