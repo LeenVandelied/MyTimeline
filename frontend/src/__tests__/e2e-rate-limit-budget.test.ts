@@ -1574,6 +1574,56 @@ describe('#547 — la détection, exercée sur des sources synthétiques', () =>
       )
     })
 
+    // ── #691 : le classificateur est reconnu par son ORIGINE, pas par son seul nom ──
+
+    it('ÉCHOUE si le classificateur est importé sous un autre nom (alias)', () => {
+      const [specs, support] = scratch({
+        specs: {
+          'alias.spec.ts': retrySpec(
+            '    outcome = c(await submit(page, []))',
+            true,
+            `import { classifyRegisterResponse as c } from './support/register-retry'\n${HELPER}`,
+          ),
+        },
+      })
+      expect(
+        () => countSpecs('register', specs, support),
+        'un classificateur renommé doit rougir le garde-fou, pas être compté comme une seule émission',
+      ).toThrow(/alias\.spec\.ts:\d+ — boucle annotée .* HORS CONTRAT/)
+    })
+
+    it("ÉCHOUE si un classificateur de même nom est importé d'un autre module", () => {
+      const [specs, support] = scratch({
+        specs: {
+          'homonym.spec.ts': retrySpec(
+            CLASSIFIED,
+            true,
+            `import { classifyRegisterResponse } from './support/other-retry'\n${HELPER}`,
+          ),
+        },
+      })
+      expect(
+        () => countSpecs('register', specs, support),
+        "un homonyme importé d'un autre module que register-retry doit rougir le garde-fou",
+      ).toThrow(/HORS CONTRAT : .*n'est pas celui du module de support/)
+    })
+
+    it('ÉCHOUE si un classificateur de même nom est défini sur place dans le fichier', () => {
+      const [specs, support] = scratch({
+        specs: {
+          'local.spec.ts': retrySpec(
+            CLASSIFIED,
+            true,
+            `const classifyRegisterResponse = (status) => 'created'\n${HELPER}`,
+          ),
+        },
+      })
+      expect(
+        () => countSpecs('register', specs, support),
+        'un classificateur défini dans le fichier doit rougir le garde-fou, pas être compté 1',
+      ).toThrow(/local\.spec\.ts:\d+ — boucle annotée .* HORS CONTRAT/)
+    })
+
     it("ÉCHOUE si la boucle annotée n'a pas de borne lisible", () => {
       const [specs, support] = scratch({
         specs: {
