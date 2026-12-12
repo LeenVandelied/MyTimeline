@@ -60,6 +60,9 @@ export const eventSchema = z.object({
   // `.nullable().optional()` : défensif (corps 409 enrichi #231 la porte via serverEvent ;
   // rétro-compat d'un GET legacy sans le champ).
   version: z.number().nullable().optional(),
+  // #678 — date de création (LocalDateTime serveur, sans fuseau). Optionnelle : GET legacy,
+  // corps 409 (serverEvent) et détail archivé ne la portent pas toujours.
+  createdAt: z.string().nullable().optional(),
 })
 
 export type Event = z.infer<typeof eventSchema>
@@ -229,6 +232,8 @@ export const mapToFullCalendarEvent = (
       durationUnit: event.durationUnit,
       // #absorb — propage `version` pour armer le 409 déterministe au PATCH (BR-EVE-015).
       version: event.version,
+      // #678 — date de création pour l'en-tête d'édition.
+      createdAt: event.createdAt,
     },
   }
 }
