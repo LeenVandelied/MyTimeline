@@ -273,7 +273,10 @@ async function findTrashCategory(api: APIRequestContext): Promise<string | null>
   return found?.id ?? null
 }
 
-export async function resolveTrashCategory(api: APIRequestContext, userId: string): Promise<string> {
+export async function resolveTrashCategory(
+  api: APIRequestContext,
+  userId: string,
+): Promise<string> {
   const memo = trashCategoryByUser.get(userId)
   if (memo) return memo
 
