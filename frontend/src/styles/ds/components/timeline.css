@@ -469,9 +469,9 @@
 .mt-drawer__header{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:var(--space-5) var(--space-5) var(--space-4); border-bottom:1px solid var(--color-rule);}
 .mt-drawer__title{font-family:var(--font-display); font-size:19px; letter-spacing:-.01em; color:var(--color-ink);}
 .mt-drawer__body{padding:var(--space-5); overflow:auto; flex:1;}
-.mt-drawer__row{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--color-rule); font-size:13px;}
-.mt-drawer__k{font-family:var(--font-mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--color-ink-muted);}
-.mt-drawer__v{color:var(--color-ink); text-align:right;}
+.mt-drawer__row, .mt-kv__row{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--color-rule); font-size:13px;}
+.mt-drawer__k, .mt-kv__k{font-family:var(--font-mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--color-ink-muted);}
+.mt-drawer__v, .mt-kv__v{color:var(--color-ink); text-align:right;}
 /* #606 — ce motif porte aussi la FICHE D'INVENTAIRE du détail produit
    (`ProductDetailView`, handoff §5). Valeur longue (catégorie en `de`, mot insécable) :
    RETOUR À LA LIGNE, jamais troncature ni débordement. Sans `min-width:0`, un item flex
@@ -480,8 +480,8 @@
    min-content, seule à compter pour le rétrécissement flex. C'est la valeur qui passe à
    la ligne, pas le libellé (`flex-shrink:0`). Sans effet sur une valeur courte : drawer
    d'événement et bottom sheet inchangés. */
-.mt-drawer__k{flex-shrink:0;}
-.mt-drawer__v{min-width:0; overflow-wrap:anywhere;}
+.mt-drawer__k, .mt-kv__k{flex-shrink:0;}
+.mt-drawer__v, .mt-kv__v{min-width:0; overflow-wrap:anywhere;}
 /* #352 — bouton fermer à ICÔNE SEULE, `background:none` : aucun remplissage ne
    le distingue du header, la bordure porte toute l'affordance. Même appel que
    `.mt-iconbtn` (`core.css`) → fonctionnelle. */
