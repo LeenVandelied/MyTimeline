@@ -86,7 +86,9 @@ describe.skipIf(process.platform === 'linux')(
     })
 
     it(`les ${CAPTURE_TESTS} tests de capture sont ignorés (skipped)`, () => {
-      const captures = collect(report.suites).filter((s) => s.title.includes('capture de référence'))
+      const captures = collect(report.suites).filter((s) =>
+        s.title.includes('capture de référence'),
+      )
       expect(captures).toHaveLength(CAPTURE_TESTS)
 
       const statuses = captures.flatMap((s) => s.tests.map((t) => t.status))
@@ -97,9 +99,9 @@ describe.skipIf(process.platform === 'linux')(
     it('le contrôle négatif, qui lit les mêmes références, est ignoré lui aussi', () => {
       const all = collect(report.suites)
       expect(all.length).toBeGreaterThan(CAPTURE_TESTS)
-      expect(all.flatMap((s) => s.tests.map((t) => t.status)).filter((s) => s !== 'skipped')).toEqual(
-        [],
-      )
+      expect(
+        all.flatMap((s) => s.tests.map((t) => t.status)).filter((s) => s !== 'skipped'),
+      ).toEqual([])
     })
   },
 )

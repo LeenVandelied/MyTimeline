@@ -60,7 +60,11 @@ function entryDirs(entry: string): string[] {
 describe('#251 — Docker base images pinned by digest', () => {
   it('every FROM in the Dockerfiles carries a sha256 digest', () => {
     // Le contrôle lui-même : une image flottante est détectée, une étape référencée est ignorée.
-    const sample = ['FROM node:22-alpine AS deps', 'FROM deps AS build', 'FROM node:22-alpine'].join('\n')
+    const sample = [
+      'FROM node:22-alpine AS deps',
+      'FROM deps AS build',
+      'FROM node:22-alpine',
+    ].join('\n')
     expect(unpinned(fromImages(sample))).toEqual(['node:22-alpine', 'node:22-alpine'])
 
     for (const file of ['backend/Dockerfile', 'frontend/Dockerfile']) {
@@ -78,7 +82,9 @@ describe('#251 — Docker base images pinned by digest', () => {
   })
 
   it('dependabot watches the docker ecosystem for each Dockerfile directory', () => {
-    const entries = read('.github/dependabot.yml').split(/^\s*-\s+package-ecosystem:\s*/m).slice(1)
+    const entries = read('.github/dependabot.yml')
+      .split(/^\s*-\s+package-ecosystem:\s*/m)
+      .slice(1)
     const dockerDirs = entries
       .filter((e) => /^["']?docker["']?\s*$/m.test(e.split('\n')[0]))
       .flatMap(entryDirs)
