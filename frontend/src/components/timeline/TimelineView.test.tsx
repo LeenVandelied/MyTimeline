@@ -688,9 +688,9 @@ describe('TimelineView', () => {
       // On éloigne d'abord la vue (] → offset 30 → scrollLeft 360).
       fireEvent.keyDown(window, { key: ']' })
       await waitFor(() => expect(scroll.scrollLeft).toBe(360))
-      // T = GO_TO_TODAY : offset = jours(rangeStart→today) = 35 → scrollLeft = 35 × 12 = 420.
+      // T = GO_TO_TODAY : offset = jours(rangeStart→today) = 135 (marge 130 j) → scrollLeft = 135 × 12 = 1620.
       await user.keyboard('t')
-      await waitFor(() => expect(scroll.scrollLeft).toBe(420))
+      await waitFor(() => expect(scroll.scrollLeft).toBe(1620))
     })
   })
 
@@ -1192,8 +1192,8 @@ describe('TimelineView', () => {
       fireEvent.keyDown(window, { key: ']' })
       await waitFor(() => expect(scroll.scrollLeft).toBe(360))
       await user.click(screen.getByTestId('timeline-today-button'))
-      // Même valeur que le test « raccourci T » (#228) : 35 jours × 12 px.
-      await waitFor(() => expect(scroll.scrollLeft).toBe(420))
+      // Même valeur que le test « raccourci T » (#228) : 135 jours × 12 px.
+      await waitFor(() => expect(scroll.scrollLeft).toBe(1620))
     })
 
     it('« Nouvel événement » appelle UNE fois l’ouverture du shell, et annonce un dialog', async () => {

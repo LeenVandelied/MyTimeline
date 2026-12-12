@@ -284,6 +284,26 @@ test.describe('#597 — touche F : recadrage de la frise', () => {
       .toBe(Math.round(framed.scrollLeft))
     await expectPinsFramed(page, shown, 'F après défilement manuel')
   })
+
+  test('fit centred on a set near the range edge', async ({ page }) => {
+    // Alpha..Gamma : le dernier pin (+200 j) est le dernier jour de l'étendue des
+    // événements, la marge de queue du rail est donc la seule réserve à sa droite.
+    await gotoTimeline(page, BASE)
+    await expectUsableWidthPremise(page)
+    await page.keyboard.press('f')
+    await expectPinsFramed(page, TITLES, 'bord de l’étendue')
+    const framed = await readFrame(page, TITLES)
+    // Le navigateur ne rabat pas le défilement : il reste de la place à droite.
+    expect(framed.scrollLeft, 'défilement non rabattu au bord droit du rail').toBeLessThan(
+      framed.maxScroll,
+    )
+    // Emprise pin + libellé centrée : écart droit − écart gauche = marge droite − marge gauche.
+    const g = gaps(framed)
+    expect(
+      Math.abs(g.right - g.left - (FIT_TRAIL_PX - FIT_LEAD_PX)),
+      `centrage ${g.left} vs ${g.right} (écart attendu ${FIT_TRAIL_PX - FIT_LEAD_PX})`,
+    ).toBeLessThanOrEqual(1.5)
+  })
 })
 
 /* ============================================================================

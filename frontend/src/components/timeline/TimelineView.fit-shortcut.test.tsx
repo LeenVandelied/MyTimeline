@@ -4,21 +4,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FullCalendarEvent } from '@/types/event'
 import type { Resource } from './lib'
 import { LANE_TRACK_OFFSET_PX, TimelineView } from './TimelineView'
-import { computeRange, DAY_WIDTH_PX } from './zoom'
+import { computeRange, DAY_WIDTH_PX, DESKTOP_RANGE_PAD_DAYS } from './zoom'
 
 /**
  * #597 — La touche `F` RECADRE la frise sur les événements AFFICHÉS (maquette) ; le
  * plein écran ne s'ouvre plus qu'au bouton `timeline-fullscreen`.
  *
- * Repères (fixture ci-dessous, aujourd'hui = 15/07/2026) : `rangeStart` = 10/06
- * (premier événement − 30 j). Événements aux jours 30 (Cat A, ×2 : 10 et 11/07),
- * 38 (Cat B, 18/07) et 46 (Cat C, 26/07). Viewport de 1000 px → piste utile
+ * Repères (fixture ci-dessous, aujourd'hui = 15/07/2026) : `rangeStart` = 02/03
+ * (premier événement − 130 j, marge ordinateur). Événements aux jours 130 (Cat A, ×2 : 10 et
+ * 11/07), 138 (Cat B, 18/07) et 146 (Cat C, 26/07). Viewport de 1000 px → piste utile
  * 1000 − 176 (gouttière) − 40 − 135 (marges #804 `FIT_MARGINS_PX.desktop`) = 649 px.
  * #593 — `F` pose l'échelle CONTINUE idéale : l'étendue remplit la piste utile, l'avance
  * se réduit à la marge de 40 px.
- *  - tout affiché : 16 j → 649 / 16 = 40,5625 px/j ⇒ `scrollLeft` = 30 × 40,5625 − 40
- *    = 1176,875 ;
- *  - Cat C exclue : 8 j → 81,125 px/j ⇒ 30 × 81,125 − 40 = 2393,75.
+ *  - tout affiché : 16 j → 649 / 16 = 40,5625 px/j ⇒ `scrollLeft` = 130 × 40,5625 − 40
+ *    = 5233,125 ;
+ *  - Cat C exclue : 8 j → 81,125 px/j ⇒ 130 × 81,125 − 40 = 10506,25.
  * L'échelle se lit sur la largeur du rail (étendue en jours × px/jour + gouttière).
  *
  * ⚠ jsdom ne clampe pas `scrollLeft` et ne mesure rien : la position RÉELLE des
@@ -59,10 +59,10 @@ const RESOURCES: Resource[] = [
 ]
 
 const FIT_ALL_SCALE = 649 / 16
-const FIT_ALL_PX = 1176.875
+const FIT_ALL_PX = 5233.125
 const FIT_WITHOUT_C_SCALE = 649 / 8
-const FIT_WITHOUT_C_PX = 2393.75
-const TOTAL_DAYS = computeRange(EVENTS, new Date(2026, 6, 15)).totalDays
+const FIT_WITHOUT_C_PX = 10506.25
+const TOTAL_DAYS = computeRange(EVENTS, new Date(2026, 6, 15), DESKTOP_RANGE_PAD_DAYS).totalDays
 
 function pxPerDay(): number {
   const rail = screen.getByTestId('timeline-scroll').firstElementChild as HTMLElement
@@ -179,16 +179,16 @@ describe('#597 touche F = recadrage', () => {
 
 /**
  * #804 (suite, Sprint 117) — la marge droite du cadrage suit la réserve RÉELLE du libellé
- * du pin de queue. Titre de 44 caractères sur c1 (jour 46) : réserve 11 + 240 = 251 px
+ * du pin de queue. Titre de 44 caractères sur c1 (jour 146) : réserve 11 + 240 = 251 px
  * (plafond `label-reserve.ts`) ⇒ `trailPx` = 251 + 35 = 286 ; piste utile
  * 1000 − 176 − 40 − 286 = 498 px ; 16 j → 31,125 px/j (#593 : échelle continue) ⇒
- * `scrollLeft` = 30 × 31,125 − 40 = 893,75. Avec le seul plancher (135 px) on restait à
+ * `scrollLeft` = 130 × 31,125 − 40 = 4006,25. Avec le seul plancher (135 px) on restait à
  * 40,5625 px/j et le libellé débordait la piste.
  */
 describe('#804 (suite) — F : marge droite = réserve réelle du libellé de queue', () => {
   const LONG_TITLE = 'Kfz-Haftpflichtversicherungsbeitragserhöhung'
   const FIT_LONG_TAIL_SCALE = 498 / 16
-  const FIT_LONG_TAIL_PX = 893.75
+  const FIT_LONG_TAIL_PX = 4006.25
 
   it('titre long en queue : échelle plus large et avance recalculée', async () => {
     const events = EVENTS.map((e) => (e.id === 'c1' ? { ...e, title: LONG_TITLE } : e))

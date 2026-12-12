@@ -339,6 +339,9 @@ export function isWeekend(d: Date): boolean {
   return day === 0 || day === 6
 }
 
+/** Marge (jours) de l'étendue de la frise ordinateur. */
+export const DESKTOP_RANGE_PAD_DAYS = 30
+
 /**
  * Étendue totale de la frise à partir des events : du premier au dernier, avec
  * une marge (padDays) de part et d'autre. Si aucun event, fenêtre par défaut
