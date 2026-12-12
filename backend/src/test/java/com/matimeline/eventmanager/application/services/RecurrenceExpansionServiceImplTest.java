@@ -44,13 +44,62 @@ class RecurrenceExpansionServiceImplTest {
 
     @Test
     void monthlyRespectsCalendarRollover() {
-        // 31 janv -> 28 févr (2026 non bissextile) : plusMonths gère le report.
+        // 31 janv -> 28 févr (2026 non bissextile) -> 31 mars : le jour d'origine est retrouvé.
         LocalDate jan31 = LocalDate.of(2026, 1, 31);
         RecurrenceExpansion result = service.expand(jan31, RecurrenceUnit.MONTH, LocalDate.of(2026, 3, 31));
         assertThat(result.occurrences()).containsExactly(
                 LocalDate.of(2026, 1, 31),
                 LocalDate.of(2026, 2, 28),
-                LocalDate.of(2026, 3, 28));
+                LocalDate.of(2026, 3, 31));
+    }
+
+    @Test
+    void monthlyFromJan31_doesNotStickToThe28th() {
+        LocalDate jan31 = LocalDate.of(2026, 1, 31);
+        RecurrenceExpansion result = service.expand(jan31, RecurrenceUnit.MONTH, LocalDate.of(2026, 4, 30));
+        assertThat(result.occurrences()).containsExactly(
+                LocalDate.of(2026, 1, 31),
+                LocalDate.of(2026, 2, 28),
+                LocalDate.of(2026, 3, 31),
+                LocalDate.of(2026, 4, 30));
+    }
+
+    @Test
+    void monthlyEndDateBetween28thAnd31st_excludesMarch31() {
+        // Fin au 29 mars : le 31 mars (vraie date de l'occurrence) dépasse la borne.
+        LocalDate jan31 = LocalDate.of(2026, 1, 31);
+        RecurrenceExpansion result = service.expand(jan31, RecurrenceUnit.MONTH, LocalDate.of(2026, 3, 29));
+        assertThat(result.occurrences()).containsExactly(
+                LocalDate.of(2026, 1, 31),
+                LocalDate.of(2026, 2, 28));
+    }
+
+    @Test
+    void yearlyFromFeb29_returnsFeb29OnLeapYearsAndFeb28Otherwise() {
+        LocalDate feb29 = LocalDate.of(2028, 2, 29);
+        RecurrenceExpansion result = service.expand(feb29, RecurrenceUnit.YEAR, LocalDate.of(2033, 3, 1));
+        assertThat(result.occurrences()).containsExactly(
+                LocalDate.of(2028, 2, 29),
+                LocalDate.of(2029, 2, 28),
+                LocalDate.of(2030, 2, 28),
+                LocalDate.of(2031, 2, 28),
+                LocalDate.of(2032, 2, 29),
+                LocalDate.of(2033, 2, 28));
+    }
+
+    @Test
+    void weeklyStaysEverySevenDaysAcrossMonthEnds() {
+        // Départ le 30 janv. 2027, fin en mars 2028 : fins de mois et 29 févr. 2028 traversés.
+        LocalDate start = LocalDate.of(2027, 1, 30);
+        RecurrenceExpansion result = service.expand(start, RecurrenceUnit.WEEK, LocalDate.of(2028, 3, 15));
+
+        assertThat(result.size()).isGreaterThan(50);
+        assertThat(result.occurrences().get(0)).isEqualTo(start);
+        for (int i = 1; i < result.size(); i++) {
+            assertThat(ChronoUnit.DAYS.between(result.occurrences().get(i - 1), result.occurrences().get(i)))
+                    .as("écart entre les occurrences %d et %d", i - 1, i)
+                    .isEqualTo(7);
+        }
     }
 
     /**
