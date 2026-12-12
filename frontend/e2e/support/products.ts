@@ -75,14 +75,16 @@ export async function seedCategory(
  */
 export async function seedProduct(
   page: Page,
-  opts: { userId: string; name: string; categoryId: string; eventDate?: string },
+  opts: { userId: string; name: string; categoryId: string; eventDate?: string; color?: string },
 ): Promise<SeededProduct> {
-  const { userId, name, categoryId, eventDate = todayIsoDate() } = opts
+  const { userId, name, categoryId, eventDate = todayIsoDate(), color } = opts
   const res = await page.request.post(`${API}/users/${userId}/products`, {
     data: {
       name,
       category: categoryId,
       userId,
+      // Surcharge de couleur facultative (`#RRGGBB`) : sans elle, le produit hérite de sa catégorie.
+      ...(color ? { color } : {}),
       events: [{ name, type: 'single', date: new Date(eventDate).toISOString() }],
     },
   })

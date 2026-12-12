@@ -4,7 +4,14 @@ import { PROD } from './support/accounts'
 import { sessionState } from './support/session'
 import { ensureAuthenticated } from './support/auth'
 import { neutralizeDevToolingPointerEvents } from './support/dev-tooling'
-import { getUserId, openCategoriesTab, seedCategory, seedProduct, unique } from './support/products'
+import {
+  getUserId,
+  gotoProducts,
+  openCategoriesTab,
+  seedCategory,
+  seedProduct,
+  unique,
+} from './support/products'
 import { EVENT_PALETTE } from '../src/lib/event-palette'
 
 /**
@@ -127,6 +134,100 @@ test.describe('#577 — non-réécriture d’une couleur hors palette (DEC-S84-0
     expect(stored?.name).toBe(`${original} MAJ`)
     expect(
       stored?.color?.toUpperCase(),
+      'la couleur hors palette a été réécrite par l’enregistrement',
+    ).toBe(LEGACY)
+  })
+})
+
+/** Relit le produit auprès du serveur (`GET /api/users/{userId}/products/{id}`), pas dans l'UI. */
+async function readStoredProduct(
+  page: Page,
+  userId: string,
+  productId: string,
+): Promise<{ name: string; color: string | null }> {
+  const res = await page.request.get(`/api/users/${userId}/products/${productId}`)
+  expect(res.ok(), `GET produit (obtenu ${res.status()})`).toBeTruthy()
+  return (await res.json()) as { name: string; color: string | null }
+}
+
+test.describe('#666 — palette dans le tiroir produit', () => {
+  test('produit : la pastille choisie est la couleur enregistrée', async ({ page }) => {
+    // Différente de la couleur de la catégorie seedée (`#3E63DD`) : sinon l'héritage passerait pour un succès.
+    const CHOSEN = '#6C7BE0'
+    const userId = await getUserId(page)
+    const cat = await seedCategory(page, unique('666 Cat'))
+    const product = await seedProduct(page, {
+      userId,
+      name: unique('666 Prod'),
+      categoryId: cat.id,
+    })
+
+    await gotoProducts(page)
+    await page.getByTestId(`products-edit-${product.id}`).click()
+    await expect(page.getByTestId('product-drawer-form')).toBeVisible()
+
+    await page.getByTestId(`product-swatch-${CHOSEN}`).click()
+    await expect(page.getByTestId(`product-swatch-${CHOSEN}`)).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+    await page.getByTestId('product-submit').click()
+    await expect(page.getByTestId('product-drawer-form')).toBeHidden()
+
+    const stored = await readStoredProduct(page, userId, product.id)
+    expect(stored.color?.toUpperCase(), 'la couleur enregistrée n’est pas la pastille cliquée').toBe(
+      CHOSEN,
+    )
+  })
+
+  test('produit à couleur hors palette : mode Personnalisé actif, aucune pastille cochée', async ({
+    page,
+  }) => {
+    const userId = await getUserId(page)
+    const cat = await seedCategory(page, unique('666 Cat'))
+    const product = await seedProduct(page, {
+      userId,
+      name: unique('666 Legacy'),
+      categoryId: cat.id,
+      color: '#E5691E',
+    })
+
+    await gotoProducts(page)
+    await page.getByTestId(`products-edit-${product.id}`).click()
+    await expect(page.getByTestId('product-drawer-form')).toBeVisible()
+
+    await expect(page.getByTestId('product-color-custom')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+    await expect(page.getByRole('radio')).toHaveCount(12)
+  })
+
+  test('produit à couleur hors palette : couleur intacte en base après renommage', async ({
+    page,
+  }) => {
+    const LEGACY = '#E5691E'
+    const userId = await getUserId(page)
+    const cat = await seedCategory(page, unique('666 Cat'))
+    const original = unique('666 Legacy')
+    const product = await seedProduct(page, {
+      userId,
+      name: original,
+      categoryId: cat.id,
+      color: LEGACY,
+    })
+
+    await gotoProducts(page)
+    await page.getByTestId(`products-edit-${product.id}`).click()
+    await expect(page.getByTestId('product-drawer-form')).toBeVisible()
+
+    await page.getByTestId('product-name-input').fill(`${original} MAJ`)
+    await page.getByTestId('product-submit').click()
+    await expect(page.getByTestId('product-drawer-form')).toBeHidden()
+
+    // Relecture EN BASE, pas dans l'UI : c'est la valeur stockée qui est en jeu.
+    const stored = await readStoredProduct(page, userId, product.id)
+    expect(stored.name).toBe(`${original} MAJ`)
+    expect(
+      stored.color?.toUpperCase(),
       'la couleur hors palette a été réécrite par l’enregistrement',
     ).toBe(LEGACY)
   })
