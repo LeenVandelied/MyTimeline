@@ -21,7 +21,10 @@ export interface DashboardKpis {
   weekRecurring: number
   /** Événements dont la prochaine occurrence tombe dans les `DUE_SOON_DAYS` jours (inclus). */
   dueSoon: number
-  /** Durées (`type === 'duration'`) dont [début, fin] contient aujourd'hui. */
+  /**
+   * Durées (`type === 'duration'`) dont l'occurrence courante (l'origine pour une durée
+   * simple) contient aujourd'hui, bornes incluses. Une série compte une fois.
+   */
   ongoing: number
   /** Catégorie de PRODUIT la plus chargée du mois calendaire courant, `null` si aucune. */
   busiestCategory: string | null
@@ -85,10 +88,10 @@ export function isOngoing(event: FullCalendarEvent, now: Date): boolean {
   const today = startOfLocalDay(now)
   const span = civilDaysBetween(start, end)
   if (span < 0) return false
-  const { isRecurring, recurrenceUnit, recurrenceEndDate } = event.extendedProps
-  if (!isRecurring || !recurrenceUnit) {
+  if (!isRecurringSeries(event)) {
     return civilDaysBetween(start, today) >= 0 && civilDaysBetween(today, end) >= 0
   }
+  const { isRecurring, recurrenceUnit, recurrenceEndDate } = event.extendedProps
   const occurrences = occurrencesInRange(
     { startDate: event.start, archived: false, isRecurring, recurrenceUnit, recurrenceEndDate },
     addDays(today, -span),
