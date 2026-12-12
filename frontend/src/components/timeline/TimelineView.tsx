@@ -1725,9 +1725,6 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     return Array.from(layers).some((layer) => !root || !root.contains(layer))
   }, [])
 
-  // Raccourcis clavier globaux (T/[/]/+/-/F/Échap/?). Ignore quand un champ a le
-  // focus (saisie utilisateur) ou qu'une couche modale recouvre la frise. Échap
-  // ferme le drawer en priorité.
   // #81 — Région `aria-live="polite"` (sr-only) : annonce le niveau de zoom à
   // chaque changement + l'event à l'ouverture du drawer. On garde UNE seule
   // string ; la dernière écriture gagne (annonce la plus récente).
@@ -1743,6 +1740,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     [t],
   )
 
+  // Raccourcis clavier globaux (T/[/]/+/-/F/Échap/?). Ignore quand un champ a le
+  // focus (saisie utilisateur) ou qu'une couche modale recouvre la frise. Échap
+  // ferme le drawer en priorité.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // #672 — COUCHE MODALE PAR-DESSUS LA FRISE. Le panneau de création du shell
@@ -1794,11 +1794,11 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         // #807 — une touche sans effet l'annonce (mêmes bornes que les boutons de zoom).
         case '+':
         case '=':
-          if (dayWidth >= MAX_PX_PER_DAY) announceNoop('dashboard.timeline.live.maxZoom')
+          if (dayWidthRef.current >= MAX_PX_PER_DAY) announceNoop('dashboard.timeline.live.maxZoom')
           else dispatch({ type: 'ZOOM_IN' })
           break
         case '-':
-          if (dayWidth <= MIN_PX_PER_DAY) announceNoop('dashboard.timeline.live.minZoom')
+          if (dayWidthRef.current <= MIN_PX_PER_DAY) announceNoop('dashboard.timeline.live.minZoom')
           else dispatch({ type: 'ZOOM_OUT' })
           break
         // #597 — `F` RECADRE (maquette) ; le plein écran n'a plus que son bouton.
@@ -1819,7 +1819,6 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     sidebarPanelOpen,
     closeSidebarPanel,
     isOverlayLayerOpen,
-    dayWidth,
     announceNoop,
   ])
 
@@ -1988,7 +1987,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       <p id="timeline-region-desc" className="sr-only">
         {t('dashboard.timeline.region.description')}
       </p>
-      {/* Région d'annonces vocales (zoom / sélection). polite = non intrusif. */}
+      {/* Région d'annonces vocales (zoom / sélection / touches sans effet). polite = non intrusif. */}
       <div
         className="sr-only"
         role="status"
