@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 
 import { queryKeys } from '@/lib/query-keys'
-import { parseServerDateTime, toIsoInstant } from '@/lib/date-iso'
+import { parseServerDateTime, toLocalIsoDate } from '@/lib/date-iso'
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog'
 import { EventEditForm, type EventEditFormValues } from '@/components/EventEditForm'
 import { EventCategoryField } from '@/components/events/EventCategoryField'
@@ -157,7 +157,7 @@ export const TimelineEditHost: React.FC<TimelineEditHostProps> = (props) => {
     if (Number.isNaN(date.getTime())) return null
     return {
       label: new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date),
-      machine: toIsoInstant(date) ?? undefined,
+      machine: toLocalIsoDate(date) ?? undefined,
       id: editing.id,
     }
   }, [editing, createdAt, locale])
@@ -253,16 +253,21 @@ export const TimelineEditHost: React.FC<TimelineEditHostProps> = (props) => {
         onClose={handleClose}
         title={t('title')}
         subtitle={
-          <>
-            {editing?.title}
-            {createdLine && (
-              <span className="block normal-case" data-testid="timeline-edit-dialog-created">
-                {t('createdOn')} <time dateTime={createdLine.machine}>{createdLine.label}</time>
-                {' · '}
-                <code className="break-all font-mono text-[10px]">{createdLine.id}</code>
-              </span>
-            )}
-          </>
+          editing ? (
+            <>
+              {editing.title}
+              {createdLine && (
+                <span className="block" data-testid="timeline-edit-dialog-created">
+                  {t('createdOn')}{' '}
+                  <time className="mt-num" dateTime={createdLine.machine}>
+                    {createdLine.label}
+                  </time>
+                  {' · '}
+                  <code className="break-all font-mono text-[10px] normal-case">{createdLine.id}</code>
+                </span>
+              )}
+            </>
+          ) : undefined
         }
         testId="timeline-edit-dialog"
         hasForm={Boolean(defaultValues)}
