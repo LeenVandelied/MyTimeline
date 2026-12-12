@@ -13,10 +13,11 @@ import { revealSeededLane } from './support/timeline-lanes'
  * couches que le SHELL monte HORS d'elle.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * POURQUOI LE VRAI PLEIN ÉCRAN, ET PAS LE STUB DE `timeline.spec.ts`
+ * POURQUOI LE VRAI PLEIN ÉCRAN, ET PAS UN STUB
  * ─────────────────────────────────────────────────────────────────────────────
- * `timeline.spec.ts` (#330) stube l'API Fullscreen au niveau page, au motif qu'elle
- * n'offrirait « aucune garantie de support en Chromium headless ». MESURÉ ICI (sonde
+ * `timeline.spec.ts` (#330) stubait l'API Fullscreen au niveau page, au motif qu'elle
+ * n'offrirait « aucune garantie de support en Chromium headless ». Depuis #726, il
+ * exerce lui aussi le vrai plein écran. MESURÉ ICI (sonde
  * jetable, Playwright 1.61 / Chromium headless de ce dépôt) : `requestFullscreen` ET
  * `exitFullscreen` fonctionnent, avec ou sans geste utilisateur, et
  * `document.fullscreenElement` reflète bien l'élément.
