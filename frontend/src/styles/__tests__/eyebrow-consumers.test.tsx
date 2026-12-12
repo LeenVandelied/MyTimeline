@@ -148,9 +148,12 @@ function handMadeEyebrows(source: string): string[] {
 
 /**
  * Hors périmètre #632, non converti volontairement : la landing a sa propre
- * typographie marketing (sur-titres d'étape de `HowItWorksSection`, .16em maquette).
+ * typographie marketing (sur-titres d'étape de `HowItWorksSection` et surtitre du bloc principal (#796), .16em maquette).
  */
-const ALLOWED = new Set(['src/components/landing/HowItWorksSection.tsx'])
+const ALLOWED = new Set([
+  'src/components/landing/HowItWorksSection.tsx',
+  'src/components/landing/HeroSection.tsx',
+])
 
 describe('#632 — garde statique : plus de sur-titre mono capitales fait main', () => {
   it('contrôle négatif : le motif d’origine EST détecté', () => {

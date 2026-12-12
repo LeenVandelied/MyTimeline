@@ -125,7 +125,9 @@ export function HeroSection({ locale }: HeroSectionProps) {
     <section className="section-animation container-landing py-20">
       <div className="flex flex-col gap-10 lg:flex-row lg:items-stretch">
         <div className="flex min-w-0 flex-col justify-center lg:max-w-[420px] lg:min-w-[300px] lg:flex-[1_1_300px]">
-          {/* #796 — surtitre de la maquette : gris neutre (pas l'accent), même étiquette que HowItWorksSection ; `break-words` pour les longs mots allemands à 320 px. */}
+          {/* #796 — surtitre de la maquette : gris neutre (pas l'accent), même étiquette
+              que HowItWorksSection ; `break-words` pour les longs mots allemands à
+              320 px. */}
           <p className="text-ink-muted text-2xs mb-4 font-mono leading-normal tracking-widest break-words uppercase">
             {t('common.landing.hero.eyebrow')}
           </p>
