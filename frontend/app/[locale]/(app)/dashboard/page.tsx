@@ -69,8 +69,11 @@ export default function Dashboard() {
   const t = useTranslations()
   const locale = useLocale()
   // #210 — Garde d'auth factorisée (defense-in-depth : le shell garde aussi,
-  // la page conserve la sienne). `logout` reste lu via `useAuth`.
-  const { user, loading } = useAuthGuard()
+  // la page conserve la sienne). La garde de la page se limite à l'utilisateur
+  // absent (`!user`) : l'état de chargement de session est tenu par le shell
+  // (AppShell, qui ne monte pas la page tant que `loading || !user`).
+  // `logout` reste lu via `useAuth`.
+  const { user } = useAuthGuard()
   const { logout } = useAuth()
   const router = useRouter()
   const { events, products, kpis } = useDashboardData(user?.id)
@@ -104,22 +107,6 @@ export default function Dashboard() {
   const handleHome = () => router.push(`/${locale}`)
   const handleProducts = () => {
     landscapeProductsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  }
-
-  if (loading) {
-    return (
-      <div
-        className="bg-bg flex h-screen items-center justify-center"
-        data-testid="dashboard-loading"
-      >
-        <div
-          className="border-accent h-10 w-10 animate-spin rounded-full border-2 border-t-transparent"
-          role="status"
-        >
-          <span className="sr-only">{t('common.loading.default')}</span>
-        </div>
-      </div>
-    )
   }
 
   if (!user) return null

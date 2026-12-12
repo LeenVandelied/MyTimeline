@@ -83,7 +83,7 @@ function intersects(a: Box, b: Box): boolean {
 async function gotoLandscapeDashboard(page: Page): Promise<void> {
   await page.goto('/fr/dashboard', { waitUntil: 'domcontentloaded', timeout: FIRST_NAV_BUDGET })
   await expect(page.getByTestId('dashboard-landscape')).toBeVisible({ timeout: FIRST_NAV_BUDGET })
-  await expect(page.getByTestId('dashboard-loading')).toHaveCount(0, { timeout: READY_BUDGET })
+  await expect(page.getByTestId('dashboard-loading-landscape')).toHaveCount(0, { timeout: READY_BUDGET })
   // Données chargées : l'agenda liste les événements seedés du jour.
   await expect(page.getByTestId('dashboard-compact-agenda-today')).toBeVisible({
     timeout: READY_BUDGET,

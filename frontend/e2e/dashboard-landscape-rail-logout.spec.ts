@@ -54,7 +54,7 @@ test('toucher Déconnexion dans le rail paysage ramène sur /fr/login (appel ser
   await neutralizeDevToolingPointerEvents(page)
   await page.goto('/fr/dashboard', { waitUntil: 'domcontentloaded', timeout: FIRST_NAV_BUDGET })
   await expect(page.getByTestId('dashboard')).toBeVisible({ timeout: FIRST_NAV_BUDGET })
-  await expect(page.getByTestId('dashboard-loading')).toHaveCount(0, { timeout: 30_000 })
+  await expect(page.getByTestId('dashboard-loading-landscape')).toHaveCount(0, { timeout: 30_000 })
   await expect(page.getByTestId('dashboard-landscape')).toBeVisible()
 
   await page.getByTestId('dashboard-rail').getByTestId('dashboard-rail-item-logout').tap()

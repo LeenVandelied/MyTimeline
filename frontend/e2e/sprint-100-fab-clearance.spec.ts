@@ -63,6 +63,8 @@ interface Screen {
   path: (productId: string) => string
   ready: string
   loading: string
+  /** Indicateur propre à la mise en page bureau, quand il diffère du portrait. */
+  loadingDesktop?: string
 }
 
 const SCREENS: readonly Screen[] = [
@@ -70,7 +72,9 @@ const SCREENS: readonly Screen[] = [
     name: 'dashboard',
     path: () => '/fr/dashboard',
     ready: 'dashboard',
-    loading: 'dashboard-loading',
+    // Squelette de la route (`dashboard/loading.tsx`) : portrait sous 768 px, bureau au-dessus.
+    loading: 'dashboard-loading-portrait',
+    loadingDesktop: 'dashboard-loading-skeleton',
   },
   {
     name: 'timeline',
@@ -98,14 +102,20 @@ const SCREENS: readonly Screen[] = [
   { name: 'settings', path: () => '/fr/settings', ready: 'settings-page', loading: '' },
 ]
 
-async function gotoReady(page: Page, screen: Screen, productId: string): Promise<void> {
+async function gotoReady(
+  page: Page,
+  screen: Screen,
+  productId: string,
+  size: 'portrait' | 'desktop' = 'portrait',
+): Promise<void> {
   await page.goto(screen.path(productId), {
     waitUntil: 'domcontentloaded',
     timeout: FIRST_NAV_BUDGET,
   })
   await expect(page.getByTestId(screen.ready)).toBeVisible({ timeout: FIRST_NAV_BUDGET })
-  if (screen.loading) {
-    await expect(page.getByTestId(screen.loading)).toHaveCount(0, { timeout: READY_BUDGET })
+  const loading = size === 'desktop' ? (screen.loadingDesktop ?? screen.loading) : screen.loading
+  if (loading) {
+    await expect(page.getByTestId(loading)).toHaveCount(0, { timeout: READY_BUDGET })
   }
 }
 
@@ -337,7 +347,7 @@ test.describe('#480 — non-régression desktop (1280 px)', () => {
     test.setTimeout(150_000)
     await neutralizeDevToolingPointerEvents(page)
     for (const screen of SCREENS.filter((s) => s.name !== 'product-detail')) {
-      await gotoReady(page, screen, '')
+      await gotoReady(page, screen, '', 'desktop')
       const padding = await page
         .getByTestId('shell-main')
         .evaluate((el) => getComputedStyle(el).paddingBottom)
