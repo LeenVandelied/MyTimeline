@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 /**
  * #40 — l'intercepteur de réponse DOIT :
@@ -475,6 +477,61 @@ describe('apiClient response interceptor', () => {
       expect(networkStatusStore.getIssue()).toBe('server-error')
       networkStatusStore.clear()
       vi.useRealTimers()
+    })
+
+    /**
+     * #870 — décision de la personne : 502 et 504 de la sauvegarde du thème
+     * allument le bandeau (passerelle ou serveur indisponible = vrai incident).
+     * Seul le 500 déclaré traité reste exempté. Le 503 est déjà couvert par le cas
+     * ci-dessus (même requête, même assertion).
+     */
+    it.each([502, 504])(
+      '%i sur la sauvegarde du thème avec inlineHandledStatuses [500] : report server-error conservé',
+      async (status) => {
+        const { networkStatusStore } = await import('./networkStatus')
+        networkStatusStore.clear()
+        await expect(rejectionHandler!(preferencesError(status, true))).rejects.toBeDefined()
+        expect(networkStatusStore.getIssue()).toBe('server-error')
+        networkStatusStore.clear()
+        vi.useRealTimers()
+      },
+    )
+
+    // Garde-fou statique : la décision, sa raison et sa limite s'écrivent à côté de la condition.
+    it('documente la décision 502/503/504 à côté de la condition qui exempte le 500', () => {
+      const MARKER = '#870'
+      const source = readFileSync(join(process.cwd(), 'src/services/apiClient.ts'), 'utf8')
+      const lines = source.split('\n')
+      const isComment = (l: string) => l.trim().startsWith('//')
+      // Fenêtre : bloc `//` contigu qui contient le marqueur. Sans marqueur, repli sur le
+      // bloc de la condition, pour que le rouge liste aussi les autres manques.
+      let anchor = lines.findIndex((l) => isComment(l) && l.includes(MARKER))
+      const markerFound = anchor >= 0
+      if (!markerFound) {
+        anchor = lines.findIndex((l) => l.includes('handlesStatusInline(error.config, 500)'))
+        while (anchor > 0 && !isComment(lines[anchor])) anchor--
+      }
+      expect(anchor).toBeGreaterThanOrEqual(0)
+      let start = anchor
+      while (start > 0 && isComment(lines[start - 1])) start--
+      let end = anchor
+      while (end < lines.length - 1 && isComment(lines[end + 1])) end++
+      const text = lines.slice(start, end + 1).join('\n')
+
+      const required: Array<[string, RegExp]> = [
+        [MARKER, new RegExp(MARKER)],
+        ['502', /502/],
+        ['503', /503/],
+        ['504', /504/],
+        ['restent signalés', /restent? signal/i],
+        ['passerelle|indisponible', /passerelle|indisponible/i],
+        ['incident', /incident/i],
+        ['seul le 500', /seul le 500/i],
+      ]
+      const missing = required
+        .filter(([label, re]) => !(label === MARKER ? markerFound : re.test(text)))
+        .map(([label]) => label)
+      expect({ missing }).toEqual({ missing: [] })
     })
 
     it('429 (avec ou sans option) : ni toast ni report — comportement #831 inchangé', async () => {

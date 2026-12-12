@@ -190,15 +190,6 @@ apiClient.interceptors.response.use(
     // au seul code `ECONNABORTED` (signal axios fiable d'un dépassement de `timeout`) ;
     // une 5xx à `response.status >= 500`. On n'utilise PAS le message d'erreur
     // (regex trop large : requalifierait des erreurs métier contenant "timeout").
-    //
-    // #838 — exception unique : un 500 que la requête a déclaré traiter elle-même
-    // (`inlineHandledStatuses: [500]`, aujourd'hui `PUT /me/preferences` via
-    // `persistThemeChoice`) n'alimente PAS le bus. Sinon `OfflineBanner` affichait
-    // « erreur serveur » pour un échec sans conséquence visible (thème local
-    // conservé). Coût assumé (arbitrage dev S116) : si cette requête est la SEULE
-    // en échec, un serveur malade passe inaperçu ; toute autre requête continue
-    // d'alimenter le bus. L'exception vise le 500 seul (un 502/503 reporte), et ne
-    // FAIT QUE s'abstenir : elle n'efface pas un état posé par une autre requête.
     const isTimeout = error.code === 'ECONNABORTED'
     const status: unknown = error.response?.status
     if (isTimeout) {
@@ -206,6 +197,16 @@ apiClient.interceptors.response.use(
     } else if (
       typeof status === 'number' &&
       status >= 500 &&
+      // #838, décision confirmée par #870 : seul le 500 déclaré traité par la requête est exempté
+      // (`inlineHandledStatuses: [500]`, aujourd'hui `PUT /me/preferences` via
+      // `persistThemeChoice`, #838). 502, 503 et 504 restent signalés : une passerelle
+      // ou un serveur indisponible est un vrai incident à montrer, même sur cette
+      // requête. Pour le 500, sans cette exemption `OfflineBanner` affichait « erreur serveur »
+      // pour un échec sans conséquence visible (thème local conservé).
+      // Coût assumé (arbitrage dev S116) : si cette requête est la SEULE en échec, un
+      // serveur malade passe inaperçu. Toute autre requête continue d'alimenter le bus,
+      // et l'exemption ne FAIT QUE s'abstenir : elle n'efface pas un état posé par une
+      // autre requête. Élargir l'exemption à 502/503/504 est une nouvelle décision.
       !(status === 500 && handlesStatusInline(error.config, 500))
     ) {
       networkStatusStore.reportServerError()
