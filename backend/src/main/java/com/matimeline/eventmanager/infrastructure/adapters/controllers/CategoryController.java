@@ -95,6 +95,8 @@ public class CategoryController {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
+    // BR-CAT-006 : la modification d'une catégorie est désormais tenue par cet endpoint
+    // (la règle d'origine constatait son absence).
     @PatchMapping("/{id}")
     public ResponseEntity<?> updateCategory(@PathVariable UUID id,
                                             @Valid @RequestBody CategoryUpdateRequest request) {
