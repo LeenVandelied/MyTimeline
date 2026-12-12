@@ -42,9 +42,7 @@ export const Default: Story = {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Nouveau produit</DialogTitle>
-          <DialogDescription>
-            Ajoutez un produit et ses événements à la timeline.
-          </DialogDescription>
+          <DialogDescription>Ajoutez un produit et ses événements à la timeline.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="ghost">Annuler</Button>
