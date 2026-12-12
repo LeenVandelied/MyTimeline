@@ -21,7 +21,8 @@
     "count": "{count, plural, one {# événement} other {# événements}}",
     "label": "Agenda de la semaine courante",
     "empty": "Rien cette semaine : ajoute un événement pour le suivre ici",
-    "emptyCta": "Ajouter un événement"
+    "emptyCta": "Ajouter un événement",
+    "ongoing": "en cours"
   },
   "mobile": {
     "menu": "Ouvrir le menu",

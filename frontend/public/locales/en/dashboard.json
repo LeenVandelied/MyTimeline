@@ -21,7 +21,8 @@
     "count": "{count, plural, one {# event} other {# events}}",
     "label": "Current week agenda",
     "empty": "Nothing this week: add an event to follow it here",
-    "emptyCta": "Add an event"
+    "emptyCta": "Add an event",
+    "ongoing": "ongoing"
   },
   "mobile": {
     "menu": "Open menu",

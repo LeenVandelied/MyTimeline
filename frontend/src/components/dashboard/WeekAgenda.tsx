@@ -142,6 +142,14 @@ export const WeekAgenda: React.FC<WeekAgendaProps> = ({
               <span className="text-ink min-w-0 flex-1 truncate text-xs font-medium">
                 {event.title}
               </span>
+              {event.extendedProps.ongoing && (
+                <span
+                  className="text-ink-muted text-2xs shrink-0"
+                  data-testid={`dashboard-week-agenda-ongoing-${event.id}`}
+                >
+                  {t('ongoing')}
+                </span>
+              )}
               <span className="text-ink-muted text-2xs hidden truncate sm:inline">
                 {event.extendedProps.productName}
               </span>
