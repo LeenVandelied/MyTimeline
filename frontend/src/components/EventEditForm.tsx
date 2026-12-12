@@ -276,6 +276,7 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
    */
   const submitButtonRef = React.useRef<HTMLButtonElement>(null)
   const formRef = React.useRef<HTMLFormElement>(null)
+  const refocusSubmitPending = React.useRef(false)
   const handleConflictCloseAutoFocus: NonNullable<ConflictDialogProps['onCloseAutoFocus']> = (
     event,
   ) => {
@@ -284,7 +285,21 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
     if (!target?.isConnected) return
     event.preventDefault()
     target.focus({ preventScroll: true })
+    // Replié sur le formulaire : « Enregistrer » reprendra le focus dès qu'il sera actionnable.
+    if (target === formRef.current) refocusSubmitPending.current = true
   }
+  // #860 — après l'échec (403/5xx) du renvoi, « Enregistrer » redevient actionnable : on lui rend
+  // le focus, sauf si la personne l'a déplacé ailleurs (seuls `<form>` et `body` sont « perdus »).
+  React.useEffect(() => {
+    if (!refocusSubmitPending.current || submitState === 'submitting' || submitState === 'conflict')
+      return
+    refocusSubmitPending.current = false
+    const submit = submitButtonRef.current
+    const active = document.activeElement
+    if (!submit?.isConnected || submit.disabled) return
+    if (active !== formRef.current && active !== document.body) return
+    submit.focus({ preventScroll: true })
+  }, [submitState])
   // #300 — champs gouvernés par l'asymétrie du contrat create/update (cf. `EventFormMode`).
   const isCreate = mode === 'create'
 
