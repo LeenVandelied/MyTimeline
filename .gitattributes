@@ -1,2 +1,4 @@
 # Packs ai-stack : le lint compte les octets bruts, un CRLF au checkout dépasse les budgets.
 ai-knowledge/** text eol=lf
+# Fixtures golden : comparées octet à octet, toujours en LF au checkout.
+backend/src/test/resources/**/*.golden.json text eol=lf

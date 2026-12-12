@@ -1,0 +1,77 @@
+{
+  "profile" : {
+    "id" : "00000000-0000-4000-8000-000000000001",
+    "username" : "jdoe",
+    "name" : "Jane Doe",
+    "email" : "jane.doe@example.test",
+    "role" : "ROLE_USER",
+    "avatarPresent" : true,
+    "themePreference" : "dark"
+  },
+  "categories" : [ {
+    "id" : "00000000-0000-4000-8000-0000000000c1",
+    "name" : "Travail",
+    "color" : "#ff0000",
+    "description" : "Projets pro"
+  }, {
+    "id" : "00000000-0000-4000-8000-0000000000c2",
+    "name" : "Loisirs",
+    "color" : "#00ff00",
+    "description" : null
+  } ],
+  "products" : [ {
+    "id" : "00000000-0000-4000-8000-0000000000a1",
+    "name" : "Projet X",
+    "color" : "#0000ff",
+    "categoryId" : "00000000-0000-4000-8000-0000000000c1",
+    "categoryName" : "Travail",
+    "events" : [ {
+      "id" : "00000000-0000-4000-8000-0000000000e1",
+      "title" : "Réunion, importante",
+      "type" : "single",
+      "durationValue" : 1,
+      "durationUnit" : "days",
+      "isRecurring" : true,
+      "recurrenceUnit" : "WEEK",
+      "recurrenceEndDate" : "2026-12-31",
+      "startDate" : "2026-01-05",
+      "endDate" : "2026-01-06",
+      "isAllDay" : false,
+      "color" : "#00ff00"
+    }, {
+      "id" : "00000000-0000-4000-8000-0000000000e2",
+      "title" : "Séminaire",
+      "type" : "range",
+      "durationValue" : 3,
+      "durationUnit" : "hours",
+      "isRecurring" : false,
+      "recurrenceUnit" : null,
+      "recurrenceEndDate" : null,
+      "startDate" : "2026-07-01",
+      "endDate" : "2026-07-01",
+      "isAllDay" : true,
+      "color" : null
+    } ]
+  }, {
+    "id" : "00000000-0000-4000-8000-0000000000a2",
+    "name" : "Projet Y",
+    "color" : "#123456",
+    "categoryId" : null,
+    "categoryName" : null,
+    "events" : [ {
+      "id" : "00000000-0000-4000-8000-0000000000e3",
+      "title" : "Bilan",
+      "type" : "single",
+      "durationValue" : null,
+      "durationUnit" : null,
+      "isRecurring" : null,
+      "recurrenceUnit" : null,
+      "recurrenceEndDate" : null,
+      "startDate" : "2027-02-28",
+      "endDate" : null,
+      "isAllDay" : null,
+      "color" : "#abcdef"
+    } ]
+  } ],
+  "generatedAt" : "2026-12-11T09:05:07.123"
+}
