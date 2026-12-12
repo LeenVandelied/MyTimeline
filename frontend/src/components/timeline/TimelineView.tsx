@@ -56,8 +56,11 @@ import {
   zoomLevelForScale,
   type PositionedEvent,
   type RulerTick,
+  type DateSpan,
+  visibleWindowSpan,
 } from './zoom'
 import { useTimelineViewport } from './useTimelineViewport'
+import { useVisibleSpanAnnouncer } from './useVisibleSpanAnnouncer'
 import {
   LANE_VIRTUALIZATION_MIN_ROWS,
   UNBOUNDED_BAND,
@@ -698,6 +701,8 @@ export interface TimelineViewProps {
    * variantes MOBILES ne la reçoivent pas (`TimelineResponsive` la retient).
    */
   layout?: 'embedded' | 'screen'
+  /** #824 — période visible à l'écran (zoom et défilement compris), annoncée au parent. */
+  onVisibleRangeChange?: (range: DateSpan) => void
 }
 
 export const TimelineView: React.FC<TimelineViewProps> = ({
@@ -707,6 +712,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   today,
   onEditEvent,
   layout = 'embedded',
+  onVisibleRangeChange,
 }) => {
   const isScreen = layout === 'screen'
   const t = useTranslations()
@@ -1256,6 +1262,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
   // Fenêtre visible (fraction) pour la minimap : dérivée du scroll + largeur.
   const [viewportRatio, setViewportRatio] = useState(1)
+  // #824 — défilement et largeur BRUTS : `viewportStart` / `viewportRatio` sont bornés pour la minimap.
+  const [scrollPx, setScrollPx] = useState(0)
+  const [clientPx, setClientPx] = useState(0)
 
   /* ==========================================================================
    * #449 — ANCRE TEMPORELLE DU DÉFILEMENT
@@ -1317,6 +1326,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     recordScrollAnchor()
     setViewportStart(Math.max(0, (el.scrollLeft - LANE_TRACK_OFFSET_PX) / trackWidth))
     setViewportRatio(Math.min(1, el.clientWidth / trackWidth))
+    setScrollPx(el.scrollLeft)
+    setClientPx(el.clientWidth)
   }, [trackWidth, recordScrollAnchor])
 
   // #69 — La synchronisation de la minimap déclenchait un `setState` (donc un
@@ -1343,6 +1354,22 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   useEffect(() => {
     syncViewportFromScroll()
   }, [syncViewportFromScroll, dayWidth, totalDays])
+
+  // #824 — annonce la période visible au parent, une fois la frise mesurée. Premier jour visible =
+  // `scrollLeft` (repère « ancre » ci-dessus : l'en-tête fixe couvre les premiers pixels du rail).
+  // Largeur visible = `clientWidth` moins la gouttière. Les deux sont bornés à l'étendue de la piste.
+  const announceVisibleSpan = useVisibleSpanAnnouncer(onVisibleRangeChange)
+  useEffect(() => {
+    const startPx = Math.min(Math.max(0, scrollPx), trackWidth)
+    const span = visibleWindowSpan({
+      rangeStart,
+      startPx,
+      widthPx: Math.min(clientPx - LANE_TRACK_OFFSET_PX, trackWidth),
+      pxPerDay: dayWidth,
+    })
+    if (!span) return
+    announceVisibleSpan(span)
+  }, [announceVisibleSpan, scrollPx, clientPx, rangeStart, trackWidth, dayWidth])
 
   // Applique offsetDays (raccourcis [ ] / T) au scroll horizontal.
   const lastOffsetRef = useRef(0)

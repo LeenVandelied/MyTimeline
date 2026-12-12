@@ -18,6 +18,7 @@ import { LoadingSkeleton } from '@/components/shared/LoadingSkeleton'
 import { useOpenCreateEvent } from '@/components/layout/CreateEventContext'
 import { TimelineEditHost } from '@/components/timeline'
 import type { Resource } from '@/components/timeline'
+import type { DateSpan } from '@/components/timeline/zoom'
 import { useProductsWithEvents } from '@/hooks/useProductsWithEvents'
 import { useSetEventArchived } from '@/hooks/useSetEventArchived'
 import { useAuth } from '@/hooks/useAuth'
@@ -27,7 +28,7 @@ import { HANDLES_FORBIDDEN_INLINE } from '@/services/inlineErrorHandling'
 import { mapToFullCalendarEvent, type Event, type FullCalendarEvent } from '@/types/event'
 import type { Product } from '@/types/product'
 import { isPastEvent } from './isPastEvent'
-import { formatEventSpan } from './eventSpan'
+import { formatEventSpan, formatSpan } from './eventSpan'
 import { ArchivedProductDetailView } from './ArchivedProductDetailView'
 
 /**
@@ -182,6 +183,20 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
   // #307 — état de vue par défaut « actifs » : le comportement historique (archivés
   // masqués) reste celui de l'arrivée sur la page, la découverte se fait par l'onglet.
   const [filter, setFilter] = React.useState<EventViewFilter>('active')
+  // #824 — fenêtre visible annoncée par la frise ; remise à zéro à chaque changement de filtre
+  // (l'étendue totale s'affiche jusqu'à la nouvelle annonce, jamais une plage d'un autre filtre).
+  const [visibleRange, setVisibleRange] = React.useState<DateSpan | null>(null)
+  const [prevFilter, setPrevFilter] = React.useState(filter)
+  if (prevFilter !== filter) {
+    setPrevFilter(filter)
+    setVisibleRange(null)
+  }
+  // Nouvelle identité à chaque filtre : la frise ré-annonce sa période après la remise à zéro.
+  const announceVisibleRange = React.useCallback(
+    (span: DateSpan) => setVisibleRange(span),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `filter` est la clé voulue : il renouvelle l'identité du callback
+    [filter],
+  )
   const [unarchivingId, setUnarchivingId] = React.useState<string | null>(null)
   const [unarchiveError, setUnarchiveError] = React.useState<{
     id: string
@@ -350,8 +365,11 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
 
   // #607 — jour de référence du critère « passé », lu une fois par rendu.
   const today = new Date()
-  // #664 — plage des événements tracés par la sous-frise (mêmes `events` filtrés).
-  const timelineRange = formatEventSpan(events, locale, today)
+  // #664 / #824 — plage de la sous-frise : fenêtre visible annoncée par la frise, étendue totale
+  // des événements tracés (mêmes `events` filtrés) tant qu'elle n'a rien annoncé.
+  const timelineRange = visibleRange
+    ? formatSpan(visibleRange, locale, today)
+    : formatEventSpan(events, locale, today)
   const history = (product.events ?? [])
     .filter((e) => matchesEventFilter(e.archived, filter))
     .slice()
@@ -501,7 +519,12 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             {timelineEmptyMessage}
           </p>
         ) : (
-          <TimelineEditHost events={events} resources={resources} locale={locale} />
+          <TimelineEditHost
+            events={events}
+            resources={resources}
+            locale={locale}
+            onVisibleRangeChange={announceVisibleRange}
+          />
         )}
       </section>
 

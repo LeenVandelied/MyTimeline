@@ -1,4 +1,5 @@
 import { parseLocalDate } from '@/lib/date-iso'
+import type { DateSpan } from '@/components/timeline/zoom'
 import type { FullCalendarEvent } from '@/types/event'
 
 /**
@@ -6,12 +7,10 @@ import type { FullCalendarEvent } from '@/types/event'
  * débuts à la plus tardive des fins (`end` absent → `start`, même règle que
  * `computeRange` de la frise). Calculée sur les DONNÉES que `ProductDetailView`
  * passe à la frise, jamais sur son viewport : la fenêtre visible (zoom + défilement)
- * vit dans `TimelineView`/`useTimelineMobileState` et n'est pas connue du parent.
+ * est annoncée par la frise (`visibleWindowSpan` du module de zoom, #824).
  * `null` : aucune date exploitable.
  */
-export function eventSpan(
-  events: Pick<FullCalendarEvent, 'start' | 'end'>[],
-): { from: Date; to: Date } | null {
+export function eventSpan(events: Pick<FullCalendarEvent, 'start' | 'end'>[]): DateSpan | null {
   let min = Infinity
   let max = -Infinity
   for (const event of events) {
@@ -45,7 +44,11 @@ export function formatEventSpan(
   today: Date,
 ): string | null {
   const span = eventSpan(events)
-  if (!span) return null
+  return span ? formatSpan(span, locale, today) : null
+}
+
+/** #824 — Même format, pour une période déjà calculée (étendue ou fenêtre visible). */
+export function formatSpan(span: DateSpan, locale: string, today: Date): string {
   const year = today.getFullYear()
   const showYear = span.from.getFullYear() !== year || span.to.getFullYear() !== year
   const fmt = new Intl.DateTimeFormat(locale, {
@@ -55,3 +58,6 @@ export function formatEventSpan(
   })
   return fmt.formatRange(span.from, span.to)
 }
+
+// Le calcul vit dans le module de zoom de la frise ; réexporté pour eventSpan.test.ts.
+export { visibleWindowSpan } from '@/components/timeline/zoom'
