@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 /**
  * #40 — l'intercepteur de réponse DOIT :
@@ -475,6 +477,45 @@ describe('apiClient response interceptor', () => {
       expect(networkStatusStore.getIssue()).toBe('server-error')
       networkStatusStore.clear()
       vi.useRealTimers()
+    })
+
+    /**
+     * #870 — décision de la personne : 502, 503 et 504 de la sauvegarde du thème
+     * allument le bandeau (passerelle ou serveur indisponible = vrai incident).
+     * Seul le 500 déclaré traité reste exempté.
+     */
+    it.each([502, 503, 504])(
+      '%i sur la sauvegarde du thème avec inlineHandledStatuses [500] : report server-error conservé',
+      async (status) => {
+        const { networkStatusStore } = await import('./networkStatus')
+        networkStatusStore.clear()
+        await expect(rejectionHandler!(preferencesError(status, true))).rejects.toBeDefined()
+        expect(networkStatusStore.getIssue()).toBe('server-error')
+        networkStatusStore.clear()
+        vi.useRealTimers()
+      },
+    )
+
+    // Garde-fou statique : la décision et sa raison s'écrivent à côté de la condition.
+    it('documente la décision 502/503/504 à côté de la condition qui exempte le 500', () => {
+      const source = readFileSync(join(process.cwd(), 'src/services/apiClient.ts'), 'utf8')
+      const lines = source.split('\n')
+      const conditionIdx = lines.findIndex((l) =>
+        l.includes('handlesStatusInline(error.config, 500)'),
+      )
+      expect(conditionIdx).toBeGreaterThan(0)
+      // Bloc de commentaires `//` contigu qui précède l'instruction contenant la condition.
+      let start = conditionIdx
+      while (start > 0 && !lines[start].includes('const isTimeout')) start--
+      const comment = []
+      for (let i = start - 1; i >= 0 && lines[i].trim().startsWith('//'); i--) {
+        comment.unshift(lines[i])
+      }
+      const text = comment.join('\n')
+      expect(text).toContain('502')
+      expect(text).toContain('503')
+      expect(text).toContain('504')
+      expect(text).toMatch(/restent? signal/i)
     })
 
     it('429 (avec ou sans option) : ni toast ni report — comportement #831 inchangé', async () => {
