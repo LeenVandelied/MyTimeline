@@ -287,20 +287,55 @@ describe('#729 raccourcis de la frise sous un menu ou une liste déroulante', ()
   }
 
   it('menu ouvert hors de la frise : les raccourcis et Échap ne touchent pas la frise', async () => {
-    const user = userEvent.setup()
-    renderWithSibling(<LanguageSelector />)
-    fireEvent.click(screen.getAllByTestId('timeline-event')[0])
-    await screen.findByTestId('timeline-drawer')
+    // Plein écran factice : `fullscreenElement` suit `requestFullscreen` / `exitFullscreen`,
+    // comme dans `TimelineView.fullscreen-overlays.test.tsx`.
+    let fullscreenElement: Element | null = null
+    const markFullscreen = (element: Element | null) => {
+      fullscreenElement = element
+    }
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      get: () => fullscreenElement,
+    })
+    Element.prototype.requestFullscreen = vi.fn(function requestFullscreenStub(this: Element) {
+      markFullscreen(this)
+      document.dispatchEvent(new Event('fullscreenchange'))
+      return Promise.resolve()
+    })
+    exitFullscreenMock = vi.fn(() => {
+      markFullscreen(null)
+      document.dispatchEvent(new Event('fullscreenchange'))
+      return Promise.resolve()
+    })
+    document.exitFullscreen = exitFullscreenMock
 
-    await user.click(screen.getByRole('button', { name: 'common.navigation.changeLanguage' }))
-    const menu = await screen.findByRole('menu')
-    expect(screen.getByTestId('timeline-view').contains(menu)).toBe(false)
-    expect(menu.contains(document.activeElement)).toBe(true)
+    try {
+      const user = userEvent.setup()
+      renderWithSibling(<LanguageSelector />)
+      // La frise est en plein écran AVANT l'ouverture du menu.
+      fireEvent.click(screen.getByTestId('timeline-fullscreen'))
+      const view = screen.getByTestId('timeline-view')
+      expect(document.fullscreenElement).toBe(view)
+      expect(screen.getByTestId('timeline-fullscreen')).toHaveAttribute('aria-pressed', 'true')
 
-    expectShortcutsIgnored()
-    // Échap ferme le menu seul : la frise garde sa sélection (drawer de détail ouvert).
-    pressFromFocus('Escape')
-    expect(screen.getByTestId('timeline-drawer')).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'common.navigation.changeLanguage' }))
+      const menu = await screen.findByRole('menu')
+      expect(view.contains(menu)).toBe(false)
+      expect(menu.contains(document.activeElement)).toBe(true)
+
+      // Le clic d'entrée en plein écran n'est pas une demande des raccourcis.
+      vi.mocked(Element.prototype.requestFullscreen).mockClear()
+      expectShortcutsIgnored()
+      expect(Element.prototype.requestFullscreen).not.toHaveBeenCalled()
+
+      // Échap ferme le menu seul : la frise ne quitte pas le plein écran.
+      pressFromFocus('Escape')
+      expect(exitFullscreenMock).not.toHaveBeenCalled()
+      expect(document.fullscreenElement).toBe(view)
+      expect(screen.getByTestId('timeline-fullscreen')).toHaveAttribute('aria-pressed', 'true')
+    } finally {
+      delete (document as { fullscreenElement?: Element | null }).fullscreenElement
+    }
   })
 
   it('liste déroulante ouverte hors de la frise : les raccourcis ne touchent pas la frise', async () => {
