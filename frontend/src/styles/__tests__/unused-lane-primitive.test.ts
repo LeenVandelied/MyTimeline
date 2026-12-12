@@ -32,7 +32,11 @@ const CLASS_CALL = /\b(?:cn|clsx|classNames|twMerge|cva)\s*\(/g
 const CLOSERS: Record<string, string> = { '{': '}', '(': ')' }
 
 /** Parcourt une expression jusqu'à son délimiteur fermant et rend ses chaînes littérales. */
-function literalsFrom(src: string, start: number, closer: string): { literals: string[]; end: number } {
+function literalsFrom(
+  src: string,
+  start: number,
+  closer: string,
+): { literals: string[]; end: number } {
   const literals: string[] = []
   let depth = 1
   let i = start

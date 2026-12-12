@@ -57,7 +57,9 @@ function rulesFor(selector: string): Rule[] {
 }
 
 function propsOf(rules: Rule[]): string[] {
-  return rules.flatMap((rule) => rule.nodes.filter((n) => n.type === 'decl').map((d) => (d as { prop: string }).prop))
+  return rules.flatMap((rule) =>
+    rule.nodes.filter((n) => n.type === 'decl').map((d) => (d as { prop: string }).prop),
+  )
 }
 
 describe('#813 — alias neutre du motif ligne, clé et valeur', () => {
@@ -73,7 +75,9 @@ describe('#813 — alias neutre du motif ligne, clé et valeur', () => {
       // aucune propriété n'y est posée deux fois.
       expect(aliasRules.length).toBe(rulesFor(legacy).length)
       const props = propsOf(aliasRules)
-      expect(new Set(props).size, `${alias} : propriété répétée parmi ${props.join(', ')}`).toBe(props.length)
+      expect(new Set(props).size, `${alias} : propriété répétée parmi ${props.join(', ')}`).toBe(
+        props.length,
+      )
     }
   })
 
