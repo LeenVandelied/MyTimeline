@@ -38,7 +38,7 @@ import type { Product } from '@/types/product'
  * pour que l'en-tête tombe à l'aplomb du contenu de sa colonne.
  */
 const TH =
-  'border-rule-strong text-ink-muted border-b-[1.5px] px-2 py-2 font-mono text-[9px] font-medium tracking-[.1em] uppercase sm:px-4'
+  'border-rule-strong text-ink-muted border-b-[1.5px] px-2 py-2 font-mono text-[9px] font-medium tracking-[.1em] uppercase sm:px-4 [&:lang(de)]:tracking-[.02em]'
 
 /**
  * #68 — Vue liste des produits.

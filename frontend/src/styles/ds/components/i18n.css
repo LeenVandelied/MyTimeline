@@ -7,10 +7,12 @@
    #632 (S109) — CONSOMMATION. Câblées : `.mt-eyebrow` (sur-titres du dashboard,
    de la Frise, de l'agenda compact, du tiroir mobile ; verrouillée par
    `eyebrow-consumers.test.tsx`), `.mt-nav-label`, `.mt-sysbanner*`, `.mt-num`,
-   `.mt-date--*`. Hors périmètre #632 et sans consommateur non plus : §8 RTL
-   (`.mt-timeline-ltr`, `.mt-dir-icon`, `.mt-sheet-accent`) — aucune locale RTL livrée.
+   `.mt-date--*`. #822 : en `de`, `.mt-drawer__k` (clés du tiroir de détail) et
+   `.mt-badge` se détendent aussi à `.02em` (règles §2ter, hors layer).
    VOLONTAIREMENT DORMANTES (0 consommateur, grep S109 ; CSS conservée telle quelle,
    à câbler le jour où le cas d'usage apparaît) :
+   • `.mt-timeline-ltr`, `.mt-dir-icon`, `.mt-sheet-accent` (§8 RTL) — aucune locale
+     RTL livrée (décision du plan #822 : conservées, à câbler avec la première locale RTL).
    • `.mt-seg*` — aucun contrôle segmenté dans le produit : les bascules passent par
      `ui/tabs.tsx` (`.mt-tabs`) ; la bascule bar→select exige une double vue + mesure JS.
    • `.mt-tabs--collapsible` / `--de-menu` — aucune rangée d'onglets n'a plus de 3 items
@@ -93,6 +95,13 @@
    composés allemands (« EINSTELLUNGEN »). */
 .mt-nav-label{font-family:var(--font-mono); letter-spacing:var(--tracking-wide); text-transform:uppercase;}
 [lang="de"] .mt-nav-label, .mt-nav-label:lang(de){letter-spacing:.02em;}
+
+/* 2ter · CLÉS DU TIROIR ET BADGES  →  même dégressivité DE (#822)
+   ------------------------------------------------------------
+   `.mt-drawer__k` (timeline.css) et `.mt-badge` (core.css) posent `.06em`.
+   Ce fichier hors layer l'emporte sans toucher à leurs feuilles. */
+[lang="de"] .mt-drawer__k, .mt-drawer__k:lang(de){letter-spacing:.02em;}
+[lang="de"] .mt-badge, .mt-badge:lang(de){letter-spacing:.02em;}
 
 /* ============================================================
    3 · BOUTONS  →  wrap 2 lignes, JAMAIS d'ellipsis sur un CTA primaire

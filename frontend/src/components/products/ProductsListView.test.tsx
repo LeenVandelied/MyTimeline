@@ -234,6 +234,14 @@ describe('ProductsListView', () => {
     expect(headers[0]).not.toHaveClass('text-right')
   })
 
+  it('#822 — les en-têtes de colonnes se détendent en allemand seulement (consigne `:lang(de)` en plus de `.1em`)', () => {
+    render(<ProductsListView />)
+    for (const th of screen.getAllByRole('columnheader')) {
+      expect(th).toHaveClass('tracking-[.1em]')
+      expect(th).toHaveClass('[&:lang(de)]:tracking-[.02em]')
+    }
+  })
+
   it('#608 — la mini-frise est rendue à tous les paliers : compacte 64×24 sous md, 220×40 dès md', () => {
     mockProducts({
       data: [
