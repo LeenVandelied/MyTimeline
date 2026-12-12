@@ -59,5 +59,5 @@ export function formatSpan(span: DateSpan, locale: string, today: Date): string 
   return fmt.formatRange(span.from, span.to)
 }
 
-// Le calcul vit dans le module de zoom de la frise ; réexporté pour les appelants existants.
+// Le calcul vit dans le module de zoom de la frise ; réexporté pour eventSpan.test.ts.
 export { visibleWindowSpan } from '@/components/timeline/zoom'

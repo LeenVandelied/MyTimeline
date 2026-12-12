@@ -1,4 +1,4 @@
-import React from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { isSameSpan, type DateSpan } from './zoom'
 
 /**
@@ -7,11 +7,11 @@ import { isSameSpan, type DateSpan } from './zoom'
  * change : le parent qui renouvelle son callback (changement de filtre) reçoit la période à nouveau.
  */
 export function useVisibleSpanAnnouncer(onChange?: (span: DateSpan) => void) {
-  const last = React.useRef<DateSpan | null>(null)
-  React.useEffect(() => {
+  const last = useRef<DateSpan | null>(null)
+  useEffect(() => {
     last.current = null
   }, [onChange])
-  return React.useCallback(
+  return useCallback(
     (span: DateSpan) => {
       if (!onChange) return
       if (last.current && isSameSpan(last.current, span)) return

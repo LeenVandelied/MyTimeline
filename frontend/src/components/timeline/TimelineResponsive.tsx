@@ -71,29 +71,22 @@ export const TimelineResponsive: React.FC<TimelineResponsiveProps> = ({
   const state = useTimelineMobileState(props.events, props.resources, props.locale, props.today)
 
   // #824 — fenêtre visible des variantes mobiles (le desktop l'annonce lui-même). Même repère que le
-  // desktop : premier jour à droite de la gouttière de piste, largeur déduite de la fraction mesurée.
+  // desktop : premier jour = `scrollLeft`, largeur = `clientWidth` moins la gouttière, bornés à la piste.
   const isMobile = isMobilePortrait || isMobileLandscape
-  const { viewportStart, viewportRatio, trackWidth, dayWidth, rangeStart } = state
+  const { scrollPx, clientPx, trackWidth, dayWidth, rangeStart } = state
   const announceVisibleSpan = useVisibleSpanAnnouncer(onVisibleRangeChange)
   React.useEffect(() => {
     if (!isMobile) return
+    const startPx = Math.min(Math.max(0, scrollPx), trackWidth)
     const span = visibleWindowSpan({
       rangeStart,
-      startPx: viewportStart * trackWidth + MOBILE_LANE_TRACK_OFFSET_PX,
-      widthPx: viewportRatio * trackWidth - MOBILE_LANE_TRACK_OFFSET_PX,
+      startPx,
+      widthPx: Math.min(clientPx - MOBILE_LANE_TRACK_OFFSET_PX, trackWidth),
       pxPerDay: dayWidth,
     })
     if (!span) return
     announceVisibleSpan(span)
-  }, [
-    isMobile,
-    announceVisibleSpan,
-    viewportStart,
-    viewportRatio,
-    trackWidth,
-    dayWidth,
-    rangeStart,
-  ])
+  }, [isMobile, announceVisibleSpan, scrollPx, clientPx, trackWidth, dayWidth, rangeStart])
   const selection = useTimelineMobileSelection()
   const gestures = useTimelineMobileGestures(
     state.onPinchZoom,

@@ -194,7 +194,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
   // Nouvelle identité à chaque filtre : la frise ré-annonce sa période après la remise à zéro.
   const announceVisibleRange = React.useCallback(
     (span: DateSpan) => setVisibleRange(span),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `filter` est la clé voulue : il renouvelle l'identité du callback
     [filter],
   )
   const [unarchivingId, setUnarchivingId] = React.useState<string | null>(null)

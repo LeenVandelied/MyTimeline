@@ -1262,6 +1262,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
   // Fenêtre visible (fraction) pour la minimap : dérivée du scroll + largeur.
   const [viewportRatio, setViewportRatio] = useState(1)
+  // #824 — défilement et largeur BRUTS : `viewportStart` / `viewportRatio` sont bornés pour la minimap.
+  const [scrollPx, setScrollPx] = useState(0)
+  const [clientPx, setClientPx] = useState(0)
 
   /* ==========================================================================
    * #449 — ANCRE TEMPORELLE DU DÉFILEMENT
@@ -1323,6 +1326,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     recordScrollAnchor()
     setViewportStart(Math.max(0, (el.scrollLeft - LANE_TRACK_OFFSET_PX) / trackWidth))
     setViewportRatio(Math.min(1, el.clientWidth / trackWidth))
+    setScrollPx(el.scrollLeft)
+    setClientPx(el.clientWidth)
   }, [trackWidth, recordScrollAnchor])
 
   // #69 — La synchronisation de la minimap déclenchait un `setState` (donc un
@@ -1351,23 +1356,20 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   }, [syncViewportFromScroll, dayWidth, totalDays])
 
   // #824 — annonce la période visible au parent, une fois la frise mesurée. Premier jour visible =
-  // à droite de la gouttière : `viewportStart` vaut `scrollLeft` moins la gouttière, on la remet.
-  // Largeur visible = `clientWidth` moins la gouttière.
+  // `scrollLeft` (repère « ancre » ci-dessus : l'en-tête fixe couvre les premiers pixels du rail).
+  // Largeur visible = `clientWidth` moins la gouttière. Les deux sont bornés à l'étendue de la piste.
   const announceVisibleSpan = useVisibleSpanAnnouncer(onVisibleRangeChange)
   useEffect(() => {
-    const el = scrollRef.current
-    if (!el || el.clientWidth === 0) return
+    const startPx = Math.min(Math.max(0, scrollPx), trackWidth)
     const span = visibleWindowSpan({
       rangeStart,
-      startPx: viewportStart * trackWidth + LANE_TRACK_OFFSET_PX,
-      widthPx: el.clientWidth - LANE_TRACK_OFFSET_PX,
+      startPx,
+      widthPx: Math.min(clientPx - LANE_TRACK_OFFSET_PX, trackWidth),
       pxPerDay: dayWidth,
     })
     if (!span) return
     announceVisibleSpan(span)
-    // `viewportRatio` n'est pas lu : il suit `clientWidth` (lu via la ref) et relance l'effet au
-    // redimensionnement.
-  }, [announceVisibleSpan, viewportStart, viewportRatio, rangeStart, trackWidth, dayWidth])
+  }, [announceVisibleSpan, scrollPx, clientPx, rangeStart, trackWidth, dayWidth])
 
   // Applique offsetDays (raccourcis [ ] / T) au scroll horizontal.
   const lastOffsetRef = useRef(0)
