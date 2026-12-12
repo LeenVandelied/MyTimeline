@@ -62,7 +62,8 @@ import { productCreateSchema, productUpdateSchema } from '@/types/product'
  *
  * Responsive (charte Graphite, cohérent avec DeleteConfirmDialog #65) :
  *   - Desktop (sm+) : drawer latéral ancré à droite, largeur 452px, pleine hauteur.
- *   - Mobile : bottom sheet plein écran, le glissement vers le bas ne ferme pas (Échap et toucher sur le fond ferment).
+ *   - Mobile : bottom sheet plein écran, le glissement vers le bas ne ferme pas
+ *     (Échap et toucher sur le fond ferment).
  *
  * Couleur (#158) : héritée de la catégorie sélectionnée (`category.color`),
  * surchargeable au niveau produit et PERSISTÉE côté backend (`ProductCreationRequest`/

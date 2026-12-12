@@ -29,7 +29,8 @@ import { CATEGORY_IN_USE, apiErrorCodeOf } from '@/types/api-error'
 /**
  * #65 — Dialog de confirmation de suppression, 3 variantes (event / product /
  * category), responsive desktop (modal centré) / mobile (bottom sheet, boutons
- * stackés, le glissement vers le bas ne ferme pas ; Échap, le fond et le bouton de fermeture ferment).
+ * stackés, le glissement vers le bas ne ferme pas ; Échap, le fond et le bouton
+ * de fermeture ferment).
  *
  * Réutilise les primitives `ui/` (dialog Radix, select, button, spinner) — pas
  * de réinvention. Couleurs danger + états désactivés via tokens Graphite
@@ -234,7 +235,8 @@ export function DeleteConfirmDialog({
       <DialogContent
         className={cn(
           // Mobile : bottom sheet ancré en bas, pleine largeur, coins arrondis
-          // haut. Le glissement vers le bas ne ferme pas : Échap, le fond et le bouton de fermeture ferment.
+          // haut. Le glissement vers le bas ne ferme pas : Échap, le fond et le bouton
+          // de fermeture ferment.
           'top-auto right-0 bottom-0 left-0 max-w-full translate-x-0 translate-y-0 rounded-t-2xl rounded-b-none',
           // Desktop (sm+) : on rebascule sur le modal centré par défaut.
           'sm:top-[50%] sm:right-auto sm:bottom-auto sm:left-[50%] sm:max-w-lg sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg',
