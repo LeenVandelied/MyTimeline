@@ -219,9 +219,13 @@ const HIT_RANGE = 40
 const LONG_TITLE = 'S877 Durée au libellé volontairement très long pour être tronqué par la barre'
 
 const DURATION_PRODUCTS = [
-  product(11, 'S877 Prod dessus', [{ title: 'S877 Dessus', type: 'duration', offset: -60, days: 1 }]),
+  product(11, 'S877 Prod dessus', [
+    { title: 'S877 Dessus', type: 'duration', offset: -60, days: 1 },
+  ]),
   product(12, 'S877 Prod barre', [{ title: LONG_TITLE, type: 'duration', offset: 20, days: 3 }]),
-  product(13, 'S877 Prod dessous', [{ title: 'S877 Dessous', type: 'duration', offset: -60, days: 1 }]),
+  product(13, 'S877 Prod dessous', [
+    { title: 'S877 Dessous', type: 'duration', offset: -60, days: 1 },
+  ]),
 ]
 
 test.describe('#877 — frise mobile PAYSAGE (844×390) : barre de durée', () => {
