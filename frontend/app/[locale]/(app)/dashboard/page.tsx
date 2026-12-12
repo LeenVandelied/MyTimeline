@@ -69,7 +69,10 @@ export default function Dashboard() {
   const t = useTranslations()
   const locale = useLocale()
   // #210 — Garde d'auth factorisée (defense-in-depth : le shell garde aussi,
-  // la page conserve la sienne). `logout` reste lu via `useAuth`.
+  // la page conserve la sienne). La garde de la page se limite à l'utilisateur
+  // absent (`!user`) : l'état de chargement de session est tenu par le shell
+  // (AppShell, qui ne monte pas la page tant que `loading || !user`).
+  // `logout` reste lu via `useAuth`.
   const { user } = useAuthGuard()
   const { logout } = useAuth()
   const router = useRouter()
