@@ -29,8 +29,20 @@ import {
  *  - largeur du texte = nombre de caractères × chasse moyenne de la police du libellé
  *    (Archivo semibold ; mesurée en navigateur le 2026-09-21 sur 12 titres fr/de/en/es :
  *    5,7 à 6,7 px/car. à 12 px, 5,9 à 7,0 à 12,5 px) — retenu ≈ 0,525 em, soit 6,3 px
- *    desktop (12 px) et 6,6 px mobile (12,5 px) ; le préfixe de série `↻ ` compte pour
- *    3 caractères (glyphe plus large qu'un caractère moyen) ;
+ *    desktop (12 px) et 6,6 px mobile (12,5 px) ;
+ *  - #752 — seconde mesure (Chromium, 1440 px, 12 px, police réelle des libellés de pin) :
+ *    le glyphe `↻ ` mesure 12,4 px, compté 18,9 px avec 3 caractères (+ 52 %, soit 34 %
+ *    de trop sur la largeur comptée) ; 9 titres en capitales fr/de/en/es mesurent 7,0 à
+ *    8,1 px/car. (6,3 estimé) et dépassaient TOUS leur place réservée de 10 à 29 %
+ *    (« CONTRÔLE TECHNIQUE » : 140,7 px pour 114 px, coupé par l'ellipse). Les deux
+ *    conditions de réglage du plan (titre plus large que sa place, écart moyen > 10 %)
+ *    étaient vraies. DÉCISION : réglage. Le préfixe de série compte pour 2 caractères
+ *    (12,6 px estimés pour 12,4 mesurés) et chaque lettre capitale ajoute
+ *    `UPPERCASE_EXTRA_CHARS` : une chasse globale plus haute surréserverait de près de
+ *    20 % les titres en minuscules (calibrage d'origine). Sur l'échantillon, la place
+ *    estimée couvre chaque titre et dépasse la mesure de 7 % en moyenne. La chasse des
+ *    minuscules (0,525 em, 6,3 / 6,6 px) n'a pas été remesurée. Rejouable :
+ *    `e2e/sprint-752-label-width-estimate.spec.ts` ;
  *  - pin : emprise = décalage de départ du libellé (`x + 11`) + texte, PLANCHER = l'emprise
  *    historique (100 / 90 px), PLAFOND = décalage + 240 px (l'ancien `max-width`) ;
  *  - libellé extérieur (desktop seulement : les frises mobiles n'en rendent pas) :
@@ -53,7 +65,10 @@ export type LabelView = 'desktop' | 'mobile'
 export const LABEL_CHAR_WIDTH_PX = { desktop: 6.3, mobile: 6.6 } as const
 
 /** Largeur comptée pour le préfixe de série `↻ ` (en caractères moyens). */
-export const RECURRENCE_PREFIX_CHARS = 3
+export const RECURRENCE_PREFIX_CHARS = 2
+
+/** Surcharge par lettre capitale (en caractères moyens) : une capitale est plus large (#752). */
+export const UPPERCASE_EXTRA_CHARS = 0.3
 
 /** Départ du libellé d'un pin depuis la date : pin à `x − 5`, largeur 10, gap 6 ⇒ `x + 11`. */
 export const PIN_LABEL_OFFSET_PX = PIN_HALF_WIDTH_PX + 6
@@ -70,7 +85,11 @@ export const OUTSIDE_LABEL_PADDING_PX = 8
 /** Largeur estimée (px, entière) d'un libellé, glyphe de série compris. */
 export function estimateLabelWidthPx(title: string, recurring: boolean, view: LabelView): number {
   // Points de code, pas unités UTF-16 : un emoji compte pour un caractère.
-  const chars = Array.from(title).length + (recurring ? RECURRENCE_PREFIX_CHARS : 0)
+  const capitals = title.match(/\p{Lu}/gu)?.length ?? 0
+  const chars =
+    Array.from(title).length +
+    capitals * UPPERCASE_EXTRA_CHARS +
+    (recurring ? RECURRENCE_PREFIX_CHARS : 0)
   return Math.ceil(chars * LABEL_CHAR_WIDTH_PX[view])
 }
 
