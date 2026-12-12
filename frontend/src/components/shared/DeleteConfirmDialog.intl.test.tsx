@@ -145,4 +145,35 @@ describe('DeleteConfirmDialog — intégration next-intl réelle (#441)', () => 
     )
     expect(errors).toEqual([])
   })
+
+  // #859 — le message « n'existe plus » nomme l'objet de la variante, pas toujours la catégorie.
+  describe('erreur 404 : message propre à chaque objet (#859)', () => {
+    async function confirmWith404(variant: 'event' | 'product' | 'category') {
+      const reject404 = () => Promise.reject({ response: { status: 404 } })
+      const errors = renderWithRealIntl({ variant, onConfirm: reject404 })
+      screen.getByTestId('delete-confirm-button').click()
+      const alert = await screen.findByRole('alert')
+      return { alert, errors }
+    }
+
+    it('showsEventWordingOnNotFound', async () => {
+      const { alert, errors } = await confirmWith404('event')
+      expect(alert).toHaveTextContent("Cet événement n'existe plus.")
+      expect(alert).not.toHaveTextContent('catégorie')
+      expect(errors).toEqual([])
+    })
+
+    it('showsProductWordingOnNotFound', async () => {
+      const { alert, errors } = await confirmWith404('product')
+      expect(alert).toHaveTextContent("Ce produit n'existe plus.")
+      expect(alert).not.toHaveTextContent('catégorie')
+      expect(errors).toEqual([])
+    })
+
+    it('showsCategoryWordingOnNotFound', async () => {
+      const { alert, errors } = await confirmWith404('category')
+      expect(alert).toHaveTextContent("Cette catégorie n'existe plus.")
+      expect(errors).toEqual([])
+    })
+  })
 })
