@@ -177,13 +177,17 @@ describe('#824 TimelineView — période visible annoncée au parent', () => {
     const zoomed = lastRange(onVisibleRangeChange)
     expect(lengthInDays(zoomed)).toBeLessThan(lengthInDays(before))
 
-    // Défilement vers la droite : la fenêtre commence au jour 100 puis au jour 400 de la piste.
+    // Défilement vers la droite : la fenêtre suit les jours visibles à droite de l'en-tête fixe.
     await scrollToTrackDay(100, LANE_TRACK_OFFSET_PX)
     const first = lastRange(onVisibleRangeChange)
-    expect(first.from).toEqual(addDays(rangeStart, 100))
+    const expectedFirst = visibleTrackDays(LANE_TRACK_OFFSET_PX)
+    expect(Math.abs(daysBetween(expectedFirst.from, first.from))).toBeLessThanOrEqual(1)
+    expect(Math.abs(daysBetween(expectedFirst.to, first.to))).toBeLessThanOrEqual(1)
     await scrollToTrackDay(400, LANE_TRACK_OFFSET_PX)
     const scrolled = lastRange(onVisibleRangeChange)
-    expect(scrolled.from).toEqual(addDays(rangeStart, 400))
+    const expectedScrolled = visibleTrackDays(LANE_TRACK_OFFSET_PX)
+    expect(Math.abs(daysBetween(expectedScrolled.from, scrolled.from))).toBeLessThanOrEqual(1)
+    expect(Math.abs(daysBetween(expectedScrolled.to, scrolled.to))).toBeLessThanOrEqual(1)
     expect(scrolled.from.getTime()).toBeGreaterThan(first.from.getTime())
     // Même largeur de fenêtre, à un jour partiel près selon l'alignement sur les jours.
     expect(Math.abs(lengthInDays(scrolled) - lengthInDays(zoomed))).toBeLessThanOrEqual(1)
@@ -243,7 +247,9 @@ describe('#824 TimelineResponsive — frises mobiles', () => {
 
       await scrollToTrackDay(300, MOBILE_LANE_TRACK_OFFSET_PX)
       const scrolled = lastRange(onVisibleRangeChange)
-      expect(scrolled.from).toEqual(addDays(rangeStart, 300))
+      const expected = visibleTrackDays(MOBILE_LANE_TRACK_OFFSET_PX)
+      expect(Math.abs(daysBetween(expected.from, scrolled.from))).toBeLessThanOrEqual(1)
+      expect(Math.abs(daysBetween(expected.to, scrolled.to))).toBeLessThanOrEqual(1)
       expect(scrolled.from.getTime()).not.toBe(initial.from.getTime())
       // Même largeur de fenêtre, à un jour partiel près selon l'alignement sur les jours.
       expect(Math.abs(lengthInDays(scrolled) - lengthInDays(initial))).toBeLessThanOrEqual(1)
