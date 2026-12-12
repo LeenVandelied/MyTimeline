@@ -199,16 +199,32 @@ describe('#820 — couvertures récurrentes « en cours actuellement »', () => 
   })
 
   it('la dernière occurrence, commencée avant la fin de la série, est comptée jusqu’à sa fin', () => {
-    // 10 jours, le 11 de chaque mois, série arrêtée le 13 juillet (avant aujourd'hui, le 15) :
-    // dernière occurrence du 11 au 20 juillet, commencée avant la fin de série.
-    const event = evt('derniere', '2026-05-11', {
-      type: 'duration',
-      end: '2026-05-20',
-      unit: 'MONTH',
-      recurrenceEndDate: '2026-07-13',
-    })
-    expect(isOngoing(event, now())).toBe(true)
-    expect(ongoing(event)).toBe(1)
+    // 10 jours, le 11 de chaque mois : dernière occurrence du 11 au 20 juillet, commencée il y a
+    // quatre jours (aujourd'hui, le 15).
+    const serie = (recurrenceEndDate: string) =>
+      evt('derniere', '2026-05-11', {
+        type: 'duration',
+        end: '2026-05-20',
+        unit: 'MONTH',
+        recurrenceEndDate,
+      })
+
+    // Cas A : la série s'arrête dans trois jours (18 juillet), après aujourd'hui.
+    const avantFinDeSerie = serie('2026-07-18')
+    expect(
+      isOngoing(avantFinDeSerie, now()),
+      'cas A : fin de série le 18/07, après aujourd’hui',
+    ).toBe(true)
+    expect(ongoing(avantFinDeSerie), 'cas A : compteur, fin de série le 18/07').toBe(1)
+
+    // Cas B : la série s'est arrêtée le 13 juillet, avant aujourd'hui, mais l'occurrence commencée
+    // le 11 compte jusqu'à sa propre fin.
+    const apresFinDeSerie = serie('2026-07-13')
+    expect(
+      isOngoing(apresFinDeSerie, now()),
+      'cas B : fin de série le 13/07, avant aujourd’hui',
+    ).toBe(true)
+    expect(ongoing(apresFinDeSerie), 'cas B : compteur, fin de série le 13/07').toBe(1)
   })
 
   it('une couverture dont deux occurrences se recouvrent n’ajoute qu’un au compteur', () => {
