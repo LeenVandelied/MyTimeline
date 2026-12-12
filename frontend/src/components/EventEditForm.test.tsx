@@ -282,6 +282,62 @@ describe('EventEditForm — focus à la fermeture du ConflictDialog (#836)', () 
   })
 })
 
+/**
+ * #860 — « garder mes modifications » puis échec du nouvel envoi : le focus, replié sur le
+ * `<form>` pendant `submitting`, revient sur « Enregistrer » dès qu'il est actionnable,
+ * sauf si la personne l'a placé elle-même ailleurs.
+ */
+describe('EventEditForm — focus après échec de « garder mes modifications » (#860)', () => {
+  type SubmitState = React.ComponentProps<typeof EventEditForm>['submitState']
+
+  async function keepMineThenSubmitting() {
+    const props = {
+      defaultValues: baseDefaults,
+      onSubmit: vi.fn().mockResolvedValue(undefined),
+      onCancel: vi.fn(),
+      onKeepMine: vi.fn(),
+    }
+    const view = render(<EventEditForm {...props} submitState="conflict" />)
+    const rerenderWith = (submitState: SubmitState) =>
+      view.rerender(<EventEditForm {...props} submitState={submitState} />)
+    rerenderWith('submitting')
+    await waitFor(() => expect(screen.getByTestId('event-form')).toHaveFocus())
+    return { rerenderWith }
+  }
+
+  it('refocusesSubmitAfterKeepMineForbidden', async () => {
+    const { rerenderWith } = await keepMineThenSubmitting()
+
+    rerenderWith('forbidden')
+
+    expect(screen.getByTestId('event-form-submit')).not.toBeDisabled()
+    await waitFor(() => expect(screen.getByTestId('event-form-submit')).toHaveFocus())
+  })
+
+  it('refocusesSubmitAfterKeepMineServerError', async () => {
+    const { rerenderWith } = await keepMineThenSubmitting()
+
+    rerenderWith('error')
+
+    expect(screen.getByTestId('event-form-submit')).not.toBeDisabled()
+    await waitFor(() => expect(screen.getByTestId('event-form-submit')).toHaveFocus())
+  })
+
+  it('doesNotStealFocusWhenUserMovedFocusMeanwhile', async () => {
+    const { rerenderWith } = await keepMineThenSubmitting()
+    const title = screen.getByTestId('event-form-title-input')
+    title.focus()
+    expect(title).toHaveFocus()
+
+    rerenderWith('error')
+
+    expect(screen.getByTestId('event-form-submit')).not.toBeDisabled()
+    // Laisse passer un éventuel retour de focus différé avant de vérifier l'absence de vol.
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(title).toHaveFocus()
+  })
+})
+
 describe('EventEditForm — validations inline (BR-EVE)', () => {
   it('BR-EVE-003 : titleErr inline si titre vidé et champ touché (sans submit)', async () => {
     setup()

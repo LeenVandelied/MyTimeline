@@ -273,9 +273,15 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
    * encore désactivé. Le défaut Radix viserait un `Dialog.Trigger` absent → `body`, et le
    * message d'erreur éventuel (403/5xx) arriverait hors de portée du clavier. Le focus va
    * donc au `<form>` (`tabIndex={-1}`), qui reste dans le panneau hôte.
+   *
+   * #860 — « Enregistrer » reprend ensuite le focus, mais seulement après un ÉCHEC du renvoi
+   * (`forbidden` ou `error`) : il redevient actionnable, et la personne n'a pas déplacé le
+   * focus ailleurs (seuls `<form>` et `body` sont « perdus »). Toute autre sortie de l'envoi
+   * (`idle`, succès) baisse le drapeau sans toucher au focus.
    */
   const submitButtonRef = React.useRef<HTMLButtonElement>(null)
   const formRef = React.useRef<HTMLFormElement>(null)
+  const refocusSubmitPending = React.useRef(false)
   const handleConflictCloseAutoFocus: NonNullable<ConflictDialogProps['onCloseAutoFocus']> = (
     event,
   ) => {
@@ -284,7 +290,20 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
     if (!target?.isConnected) return
     event.preventDefault()
     target.focus({ preventScroll: true })
+    // Replié sur le formulaire : « Enregistrer » reprendra le focus dès qu'il sera actionnable.
+    if (target === formRef.current) refocusSubmitPending.current = true
   }
+  React.useEffect(() => {
+    if (!refocusSubmitPending.current || submitState === 'submitting' || submitState === 'conflict')
+      return
+    refocusSubmitPending.current = false
+    if (submitState !== 'forbidden' && submitState !== 'error') return
+    const submit = submitButtonRef.current
+    const active = document.activeElement
+    if (!submit?.isConnected || submit.disabled) return
+    if (active !== formRef.current && active !== document.body) return
+    submit.focus({ preventScroll: true })
+  }, [submitState])
   // #300 — champs gouvernés par l'asymétrie du contrat create/update (cf. `EventFormMode`).
   const isCreate = mode === 'create'
 
