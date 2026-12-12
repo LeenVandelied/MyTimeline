@@ -1,10 +1,14 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 
 import { TimelineView } from './TimelineView'
 import { formatHoursPerPx } from './zoom'
 import { NewEventDrawer } from '@/components/events/NewEventDrawer'
+import { LanguageSelector } from '@/components/ui/language-selector'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import type { FullCalendarEvent } from '@/types/event'
 import type { Product } from '@/types/product'
 import type { Resource } from './lib'
@@ -234,5 +238,144 @@ describe('#672 raccourcis de la frise sous le panneau de création du shell', ()
     await waitFor(() => expect(scroll.scrollLeft).toBe(360))
     pressFromFocus('t')
     await waitFor(() => expect(scroll.scrollLeft).toBe(1620))
+  })
+})
+
+/**
+ * #729 — Un MENU ou une LISTE déroulante ouvert au-dessus de la frise (Radix : rôles
+ * `menu` et `listbox`, portalisés dans `document.body`) suspend aussi ses raccourcis.
+ * Le menu de langue de la barre latérale est le cas réel : sans garde, un Échap le
+ * fermait ET vidait la sélection de la frise dans la même frappe.
+ *
+ * Les VRAIS composants (`LanguageSelector`, `Select`) sont montés en FRÈRES de la frise,
+ * comme le shell le fait. Les frappes partent de l'élément focalisé par la couche.
+ */
+describe('#729 raccourcis de la frise sous un menu ou une liste déroulante', () => {
+  const SHORTCUTS = ['f', 't', '+', '-', '[', ']']
+
+  function renderWithSibling(sibling: ReactNode) {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+    return render(
+      <QueryClientProvider client={queryClient}>
+        <TimelineView
+          events={EVENTS}
+          resources={RESOURCES}
+          locale="fr-FR"
+          today={new Date(2026, 6, 15)}
+        />
+        {sibling}
+      </QueryClientProvider>,
+    )
+  }
+
+  /** Touche par touche : un retour à l'état initial par une touche inverse resterait invisible. */
+  function expectShortcutsIgnored() {
+    const scroll = screen.getByTestId('timeline-scroll')
+    Object.defineProperty(scroll, 'clientWidth', { configurable: true, value: 1000 })
+    const level = screen.getByTestId('timeline-zoom-level')
+    const before = { level: level.textContent, scroll: scroll.scrollLeft }
+    for (const key of SHORTCUTS) {
+      pressFromFocus(key)
+      expect({ key, level: level.textContent, scroll: scroll.scrollLeft }).toEqual({
+        key,
+        ...before,
+      })
+    }
+    expect(requestFullscreenMock).not.toHaveBeenCalled()
+  }
+
+  it('menu ouvert hors de la frise : les raccourcis et Échap ne touchent pas la frise', async () => {
+    // Plein écran factice : `fullscreenElement` suit `requestFullscreen` / `exitFullscreen`,
+    // comme dans `TimelineView.fullscreen-overlays.test.tsx`.
+    let fullscreenElement: Element | null = null
+    const markFullscreen = (element: Element | null) => {
+      fullscreenElement = element
+    }
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      get: () => fullscreenElement,
+    })
+    Element.prototype.requestFullscreen = vi.fn(function requestFullscreenStub(this: Element) {
+      markFullscreen(this)
+      document.dispatchEvent(new Event('fullscreenchange'))
+      return Promise.resolve()
+    })
+    exitFullscreenMock = vi.fn(() => {
+      markFullscreen(null)
+      document.dispatchEvent(new Event('fullscreenchange'))
+      return Promise.resolve()
+    })
+    document.exitFullscreen = exitFullscreenMock
+
+    try {
+      const user = userEvent.setup()
+      renderWithSibling(<LanguageSelector />)
+      // La frise est en plein écran AVANT l'ouverture du menu.
+      fireEvent.click(screen.getByTestId('timeline-fullscreen'))
+      const view = screen.getByTestId('timeline-view')
+      expect(document.fullscreenElement).toBe(view)
+      expect(screen.getByTestId('timeline-fullscreen')).toHaveAttribute('aria-pressed', 'true')
+
+      await user.click(screen.getByRole('button', { name: 'common.navigation.changeLanguage' }))
+      const menu = await screen.findByRole('menu')
+      expect(view.contains(menu)).toBe(false)
+      expect(menu.contains(document.activeElement)).toBe(true)
+
+      // Le clic d'entrée en plein écran n'est pas une demande des raccourcis.
+      vi.mocked(Element.prototype.requestFullscreen).mockClear()
+      expectShortcutsIgnored()
+      expect(Element.prototype.requestFullscreen).not.toHaveBeenCalled()
+
+      // Échap ferme le menu seul : la frise ne quitte pas le plein écran.
+      pressFromFocus('Escape')
+      expect(exitFullscreenMock).not.toHaveBeenCalled()
+      expect(document.fullscreenElement).toBe(view)
+      expect(screen.getByTestId('timeline-fullscreen')).toHaveAttribute('aria-pressed', 'true')
+    } finally {
+      delete (document as { fullscreenElement?: Element | null }).fullscreenElement
+    }
+  })
+
+  it('liste déroulante ouverte hors de la frise : les raccourcis ne touchent pas la frise', async () => {
+    const user = userEvent.setup()
+    renderWithSibling(
+      <Select>
+        <SelectTrigger aria-label="Catégorie" />
+        <SelectContent>
+          <SelectItem value="a">Alpha</SelectItem>
+          <SelectItem value="b">Bêta</SelectItem>
+        </SelectContent>
+      </Select>,
+    )
+
+    await user.click(screen.getByRole('combobox', { name: 'Catégorie' }))
+    const list = await screen.findByRole('listbox')
+    expect(screen.getByTestId('timeline-view').contains(list)).toBe(false)
+
+    expectShortcutsIgnored()
+  })
+
+  it('menu monté dans la frise : les raccourcis restent actifs', async () => {
+    renderTimeline()
+    const root = screen.getByTestId('timeline-view')
+    // Un menu qui fait partie de la frise elle-même (DANS `rootRef`), comme le drawer de détail.
+    const menu = document.createElement('div')
+    menu.setAttribute('role', 'menu')
+    const item = document.createElement('button')
+    item.setAttribute('role', 'menuitem')
+    menu.appendChild(item)
+    root.appendChild(menu)
+    try {
+      item.focus()
+      expect(document.activeElement).toBe(item)
+      const level = screen.getByTestId('timeline-zoom-level')
+      const before = level.textContent
+      pressFromFocus('+')
+      await waitFor(() => expect(level.textContent).not.toBe(before))
+    } finally {
+      menu.remove()
+    }
   })
 })

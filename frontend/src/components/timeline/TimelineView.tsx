@@ -1715,13 +1715,15 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   }, [])
 
   /**
-   * #672 — Vrai dès qu'un dialogue (maison ou Radix) est monté HORS de la frise,
+   * #672, #729 — Vrai dès qu'un dialogue, menu ou liste (maison ou Radix) est monté HORS de la frise,
    * c.-à-d. superposé à elle. Lu à la frappe et non mémorisé : ces couches
    * apparaissent sans re-rendre `TimelineView`, un état dérivé serait périmé.
    */
   const isOverlayLayerOpen = useCallback((): boolean => {
     const root = rootRef.current
-    const layers = document.querySelectorAll('[role="dialog"], [role="alertdialog"]')
+    const layers = document.querySelectorAll(
+      '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]',
+    )
     return Array.from(layers).some((layer) => !root || !root.contains(layer))
   }, [])
 
@@ -1769,6 +1771,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         target &&
         (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
       if (e.key === 'Escape') {
+        // #729 — une liste Radix se démonte sans délai : absente du DOM, elle échappe à la
+        // garde ci-dessus. Son Échap, déjà consommé en capture, ne ferme rien d'autre.
+        if (e.defaultPrevented) return
         // #592 — le panneau superposé de la sidebar (< 1024 px) passe en premier :
         // c'est l'élément ouvert le plus récent, et le focus revient à son bouton.
         if (sidebarPanelOpen) closeSidebarPanel()
