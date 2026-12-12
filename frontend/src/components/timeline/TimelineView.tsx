@@ -42,6 +42,7 @@ import {
   continuousZoomReducer,
   cursorDayFromScroll,
   daysBetween,
+  DESKTOP_RANGE_PAD_DAYS,
   displayedEventDayExtent,
   formatHoursPerPx,
   indexEventsByResource,
@@ -769,7 +770,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
   const dayWidth = zoom.pxPerDay
 
-  const { rangeStart, totalDays } = useMemo(() => computeRange(events, now), [events, now])
+  const { rangeStart, totalDays } = useMemo(() => computeRange(events, now, DESKTOP_RANGE_PAD_DAYS), [events, now])
 
   // #392 — `trackWidth` = étendue TEMPORELLE en px (repère piste) ; `railWidth`
   // = largeur réellement défilable, gouttière d'en-tête comprise (repère rail).

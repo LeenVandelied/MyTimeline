@@ -1173,7 +1173,9 @@ test.describe('#330 (étape 1bis, #331) — options de récurrence WEEK et YEAR'
  * gouttière est alors inatteignable à
  * la SOURIS À TOUT NIVEAU DE SCROLL : défiler vers la droite déplace l'en-tête
  * avec le viewport, il recouvre toujours autant. `computeRange` (zoom.ts) pose
- * `rangeStart` à 30 jours avant le 1er event → le 1er event est à
+ * `rangeStart` à 30 jours avant le 1er event (jusqu'à #806 : la frise ordinateur en
+ * réserve depuis 130, donc 130 * dayWidth ≥ 286 px, au-delà de la gouttière à tout niveau ;
+ * le tableau ci-dessous reste celui du défaut d'origine à 30 jours) → le 1er event est à
  * `30 * dayWidth` px, ce qui passe SOUS la gouttière à deux niveaux de zoom
  * (classement identique à 168 et à 176 px — #674 n'en fait basculer aucun) :
  *   Trimestre 30*5   = 150px  < 176  ✗
@@ -1294,15 +1296,16 @@ test.describe('#392 /timeline — en-tête de lane sticky et pastilles atteignab
       scaleReadout(scaleAfterSteps(-3)),
     )
 
-    // Prémisse : à ce zoom la pastille tombe bien dans la zone que l'en-tête
-    // recouvrait (30j * 5px = 150px < 176px, gouttière #674). Sans cette garde le test pourrait
-    // devenir vert à vide si la géométrie de l'étendue changeait.
-    const scroll = page.getByTestId('timeline-scroll')
-    const noOverflow = await scroll.evaluate((el) => el.scrollWidth <= el.clientWidth)
+    // #806 — la marge de 130 jours de la frise ordinateur place la pastille à
+    // 130j * 5px = 650px de l'origine du rail, au-delà de la gouttière (#674) : la zone
+    // recouverte à scrollLeft 0 ne contient plus la pastille. La prémisse d'origine (rail
+    // tenant dans le viewport, pastille sous l'en-tête) n'existe plus ; on garde l'invariant
+    // d'atteignabilité, le clic ci-dessous restant l'oracle.
+    const { pillRailX, headWidth } = await laneOcclusionGeometry(page, productName)
     expect(
-      noOverflow,
-      'à ce zoom le rail tient dans le viewport : AUCUN scroll ne peut dégager la pastille',
-    ).toBeTruthy()
+      pillRailX,
+      'la pastille démarre hors de la bande recouverte par l’en-tête',
+    ).toBeGreaterThanOrEqual(headWidth - 0.5)
 
     const pill = resourceRow(page, productName).locator('[data-testid="timeline-event"]').first()
     await pill.click()
@@ -1483,8 +1486,8 @@ function isoOffsetDate(days: number): string {
 
 /**
  * UN produit, TROIS events : J-4970, J (l'oracle) et J+470. `computeRange`
- * (padDays = 30) rend donc une étendue de 5501 jours avec aujourd'hui au jour
- * 5000 — soit, au zoom Mois (12 px/j), une piste qui déborde largement ET un
+ * (marge ordinateur 130 j, #806) rend donc une étendue de 5701 jours avec aujourd'hui au jour
+ * 5100 — soit, au zoom Mois (12 px/j), une piste qui déborde largement ET un
  * centrage sur aujourd'hui qui n'est PAS le bord droit. C'est exactement la
  * configuration où le rabattement se voit.
  */
@@ -1599,7 +1602,7 @@ test.describe('#449 /timeline — le zoom arrière conserve la zone temporelle',
  * Les deux laisseraient la spec #449 VERTE.
  *
  * CE QUE CETTE SPEC AJOUTE. Une zone regardée LOIN d'aujourd'hui et PROCHE DU
- * DÉBUT DE L'ÉTENDUE (jour 300 sur 5501), atteinte par le raccourci `]` — donc
+ * DÉBUT DE L'ÉTENDUE (jour 300 sur 5701), atteinte par le raccourci `]` — donc
  * un contrôle produit réel, ce qui vaut aussi non-régression de `[` / `]`. À
  * cette position AUCUN rabattement n'est possible : `scrollLeft` (3600 px au
  * zoom Mois) reste très en dessous du maximum du zoom Trimestre (26691 px), et
@@ -1652,10 +1655,10 @@ const DAY_WIDTH_MONTH_PX = INITIAL_PX_PER_DAY
 const DAY_WIDTH_ONE_STEP_OUT_PX = scaleAfterSteps(-1)
 
 /**
- * UN produit, TROIS events. Les deux bornes fixent une étendue de 5501 jours
- * (`computeRange`, padDays = 30) ; l'ORACLE est posé au jour 300 — proche du
- * DÉBUT de l'étendue et à ~4700 jours d'aujourd'hui, donc hors de portée d'un
- * recentrage sur aujourd'hui. Aucun event au jour 5000 : la pastille du jour ne
+ * UN produit, TROIS events. Les deux bornes fixent une étendue de 5701 jours
+ * (`computeRange`, marge ordinateur 130 j, #806) ; l'ORACLE est posé au jour 300 — proche du
+ * DÉBUT de l'étendue et à ~4800 jours d'aujourd'hui, donc hors de portée d'un
+ * recentrage sur aujourd'hui. Aucun event au jour 5100 : la pastille du jour ne
  * peut pas se substituer à l'oracle par accident.
  */
 async function stubEarlyRangeFixture(page: Page, oracleTitle: string): Promise<void> {
@@ -1676,9 +1679,9 @@ async function stubEarlyRangeFixture(page: Page, oracleTitle: string): Promise<v
       color: '#1D4ED8',
       category: { id: `${EARLY_PRODUCT_ID}-cat`, name: 'Early Cat', color: '#1D4ED8' },
       events: [
-        // rangeStart = ce jour − 30 → l'oracle tombe au jour 300 de l'étendue.
+        // rangeStart = ce jour − 130 → l'oracle tombe au jour 300 de l'étendue.
         mkEvent('start', 'Borne debut', -4970),
-        mkEvent('oracle', oracleTitle, -4700),
+        mkEvent('oracle', oracleTitle, -4800),
         mkEvent('end', 'Borne futur', 470),
       ],
     },
@@ -1801,7 +1804,7 @@ test.describe('#451 /timeline — le zoom arrière conserve le JOUR regardé, pa
  * symptôme est un saut au bord droit — c'est ce clamp que #449 attrape. Au zoom
  * avant la piste s'ÉLARGIT : **aucun clamp n'est possible**, `scrollLeft` reste
  * simplement à sa valeur périmée, qui désigne désormais un jour BEAUCOUP PLUS
- * TÔT (1440 px valent le jour 120 à 12 px/j, mais le jour 42 à 34 px/j). La
+ * TÔT (1800 px valent le jour 150 à 12 px/j, mais le jour 53 à 34 px/j). La
  * frise glisse silencieusement vers le passé, sans jamais toucher une borne.
  * Un oracle géométrique du type « la frise n'a pas sauté au bord » est donc
  * STRUCTURELLEMENT AVEUGLE ici : il est satisfait dans les deux cas. L'oracle
@@ -1818,26 +1821,26 @@ test.describe('#451 /timeline — le zoom arrière conserve le JOUR regardé, pa
  * (`TimelineView.tsx:1044-1046`, les deux alias que cite l'issue) et le bouton
  * `timeline-zoom-in`, qu'AUCUNE spec d'ancrage n'utilisait.
  *
- * ÉTENDUE COURTE, ET C'EST DÉLIBÉRÉ. Le fixture de #449/#451 fait 5501 jours.
+ * ÉTENDUE COURTE, ET C'EST DÉLIBÉRÉ. Le fixture de #449/#451 fait 5701 jours.
  * `MAJOR_TICK_UNIT` vaut `'day'` aux niveaux Semaine ET Jour (`zoom.ts`), et la
  * règle n'est PAS virtualisée (`TimelineRuler` mappe `ticks` en entier) :
- * réutiliser ce fixture ferait rendre ~5500 graduations + ~1570 segments
- * week-end à chaque zoom avant. On pose donc une étendue de 731 jours, qui
+ * réutiliser ce fixture ferait rendre ~5700 graduations + ~1570 segments
+ * week-end à chaque zoom avant. On pose donc une étendue de 931 jours, qui
  * suffit très largement à la démonstration (cf. arithmétique ci-dessous).
  *
- * ARITHMÉTIQUE (étendue 731 j, oracle au jour 120, aujourd'hui au jour 630 ;
+ * ARITHMÉTIQUE (étendue 931 j, oracle au jour 150, aujourd'hui au jour 730 ;
  * bande de virtualisation ≈ [scrollLeft − 776, scrollLeft + 1424], soit
  * `OVERSCAN_X_PX` 600 + `LANE_TRACK_OFFSET_PX` 176 de part et d'autre d'un
  * conteneur de ~1000 px ; bornes recalculées à 176 px par #674) :
  *
  *   niveau    px/j   scrollLeft attendu   bande de rendu    pastille à
- *   Mois       12    1440 (= 120 × 12)    [ 664,  2864]     1440  → MONTÉE
- *   Semaine    34    4080 (= 120 × 34)    [3304,  5504]     4080  → MONTÉE
- *   Jour       96   11520 (= 120 × 96)    [10744,12944]    11520  → MONTÉE
+ *   Mois       12    1800 (= 150 × 12)    [1024,  3224]     1800  → MONTÉE
+ *   Semaine    34    5100 (= 150 × 34)    [4324,  6524]     5100  → MONTÉE
+ *   Jour       96   14400 (= 150 × 96)    [13624,15824]    14400  → MONTÉE
  *
  *   contrôle négatif (`useLayoutEffect` neutralisé) : `scrollLeft` RESTE à
- *   1440 aux trois niveaux, la bande reste [664, 2864], et la pastille passe à
- *   4080 puis 11520 px — hors bande de 1216 px puis de 8656 px → DÉMONTÉE (0).
+ *   1800 aux trois niveaux, la bande reste [1024, 3224], et la pastille passe à
+ *   5100 puis 14400 px — hors bande de 1876 px puis de 11176 px → DÉMONTÉE (0).
  *
  * AUCUN RABATTEMENT N'EST EN CAUSE, et la spec l'ASSERTE : `scrollLeft` reste
  * très en dessous du maximum aux trois niveaux (la piste ne fait que grandir).
@@ -1850,17 +1853,17 @@ test.describe('#451 /timeline — le zoom arrière conserve le JOUR regardé, pa
 
 const ZOOM_IN_PRODUCT_ID = '4a1f0000-0000-4000-8000-000000000477'
 
-/** Nombre de `]` joués au zoom Mois : 4 × 30 j = jour 120 de l'étendue. */
-const ZOOM_IN_PERIOD_PRESSES = 4
+/** Nombre de `]` joués au zoom Mois : 5 × 30 j = jour 150 de l'étendue. */
+const ZOOM_IN_PERIOD_PRESSES = 5
 /** Échelles px/jour ATTEINTES par un puis deux crans avant (#593 : 18 puis 27 px/j). */
 const DAY_WIDTH_ONE_STEP_IN_PX = scaleAfterSteps(1)
 const DAY_WIDTH_TWO_STEPS_IN_PX = scaleAfterSteps(2)
 
 /**
- * UN produit, TROIS events : J−600, J−510 (l'ORACLE) et J+70. `computeRange`
- * (padDays = 30) rend une étendue de 731 jours démarrant à J−630 — donc
- * l'oracle au jour 120 et AUJOURD'HUI au jour 630, à 510 jours de là. À
- * l'échelle la plus fine traversée (27 px/j) cela fait 13 770 px d'écart : un
+ * UN produit, TROIS events : J−600, J−580 (l'ORACLE) et J+70. `computeRange`
+ * (marge ordinateur 130 j, #806) rend une étendue de 931 jours démarrant à J−730 — donc
+ * l'oracle au jour 150 et AUJOURD'HUI au jour 730, à 580 jours de là. À
+ * l'échelle la plus fine traversée (27 px/j) cela fait 15 660 px d'écart : un
  * recentrage sur aujourd'hui — le faux correctif que #451 documente — ne peut
  * en aucun cas laisser la pastille de l'oracle dans la bande de rendu.
  *
@@ -1885,9 +1888,9 @@ async function stubZoomInRangeFixture(page: Page, oracleTitle: string): Promise<
       color: '#1D4ED8',
       category: { id: `${ZOOM_IN_PRODUCT_ID}-cat`, name: 'Zoom In Cat', color: '#1D4ED8' },
       events: [
-        // rangeStart = ce jour − 630 → l'oracle tombe au jour 120 de l'étendue.
+        // rangeStart = ce jour − 130 → l'oracle tombe au jour 150 de l'étendue.
         mkEvent('start', 'Borne debut', -600),
-        mkEvent('oracle', oracleTitle, -510),
+        mkEvent('oracle', oracleTitle, -580),
         mkEvent('end', 'Borne futur', 70),
       ],
     },
@@ -1895,13 +1898,13 @@ async function stubZoomInRangeFixture(page: Page, oracleTitle: string): Promise<
 }
 
 /**
- * Amène la vue au jour 120 au zoom Mois via le raccourci `]` — contrôle produit
+ * Amène la vue au jour 150 au zoom Mois via le raccourci `]` — contrôle produit
  * réel (`SET_OFFSET` → `scrollLeft = offsetDays × dayWidth` en repère PISTE,
  * #392), et non une écriture de `scrollLeft` par la spec : la position de
  * départ est ainsi posée par le MÊME chemin que celui d'un utilisateur.
  * Retourne le jour ancré et la mesure de départ, toutes deux ASSERTÉES.
  */
-async function anchorAtDay120(
+async function anchorAtDay150(
   page: Page,
   oracleTitle: string,
 ): Promise<{ targetDay: number; offsetBefore: number }> {
@@ -1991,7 +1994,7 @@ test.describe('#477 /timeline — le zoom AVANT conserve le JOUR regardé', () =
       scaleReadout(INITIAL_PX_PER_DAY),
     )
 
-    const { targetDay, offsetBefore } = await anchorAtDay120(page, oracleTitle)
+    const { targetDay, offsetBefore } = await anchorAtDay150(page, oracleTitle)
     expect(
       Math.round(offsetBefore),
       `#392 avant le zoom : la pastille affleure déjà l’en-tête sticky (${LANE_TRACK_OFFSET_PX} px)`,
@@ -2017,7 +2020,7 @@ test.describe('#477 /timeline — le zoom AVANT conserve le JOUR regardé', () =
       scaleReadout(INITIAL_PX_PER_DAY),
     )
 
-    const { targetDay } = await anchorAtDay120(page, oracleTitle)
+    const { targetDay } = await anchorAtDay150(page, oracleTitle)
 
     // Le bouton dispatche le MÊME `ZOOM_IN` que le raccourci, mais c'est la
     // commande visible de l'écran, et aucune spec d'ancrage ne l'empruntait.

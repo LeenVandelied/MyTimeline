@@ -8,6 +8,7 @@ import {
   computeRange,
   cursorDayFromScroll,
   DAY_WIDTH_PX,
+  DESKTOP_RANGE_PAD_DAYS,
   formatHoursPerPx,
   MAX_PX_PER_DAY,
   scrollLeftForCursorDay,
@@ -77,7 +78,7 @@ const EVENTS: FullCalendarEvent[] = [
 
 const RESOURCES: Resource[] = [{ id: 'p1', title: 'Lait bio', category: 'Frais' }]
 
-const TOTAL_DAYS = computeRange(EVENTS, TODAY).totalDays
+const TOTAL_DAYS = computeRange(EVENTS, TODAY, DESKTOP_RANGE_PAD_DAYS).totalDays
 
 function setup(locale = 'fr-FR') {
   return render(
