@@ -2,10 +2,11 @@
 
 import React, { useCallback, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 
 import { queryKeys } from '@/lib/query-keys'
+import { parseServerDateTime, toLocalIsoDate } from '@/lib/date-iso'
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog'
 import { EventEditForm, type EventEditFormValues } from '@/components/EventEditForm'
 import { EventCategoryField } from '@/components/events/EventCategoryField'
@@ -58,6 +59,7 @@ export type TimelineEditHostProps = Omit<TimelineResponsiveProps, 'onEditEvent' 
 
 export const TimelineEditHost: React.FC<TimelineEditHostProps> = (props) => {
   const t = useTranslations('products.edit')
+  const locale = useLocale()
   const tToast = useTranslations('common.toast')
   const [editing, setEditing] = useState<PositionedEvent | null>(null)
   // Cible de suppression MOBILE (action sheet) : non nulle ⇒ dialog de confirmation ouvert.
@@ -145,6 +147,21 @@ export const TimelineEditHost: React.FC<TimelineEditHostProps> = (props) => {
     [editingCategory, props.resources],
   )
 
+  // #678 — ligne « Créé le <date> · <id> » du sous-titre. Rien sans date de création
+  // (jamais inventée, ni identifiant seul). La date est lue comme les autres horodatages
+  // serveur (`parseServerDateTime`) ; illisible, elle est omise plutôt qu'affichée brute.
+  const createdAt = editing?.extendedProps?.createdAt
+  const createdLine = useMemo(() => {
+    if (!editing || !createdAt) return null
+    const date = parseServerDateTime(createdAt)
+    if (Number.isNaN(date.getTime())) return null
+    return {
+      label: new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date),
+      machine: toLocalIsoDate(date) ?? undefined,
+      id: editing.id,
+    }
+  }, [editing, createdAt, locale])
+
   // Chemin MOBILE : le tap sur « Supprimer » de l'action sheet ARME la cible (ouvre la
   // confirmation) — il ne supprime rien. Stabilisé en `useCallback` (historique BUG-S44-001 :
   // `useFocusTrap` rejouait le piège sur un callback instable ; ce n'est plus le cas depuis
@@ -229,14 +246,29 @@ export const TimelineEditHost: React.FC<TimelineEditHostProps> = (props) => {
       )}
 
       {/* #618 — En-tête : « Modifier l'événement » + l'événement ciblé en sous-titre.
-          La maquette y dessine « CRÉÉ LE <date> · <id> » : aucune date de création
-          n'existe dans le view-model de la frise (`PositionedEvent`), elle n'est donc
-          PAS inventée ici (follow-up signalé dans le done.md de #618). */}
+          #678 — sous le titre, la ligne « CRÉÉ LE <date> · <id> » de la maquette, seulement
+          si la date de création est connue. */}
       <EventFormDrawer
         open={Boolean(editing)}
         onClose={handleClose}
         title={t('title')}
-        subtitle={editing?.title}
+        subtitle={
+          editing ? (
+            <>
+              {editing.title}
+              {createdLine && (
+                <span className="block" data-testid="timeline-edit-dialog-created">
+                  {t('createdOn')}{' '}
+                  <time className="mt-num" dateTime={createdLine.machine}>
+                    {createdLine.label}
+                  </time>
+                  {' · '}
+                  <code className="break-all font-mono text-[10px] normal-case">{createdLine.id}</code>
+                </span>
+              )}
+            </>
+          ) : undefined
+        }
         testId="timeline-edit-dialog"
         hasForm={Boolean(defaultValues)}
       >

@@ -1,6 +1,7 @@
 package com.matimeline.eventmanager.domain.models;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class Event {
@@ -24,6 +25,8 @@ public class Event {
     // Nullable : un Event fraîchement construit (create, non persisté) ne la porte pas ;
     // elle est renseignée par EventMapper.toDomain depuis l'entité gérée.
     private Integer version;
+    // Date de création (colonne events.created_at). Nullable : absente d'un Event non persisté.
+    private LocalDateTime createdAt;
 
     public Event(UUID id, String title, String type, Integer durationValue, String durationUnit,
                  Boolean isRecurring, RecurrenceUnit recurrenceUnit, LocalDate startDate, LocalDate endDate, UUID productId, Boolean isAllDay) {
@@ -66,6 +69,7 @@ public class Event {
     public String getColor() { return color; }
     public boolean isArchived() { return archived; }
     public Integer getVersion() { return version; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
 
     public void setTitle(String title) { this.title = title; }
     public void setType(String type) { this.type = type; }
@@ -80,4 +84,5 @@ public class Event {
     public void setColor(String color) { this.color = color; }
     public void setArchived(boolean archived) { this.archived = archived; }
     public void setVersion(Integer version) { this.version = version; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

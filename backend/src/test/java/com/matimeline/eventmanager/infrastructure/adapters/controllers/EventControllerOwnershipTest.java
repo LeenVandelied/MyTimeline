@@ -1,5 +1,6 @@
 package com.matimeline.eventmanager.infrastructure.adapters.controllers;
 
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -211,5 +212,55 @@ class EventControllerOwnershipTest extends AbstractPostgresIntegrationTest {
                 .andExpect(jsonPath("$.productId").value(productId.toString()));
 
         verify(eventService).createEvent(any(EventCreateCommand.class));
+    }
+
+    /**
+     * #678 : la réponse de création porte la date de création de l'événement, en date et
+     * heure ISO (la valeur est lue de la colonne {@code events.created_at}), sans changer
+     * les autres champs.
+     */
+    @Test
+    @WithMockUser(username = "owner", authorities = {"ROLE_USER"})
+    void createdEventResponseExposesCreationDate() throws Exception {
+        User owner = new User(ownerId, "Owner", "owner", "pwd", "ROLE_USER", "o@o.com");
+        Product product = new Product(productId, "prod", null, owner, java.util.List.of());
+
+        Event created = new Event(
+                eventId, "Anniv", "single", 1, "days",
+                false, null, null,
+                java.time.LocalDate.of(2026, 7, 2), java.time.LocalDate.of(2026, 7, 2),
+                productId, true, "#abcdef", false);
+        created.setCreatedAt(java.time.LocalDateTime.of(2026, 3, 14, 9, 30, 15));
+
+        when(jwtService.extractUsername("owner-token")).thenReturn("owner");
+        when(userService.findDomainUserByUsername("owner")).thenReturn(Optional.of(owner));
+        when(productService.findDomainProductById(productId)).thenReturn(Optional.of(product));
+        when(eventService.createEvent(any(EventCreateCommand.class))).thenReturn(created);
+
+        String body = "{\"name\":\"Anniv\",\"type\":\"single\",\"durationValue\":1,"
+                + "\"durationUnit\":\"days\",\"isRecurring\":false,\"isAllDay\":true,"
+                + "\"color\":\"#abcdef\",\"productId\":\"" + productId + "\"}";
+
+        mockMvc.perform(post("/api/events")
+                        .cookie(new Cookie("jwt", "owner-token"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(eventId.toString()))
+                .andExpect(jsonPath("$.title").value("Anniv"))
+                .andExpect(jsonPath("$.type").value("single"))
+                .andExpect(jsonPath("$.durationValue").value(1))
+                .andExpect(jsonPath("$.durationUnit").value("days"))
+                .andExpect(jsonPath("$.isRecurring").value(false))
+                .andExpect(jsonPath("$.recurrenceUnit").value(nullValue()))
+                .andExpect(jsonPath("$.recurrenceEndDate").value(nullValue()))
+                .andExpect(jsonPath("$.startDate").value("2026-07-02"))
+                .andExpect(jsonPath("$.endDate").value("2026-07-02"))
+                .andExpect(jsonPath("$.productId").value(productId.toString()))
+                .andExpect(jsonPath("$.isAllDay").value(true))
+                .andExpect(jsonPath("$.color").value("#abcdef"))
+                .andExpect(jsonPath("$.archived").value(false))
+                .andExpect(jsonPath("$.version").value(nullValue()))
+                .andExpect(jsonPath("$.createdAt").value("2026-03-14T09:30:15"));
     }
 }
