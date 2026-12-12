@@ -84,6 +84,9 @@ export interface CategoryDrawerProps {
   onDeleted?: () => void
   /** Variante category : nb de produits liés, pour forcer le select de réassignation à la suppression. */
   linkedProductsCount?: number
+  /** Détail du total (#723), relayé au dialogue de suppression. */
+  activeProductsCount?: number
+  archivedProductsCount?: number
   /**
    * Relayé tel quel à `DialogContent` (Radix) : appelé quand le drawer rend le focus
    * à sa fermeture. `event.preventDefault()` + focus explicite permet à l'appelant de
@@ -111,6 +114,8 @@ export function CategoryDrawer({
   onSuccess,
   onDeleted,
   linkedProductsCount = 0,
+  activeProductsCount = 0,
+  archivedProductsCount = 0,
   onCloseAutoFocus,
 }: CategoryDrawerProps) {
   const t = useTranslations('categories.drawer')
@@ -464,6 +469,8 @@ export function CategoryDrawer({
           variant="category"
           categoryId={category.id}
           linkedProductsCount={linkedProductsCount}
+          activeProductsCount={activeProductsCount}
+          archivedProductsCount={archivedProductsCount}
           onConfirm={handleDeleteConfirm}
         />
       )}

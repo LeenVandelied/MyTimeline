@@ -86,6 +86,11 @@
       "reassignLabel": "Déplacer les produits vers…",
       "reassignPlaceholder": "Choisissez une catégorie de destination",
       "noOtherCategory": "Aucune autre catégorie disponible pour réassigner les produits. Créez d'abord une autre catégorie.",
+      "reassignExplanation": {
+        "archivedOnly": "Cette catégorie ne contient que {archived, plural, one {# produit archivé} other {# produits archivés}}. {archived, plural, one {Il doit} other {Ils doivent}} quand même être déplacé{archived, plural, one {} other {s}} vers une autre catégorie avant la suppression.",
+        "activeAndArchived": "Cette catégorie contient {active, plural, one {# produit actif} other {# produits actifs}} et {archived, plural, one {# produit archivé} other {# produits archivés}}. Les produits archivés comptent aussi : ils doivent être déplacés vers une autre catégorie avant la suppression.",
+        "activeOnly": "Cette catégorie contient {active, plural, one {# produit actif} other {# produits actifs}}. {active, plural, one {Il doit être déplacé} other {Ils doivent être déplacés}} vers une autre catégorie avant la suppression."
+      },
       "reassignRequired": "Cette catégorie est encore rattachée à des produits, archivés compris. Choisissez une catégorie vers laquelle les déplacer pour pouvoir la supprimer.",
       "notFound": "Cette catégorie n'existe plus."
     },

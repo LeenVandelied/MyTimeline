@@ -89,6 +89,9 @@ export interface DeleteConfirmDialogProps {
   isRecurring?: boolean
   /** Variante category : nombre de produits référençant la catégorie. */
   linkedProductsCount?: number
+  /** Variante category : détail du total (#723), sert au texte de réassignation. */
+  activeProductsCount?: number
+  archivedProductsCount?: number
   /** Variante category : id de la catégorie à supprimer (exclue du select). */
   categoryId?: string
 }
@@ -113,6 +116,8 @@ export function DeleteConfirmDialog({
   onCancel,
   isRecurring = false,
   linkedProductsCount = 0,
+  activeProductsCount = 0,
+  archivedProductsCount = 0,
   categoryId,
 }: DeleteConfirmDialogProps) {
   const t = useTranslations('common.deleteDialog')
@@ -159,6 +164,24 @@ export function DeleteConfirmDialog({
       setReassignRequiredByServer(false)
     }
   }
+
+  // #723 : un texte par situation, jamais « 0 produit ». Props absentes : la note serveur reste seule.
+  const active = activeProductsCount
+  const archived = archivedProductsCount
+  const explanationKey =
+    !needsReassign || active + archived === 0
+      ? null
+      : active === 0
+        ? 'category.reassignExplanation.archivedOnly'
+        : archived === 0
+          ? 'category.reassignExplanation.activeOnly'
+          : 'category.reassignExplanation.activeAndArchived'
+
+  // Les notes liées au select, relues par le lecteur d'écran en revenant dessus.
+  const reassignDescribedBy =
+    [explanationKey && 'reassign-explanation', reassignRequiredByServer && 'reassign-required-note']
+      .filter(Boolean)
+      .join(' ') || undefined
 
   const confirmDisabled = deleting || (needsReassign && (noOtherCategory || !reassignTo))
 
@@ -245,6 +268,15 @@ export function DeleteConfirmDialog({
               {t('category.reassignLabel')}
             </label>
 
+            {explanationKey && (
+              <p
+                id="reassign-explanation"
+                className="text-muted-foreground text-sm"
+                data-testid="delete-reassign-explanation"
+              >
+                {t(explanationKey, { active, archived })}
+              </p>
+            )}
             {/* #546 : explique pourquoi la réassignation apparaît après coup. */}
             {reassignRequiredByServer && (
               <p
@@ -272,7 +304,7 @@ export function DeleteConfirmDialog({
                   aria-label={t('category.reassignLabel')}
                   // #546 (revue S89) : le lecteur d'écran relit la raison en revenant sur le select,
                   // pas seulement à l'apparition de la note (role="alert").
-                  aria-describedby={reassignRequiredByServer ? 'reassign-required-note' : undefined}
+                  aria-describedby={reassignDescribedBy}
                   data-testid="delete-reassign-select"
                 >
                   <SelectValue placeholder={t('category.reassignPlaceholder')} />
