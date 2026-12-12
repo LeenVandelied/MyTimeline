@@ -7,7 +7,7 @@ import { queryKeys } from '@/lib/query-keys'
 import type { RecurrencePreviewResponse, RecurrenceUnit } from '@/types/event'
 
 /**
- * #67 — Pilote le hint « plafond 4000 occurrences » sous `recurrenceEndDate`.
+ * #67 — Pilote le hint de troncature (horizon de 5 ans) sous `recurrenceEndDate`.
  *
  * Interroge `POST /api/events/recurrence-preview` (#439) pour connaître `count` et
  * `capped` d'une récurrence en cours d'édition. Les params sont ceux DÉJÀ débouncés

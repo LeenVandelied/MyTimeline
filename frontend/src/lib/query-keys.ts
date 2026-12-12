@@ -40,10 +40,10 @@ export const queryKeys = {
     all: ['events'] as const,
     detail: (eventId: string) => ['events', eventId] as const,
     /**
-     * #67 — Preview du plafond d'occurrences (`POST /api/events/recurrence-preview`,
-     * #439). Clé scopée sur les params DÉBOUNCÉS (startDate/unit/endDate) : le hint
-     * « plafond 4000 » se recalcule sans champ persisté, et le cache dédup les params
-     * identiques.
+     * #67 — Aperçu de troncature : horizon de 5 ans, plafond seulement pour une fin très
+     * lointaine (`POST /api/events/recurrence-preview`, #439). Clé scopée sur les params
+     * DÉBOUNCÉS (startDate/unit/endDate) : le hint de troncature se recalcule sans champ
+     * persisté, et le cache dédup les params identiques.
      */
     recurrencePreview: (params: {
       startDate?: string
