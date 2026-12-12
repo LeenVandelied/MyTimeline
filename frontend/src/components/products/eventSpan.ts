@@ -55,3 +55,21 @@ export function formatEventSpan(
   })
   return fmt.formatRange(span.from, span.to)
 }
+
+// #824 — squelettes pour compiler les tests ; l'implémentation vient avec le code.
+export function visibleWindowSpan(_window: {
+  rangeStart: Date
+  startPx: number
+  widthPx: number
+  pxPerDay: number
+}): { from: Date; to: Date } | null {
+  return null
+}
+
+export function formatSpan(
+  _span: { from: Date; to: Date },
+  _locale: string,
+  _today: Date,
+): string | null {
+  return null
+}

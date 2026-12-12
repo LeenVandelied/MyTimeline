@@ -698,6 +698,8 @@ export interface TimelineViewProps {
    * variantes MOBILES ne la reçoivent pas (`TimelineResponsive` la retient).
    */
   layout?: 'embedded' | 'screen'
+  /** #824 — période visible à l'écran (zoom et défilement compris), annoncée au parent. */
+  onVisibleRangeChange?: (range: { from: Date; to: Date }) => void
 }
 
 export const TimelineView: React.FC<TimelineViewProps> = ({
