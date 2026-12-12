@@ -24,7 +24,8 @@ export type DurationUnit = z.infer<typeof durationUnitEnum>
 //     ⚠ #439 : `recurrenceUnit` est bindé sur l'enum EXACT WEEK/MONTH/YEAR (pas de
 //     parsing tolérant) → on réutilise `recurrenceUnitEnum`, jamais les unités de durée.
 //   - Réponse 200 : { count, capped }. `capped=true` = série tronquée (horizon de 5 ans
-//     sans borne, plafond MAX_OCCURRENCES=4000 seulement avec une borne très lointaine) → pilote le hint #67.
+//     sans borne, plafond MAX_OCCURRENCES=4000 seulement avec une borne très lointaine)
+//     → pilote le hint #67.
 export type RecurrencePreviewRequest = {
   startDate: string
   recurrenceUnit: RecurrenceUnit

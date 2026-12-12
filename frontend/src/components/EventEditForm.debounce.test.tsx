@@ -43,7 +43,8 @@ vi.mock('@/components/ui/popoverPicker', () => ({
   ),
 }))
 
-// Le hint d'horizon de 5 ans n'a rien à voir avec cette garde : on neutralise la query.
+// Le hint de troncature (horizon de 5 ans) n'a rien à voir avec cette garde : on neutralise
+// la query.
 vi.mock('@/hooks/useRecurrencePreview', () => ({
   useRecurrencePreview: () => ({ data: undefined }),
 }))

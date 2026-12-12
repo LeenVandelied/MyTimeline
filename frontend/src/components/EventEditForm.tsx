@@ -372,7 +372,8 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
       ? `${t('recurring')} · ${tUnits(RECURRENCE_UNIT_KEY[previewRecurrenceUnit])}`
       : null
 
-  // #67 — Preview du plafond d'occurrences (POST /events/recurrence-preview, #439).
+  // #67 — Aperçu de troncature : horizon de 5 ans, plafond seulement pour une fin très
+  // lointaine (POST /events/recurrence-preview, #439).
   // `recurrenceEndDate` débouncée comme les autres watches : la query se recalcule
   // quand l'utilisateur pose/déplace la borne (le hint disparaît dès que `count`
   // ne tronque plus → `capped:false`). Le hook s'auto-désactive tant que la
@@ -862,8 +863,9 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
                                 </FormControl>
                                 <p className="text-ink-muted text-xs">{t('recurrenceEndHint')}</p>
                                 {/* #67 — hint NON bloquant : la série est tronquée (flag `capped` de la
-                                    preview #439) par l'horizon de 5 ans sans date de fin, ou par
-                                    le plafond MAX_OCCURRENCES (4000) pour une date de fin très lointaine.
+                                    preview #439) par l'horizon de 5 ans sans date de fin, ou
+                                    par le plafond MAX_OCCURRENCES (4000) pour une date de fin
+                                    très lointaine.
                                     Ton informatif (pas d'erreur, pas de rouge), voisin de
                                     `recurrenceEndHint`. Ne conditionne RIEN de la soumission.
                                     Disparaît dès qu'une borne rapproche la fin et lève la troncature. */}
