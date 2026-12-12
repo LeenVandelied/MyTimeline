@@ -47,7 +47,7 @@
       "reassignPlaceholder": "Zielkategorie auswählen",
       "noOtherCategory": "Keine andere Kategorie verfügbar, um die Produkte neu zuzuordnen. Erstellen Sie zuerst eine weitere Kategorie.",
       "reassignExplanation": {
-        "archivedOnly": "Diese Kategorie enthält nur {archived, plural, one {# archiviertes Produkt} other {# archivierte Produkte}}. Sie müssen trotzdem vor dem Löschen in eine andere Kategorie verschoben werden.",
+        "archivedOnly": "Diese Kategorie enthält nur {archived, plural, one {# archiviertes Produkt} other {# archivierte Produkte}}. {archived, plural, one {Es muss} other {Sie müssen}} trotzdem vor dem Löschen in eine andere Kategorie verschoben werden.",
         "activeAndArchived": "Diese Kategorie enthält {active, plural, one {# aktives Produkt} other {# aktive Produkte}} und {archived, plural, one {# archiviertes Produkt} other {# archivierte Produkte}}. Archivierte Produkte zählen ebenfalls: Sie müssen vor dem Löschen in eine andere Kategorie verschoben werden.",
         "activeOnly": "Diese Kategorie enthält {active, plural, one {# aktives Produkt} other {# aktive Produkte}}. {active, plural, one {Es muss} other {Sie müssen}} vor dem Löschen in eine andere Kategorie verschoben werden."
       },
