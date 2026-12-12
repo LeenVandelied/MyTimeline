@@ -141,15 +141,15 @@ describe('#652 — dashboard', () => {
     })
   })
 
-  it('WeekAgenda : l’événement du lundi 13 est dans la semaine, libellé et datetime au 13', () => {
+  it('WeekAgenda : l’événement du jeudi 16 est dans la fenêtre, libellé et datetime au 16', () => {
     const fmt = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric' })
     const { container } = render(
-      <WeekAgenda events={[evt('a', '2026-07-13')]} locale={LOCALE} now={now()} />,
+      <WeekAgenda events={[evt('a', '2026-07-16')]} locale={LOCALE} now={now()} />,
     )
     const el = container.querySelector('time')
     expect(el).not.toBeNull()
-    expect(el?.getAttribute('datetime')).toBe('2026-07-13')
-    expect(el?.textContent).toBe(fmt.format(civil(2026, 7, 13)))
+    expect(el?.getAttribute('datetime')).toBe('2026-07-16')
+    expect(el?.textContent).toBe(fmt.format(civil(2026, 7, 16)))
   })
 
   it.each([
@@ -181,8 +181,8 @@ describe('#652 — dashboard', () => {
         name: 'Produit A',
         color: null,
         category: { id: 'c1', name: 'Cat', color: '#4FA459' },
-        // Lundi 13 (début de semaine ISO) et mercredi 29 juillet (J+14).
-        events: [single('e1', '2026-07-13'), single('e3', '2026-07-29')],
+        // Mercredi 15 (aujourd'hui, début de la fenêtre de 7 jours) et mercredi 29 juillet (J+14).
+        events: [single('e1', '2026-07-15'), single('e3', '2026-07-29')],
       },
       {
         id: 'p2',
@@ -194,10 +194,10 @@ describe('#652 — dashboard', () => {
     ]
     const fixedNow = now()
     const { result } = renderHook(() => useDashboardData('u1', fixedNow))
-    // Sans le correctif : e1 = dim. 12 juil. 20 h → hors semaine (0) ; e2/e4 = 31 juil.
+    // Sans le correctif : e1 = mar. 14 juil. 20 h → avant aujourd'hui, hors liste (0) ; e2/e4 = 31 juil.
     // 20 h → « Août » compterait 2 en juillet, ex æquo avec « Cat » et devant elle.
     expect(result.current.kpis.week).toBe(1)
-    expect(result.current.kpis.dueSoon).toBe(1)
+    expect(result.current.kpis.dueSoon).toBe(2)
     expect(result.current.kpis.busiestCategory).toBe('Cat')
   })
 })
