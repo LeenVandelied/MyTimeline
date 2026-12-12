@@ -3,6 +3,10 @@
 "pack": "backend-core",
 "how": "path_rule:tech"
 },
+"backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductDetailResponse.java": {
+"pack": "product",
+"how": "seed"
+},
 "backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductResponse.java": {
 "pack": "product",
 "how": "seed"
@@ -959,6 +963,10 @@
 "pack": "user",
 "how": "seed"
 },
+"backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductArchivedDetailIntegrationTest.java": {
+"pack": "product",
+"how": "seed"
+},
 "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerCommandMappingTest.java": {
 "pack": "product",
 "how": "seed"
@@ -1235,6 +1243,14 @@
 "pack": "frontend-app",
 "how": "path_rule:unassigned"
 },
+"frontend-app:[locale]/(app)/products/page.archived-filter.test.tsx": {
+"pack": "frontend-app",
+"how": "path_rule:unassigned"
+},
+"frontend-app:[locale]/(app)/products/page.test.tsx": {
+"pack": "frontend-app",
+"how": "path_rule:unassigned"
+},
 "frontend-app:[locale]/(app)/products/page.tsx": {
 "pack": "frontend-app",
 "how": "path_rule:unassigned"
@@ -1367,11 +1383,27 @@
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
+"frontend:__tests__/e2e-dev-warmup-scope.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:__tests__/e2e-local-warmup-config.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:__tests__/e2e-navigation-budget-guard.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
 "frontend:__tests__/e2e-pixel-guards.test.ts": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
 "frontend:__tests__/e2e-rate-limit-budget.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:__tests__/i18n-key-parity.test.ts": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
@@ -1387,7 +1419,15 @@
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
+"frontend:__tests__/seed-cleanup-recorder.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
 "frontend:__tests__/smoke.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:__tests__/support/mediaQuerySource.ts": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
@@ -1411,6 +1451,26 @@
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
+"frontend:components/auth/AuthIdealDayTimeline.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/auth/AuthIdealDayTimeline.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/auth/AuthSplitLayout.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/auth/AuthSplitLayout.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/auth/auth-quote.i18n.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
 "frontend:components/categories/CategoryDrawer.forbidden.test.tsx": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
@@ -1420,6 +1480,14 @@
 "how": "path_rule:tech"
 },
 "frontend:components/categories/CategoryDrawer.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/categories/CategorySuggestions.feedback.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/categories/CategorySuggestions.tsx": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
@@ -1488,6 +1556,18 @@
 "how": "path_rule:tech"
 },
 "frontend:components/dashboard/dashboard-mobile.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/dashboard/densityOccurrences.recurringDuration.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/dashboard/densityOccurrences.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/dashboard/densityOccurrences.ts": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
@@ -1671,6 +1751,18 @@
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
+"frontend:components/products/ArchivedProductDetailView.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/products/ArchivedProductDetailView.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/products/ArchivedProductsView.filter.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
 "frontend:components/products/ArchivedProductsView.intl.test.tsx": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
@@ -1680,6 +1772,22 @@
 "how": "path_rule:tech"
 },
 "frontend:components/products/ArchivedProductsView.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/products/CategoriesView.archivedAction.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/products/CategoriesView.assign.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/products/CategoriesView.intl.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/products/CategoriesView.suggestions.test.tsx": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
@@ -2007,6 +2115,10 @@
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
+"frontend:components/timeline/TimelineFooterCounter.intl.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
 "frontend:components/timeline/TimelineGroupHead.test.tsx": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
@@ -2084,6 +2196,10 @@
 "how": "path_rule:tech"
 },
 "frontend:components/timeline/TimelineView.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/timeline/TimelineView.wheel-zoom.test.tsx": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
@@ -2180,6 +2296,10 @@
 "how": "path_rule:tech"
 },
 "frontend:components/timeline/zoom-incremental.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/timeline/zoom-status.test.ts": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
@@ -2443,7 +2563,23 @@
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
+"frontend:hooks/useArchivedProductDetail.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:hooks/useArchivedProductDetail.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
 "frontend:hooks/useArchivedProducts.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:hooks/useAssignProductCategory.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:hooks/useAssignProductCategory.ts": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
@@ -2611,6 +2747,14 @@
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
+"frontend:i18n/key-parity.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:i18n/locale-orphans.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
 "frontend:i18n/locales.test.ts": {
 "pack": "user",
 "how": "seed"
@@ -2643,11 +2787,19 @@
 "pack": "lib-socle",
 "how": "path_rule:tech"
 },
+"frontend:lib/breakpoints.ts": {
+"pack": "lib-socle",
+"how": "path_rule:tech"
+},
 "frontend:lib/canonical-host.test.ts": {
 "pack": "lib-socle",
 "how": "path_rule:tech"
 },
 "frontend:lib/canonical-host.ts": {
+"pack": "lib-socle",
+"how": "path_rule:tech"
+},
+"frontend:lib/category-suggestions.ts": {
 "pack": "lib-socle",
 "how": "path_rule:tech"
 },
@@ -2691,6 +2843,10 @@
 "pack": "lib-socle",
 "how": "path_rule:tech"
 },
+"frontend:lib/isPastEvent.ts": {
+"pack": "lib-socle",
+"how": "path_rule:tech"
+},
 "frontend:lib/legal-pages.test.ts": {
 "pack": "lib-socle",
 "how": "path_rule:tech"
@@ -2704,6 +2860,10 @@
 "how": "path_rule:tech"
 },
 "frontend:lib/next-occurrence.ts": {
+"pack": "lib-socle",
+"how": "path_rule:tech"
+},
+"frontend:lib/products-locales.test.ts": {
 "pack": "lib-socle",
 "how": "path_rule:tech"
 },
@@ -2756,6 +2916,14 @@
 "how": "path_rule:tech"
 },
 "frontend:lib/utils.ts": {
+"pack": "lib-socle",
+"how": "path_rule:tech"
+},
+"frontend:lib/uuid.test.ts": {
+"pack": "lib-socle",
+"how": "path_rule:tech"
+},
+"frontend:lib/uuid.ts": {
 "pack": "lib-socle",
 "how": "path_rule:tech"
 },
@@ -2823,6 +2991,10 @@
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
+"frontend:services/productService.test.ts": {
+"pack": "product",
+"how": "seed"
+},
 "frontend:services/productService.ts": {
 "pack": "product",
 "how": "seed"
@@ -2840,6 +3012,14 @@
 "how": "seed"
 },
 "frontend:styles/__tests__/base-layer.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:styles/__tests__/breakpoints.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:styles/__tests__/container-xs-neutralised.test.ts": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
@@ -2876,6 +3056,14 @@
 "how": "path_rule:tech"
 },
 "frontend:styles/__tests__/tsx-focus-utility.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:styles/viewport-variants.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:types/api-error.ts": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },

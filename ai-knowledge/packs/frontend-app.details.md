@@ -4,104 +4,157 @@
 
 | Fichier | Faits | Sortes |
 |---|---|---|
-| `frontend-app:[locale]/forgot-password/page.tsx` | 9 | convention 9 |
-| `frontend-app:global-error.tsx` | 8 | convention 7, suspicious 1 |
-| `frontend-app:[locale]/error.tsx` | 6 | convention 6 |
+| `frontend-app:global-not-found.test.tsx` | 17 | test_case 16, suspicious 1 |
+| `frontend-app:[locale]/(app)/dashboard/loading.test.tsx` | 11 | test_case 5, convention 4, other 1 |
+| `frontend-app:[locale]/(app)/dashboard/loading.tsx` | 10 | convention 9, config 1 |
+| `frontend-app:[locale]/register/page.tsx` | 10 | convention 9, suspicious 1 |
+| `frontend-app:global-not-found-screen.tsx` | 10 | convention 8, suspicious 2 |
+| `frontend-app:[locale]/register/page.test.tsx` | 9 | test_case 8, suspicious 1 |
+| `frontend-app:[locale]/forgot-password/page.tsx` | 7 | convention 7 |
+| `frontend-app:global-error.tsx` | 7 | convention 6, suspicious 1 |
 | `frontend-app:[locale]/login/page.tsx` | 6 | convention 5, suspicious 1 |
-| `frontend-app:[locale]/(app)/dashboard/loading.tsx` | 4 | convention 4 |
-| `frontend-app:[locale]/(app)/timeline/page.tsx` | 4 | convention 4 |
-| `frontend-app:fonts.ts` | 4 | convention 3, config 1 |
-| `frontend-app:global-error.test.tsx` | 4 | test_case 4 |
-| `frontend-app:global-not-found-screen.tsx` | 4 | convention 3, suspicious 1 |
-| `frontend-app:[locale]/(app)/dashboard/loading.test.tsx` | 3 | test_case 3 |
+| `frontend-app:[locale]/(app)/dashboard/page.tsx` | 5 | convention 5 |
+| `frontend-app:[locale]/(app)/timeline/page.tsx` | 5 | convention 5 |
+| `frontend-app:[locale]/error.tsx` | 5 | convention 5 |
+| `frontend-app:global-error.test.tsx` | 5 | test_case 4, convention 1 |
+| `frontend-app:[locale]/(app)/products/page.tsx` | 4 | convention 4 |
 | `frontend-app:[locale]/(app)/products/loading.tsx` | 3 | convention 3 |
-| `frontend-app:global-not-found.test.tsx` | 3 | test_case 3 |
+| `frontend-app:[locale]/(app)/timeline/loading.tsx` | 3 | convention 3 |
+| `frontend-app:fonts.ts` | 3 | convention 3 |
+| `frontend-app:layout.tsx` | 3 | convention 2, suspicious 1 |
+| `frontend-app:[locale]/(app)/products/loading.test.tsx` | 2 | test_case 2 |
+| `frontend-app:[locale]/(app)/settings/loading.test.tsx` | 2 | test_case 2 |
 | `frontend-app:[locale]/(app)/settings/loading.tsx` | 2 | convention 2 |
+| `frontend-app:[locale]/(app)/settings/page.tsx` | 2 | convention 2 |
 | `frontend-app:[locale]/(app)/timeline/loading.test.tsx` | 2 | test_case 2 |
-| `frontend-app:[locale]/(app)/timeline/loading.tsx` | 2 | convention 2 |
-| `frontend-app:global-not-found.tsx` | 2 | config 1, convention 1 |
-| `frontend-app:layout.tsx` | 2 | convention 2 |
+| `frontend-app:[locale]/forgot-password/page.test.tsx` | 2 | convention 1, test_case 1 |
+| `frontend-app:[locale]/reset-password/page.tsx` | 2 | convention 1, other 1 |
+| `frontend-app:global-not-found.tsx` | 2 | convention 1, suspicious 1 |
 | `frontend-app:[locale]/(app)/products/[productId]/loading.test.tsx` | 1 | test_case 1 |
 | `frontend-app:[locale]/(app)/products/[productId]/loading.tsx` | 1 | convention 1 |
-| `frontend-app:[locale]/(app)/products/loading.test.tsx` | 1 | test_case 1 |
-| `frontend-app:[locale]/(app)/settings/loading.test.tsx` | 1 | test_case 1 |
+| `frontend-app:[locale]/login/page.test.tsx` | 1 | test_case 1 |
+| `frontend-app:[locale]/reset-password/page.test.tsx` | 1 | suspicious 1 |
 | `frontend-app:page.tsx` | 1 | convention 1 |
 
-## Lignes hors budget {#t-cut_lines}
+## Lignes rétrogradées {#t-demoted_lines}
 
-| Section | Ligne |
-|---|---|
-| tests | - Le test de metadata de global-not-found importe l'export metadata et asserte title et description sans rendu. [#e09d643f45949aac-1] |
+| Section | Ligne | Motif |
+|---|---|---|
+| rules | - Le layout racine ne rend ni html ni body et renvoie ses enfants tels quels. [#3da9c19469b4af1b-1] | deducible |
+| tests | - Les tests fixent que les libellés inlinés de global-error et global-not-found suivent les errors.json de chaque locale, par it.each. [#7635e3cab4ddf4b5-2] [#970d54c5ca43caab-5] [#eeb20947892ce1f2-1] | deducible |
+| tests | - Les tests fixent que ces deux pages rendent html et body, vérifiés par renderToStaticMarkup. [#51e2ed2e25cd54bd-1] [#970d54c5ca43caab-1] | deducible |
 
 ## Faits suspects {#t-suspicious}
 
 | Pointeur | Énoncé | Fait |
 |---|---|---|
-| `frontend-app:[locale]/login/page.tsx:28` | Les pages d'authentification appellent useTranslations sans namespace et écrivent des clés complètes, à l'écart des fallbacks qui passent un namespace. | [#f4a196fc94aea5ef-1] |
-| `frontend-app:global-error.tsx:123` | Le html de GlobalError réécrit le style --font-ui en ligne au lieu d'importer fontUiStyle, alors que le commentaire de fonts.ts présente cette dérivation comme source unique. | [#27d6940a021f46a6-1] |
-| `frontend-app:global-not-found-screen.tsx:144` | Le html de GlobalNotFoundScreen réécrit le même style --font-ui en ligne au lieu d'importer fontUiStyle, ce qui duplique la dérivation déjà exportée par fonts.ts. | [#4a72ffec01bdd565-1] |
+| `frontend-app:[locale]/(app)/dashboard/loading.test.tsx:118` | Le titre de ce test est en anglais alors que les autres titres it() du fichier sont en français, écart à la convention de langue des titres observée dans le lot. | [#465b9f2a4fd85c3b-1] |
+| `frontend-app:[locale]/login/page.tsx:107` | Le placeholder du champ identifiant est une chaîne codée en dur, hors des clés de traduction utilisées ailleurs dans le fichier. | [#82a91552396e6e94-1] |
+| `frontend-app:[locale]/register/page.test.tsx:126` | Le titre de ce test est en anglais, alors que les autres titres du fichier sont en français. | [#7afc413581145eee-1] |
+| `frontend-app:[locale]/register/page.tsx:75` | Le commentaire indique que la classe relative du conteneur racine est nécessaire, sans elle le coin ancré se place à l'origine du document. | [#260c2e7a812bc537-1] |
+| `frontend-app:[locale]/reset-password/page.test.tsx:116` | Le titre de ce test de mise en page est en anglais, alors que les autres tests du fichier ont des titres en français. | [#aca4bc46bb1792b8-1] |
+| `frontend-app:global-error.tsx:120-124` | La balise html pose la variable --font-ui en littéral inline, au lieu d'importer fontUiStyle exporté par fonts.ts, alors que le commentaire de fonts.ts présente cette dérivation comme source unique. | [#27d6940a021f46a6-1] |
+| `frontend-app:global-not-found-screen.tsx:31-38` | Le commentaire signale que cet écran rend toujours en thème clair, car il est hors ThemeProvider et qu'aucun cookie de thème n'existe. | [#1e32eb4f50b246ba-1] |
+| `frontend-app:global-not-found-screen.tsx:192-196` | La balise html pose la variable --font-ui en littéral inline, au lieu d'importer fontUiStyle exporté par fonts.ts, comme le fait aussi global-error.tsx. | [#4a72ffec01bdd565-1] |
+| `frontend-app:global-not-found.test.tsx:245` | Les noms des tests de la sonde de session sont en anglais, alors que la plupart des autres noms du fichier sont en français. | [#fc63db35ab157aa1-1] |
+| `frontend-app:global-not-found.tsx:49-55` | Le commentaire signale que le titre n'est pas localisé et qu'il ne faut pas l'améliorer sans re-mesurer le décompte du prérendu. | [#5152fca597b37a27-1] |
+| `frontend-app:layout.tsx:14-18` | Le commentaire liste des voies écartées pour la locale du layout racine (headers, mise à jour DOM après hydratation), avec consigne de ne pas les réintroduire. | [#43ccc71866a0844a-1] |
 
 ## Configuration {#t-config}
 
 | Pointeur | Énoncé | Fait |
 |---|---|---|
-| `frontend-app:fonts.ts:17` | La police Archivo est chargée en subsets latin, poids 400, 500, 600 et 700, avec display swap. | [#4694f836fb39a2fa-1] |
-| `frontend-app:global-not-found.tsx:20` | Javadoc : Le fichier global-not-found exige l'option experimental.globalNotFound à true dans next.config.mjs. | [#0b1e57bd9a31e944-1] |
+| `frontend-app:[locale]/(app)/dashboard/loading.tsx:30` | Javadoc : La variante Tailwind dashboard-landscape: est construite depuis DASHBOARD_LANDSCAPE_QUERY, selon le commentaire du fichier. | [#a317c5d45d56c02a-1] |
 
 ## Conventions {#t-convention}
 
 | Pointeur | Énoncé | Fait |
 |---|---|---|
-| `frontend-app:[locale]/(app)/dashboard/loading.tsx:8-11` | Javadoc : Un fallback de segment est un Client Component qui utilise useTranslations, monté sous le NextIntlClientProvider du layout. | [#60e83af7fd4c9b52-1] |
-| `frontend-app:[locale]/(app)/dashboard/loading.tsx:26-28` | Javadoc : Un seul élément role status par fallback, la région de LoadingSkeleton, et les autres blocs de squelette sont aria-hidden. | [#32dff7774a310336-1] |
-| `frontend-app:[locale]/(app)/dashboard/loading.tsx:30-34` | Les blocs de squelette sont une fonction locale Block qui fusionne ses classes avec cn de lib/utils, sur la base bg-surface-2 animate-pulse rounded-md et aria-hidden. | [#b5cbb7f28ce9879c-1] |
-| `frontend-app:[locale]/(app)/dashboard/loading.tsx:81` | Le label accessible d'un fallback vient d'une clé de traduction du namespace common, par exemple spinner.loading, et non d'une chaîne écrite en dur. | [#60e83af7fd4c9b52-3] |
-| `frontend-app:[locale]/(app)/products/[productId]/loading.tsx:29-34` | Le fallback de la fiche produit monte LoadingSkeleton avec variant timeline, rows 3, un label du namespace products et un testId propre à la fiche. | [#43a9e243f3c78c96-2] |
-| `frontend-app:[locale]/(app)/products/loading.tsx:5` | Les fallbacks de segment réutilisent LoadingSkeleton de components/shared, avec une variante, un nombre de rows, un label traduit et un testId propre au segment. | [#de7e2f0ed7095ba3-3] |
-| `frontend-app:[locale]/(app)/products/loading.tsx:16-21` | Javadoc : Un segment enfant ayant une vue différente possède son propre loading.tsx, car le fallback d'un segment enveloppe aussi ses segments enfants. | [#de7e2f0ed7095ba3-1] |
-| `frontend-app:[locale]/(app)/products/loading.tsx:28-32` | Les onglets décoratifs d'un fallback reprennent les classes du design system mt-tabs et mt-tab, en bloc aria-hidden. | [#de7e2f0ed7095ba3-4] |
-| `frontend-app:[locale]/(app)/settings/loading.tsx:24-25` | Javadoc : Le label d'un fallback utilise la clé du namespace de la page, settings.loading, plutôt que le libellé générique common.spinner.loading. | [#f6fc1f69dbd3ffb6-1] |
-| `frontend-app:[locale]/(app)/settings/loading.tsx:36-38` | Un bloc vide de même taille que le bouton retour réel réserve sa place dans le fallback, avec aria-hidden. | [#f6fc1f69dbd3ffb6-3] |
-| `frontend-app:[locale]/(app)/timeline/loading.tsx:11-14` | Javadoc : Le fallback reproduit l'enveloppe et l'en-tête de la page réelle, avec les vrais libellés, pour que la page remplace le fallback sans décalage. | [#6c6a5005a986a168-4] |
-| `frontend-app:[locale]/(app)/timeline/loading.tsx:41-47` | Le fallback de la frise monte LoadingSkeleton avec variant timeline, rows 6, un label traduit et un testId dédié. | [#9935ac2669628575-1] |
-| `frontend-app:[locale]/(app)/timeline/page.tsx:53-56` | La page récupère l'utilisateur avec useAuthGuard, alimente la vue avec useDashboardData, et renvoie null lorsque user est absent. | [#1370ba4bb014b3f4-1] |
-| `frontend-app:[locale]/(app)/timeline/page.tsx:82` | Le chargement des données de la frise utilise un testId distinct du testId du fallback de segment. | [#1370ba4bb014b3f4-2] |
-| `frontend-app:[locale]/(app)/timeline/page.tsx:90-103` | L'état vide de la frise utilise EmptyState avec les props track, title, description, action et testId. | [#1370ba4bb014b3f4-3] |
-| `frontend-app:[locale]/(app)/timeline/page.tsx:109` | La page monte le composant partagé TimelineEditHost, sans le dupliquer, avec la prop layout à screen. | [#87c5362de9ed8877-1] |
-| `frontend-app:[locale]/error.tsx:16-19` | Javadoc : Le crash boundary du segment est un Client Component qui déclare la directive use client et reçoit les props error et reset imposées par Next. | [#4ac83ca054b2de57-6] |
-| `frontend-app:[locale]/error.tsx:36-42` | Le composant d'erreur de segment a pour signature export default function avec les props error typées Error et digest optionnel, et reset typé () => void. | [#4ac83ca054b2de57-1] |
-| `frontend-app:[locale]/error.tsx:44-45` | La branche d'erreur est choisie par isForbiddenError, et le namespace de traduction suit cette branche, errors.forbidden ou errors.crash. | [#4ac83ca054b2de57-3] |
-| `frontend-app:[locale]/error.tsx:47-51` | Commentaire : Le journal de l'erreur passe par console.error dans un useEffect, avec une directive eslint-disable-next-line documentée en commentaire. | [#4ac83ca054b2de57-4] |
-| `frontend-app:[locale]/error.tsx:54-86` | L'écran d'erreur est rendu avec StateScreen, un testId dérivé de la branche, des actions de retour, et IncidentReference avec error.digest. | [#61b77c57cf76feed-1] |
-| `frontend-app:[locale]/error.tsx:79-83` | L'identifiant d'incident est affiché avec IncidentReference à partir de error.digest, sur les deux branches d'erreur. | [#5c694708762206d9-1] |
-| `frontend-app:[locale]/forgot-password/page.tsx:32` | Les pages reçoivent params sous forme de Promise et lisent la locale avec use(params) de React. | [#799f6e4da3288542-1] |
-| `frontend-app:[locale]/forgot-password/page.tsx:34-37` | Les formulaires utilisent react-hook-form avec zodResolver sur un schéma créé par createXSchema(t) depuis lib/schemas/auth. | [#161671a13789cc97-2] |
-| `frontend-app:[locale]/forgot-password/page.tsx:46-48` | Une erreur de soumission est capturée dans un catch et remplacée par un message générique traduit posé dans serverError. | [#161671a13789cc97-4] |
-| `frontend-app:[locale]/forgot-password/page.tsx:55-78` | Commentaire : Le conteneur des actions d'angle porte la classe relative, nécessaire à l'ancrage du bloc absolute qui le contient. | [#161671a13789cc97-8] |
-| `frontend-app:[locale]/forgot-password/page.tsx:75-78` | Les pages d'authentification placent ThemeToggle et LanguageSelector dans un coin haut droit absolu, et terminent par AppFooter. | [#161671a13789cc97-9] |
-| `frontend-app:[locale]/forgot-password/page.tsx:105-124` | Les champs de formulaire sont composés avec Form, FormField, FormItem, FormLabel, FormControl et FormMessage de components/ui/form, avec Input. | [#161671a13789cc97-10] |
-| `frontend-app:[locale]/forgot-password/page.tsx:126-134` | Les erreurs serveur s'affichent dans un paragraphe role alert dont le data-testid est préfixé par le nom de la page. | [#161671a13789cc97-6] |
-| `frontend-app:[locale]/forgot-password/page.tsx:136-151` | Le bouton de soumission est désactivé pendant l'envoi, porte aria-busy, et affiche Spinner avec un label traduit. | [#161671a13789cc97-7] |
-| `frontend-app:[locale]/forgot-password/page.tsx:158` | Les liens internes sont construits avec next/link et préfixés par la locale, /${locale}/chemin. | [#161671a13789cc97-11] |
-| `frontend-app:[locale]/login/page.tsx:30` | La connexion passe par le hook useAuth, qui expose login, loading et user. | [#f4a196fc94aea5ef-2] |
-| `frontend-app:[locale]/login/page.tsx:36` | Le formulaire de connexion utilise react-hook-form avec zodResolver sur createLoginSchema(t), depuis lib/schemas/auth. | [#f4a196fc94aea5ef-4] |
-| `frontend-app:[locale]/login/page.tsx:44-46` | La page de connexion redirige vers le tableau de bord de la locale avec router.replace dès que user est présent. | [#02a2468c5b5164c5-1] |
-| `frontend-app:[locale]/login/page.tsx:53-59` | Les erreurs de connexion sont classées avec axios.isAxiosError et le statut 401, les autres erreurs recevant un message générique. | [#4169eeab8b96e08e-1] |
-| `frontend-app:[locale]/login/page.tsx:141-147` | Les erreurs serveur de connexion s'affichent dans un paragraphe role alert avec data-testid login-error. | [#f4a196fc94aea5ef-5] |
-| `frontend-app:fonts.ts:2` | Les polices sont déclarées via next/font/google, chaque police recevant une option variable qui fixe le nom de la variable CSS, par exemple --font-display ou --font-mono. | [#e9909cc3f03fe481-1] |
-| `frontend-app:fonts.ts:31` | Les classes de variables de police sont regroupées dans une chaîne exportée fontVariables, posée sur la balise html. | [#caf354edf4dd81d3-1] |
-| `frontend-app:fonts.ts:65` | Le style inline de la variable --font-ui est exporté sous forme d'objet CSSProperties nommé fontUiStyle, destiné à être réutilisé sur le html de l'application. | [#0a42282bf039e763-1] |
-| `frontend-app:global-error.tsx:3` | Un écran de premier niveau qui rend son propre document importe explicitement globals.css et les variables de police, car aucun layout ne monte la feuille au-dessus de lui. | [#a9a3bfc89eae1e73-1] |
-| `frontend-app:global-error.tsx:53` | Javadoc : L'identifiant d'incident error.digest est affiché en fin de rangée d'actions via le composant IncidentReference, dont le libellé doit rester identique à crash.incidentRef des fichiers errors.json. | [#a62fda43c05ab05d-1] |
-| `frontend-app:global-error.tsx:66` | Les messages d'un écran hors NextIntlClientProvider sont inlinés dans un Record typé par locale, sans useTranslations. | [#35eb2e637ab761d4-1] |
-| `frontend-app:global-error.tsx:100-101` | La locale est lue depuis le premier segment de window.location.pathname, avec repli sur DEFAULT_LOCALE si le segment n'est pas supporté ou si window est absent. | [#eb3039b22898acac-1] |
-| `frontend-app:global-error.tsx:108-109` | Le composant d'erreur de premier niveau est un client component qui reçoit error typé Error avec digest optionnel et une fonction reset. | [#a9a3bfc89eae1e73-3] |
-| `frontend-app:global-error.tsx:112` | La table de messages retombe sur le jeu fr lorsque la locale résolue n'a pas d'entrée. | [#a9a3bfc89eae1e73-4] |
-| `frontend-app:global-error.tsx:115` | Commentaire : Le console.error du filet d'erreur est appelé dans un useEffect et précédé d'un commentaire eslint-disable-next-line no-restricted-syntax qui motive le log. | [#a9a3bfc89eae1e73-2] |
-| `frontend-app:global-not-found-screen.tsx:93` | Les libellés de l'écran 404 sont une copie typée par Record<Locale, NotFoundMessages> des clés notFound de errors.json, à resynchroniser à la main. | [#da27a7b668cd53e5-1] |
-| `frontend-app:global-not-found-screen.tsx:136` | La locale d'un composant client prérendu est lue avec useHydrated, la valeur DEFAULT_LOCALE étant utilisée au premier rendu pour éviter un mismatch d'hydratation. | [#f61a1c6de3075432-2] |
-| `frontend-app:global-not-found-screen.tsx:159` | Commentaire : Les liens d'un document hors layout racine utilisent une balise a et non le composant Link, afin de ne pas naviguer depuis un arbre sans providers. | [#5ea3a89d38aab0d1-1] |
-| `frontend-app:global-not-found.tsx:57-60` | Un Server Component qui ne rend que un composant client exporte la constante metadata typée Metadata, et la logique client reste dans un fichier séparé. | [#46f33cf1a8b53c3e-1] |
-| `frontend-app:layout.tsx:28-31` | Le layout racine exporte un objet metadata littéral (title et description) et ne rend que ses enfants, le html étant porté par le layout de locale. | [#fe8ef626f0c0e295-1] |
-| `frontend-app:layout.tsx:33-35` | Le layout racine est transparent : il reçoit children typé ReactNode et retourne children sans markup. | [#3da9c19469b4af1b-1] |
-| `frontend-app:page.tsx:6-8` | La page racine redirige avec la fonction redirect de next/navigation vers la racine de locale /fr, appelée dans un composant non asynchrone. | [#40791f61e3c318fa-1] |
+| `frontend-app:[locale]/(app)/dashboard/loading.test.tsx:4-5` | Un test de composant de cette couche importe render et screen de @testing-library/react et describe, expect, it, vi de vitest. | [#0fb0ffa51dd21496-1] |
+| `frontend-app:[locale]/(app)/dashboard/loading.test.tsx:18` | Le test est placé à côté du fichier de route et importe le composant par son export par défaut depuis le chemin relatif './loading'. | [#a7f76a8696d9e042-1] |
+| `frontend-app:[locale]/(app)/dashboard/loading.test.tsx:29` | Les blocs describe et it portent le numéro de ticket entre parenthèses ou en préfixe, par exemple (#698) ou #623. | [#0e29d30115ce01cb-1] |
+| `frontend-app:[locale]/(app)/dashboard/loading.test.tsx:80-115` | Les tests de mise en page analysent les classes Tailwind avec des helpers locaux au fichier (splitClass, trackCount, isVerticalStack) plutôt que de passer par le DOM calculé, jsdom n'évaluant pas le CSS. | [#7a8549cd769f16c8-1] |
+| `frontend-app:[locale]/(app)/dashboard/loading.tsx:10` | Javadoc : Un fallback de segment est un Client Component qui utilise useTranslations, monté sous le NextIntlClientProvider du layout. | [#60e83af7fd4c9b52-1] |
+| `frontend-app:[locale]/(app)/dashboard/loading.tsx:36` | Javadoc : Un seul élément role status par fallback, la région de LoadingSkeleton, et les autres blocs de squelette sont aria-hidden. | [#32dff7774a310336-1] |
+| `frontend-app:[locale]/(app)/dashboard/loading.tsx:46` | Les blocs de squelette sont une fonction locale Block qui fusionne ses classes avec cn de lib/utils, sur la base bg-surface-2 animate-pulse rounded-md et aria-hidden. | [#b5cbb7f28ce9879c-1] |
+| `frontend-app:[locale]/(app)/dashboard/loading.tsx:51-56` | Chaque sous-composant de squelette est une fonction nommée XxxSkeleton qui reçoit un testId et le pose en data-testid sur sa racine. | [#726bdc9776b4a24c-1] |
+| `frontend-app:[locale]/(app)/dashboard/loading.tsx:72` | Javadoc : Chaque squelette porte un commentaire JSDoc qui nomme le composant réel qu'il reproduit, sous la forme « — `Composant` ». | [#6d161bb83dc9e226-1] |
+| `frontend-app:[locale]/(app)/dashboard/loading.tsx:128-130` | Le relais d'annonce est un élément p avec aria-live polite et classe sr-only, affiché par dashboard-landscape:block et max-md:block, qui rend t('loading.default'). | [#60e83af7fd4c9b52-2] |
+| `frontend-app:[locale]/(app)/dashboard/loading.tsx:131-138` | Les variantes de mise en page sont des classes Tailwind littérales (max-md:hidden, dashboard-landscape:hidden), sans hook de média dans le fallback. | [#60e83af7fd4c9b52-4] |
+| `frontend-app:[locale]/(app)/dashboard/loading.tsx:174-179` | La zone agenda du fallback passe par LoadingSkeleton avec variant, rows, label issu de common et un testId fixe. | [#32dff7774a310336-2] |
+| `frontend-app:[locale]/(app)/dashboard/loading.tsx:177` | Le label accessible d'un fallback vient d'une clé de traduction du namespace common, par exemple spinner.loading, et non d'une chaîne écrite en dur. | [#60e83af7fd4c9b52-3] |
+| `frontend-app:[locale]/(app)/dashboard/page.tsx:13` | Les seuils de média sont importés depuis lib/breakpoints via BREAKPOINT_MD_PX et DASHBOARD_LANDSCAPE_QUERY. | [#19fd9e3b3606b1c1-1] |
+| `frontend-app:[locale]/(app)/dashboard/page.tsx:32` | Javadoc : Les données de la page passent uniquement par le hook useDashboardData, les composants réutilisés recevant les données en props. | [#2dba5174781f1616-1] |
+| `frontend-app:[locale]/(app)/dashboard/page.tsx:74` | La fonction logout est lue depuis le hook useAuth dans la page. | [#b2ed3aff016549d0-1] |
+| `frontend-app:[locale]/(app)/dashboard/page.tsx:76` | Les données du tableau de bord sont lues via useDashboardData(user?.id), qui renvoie events, products et kpis. | [#3f94c6415be399a0-1] |
+| `frontend-app:[locale]/(app)/dashboard/page.tsx:77-80` | Les bascules d'affichage se font avec useMediaQuery, appelé avec une requête construite à partir de BREAKPOINT_MD_PX ou avec DASHBOARD_LANDSCAPE_QUERY. | [#60456e340623ee38-1] |
+| `frontend-app:[locale]/(app)/products/[productId]/loading.tsx:29-34` | Le fallback de la fiche produit rend un LoadingSkeleton de variante timeline à 3 rows, avec un libellé issu de la clé detail.loading du namespace products. | [#43a9e243f3c78c96-2] |
+| `frontend-app:[locale]/(app)/products/loading.tsx:7-22` | Javadoc : Chaque segment enfant qui doit garder un fallback différent déclare son propre loading.tsx, car un loading.tsx enveloppe aussi ses segments enfants. | [#de7e2f0ed7095ba3-1] |
+| `frontend-app:[locale]/(app)/products/loading.tsx:29-30` | Les éléments décoratifs du fallback sont marqués aria-hidden et reprennent les classes du design system (mt-tabs, mt-tab) au lieu des composants réels. | [#de7e2f0ed7095ba3-4] |
+| `frontend-app:[locale]/(app)/products/loading.tsx:48-54` | Un fallback de segment rend le squelette via le composant partagé LoadingSkeleton, avec variant, rows, label issu d'une clé de namespace et testId. | [#de7e2f0ed7095ba3-2] |
+| `frontend-app:[locale]/(app)/products/page.tsx:34` | La page client récupère l'utilisateur via le hook useAuthGuard et se sert de la valeur user comme garde. | [#e518bdffdde4a66d-2] |
+| `frontend-app:[locale]/(app)/products/page.tsx:51-53` | Commentaire : Les hooks de données de la couche (useCategories) sont appelés dans la page avec le même paramètre que la vue qui partage la requête, ce qui partage le cache entre les deux. | [#e518bdffdde4a66d-5] |
+| `frontend-app:[locale]/(app)/products/page.tsx:58-65` | Les onglets du composant Tabs DS reçoivent un tableau d'objets {value, label} construit dans useMemo à partir de t, et l'onglet courant est un état local typé ProductsTab. | [#341afaff83a5f29f-1] |
+| `frontend-app:[locale]/(app)/products/page.tsx:67-74` | Commentaire : La page ne déclare pas de branche loading de session, car ce chargement est porté par le shell applicatif, et elle ne rend rien tant que user est absent via un filet if (!user) return null. | [#e518bdffdde4a66d-6] |
+| `frontend-app:[locale]/(app)/settings/loading.tsx:27-28` | Le fallback des réglages lit ses libellés dans le namespace settings via useTranslations('settings'). | [#f6fc1f69dbd3ffb6-2] |
+| `frontend-app:[locale]/(app)/settings/loading.tsx:34-41` | Le fallback réserve la place du bouton retour par un div vide aria-hidden de même taille que le bouton réel, avec les classes h-11 w-11 et lg:hidden, pour éviter un décalage du titre. | [#f6fc1f69dbd3ffb6-3] |
+| `frontend-app:[locale]/(app)/settings/page.tsx:38-41` | Commentaire : Le hook useMediaQuery renvoie false au rendu serveur, donc la version desktop s'affiche au premier paint puis bascule après hydratation. | [#2c7b8b18c5ba7b97-1] |
+| `frontend-app:[locale]/(app)/settings/page.tsx:42` | Le seuil mobile se construit avec useMediaQuery à partir de BREAKPOINT_MD_PX - 1 importé de '@/lib/breakpoints', selon la convention partagée avec le dashboard. | [#2ab9af86d9b9970b-1] |
+| `frontend-app:[locale]/(app)/timeline/loading.tsx:23-24` | Javadoc : Le fallback est un composant client qui utilise useTranslations et est monté sous le NextIntlClientProvider du layout [locale]. | [#6c6a5005a986a168-1] |
+| `frontend-app:[locale]/(app)/timeline/loading.tsx:34` | L'eyebrow du fallback utilise la classe de design system mt-eyebrow, identique à celle de la page, pour éviter un saut au chargement. | [#6c6a5005a986a168-2] |
+| `frontend-app:[locale]/(app)/timeline/loading.tsx:41-47` | Le fallback de la frise rend LoadingSkeleton en variante timeline avec rows 6, un libellé shell.timeline.loading et un testId distinct timeline-loading-skeleton. | [#9935ac2669628575-1] |
+| `frontend-app:[locale]/(app)/timeline/page.tsx:32` | Javadoc : TimelineEditHost doit être rendu sous un AuthProvider, garanti par les providers racine du layout [locale]. | [#87c5362de9ed8877-2] |
+| `frontend-app:[locale]/(app)/timeline/page.tsx:54` | La page frise récupère events, resources et isLoading via le hook useDashboardData appelé avec user?.id. | [#1370ba4bb014b3f4-1] |
+| `frontend-app:[locale]/(app)/timeline/page.tsx:73-83` | Le chargement des données de la page affiche un LoadingSkeleton de variante timeline identique à celle du fallback de segment, avec un testId timeline-data-loading. | [#1370ba4bb014b3f4-2] |
+| `frontend-app:[locale]/(app)/timeline/page.tsx:94-100` | L'état vide utilise le composant EmptyState avec la prop track et un action qui enveloppe un Link dans Button asChild, le lien étant préfixé par la locale. | [#1370ba4bb014b3f4-3] |
+| `frontend-app:[locale]/(app)/timeline/page.tsx:109` | La page monte TimelineEditHost avec les props events, resources, locale et layout="screen", seule page à passer ce layout. | [#87c5362de9ed8877-1] |
+| `frontend-app:[locale]/error.tsx:16-42` | Javadoc : Le crash boundary du segment [locale] est un composant client qui reçoit les props error et reset, et s'appuie sur ces deux props pour afficher l'écran d'erreur et relancer le rendu. | [#4ac83ca054b2de57-6] |
+| `frontend-app:[locale]/error.tsx:36-37` | Le crash boundary est déclaré comme export default de fonction nommée, avec ses props typées inline sous la forme error: Error & { digest?: string } et reset: () => void. | [#4ac83ca054b2de57-1] |
+| `frontend-app:[locale]/error.tsx:43-45` | Le composant lit sa locale avec useLocale et choisit son namespace de traduction selon la branche (errors.forbidden ou errors.crash) via useTranslations. | [#4ac83ca054b2de57-3] |
+| `frontend-app:[locale]/error.tsx:47-51` | Commentaire : La journalisation d'erreur se fait par console.error dans un useEffect dépendant de error, et la ligne est précédée d'un commentaire eslint-disable-next-line ciblant la règle no-restricted-syntax avec un numéro d'issue. | [#4ac83ca054b2de57-4] |
+| `frontend-app:[locale]/error.tsx:54-56` | L'écran d'erreur est rendu avec le composant partagé StateScreen, avec un testId et un code différenciés selon la branche 403 ou 500. | [#61b77c57cf76feed-1] |
+| `frontend-app:[locale]/forgot-password/page.test.tsx:2` | Les tests d'interaction importent userEvent de @testing-library/user-event, et render, screen, waitFor de @testing-library/react, avec Vitest. | [#22715475f14bef84-1] |
+| `frontend-app:[locale]/forgot-password/page.tsx:23` | Le contenu des pages d'auth est enveloppé dans AuthSplitLayout importé de components/auth. | [#dcaed8533689378e-1] |
+| `frontend-app:[locale]/forgot-password/page.tsx:27-33` | La page reçoit params sous la forme Promise<{ locale: string }> et lit la locale via use(params). | [#799f6e4da3288542-1] |
+| `frontend-app:[locale]/forgot-password/page.tsx:35-38` | Le formulaire utilise useForm avec zodResolver appliqué à un schéma créé à partir de t, importé depuis lib/schemas/auth. | [#161671a13789cc97-2] |
+| `frontend-app:[locale]/forgot-password/page.tsx:40-53` | La soumission appelle le service forgotPassword avec la locale de la route, capture les erreurs dans un try/catch et affiche un message traduit via serverError, avec un message neutre en cas de succès. | [#161671a13789cc97-4] |
+| `frontend-app:[locale]/forgot-password/page.tsx:56-65` | Commentaire : Le conteneur racine porte la classe relative, sans laquelle le coin absolu des contrôles de thème et de langue s'ancre au document et non à la page. | [#161671a13789cc97-8] |
+| `frontend-app:[locale]/forgot-password/page.tsx:76-79` | Les contrôles de thème et de langue des pages d'auth sont placés dans un conteneur absolute top-4 right-4 avec ThemeToggle puis LanguageSelector. | [#161671a13789cc97-9] |
+| `frontend-app:[locale]/forgot-password/page.tsx:134-149` | Le bouton de soumission est désactivé et porte aria-busy pendant loading, et affiche un Spinner avec le libellé common.spinner.loading. | [#161671a13789cc97-7] |
+| `frontend-app:[locale]/login/page.tsx:29` | Les pages d'auth appellent useTranslations() sans namespace et utilisent des clés complètes du type common.login.*. | [#f4a196fc94aea5ef-1] |
+| `frontend-app:[locale]/login/page.tsx:31` | La page de connexion récupère login, loading et user depuis le hook useAuth. | [#f4a196fc94aea5ef-2] |
+| `frontend-app:[locale]/login/page.tsx:44-48` | Un useEffect redirige vers le tableau de bord préfixé par la locale via router.replace dès que user est renseigné. | [#02a2468c5b5164c5-1] |
+| `frontend-app:[locale]/login/page.tsx:50-61` | Les erreurs de connexion sont classées avec axios.isAxiosError et le statut 401, puis traduites en message invalidCredentials, sinon en message generic. | [#4169eeab8b96e08e-1] |
+| `frontend-app:[locale]/login/page.tsx:153-155` | Pendant loading, le bouton de connexion affiche un Spinner avec le libellé common.spinner.loading suivi de common.login.loading. | [#f4a196fc94aea5ef-3] |
+| `frontend-app:[locale]/register/page.tsx:29-36` | Une page de cette couche déclare params comme Promise et le déballe avec use(params) avant de lire locale. | [#56dfc456ee1b1204-1] |
+| `frontend-app:[locale]/register/page.tsx:30` | Les libellés passent par useTranslations() sans namespace, avec des clés complètes du type register.form.email ou common.register.errors.generic. | [#56dfc456ee1b1204-2] |
+| `frontend-app:[locale]/register/page.tsx:38-47` | Un formulaire utilise useForm avec zodResolver appliqué à un schéma fabriqué par createRegisterFormSchema(t) et des defaultValues explicites. | [#608c8c1c9eab8f9d-1] |
+| `frontend-app:[locale]/register/page.tsx:49-63` | Une AxiosError de statut 409 est rattachée au champ username via form.setError, et les autres erreurs vont dans un état serverError affiché avec la clé common.register.errors.generic. | [#4928ecc974e583ab-1] |
+| `frontend-app:[locale]/register/page.tsx:66-89` | Le conteneur racine est relative, et les contrôles ThemeToggle et LanguageSelector sont dans un div absolute top-4 right-4. | [#56dfc456ee1b1204-3] |
+| `frontend-app:[locale]/register/page.tsx:101-120` | Chaque champ est un FormField avec FormItem, FormLabel, FormControl et FormMessage, et l'Input porte un data-testid au format register-champ. | [#9350794b3935d39b-1] |
+| `frontend-app:[locale]/register/page.tsx:114` | Les Input de champ reçoivent la classe bg-surface-2 border-rule-emphasis après le spread de field. | [#5ca47f702b9a49e6-1] |
+| `frontend-app:[locale]/register/page.tsx:206-224` | Les erreurs serveur sont un p avec role alert et data-testid register-error, et le succès est un p avec role status et data-testid register-success. | [#56dfc456ee1b1204-4] |
+| `frontend-app:[locale]/register/page.tsx:226-241` | Le bouton de soumission est désactivé et porte aria-busy pendant loading, avec un Spinner dont le label vient de common.spinner.loading. | [#c7eaaa79da3b4592-1] |
+| `frontend-app:[locale]/reset-password/page.tsx:207-215` | La page enveloppe le sous-composant ResetPasswordForm, qui lit useSearchParams, dans un Suspense dont le fallback est un Spinner. | [#c495f9f9d21e13f0-1] |
+| `frontend-app:fonts.ts:15-21` | Les polices sont déclarées avec next/font/google, sous forme de constante exportée, avec un sous-ensemble latin, display swap et une propriété variable CSS nommée. | [#4694f836fb39a2fa-1] |
+| `frontend-app:fonts.ts:31` | Les variables de police sont regroupées dans une chaîne exportée unique, à poser sur la balise html. | [#caf354edf4dd81d3-1] |
+| `frontend-app:fonts.ts:57-65` | La variable --font-ui est dérivée une seule fois dans ce module, sous forme de constantes FONT_UI_VARIABLE et FONT_UI_VALUE et d'un objet de style exporté fontUiStyle typé CSSProperties. | [#0a42282bf039e763-1] |
+| `frontend-app:global-error.test.tsx:11` | Dans les tests Vitest, la feuille globals.css est neutralisée par vi.mock avec un module vide, pour éviter le bruit de parsing CSS sur stderr. | [#e4e73302877cbf54-1] |
+| `frontend-app:global-error.tsx:1-3` | Le composant de racine de remplacement commence par la directive use client et importe explicitement la feuille globals.css, car aucun layout ne la monte au-dessus. | [#a9a3bfc89eae1e73-1] |
+| `frontend-app:global-error.tsx:66-96` | Les messages sont inlinés dans une constante typée Record par code de locale, avec un type GlobalErrorMessages, faute de provider next-intl sur ce document. | [#35eb2e637ab761d4-1] |
+| `frontend-app:global-error.tsx:98-102` | La locale est lue depuis le premier segment de window.location.pathname, avec retour à DEFAULT_LOCALE hors navigateur ou si le segment n'est pas supporté. | [#eb3039b22898acac-1] |
+| `frontend-app:global-error.tsx:104-117` | Commentaire : Une erreur de boundary est journalisée dans un useEffect dépendant de error, avec une directive eslint-disable-next-line no-restricted-syntax accompagnée de la justification. | [#a9a3bfc89eae1e73-2] |
+| `frontend-app:global-error.tsx:126-127` | L'écran d'erreur est rendu avec le composant partagé StateScreen, un testId explicite et un code HTTP passé en prop. | [#98e5a657613e5a5b-1] |
+| `frontend-app:global-error.tsx:149-153` | La référence d'incident (error.digest) est affichée via le composant partagé IncidentReference, avec un libellé localisé et un testId. | [#a62fda43c05ab05d-2] |
+| `frontend-app:global-not-found-screen.tsx:91-95` | Javadoc : Les messages de 404 sont des copies typées Record<Locale, NotFoundMessages> de notFound.* de errors.json, à resynchroniser à la main en cas de changement. | [#da27a7b668cd53e5-1] |
+| `frontend-app:global-not-found-screen.tsx:146-150` | Javadoc : Sur ces documents racine sans providers, les appels réseau utilisent fetch direct avec credentials include, et non apiClient ni authService, pour éviter d'importer leurs dépendances. | [#34d67ae242ff007c-1] |
+| `frontend-app:global-not-found-screen.tsx:155-159` | L'URL d'API est composée à partir de process.env.NEXT_PUBLIC_API_URL, avec suppression des slashs finaux, et retombe sur un chemin relatif /auth/me si la variable est absente. | [#656fc96513b88fc6-1] |
+| `frontend-app:global-not-found-screen.tsx:164-179` | La sonde de session est lancée dans un useEffect avec un AbortController, annulé au démontage, et les erreurs sont avalées par un catch vide. | [#80cd31550d140647-1] |
+| `frontend-app:global-not-found-screen.tsx:167-172` | Commentaire : Une réponse non ok a son corps annulé par res.body?.cancel() avant retour, pour que la requête soit considérée comme terminée par le navigateur. | [#80cd31550d140647-2] |
+| `frontend-app:global-not-found-screen.tsx:184-186` | La locale n'est lue depuis l'URL qu'après hydratation, via le hook useHydrated, le rendu prérendu utilisant DEFAULT_LOCALE. | [#f61a1c6de3075432-2] |
+| `frontend-app:global-not-found-screen.tsx:202-205` | Les placeholders ICU comme {week} sont substitués à la main par String.replace dans la prop formatWeek, faute de formateur next-intl sur ce document. | [#dc25882da52b7bc9-1] |
+| `frontend-app:global-not-found-screen.tsx:210-216` | Commentaire : Les liens de ce document sont des balises a et non des Link, car une navigation client repartirait d'un arbre sans providers. | [#5ea3a89d38aab0d1-1] |
+| `frontend-app:global-not-found.tsx:57-63` | La route 404 non matchée exporte metadata depuis un Server Component parent, qui rend uniquement le composant client GlobalNotFoundScreen. | [#46f33cf1a8b53c3e-1] |
+| `frontend-app:layout.tsx:28-31` | Le layout racine exporte un objet metadata littéral, que Next agrège pour le head quel que soit le layout qui porte le html. | [#fe8ef626f0c0e295-1] |
+| `frontend-app:layout.tsx:33-35` | Le layout racine est transparent : il prend children en props typées ReactNode et les renvoie tels quels, sans balise html ni body. | [#3da9c19469b4af1b-1] |
+| `frontend-app:page.tsx:6-8` | La page racine de l'application redirige côté serveur vers la racine de locale /fr, via redirect de next/navigation appelé dans le corps du composant par défaut. | [#40791f61e3c318fa-1] |

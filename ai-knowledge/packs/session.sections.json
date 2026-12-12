@@ -3,14 +3,14 @@
  "schema": 1,
  "kind": "domain",
  "lang": "fr",
- "generated_at": "2026-11-25T15:00:00",
- "base_sha256": "fbdd7933f8fbe384f404a90775bd5818a8d6c58e99bcc2d65215647b2c1ff867",
- "pack_bytes": 11284,
+ "generated_at": "2026-12-07T10:05:56Z",
+ "base_sha256": "daa8ad264e607e84ab13646ad92d59d34d0980f4571be5b0425d6deda10f1a48",
+ "pack_bytes": 11863,
  "pack_budget_bytes": 26000,
  "details": [
   {
    "file": "session.details.md",
-   "bytes": 54844
+   "bytes": 44593
   }
  ],
  "sections": [
@@ -31,8 +31,7 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false,
-   "copied": false
+   "never_truncate": false
   },
   {
    "id": "lexicon",
@@ -40,8 +39,8 @@
    "title": "Lexique",
    "heading": "## 2. Lexique {#lexicon}",
    "line_start": 25,
-   "line_end": 34,
-   "bytes": 792,
+   "line_end": 31,
+   "bytes": 368,
    "budget_bytes": 2500,
    "cut_lines": 0,
    "writer": "agent",
@@ -49,35 +48,30 @@
     "entity",
     "i18n_key"
    ],
-   "facts_available": 8,
+   "facts_available": 5,
    "facts_cited": [
-    "b51b5b00bbc48ec4-1",
-    "16ee1b21ae4b5ff4-1",
     "97667c4e427f282c-1",
-    "fcc6db9146cf180a-1",
-    "bee8c18cd186f89b-1",
-    "7f18ac021244ba2a-1",
-    "8aa2c92b12bee978-1"
+    "5f9266f4536bd3d7-1",
+    "7f18ac021244ba2a-1"
    ],
    "lots": 1,
    "merged": false,
    "review": {
-    "lines": 8,
-    "kept": 7,
-    "rejected": 1,
+    "lines": 4,
+    "kept": 4,
+    "rejected": 0,
     "unreviewed": 2
    },
-   "never_truncate": false,
-   "copied": true
+   "never_truncate": false
   },
   {
    "id": "rules",
    "order": 3,
    "title": "Règles",
    "heading": "## 3. Règles {#rules}",
-   "line_start": 35,
-   "line_end": 47,
-   "bytes": 1452,
+   "line_start": 32,
+   "line_end": 44,
+   "bytes": 1137,
    "budget_bytes": 2500,
    "cut_lines": 0,
    "writer": "agent",
@@ -87,38 +81,37 @@
     "state_transition",
     "batch_job"
    ],
-   "facts_available": 32,
+   "facts_available": 30,
    "facts_cited": [
     "6769c7a7beb96ee0-2",
-    "666c65b5e0f814dd-1",
-    "70ea429214c7be50-1",
-    "c8b1405ba801256b-1",
     "aea9c4e6ee386f14-1",
+    "authorization/20744147a64efc6a-1",
     "6a0da51faf97aa4c-1",
-    "1f74ef3f450205c2-1",
-    "015cc172ae17c133-1",
-    "authorization/6bf025d08b434efd-1",
-    "ca4e294476944c3f-3"
+    "3f43cda45ff96445-1",
+    "a7bc18bee4ee1c08-1",
+    "354c7d9d6d9e4ba3-1",
+    "1c55879186386ba2-1",
+    "integrations/62340bc039986dfd-1",
+    "bc24459718a8de0e-2"
    ],
    "lots": 1,
    "merged": false,
    "review": {
-    "lines": 13,
-    "kept": 12,
-    "rejected": 1,
-    "unreviewed": 3
+    "lines": 15,
+    "kept": 15,
+    "rejected": 0,
+    "unreviewed": 4
    },
-   "never_truncate": false,
-   "copied": true
+   "never_truncate": false
   },
   {
    "id": "structure",
    "order": 4,
    "title": "Structure",
    "heading": "## 4. Structure {#structure}",
-   "line_start": 48,
-   "line_end": 66,
-   "bytes": 1779,
+   "line_start": 45,
+   "line_end": 62,
+   "bytes": 1973,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "script",
@@ -129,30 +122,28 @@
     "entity",
     "store_action"
    ],
-   "facts_available": 16,
+   "facts_available": 17,
    "facts_cited": [
     "authorization/899c7ea5383e6ca6-2",
-    "authorization/10ab0800c4c3ca76-1",
-    "ca4e294476944c3f-3",
-    "926ad92ced25b78b-1",
-    "5b71784eb4015ed1-1",
-    "fe07a72c7029b105-1",
-    "3554be20a6907020-1"
+    "integrations/62340bc039986dfd-1",
+    "1c55879186386ba2-1",
+    "integrations/de24b70baca195e1-1",
+    "bc24459718a8de0e-2",
+    "ef69488e9d3a7aed-1"
    ],
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false,
-   "copied": false
+   "never_truncate": false
   },
   {
    "id": "surface",
    "order": 5,
    "title": "Endpoints et écrans",
    "heading": "## 5. Endpoints et écrans {#surface}",
-   "line_start": 67,
-   "line_end": 77,
-   "bytes": 2132,
+   "line_start": 63,
+   "line_end": 72,
+   "bytes": 1756,
    "budget_bytes": 4000,
    "cut_lines": 0,
    "writer": "agent",
@@ -165,52 +156,40 @@
     "persistence_query",
     "service_method"
    ],
-   "facts_available": 32,
+   "facts_available": 29,
    "facts_cited": [
-    "926ad92ced25b78b-1",
+    "5b71784eb4015ed1-1",
     "ff90bd1f8455cf75-1",
-    "f6041a5ba9631bb4-1",
-    "1f9ee4243fea0596-1",
-    "2df1b0746c9671ed-1",
-    "38af0486d696291c-1",
-    "bc24459718a8de0e-1",
-    "bc24459718a8de0e-2",
+    "495f2c265c65c644-1",
     "7ea75b50e37269a6-1",
-    "a50852c3ebf29c5f-1",
-    "1c55879186386ba2-1",
-    "0bc08a85f4e60fca-1",
-    "authorization/23ecabbb7b430cab-1",
-    "ca4e294476944c3f-4",
+    "7ea75b50e37269a6-2",
+    "fe07a72c7029b105-1",
+    "38af0486d696291c-1",
+    "2df1b0746c9671ed-1",
+    "ca4e294476944c3f-1",
     "ca4e294476944c3f-3",
-    "ca4e294476944c3f-2",
-    "authorization/10ab0800c4c3ca76-1"
+    "ca4e294476944c3f-4",
+    "3118c08c3daf1a98-1",
+    "authorization/5b34073031bd998e-1"
    ],
-   "lots": 0,
+   "lots": 1,
    "merged": false,
    "review": {
-    "lines": 12,
-    "kept": 10,
+    "lines": 10,
+    "kept": 8,
     "rejected": 2,
     "unreviewed": 0
    },
-   "never_truncate": false,
-   "copied": false,
-   "mode": "lines",
-   "lines_kept": 7,
-   "lines_replaced": 1,
-   "lines_added": 0,
-   "lines_removed": 0,
-   "patch_failed": false,
-   "rejected_patch": []
+   "never_truncate": false
   },
   {
    "id": "files",
    "order": 6,
    "title": "Fichiers critiques",
    "heading": "## 6. Fichiers critiques {#files}",
-   "line_start": 78,
-   "line_end": 95,
-   "bytes": 1945,
+   "line_start": 73,
+   "line_end": 90,
+   "bytes": 1982,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "script",
@@ -220,16 +199,15 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false,
-   "copied": false
+   "never_truncate": false
   },
   {
    "id": "relations",
    "order": 7,
    "title": "Relations avec d'autres packs",
    "heading": "## 7. Relations avec d'autres packs {#relations}",
-   "line_start": 96,
-   "line_end": 106,
+   "line_start": 91,
+   "line_end": 101,
    "bytes": 351,
    "budget_bytes": 1500,
    "cut_lines": 0,
@@ -240,43 +218,58 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false,
-   "copied": false
+   "never_truncate": false
   },
   {
    "id": "tests",
    "order": 8,
    "title": "Tests attendus",
    "heading": "## 8. Tests attendus {#tests}",
-   "line_start": 107,
-   "line_end": 110,
-   "bytes": 83,
+   "line_start": 102,
+   "line_end": 111,
+   "bytes": 1356,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
     "test_case"
    ],
-   "facts_available": 61,
-   "facts_cited": [],
+   "facts_available": 72,
+   "facts_cited": [
+    "authorization/ce13fd1351c13afe-1",
+    "authorization/46f022e81a701cfb-1",
+    "e8702e2e8b84b510-1",
+    "cf95e32ee886311d-1",
+    "974887b2ab9e5056-1",
+    "45ca44ddedec74ce-1",
+    "280e551beab3ee36-1",
+    "0977872d236ba2f3-1",
+    "cc657e2c785c1f7b-1",
+    "00d153f91a247d5f-1",
+    "781ac327fdc9ffe0-1",
+    "db09f49800002a25-1",
+    "d508bbecc701d810-1",
+    "d5bb78fb43ce00de-1",
+    "7cb3ad7cd9d81378-1",
+    "backend-core/d468f061532819b7-2"
+   ],
    "lots": 1,
    "merged": false,
    "review": {
     "lines": 10,
-    "kept": 0,
-    "rejected": 10,
+    "kept": 9,
+    "rejected": 1,
     "unreviewed": 0
    },
-   "never_truncate": false,
-   "copied": true
+   "never_truncate": false
   },
   {
    "id": "questions",
    "order": 9,
    "title": "Questions ouvertes",
    "heading": "## 9. Questions ouvertes {#questions}",
-   "line_start": 111,
-   "line_end": 114,
+   "line_start": 112,
+   "line_end": 115,
    "bytes": 91,
    "budget_bytes": 1500,
    "cut_lines": 0,
@@ -284,62 +277,59 @@
    "kinds": [
     "suspicious"
    ],
-   "facts_available": 15,
+   "facts_available": 8,
    "facts_cited": [],
    "lots": 1,
    "merged": false,
    "review": {
-    "lines": 2,
-    "kept": 2,
+    "lines": 1,
+    "kept": 1,
     "rejected": 0,
     "unreviewed": 0
    },
-   "never_truncate": false,
-   "copied": true
+   "never_truncate": false
   },
   {
    "id": "alerts",
    "order": 10,
    "title": "Alertes",
    "heading": "## 10. Alertes {#alerts}",
-   "line_start": 115,
-   "line_end": 123,
-   "bytes": 1452,
+   "line_start": 116,
+   "line_end": 122,
+   "bytes": 1642,
    "budget_bytes": 4000,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
     "suspicious"
    ],
-   "facts_available": 15,
+   "facts_available": 8,
    "facts_cited": [
-    "18ac6a4eeb2d5d37-1",
-    "6a0da51faf97aa4c-1",
     "aadbb406fc45f69a-1",
-    "9a5d02db20d27ca0-1",
-    "640569fd00aada47-1",
-    "733ba35b6d359059-2",
-    "ea2aa584a13cae72-1"
+    "18ac6a4eeb2d5d37-1",
+    "aea9c4e6ee386f14-1",
+    "ff08c9e080d3cf26-1",
+    "2731b3f667dbf6bb-1",
+    "backend-core/d468f061532819b7-2"
    ],
    "lots": 1,
    "merged": false,
    "review": {
-    "lines": 8,
-    "kept": 7,
-    "rejected": 1,
+    "lines": 4,
+    "kept": 4,
+    "rejected": 0,
     "unreviewed": 0
    },
-   "never_truncate": true,
-   "copied": true
+   "never_truncate": true
   },
   {
    "id": "coverage",
    "order": 11,
    "title": "Couverture",
    "heading": "## 11. Couverture {#coverage}",
-   "line_start": 124,
-   "line_end": 130,
-   "bytes": 615,
+   "line_start": 123,
+   "line_end": 129,
+   "bytes": 613,
    "budget_bytes": 1500,
    "cut_lines": 0,
    "writer": "script",
@@ -349,36 +339,20 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false,
-   "copied": false
+   "never_truncate": false
   }
  ],
  "dedup": {
-  "base": 232,
-  "taken_in": 160,
+  "base": 203,
+  "taken_in": 146,
   "out_of_scope": 0,
-  "pool_before": 392,
-  "pool_after": 301,
-  "related_pairs": 91
+  "pool_before": 349,
+  "pool_after": 269,
+  "related_pairs": 80
  },
  "lint": {
   "ok": true,
   "errors": 0,
   "warnings": 0
- },
- "refresh": {
-  "mode": "only-changed",
-  "at": "2026-11-25T15:00:00",
-  "rewritten": [],
-  "patched": [
-   "surface"
-  ],
-  "copied": [
-   "lexicon",
-   "rules",
-   "tests",
-   "questions",
-   "alerts"
-  ]
  }
 }

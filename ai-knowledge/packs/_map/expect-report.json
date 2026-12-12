@@ -1,18 +1,14 @@
 {
  "schema": 1,
- "stage": "map",
- "checked_at": "2026-11-24T16:19:40Z",
+ "stage": "packs",
+ "checked_at": "2026-12-07T12:11:30Z",
  "verdict": "vert",
- "expectations_sha256": "c739a618c5a28c6f4c6b7822d5f15c5dddf1d3c5b27e7b4af851e9bfe89fcf6e",
+ "expectations_sha256": "0883c6e6bb64fe82b826d91878eaa1fde75bdbee1015be3826dd7b0742a5e6c6",
  "failures": [],
  "passed": [
-  "language_mismatch",
-  "domain_count",
-  "dominant_pack",
-  "layer_orphans",
-  "tech_uncovered",
-  "layer_name",
-  "loader_trial"
+  "loader_trial",
+  "index_links",
+  "zero_count"
  ],
  "skipped": []
 }
