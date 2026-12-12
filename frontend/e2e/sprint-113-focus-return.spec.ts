@@ -248,7 +248,7 @@ test.describe('#836 — desktop : le focus revient au déclencheur', () => {
       trigger,
       dialog: page.getByTestId('event-form-conflict'),
       // Mode comparatif : pas de bouton « Annuler », la croix du dialogue ferme.
-      cancel: async (dialog) => dialog.getByRole('button', { name: 'Close' }).click(),
+      cancel: async (dialog) => dialog.getByRole('button', { name: 'Fermer' }).click(),
       openResponse: (r) => r.url().includes('/events/') && r.request().method() === 'PATCH',
     })
   })

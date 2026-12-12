@@ -192,7 +192,7 @@ export function DeleteConfirmDialog({
       )
         setReassignRequiredByServer(true)
       else if (status === 403) setErrorMessage(t('errors.forbidden'))
-      else if (status === 404) setErrorMessage(t('errors.notFound'))
+      else if (status === 404) setErrorMessage(t(`${variant}.notFound`))
       else if (status === 409) setErrorMessage(t('errors.conflict'))
       else setErrorMessage(t('errors.generic'))
     } finally {

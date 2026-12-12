@@ -30,13 +30,15 @@
     "event": {
       "title": "¿Eliminar este evento?",
       "description": "Esta acción no se puede deshacer.",
-      "recurringWarning": "Esto elimina únicamente este evento, no la serie."
+      "recurringWarning": "Esto elimina únicamente este evento, no la serie.",
+      "notFound": "Este evento ya no existe."
     },
     "product": {
       "title": "¿Archivar este producto?",
       "description": "El producto dejará de aparecer en tus listas, pero no se elimina nada: podrás desarchivarlo desde la pestaña «Archivados».",
       "confirm": "Archivar",
-      "confirming": "Archivando"
+      "confirming": "Archivando",
+      "notFound": "Este producto ya no existe."
     },
     "category": {
       "title": "¿Eliminar esta categoría?",
@@ -44,10 +46,10 @@
       "reassignLabel": "Mover los productos a…",
       "reassignPlaceholder": "Elige una categoría de destino",
       "noOtherCategory": "No hay otra categoría disponible para reasignar los productos. Crea primero otra categoría.",
-      "reassignRequired": "Esta categoría sigue vinculada a productos, incluidos los archivados. Elige una categoría a la que moverlos para poder eliminarla."
+      "reassignRequired": "Esta categoría sigue vinculada a productos, incluidos los archivados. Elige una categoría a la que moverlos para poder eliminarla.",
+      "notFound": "Esta categoría ya no existe."
     },
     "errors": {
-      "notFound": "Esta categoría ya no existe.",
       "conflict": "No se pueden reasignar los productos a esta categoría.",
       "generic": "Ocurrió un error al eliminar, inténtalo de nuevo.",
       "forbidden": "Acción denegada: no tienes permiso para eliminar o archivar este elemento."

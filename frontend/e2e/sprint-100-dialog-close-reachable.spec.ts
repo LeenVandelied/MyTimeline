@@ -97,7 +97,7 @@ async function scrollDialogToBottom(dialog: Locator, label: string): Promise<voi
 
 /** Croix dans le viewport, non recouverte, et qui ferme le dialog au clic souris. */
 async function expectCloseReachable(page: Page, dialog: Locator, label: string): Promise<void> {
-  const close = dialog.getByRole('button', { name: 'Close' })
+  const close = dialog.getByRole('button', { name: 'Fermer' })
   const box = await stableBox(close, `croix ${label}`)
   const vp = page.viewportSize()
   if (!vp) throw new Error('viewport inconnu')
@@ -186,7 +186,7 @@ test.describe('#732/#740 — non-régression sans défilement (desktop)', () => 
     await expect(dialog).toBeVisible({ timeout: CLICK_BUDGET })
 
     const dialogBox = await stableBox(dialog, 'DeleteConfirmDialog')
-    const close = dialog.getByRole('button', { name: 'Close' })
+    const close = dialog.getByRole('button', { name: 'Fermer' })
     const box = await stableBox(close, 'croix DeleteConfirmDialog')
 
     expect(

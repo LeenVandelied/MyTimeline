@@ -234,7 +234,7 @@ describe('DeleteConfirmDialog', () => {
     )
     await user.click(screen.getByRole('button', { name: 'common.deleteDialog.confirm' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'common.deleteDialog.errors.notFound',
+      'common.deleteDialog.category.notFound',
     )
   })
 
