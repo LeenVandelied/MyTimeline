@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -221,7 +220,7 @@ public class AuthController {
             // BR-AUT-006 : le rôle est forcé à ROLE_USER à l'inscription. Le RegisterRequest
             // ne porte aucun champ de rôle, le client ne peut donc pas en choisir un.
             User newUser = new User(
-                UUID.randomUUID(),
+                null,
                 registerRequest.getName(),
                 registerRequest.getUsername(),
                 hashedPassword,
