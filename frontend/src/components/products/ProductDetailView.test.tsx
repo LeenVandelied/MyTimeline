@@ -305,10 +305,10 @@ describe('ProductDetailView', () => {
     expect(screen.queryByTestId('product-detail-error')).not.toBeInTheDocument()
   })
 
-  // #606 — fiche d'inventaire = motif DS `.mt-drawer__row/__k/__v` (libellé mono à gauche,
+  // #606, #813 — fiche d'inventaire = motif DS `.mt-kv__row/__k/__v` (alias neutre de `.mt-drawer__*`) (libellé mono à gauche,
   // valeur à droite, filet). Classes seulement : le rendu (mono, filets, retour à la ligne
   // d'une valeur longue en `de`) est mesuré par `e2e/sprint-106-product-detail.spec.ts`.
-  it('#606 — l’en-tête est une fiche d’inventaire au motif DS, sans grille ad hoc', () => {
+  it('#813 — l’en-tête est une fiche d’inventaire au motif DS neutre, sans grille ad hoc ni ancien nom', () => {
     render(<ProductDetailView productId="p-alpha" />)
     const inventory = screen.getByTestId('product-detail-inventory')
     expect(inventory.tagName).toBe('DL')
@@ -316,9 +316,12 @@ describe('ProductDetailView', () => {
     const rows = screen.getAllByTestId('product-detail-inventory-row')
     expect(rows).toHaveLength(2)
     for (const row of rows) {
-      expect(row).toHaveClass('mt-drawer__row')
-      expect(row.querySelector('dt')).toHaveClass('mt-drawer__k')
-      expect(row.querySelector('dd')).toHaveClass('mt-drawer__v')
+      expect(row).toHaveClass('mt-kv__row')
+      expect(row.querySelector('dt')).toHaveClass('mt-kv__k')
+      expect(row.querySelector('dd')).toHaveClass('mt-kv__v')
+      expect(row).not.toHaveClass('mt-drawer__row')
+      expect(row.querySelector('dt')).not.toHaveClass('mt-drawer__k')
+      expect(row.querySelector('dd')).not.toHaveClass('mt-drawer__v')
     }
     expect(rows[0]).toHaveTextContent('products.detail.fields.category')
     expect(rows[0].querySelector('dd')).toContainElement(
