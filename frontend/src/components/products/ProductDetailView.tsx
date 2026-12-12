@@ -18,7 +18,7 @@ import { LoadingSkeleton } from '@/components/shared/LoadingSkeleton'
 import { useOpenCreateEvent } from '@/components/layout/CreateEventContext'
 import { TimelineEditHost } from '@/components/timeline'
 import type { Resource } from '@/components/timeline'
-import type { DateSpan } from '@/components/timeline/zoom'
+import { DEFAULT_RANGE_PAD_DAYS, type DateSpan } from '@/components/timeline/zoom'
 import { useProductsWithEvents } from '@/hooks/useProductsWithEvents'
 import { useSetEventArchived } from '@/hooks/useSetEventArchived'
 import { useAuth } from '@/hooks/useAuth'
@@ -524,6 +524,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             resources={resources}
             locale={locale}
             onVisibleRangeChange={announceVisibleRange}
+            rangePadDays={DEFAULT_RANGE_PAD_DAYS}
           />
         )}
       </section>

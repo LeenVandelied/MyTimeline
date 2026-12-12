@@ -9,6 +9,7 @@ import {
   computeFit,
   computeRange,
   daysBetween,
+  DESKTOP_RANGE_PAD_DAYS,
   displayedEventDayExtent,
   FIT_EDGE_AIR_PX,
   FIT_MARGINS_PX,
@@ -37,6 +38,7 @@ import {
   type ContinuousZoomState,
   buildRulerTicksForScale,
 } from './zoom'
+import { LABEL_MAX_WIDTH_PX, PIN_LABEL_OFFSET_PX } from './label-reserve'
 
 /**
  * #55 — Tests du cœur pur de la Vue Timeline. Aucun réseau, aucun React :
@@ -144,6 +146,27 @@ describe('computeRange', () => {
     const { totalDays } = computeRange([], today, 30)
     // ±30j autour de today = 61 jours.
     expect(totalDays).toBe(61)
+  })
+
+  it('computeRange pads the desktop range with the decided margin', () => {
+    const today = new Date(2026, 6, 15)
+    const { rangeStart, rangeEnd } = computeRange(
+      [evt('a', '2026-07-10', '2026-07-10')],
+      today,
+      DESKTOP_RANGE_PAD_DAYS,
+    )
+    // Marge ordinateur décidée au plan : 130 jours (la valeur est écrite en dur ici).
+    expect(rangeStart.getTime()).toBe(addDays(new Date(2026, 6, 10), -130).getTime())
+    expect(rangeEnd.getTime()).toBe(addDays(new Date(2026, 6, 15), 130).getTime())
+  })
+
+  it('range padding covers the widest trailing fit margin at the coarsest fit scale', () => {
+    // Marge droite maximale du recadrage : libellé le plus long (décalage + 240 px) + air.
+    const widestTrailPx = Math.max(
+      FIT_MARGINS_PX.desktop.trailPx,
+      PIN_LABEL_OFFSET_PX + LABEL_MAX_WIDTH_PX + FIT_EDGE_AIR_PX,
+    )
+    expect(DESKTOP_RANGE_PAD_DAYS * FIT_MIN_PX_PER_DAY).toBeGreaterThanOrEqual(widestTrailPx)
   })
 })
 

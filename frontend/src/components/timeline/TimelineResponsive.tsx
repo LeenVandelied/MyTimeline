@@ -59,6 +59,8 @@ export const TimelineResponsive: React.FC<TimelineResponsiveProps> = ({
   // reçoivent jamais (ni prop inconnue, ni comportement implicite).
   layout,
   onVisibleRangeChange,
+  // #806 — marge d'étendue propre à la frise DESKTOP (les variantes mobiles gardent 30 jours).
+  rangePadDays,
   ...props
 }) => {
   const isMobilePortrait = useMediaQuery(MOBILE_PORTRAIT_QUERY)
@@ -133,6 +135,7 @@ export const TimelineResponsive: React.FC<TimelineResponsiveProps> = ({
       layout={layout}
       onEditEvent={onEditEvent}
       onVisibleRangeChange={onVisibleRangeChange}
+      rangePadDays={rangePadDays}
     />
   )
 }

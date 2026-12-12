@@ -5,7 +5,7 @@ import type { Resource } from './lib'
 import { LANE_TRACK_OFFSET_PX, TimelineView } from './TimelineView'
 import { TimelineResponsive } from './TimelineResponsive'
 import { MOBILE_LANE_TRACK_OFFSET_PX } from './useTimelineMobileState'
-import { addDays, computeRange, daysBetween } from './zoom'
+import { addDays, computeRange, DESKTOP_RANGE_PAD_DAYS, daysBetween } from './zoom'
 
 /**
  * #824 — Complément du fichier voisin `TimelineView.visible-range.test.tsx` : défilement inférieur
@@ -59,7 +59,14 @@ const EVENTS: FullCalendarEvent[] = [
 
 const RESOURCES: Resource[] = [{ id: 'p1', title: 'Lait bio', category: 'Frais' }]
 
-const { rangeStart, totalDays } = computeRange(EVENTS, TODAY)
+const { rangeStart, totalDays } = computeRange(EVENTS, TODAY, DESKTOP_RANGE_PAD_DAYS)
+// La frise téléphone garde la marge par défaut de 30 jours (#806).
+const MOBILE_RANGE = computeRange(EVENTS, TODAY)
+
+/** Étendue de la frise qui porte la gouttière `offsetPx` (ordinateur ou téléphone). */
+function rangeOf(offsetPx: number): { rangeStart: Date; totalDays: number } {
+  return offsetPx === MOBILE_LANE_TRACK_OFFSET_PX ? MOBILE_RANGE : { rangeStart, totalDays }
+}
 
 type Range = { from: Date; to: Date }
 
@@ -92,7 +99,7 @@ function scroller(): HTMLElement {
 /** Échelle peinte : largeur du rail moins la gouttière, rapportée à l'étendue. */
 function pxPerDay(offsetPx: number): number {
   const rail = scroller().firstElementChild as HTMLElement
-  return (parseFloat(rail.style.width) - offsetPx) / totalDays
+  return (parseFloat(rail.style.width) - offsetPx) / rangeOf(offsetPx).totalDays
 }
 
 function lastRange(spy: ReturnType<typeof vi.fn>): Range {
@@ -118,8 +125,11 @@ function visibleTrackDays(offsetPx: number): Range {
   const scale = pxPerDay(offsetPx)
   const { scrollLeft } = scroller()
   return {
-    from: addDays(rangeStart, Math.floor(scrollLeft / scale)),
-    to: addDays(rangeStart, Math.floor((scrollLeft + CLIENT_WIDTH_PX - offsetPx) / scale)),
+    from: addDays(rangeOf(offsetPx).rangeStart, Math.floor(scrollLeft / scale)),
+    to: addDays(
+      rangeOf(offsetPx).rangeStart,
+      Math.floor((scrollLeft + CLIENT_WIDTH_PX - offsetPx) / scale),
+    ),
   }
 }
 
