@@ -90,7 +90,7 @@ export const eventCreationSchema = z
   .object({
     name: z.string().min(1).max(100, "Le nom de l'événement est requis"),
     type: z.enum(['duration', 'single']),
-    date: z.date().optional(),
+    date: z.iso.date().optional(),
     durationValue: z.number().optional(),
     durationUnit: durationUnitEnum.optional(),
     isRecurring: z.boolean().optional(),

@@ -239,7 +239,7 @@ export function ProductDrawer({
         // aucun événement couplé n'était jamais envoyé (parcours création produit+event cassé).
         const firstEventDate = form.getValues('firstEventDate')
         if (firstEventDate) {
-          payload.events = [{ name: values.name, type: 'single', date: new Date(firstEventDate) }]
+          payload.events = [{ name: values.name, type: 'single', date: firstEventDate }]
         }
         productCreateSchema.parse(payload)
         await createMutation.mutateAsync(payload)

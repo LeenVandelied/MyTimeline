@@ -153,6 +153,18 @@ describe('eventCreationSchema', () => {
     expect(parsed.color).toBe('#abcdef')
   })
 
+  // #688 — le contrat ne connaît que le jour (LocalDate côté serveur).
+  it('eventCreationSchema accepte une date seule et refuse un instant complet ou un objet date', () => {
+    const base = { name: 'X', type: 'single' as const }
+    expect(eventCreationSchema.safeParse({ ...base, date: '2026-06-24' }).success).toBe(true)
+    expect(
+      eventCreationSchema.safeParse({ ...base, date: '2026-06-24T00:00:00.000Z' }).success,
+    ).toBe(false)
+    expect(eventCreationSchema.safeParse({ ...base, date: new Date('2026-06-24') }).success).toBe(
+      false,
+    )
+  })
+
   it('recurrenceUnit requis quand isRecurring=true (BR-EVE-006)', () => {
     const res = eventCreationSchema.safeParse({
       name: 'X',

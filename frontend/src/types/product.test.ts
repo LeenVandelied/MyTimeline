@@ -46,11 +46,12 @@ describe('productCreateSchema', () => {
   // #157 review — désync min(3) vs min(1) : un produit "AB" (2 car., valide
   // BR-PRO-001) AVEC un premier événement couplé dont le nom dérive du nom
   // produit ne doit PLUS throw (ZodError générique → produit non créé).
-  it('accepte un nom produit de 2 caractères AVEC un premier événement couplé', () => {
+  // #688 — la date de l'événement couplé est une date seule (`YYYY-MM-DD`), plus un objet Date.
+  it('productCreateSchema accepte un événement couplé dont la date est une date seule', () => {
     const result = productCreateSchema.safeParse({
       name: 'AB',
       category: '018f3a2b-0000-7000-8000-0000000000c1',
-      events: [{ name: 'AB', type: 'single', date: new Date('2026-01-01') }],
+      events: [{ name: 'AB', type: 'single', date: '2026-01-01' }],
     })
     expect(result.success).toBe(true)
   })
