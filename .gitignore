@@ -76,7 +76,11 @@ backend/application.yaml
 backend/logs/
 
 # === FRONTEND (Next.js / React) ===
-frontend/node_modules/
+# Sans barre finale : `node_modules/` ne couvre qu'un dossier, pas un lien symbolique
+# (#272, worktree dont node_modules pointerait vers une autre copie).
+frontend/node_modules
+# Verrou d'installation de test-quiet.sh (#272), présent le temps d'une installation.
+frontend/.install-deps.lock
 frontend/.next/
 frontend/out/
 frontend/build/
@@ -94,7 +98,8 @@ frontend/.env.development
 
 
 # === GEENERAL : Fichiers sensibles ===
-node_modules/
+# Sans barre finale, pour couvrir aussi un lien symbolique (cf. frontend/node_modules).
+node_modules
 
 # === Outillage local Claude Code (métriques tokens, worktrees, cache — non projet) ===
 .claude/

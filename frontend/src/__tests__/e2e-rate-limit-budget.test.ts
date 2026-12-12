@@ -24,6 +24,7 @@ import {
 } from '../../e2e/support/accounts'
 import { acceptedRegisterStatus, classifyRegisterResponse } from '../../e2e/support/register-retry'
 import { assertUsableSession, sessionState } from '../../e2e/support/session'
+import { rawSessionViolations } from './support/rawSessionGuard'
 
 /**
  * #475 → #547 — LE BUDGET RATE-LIMIT DE LA SUITE E2E, RECOMPTÉ DEPUIS LES SOURCES.
@@ -951,8 +952,8 @@ interface Budget {
   detail: string[]
 }
 
-function computeBudget(slot: SlotName): Budget {
-  const passes = readCiPasses()
+function computeBudget(slot: SlotName, yaml?: string): Budget {
+  const passes = readCiPasses(yaml)
   const retries = readRetries()
   const firefox = readFirefoxMatch()
   const { perFile } = countSpecs(slot)
@@ -977,6 +978,106 @@ function computeBudget(slot: SlotName): Budget {
   })
   detail.push(`  specs émettrices : ${JSON.stringify(perFile)} ; retries CI : ${retries}`)
   return { nominal, worst, detail }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// #869 — borne register AVEC relances du setup, écrite en ligne lisible
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Format de la ligne, au plus près des lignes `BUDGET` (sans `nominal-ci` ni `defaut` : seul
+ * le pire cas avec relances existe) :
+ *   # BUDGET register-relances  pire-cas-ci=33
+ * Elle ne reprend pas `plafond` : la borne PEUT dépasser le plafond (risque accepté, #638),
+ * seule une valeur fausse fait échouer la garde.
+ */
+const RETRY_BOUND_LINE = /^#\s+BUDGET\s+register-relances\s+pire-cas-ci=(\d+)\s*$/
+
+/** ci.yml lu en LF : une copie de travail Windows l'écrit en CRLF, que le lecteur de passes ne tolère pas. */
+function readCiYamlLf(): string {
+  return readFileSync(CI_WORKFLOW, 'utf8').replace(/\r\n/g, '\n')
+}
+
+function readSetupAttempts(setupFile: string = SETUP_FILE): number {
+  const match = readFileSync(setupFile, 'utf8').match(/^const REGISTER_ATTEMPTS = (\d+)\s*$/m)
+  expect(match, `REGISTER_ATTEMPTS introuvable dans ${setupFile}`).not.toBeNull()
+  return Number(match![1])
+}
+
+/**
+ * Pire cas register en comptant les ré-émissions du setup sur échec de requête : le pire cas
+ * sans relance (computeBudget), plus (tentatives - 1) soumissions de plus par compte et par passe.
+ * Rend aussi les sous-totaux que la prose détaille.
+ */
+function retryBoundParts() {
+  const yaml = readCiYamlLf()
+  const { worst } = computeBudget('register', yaml)
+  const perAccount = setupEmissionsPerAccount('register') * (1 + readSetupRetries())
+  const accounts = readCiPasses(yaml).reduce((sum, pass) => sum + setupAccountsOf(pass).length, 0)
+  const setupBase = accounts * perAccount
+  const setup = setupBase * readSetupAttempts()
+  const specs = worst - setupBase
+  return { worst, setup, specs, total: setup + specs }
+}
+
+function computeRetryBound(): number {
+  return retryBoundParts().total
+}
+
+/** Défauts de la borne dans `text` (le contenu de application-e2e.properties) ; vide = elle dit vrai. */
+function retryBoundViolations(text: string, recount: number): string[] {
+  const written = text.split(/\r?\n/).flatMap((line, index) => {
+    const match = line.match(RETRY_BOUND_LINE)
+    return match ? [{ line: index + 1, value: Number(match[1]) }] : []
+  })
+  if (written.length === 0) {
+    return ['ligne « BUDGET register-relances » absente de application-e2e.properties']
+  }
+  return written
+    .filter(({ value }) => value !== recount)
+    .map(
+      ({ line, value }) =>
+        `ligne ${line} « BUDGET register-relances » périmée : écrit ${value}, recompté ${recount}`,
+    )
+}
+
+/** Phrase qui parle de la borne avec relances (accents ou non : la configuration est en ASCII). */
+const BOUND_MARKER = /r[ée]-?[ée]mission|relance|borne passe|born[ée]e?\s+[aà]|en les comptant/i
+
+/** Entier strict : ni suite de chiffres, ni décimale tronquée (`2,5`). */
+const INT = '(?<![\\d.,])(\\d+)(?![\\d]|[.,]\\d)'
+/** Chiffres annoncés comme borne : `borné à N`, `passe de X a N` (valeur d'arrivée), `= N` hors sous-total. */
+const BOUND_FIGURE = new RegExp(
+  `(?:born[ée]e?\\s+[aà]\\s*|passe\\s+de\\s+\\d+\\s+[aà]\\s+|=\\s*)${INT}(?!\\s+pour\\s+(?:le setup|les specs)\\b)`,
+  'g',
+)
+const WORST_WRITTEN = new RegExp(`pire cas [ée]crit\\s*\\(${INT}\\)`, 'gi')
+const SPECS_PART = new RegExp(`\\+\\s*${INT}\\s+(?:des|pour les)\\s+specs`, 'gi')
+const SETUP_PART = new RegExp(`${INT}\\s+pour le setup`, 'gi')
+
+/** Un chiffre précédé de « avant » dans sa phrase est historique : écarté. */
+function currentFigures(sentence: string, pattern: RegExp): number[] {
+  return [...sentence.matchAll(pattern)]
+    .filter((m) => !/\bavant\b[^.]*$/i.test(sentence.slice(0, m.index)))
+    .map((m) => Number(m[1]))
+}
+
+/** Paragraphes de commentaires (lignes `*`, `//`, `#` consécutives), préfixes retirés. */
+function commentParagraphs(text: string): string[] {
+  const paragraphs: string[] = []
+  let current: string[] = []
+  const flush = () => {
+    if (current.length > 0) paragraphs.push(current.join(' '))
+    current = []
+  }
+  for (const raw of text.split(/\r?\n/)) {
+    const match = raw.match(/^\s*(?:\/\*\*?|\*\/|\*|\/\/|#)\s?(.*)$/)
+    const body = match ? match[1].trim() : ''
+    if (body === '') flush()
+    else current.push(body)
+  }
+  flush()
+  return paragraphs
 }
 
 const TUNABLE: { slot: SlotName; property: string }[] = [
@@ -1169,6 +1270,60 @@ describe(
           defaultCeiling: readDefaultCeiling(slot),
         })
       }
+    })
+
+    it('the register-with-setup-retries bound line says true', () => {
+      const recount = computeRetryBound()
+      expect(recount, 'recompte vide : passes CI ou sources du setup illisibles').toBeGreaterThan(0)
+      expect(retryBoundViolations(readFileSync(E2E_PROPERTIES, 'utf8'), recount)).toEqual([])
+    })
+
+    it('a stale setup-retries bound makes the guard fail', () => {
+      const recount = computeRetryBound()
+      // Copie en mémoire : la vraie configuration, sans sa ligne de borne, puis une ligne ajoutée.
+      const base = readFileSync(E2E_PROPERTIES, 'utf8')
+        .split(/\r?\n/)
+        .filter((line) => !RETRY_BOUND_LINE.test(line))
+      const withBound = (value: number) =>
+        [...base, `# BUDGET register-relances  pire-cas-ci=${value}`].join('\n')
+      expect(retryBoundViolations(withBound(recount), recount)).toEqual([])
+      const violations = retryBoundViolations(withBound(recount + 1), recount)
+      expect(violations).toHaveLength(1)
+      expect(violations[0]).toContain('register-relances')
+      expect(violations[0]).toContain(`ligne ${base.length + 1}`)
+    })
+
+    it('prose comments no longer quote a diverging bound', () => {
+      const parts = retryBoundParts()
+      const checks: [string, RegExp, number][] = [
+        ['borne annoncée', BOUND_FIGURE, parts.total],
+        ['pire cas écrit', WORST_WRITTEN, parts.worst],
+        ['sous-total des specs', SPECS_PART, parts.specs],
+        ['sous-total du setup', SETUP_PART, parts.setup],
+      ]
+      const diverging: string[] = []
+      for (const file of [SETUP_FILE, E2E_PROPERTIES]) {
+        const label = basename(file)
+        // Une phrase compte dès qu'elle parle de la borne avec relances.
+        const sentences = commentParagraphs(readFileSync(file, 'utf8'))
+          .flatMap((paragraph) => paragraph.split(/\.\s+/))
+          .filter((sentence) => BOUND_MARKER.test(sentence))
+        expect(
+          sentences.length,
+          `${label} : aucune mention de la borne avec relances`,
+        ).toBeGreaterThan(0)
+        for (const sentence of sentences) {
+          for (const [what, pattern, expected] of checks) {
+            const wrong = currentFigures(sentence, pattern).filter((n) => n !== expected)
+            if (wrong.length > 0) {
+              diverging.push(
+                `${label} : ${what} ${wrong.join(',')}, recompté ${expected} : « ${sentence.slice(0, 160)} »`,
+              )
+            }
+          }
+        }
+      }
+      expect(diverging, 'prose en désaccord avec le recompte').toEqual([])
     })
 
     it("aucune spec ne consomme le créneau de la preuve d'armement (refresh)", () => {
@@ -1858,51 +2013,6 @@ describe('#832 — sessionState refuse une session inutilisable avec la cause no
   })
 })
 
-/**
- * #840 (S115) — PLUS AUCUNE SESSION BRUTE. Toute spec prend sa session par
- * `test.use({ storageState: sessionState(X) })` (#832) : la forme brute
- * `storageState: X.storageState` démarre le test ANONYME quand le fichier manque ou a
- * expiré, et l'échec se lit « dashboard introuvable » loin de sa cause.
- *
- * Seule exception : `browser.newContext({ storageState: X.storageState, … })`, qui ne
- * passe pas par une fixture — la ligne non vide et non commentée qui la précède doit
- * alors être `assertUsableSession(X)` (même contrôle, explicite).
- *
- * Lecture TEXTE, ligne à ligne (PIT-S112-010 : pas d'AST du dépôt entier pour une règle
- * de forme) ; les sessions anonymes `{ cookies: [], origins: [] }` ne correspondent pas
- * au motif.
- */
-const RAW_SESSION = /storageState:\s*([A-Za-z_$][\w$]*)\.storageState\b/
-
-function rawSessionViolations(file: string, text: string): string[] {
-  const violations: string[] = []
-  const lines = text.split('\n')
-  const isCode = (line: string): boolean => {
-    const t = line.trim()
-    return t.length > 0 && !t.startsWith('//') && !t.startsWith('*') && !t.startsWith('/*')
-  }
-  lines.forEach((line, i) => {
-    if (!isCode(line)) return
-    const match = line.match(RAW_SESSION)
-    if (match === null) return
-    const account = match[1]
-    const where = `${file}:${i + 1}`
-    if (!/browser\.newContext\(/.test(line)) {
-      violations.push(
-        `${where} — \`storageState: ${account}.storageState\` : écrire sessionState(${account})`,
-      )
-      return
-    }
-    // Remonter au-dessus des `newContext` consécutifs jusqu'à la première ligne de code.
-    let j = i - 1
-    while (j >= 0 && (!isCode(lines[j]) || /browser\.newContext\(/.test(lines[j]))) j--
-    if (j < 0 || lines[j].trim() !== `assertUsableSession(${account})`) {
-      violations.push(`${where} — newContext sans assertUsableSession(${account}) juste avant`)
-    }
-  })
-  return violations
-}
-
 describe(
   '#840 — aucune spec ne charge une session brute',
   { timeout: REAL_REPO_TIMEOUT_MS },
@@ -1940,6 +2050,77 @@ describe(
       for (const source of good) {
         expect(rawSessionViolations('good.spec.ts', source), source).toEqual([])
       }
+    })
+
+    // #867 : formes brutes qui échappaient au motif `IDENT.storageState`.
+    it('raw session guard flags nested account and bracket forms', () => {
+      const bad = [
+        'test.use({ storageState: ACCOUNTS.shared.storageState })',
+        "test.use({ storageState: PROD['storageState'] })",
+        'const ctx = await browser.newContext({ storageState: ACCOUNTS.shared.storageState })',
+        "const ctx = await browser.newContext({ storageState: PROD['storageState'] })",
+        // Contrôle d'un autre compte imbriqué : ne couvre pas ACCOUNTS.shared.
+        'assertUsableSession(ACCOUNTS.prod)\nconst a = await browser.newContext({ storageState: ACCOUNTS.shared.storageState })',
+      ]
+      for (const source of bad) {
+        expect(rawSessionViolations('bad.spec.ts', source), source).toHaveLength(1)
+      }
+    })
+
+    // #867 : un bloc `/* */` sans `*` initial n'est pas du code.
+    it('raw session guard ignores prose in star-less block comments', () => {
+      const good = [
+        '/*\n  ancien : test.use({ storageState: PROD.storageState })\n*/\ntest.use({ storageState: sessionState(PROD) })',
+        '/* ancienne forme\n   storageState: PROD.storageState\n   à ne plus écrire */\nconst x = 1',
+      ]
+      for (const source of good) {
+        expect(rawSessionViolations('good.spec.ts', source), source).toEqual([])
+      }
+      // Le bloc se referme : une forme brute écrite APRÈS lui reste signalée.
+      const afterBlock =
+        '/*\n  prose sans étoile\n*/\ntest.use({ storageState: PROD.storageState })'
+      expect(rawSessionViolations('bad.spec.ts', afterBlock), afterBlock).toHaveLength(1)
+    })
+
+    // #867 : `newContext({` replié par prettier, `storageState` sur sa propre ligne.
+    it('wrapped newContext reports the assertUsableSession remedy', () => {
+      const wrapped = (before: string) =>
+        `${before}const ctx = await browser.newContext({\n  storageState: PROD.storageState,\n  viewport: MOBILE,\n})`
+      const [violation, ...others] = rawSessionViolations('bad.spec.ts', wrapped(''))
+      expect(others).toEqual([])
+      expect(violation, 'un newContext replié sans contrôle est signalé').toBeDefined()
+      expect(violation).toMatch(/assertUsableSession\(PROD\)/)
+      expect(violation).not.toMatch(/écrire sessionState/)
+      // Contrôlé juste avant, la forme repliée est acceptée.
+      expect(rawSessionViolations('good.spec.ts', wrapped('assertUsableSession(PROD)\n'))).toEqual(
+        [],
+      )
+    })
+
+    // #867 : formes équivalentes du contrôle de retour arrière (point-virgule, await,
+    // compte à propriété imbriquée). La 3e n'est démontrée qu'une fois la forme imbriquée
+    // détectée (cf. cas « nested account » ci-dessus).
+    it('raw session guard accepts equivalent assertUsableSession forms', () => {
+      const ctx = (account: string) =>
+        `const a = await browser.newContext({ storageState: ${account}.storageState })`
+      const accepted: Record<string, string> = {
+        'point-virgule': `assertUsableSession(PROD);\n${ctx('PROD')}`,
+        await: `await assertUsableSession(PROD)\n${ctx('PROD')}`,
+        'compte imbriqué': `assertUsableSession(ACCOUNTS.shared)\n${ctx('ACCOUNTS.shared')}`,
+      }
+      const refused: Record<string, string> = {
+        'nom préfixé': `notassertUsableSession(PROD)\n${ctx('PROD')}`,
+        conditionnel: `if (x) assertUsableSession(PROD)\n${ctx('PROD')}`,
+      }
+      // Regroupé : le rouge montre chaque variante en défaut, pas la première seulement.
+      const wronglyRefused = Object.keys(accepted).filter(
+        (name) => rawSessionViolations('good.spec.ts', accepted[name]).length !== 0,
+      )
+      const wronglyAccepted = Object.keys(refused).filter(
+        (name) => rawSessionViolations('bad.spec.ts', refused[name]).length !== 1,
+      )
+      expect(wronglyRefused, 'formes équivalentes refusées à tort').toEqual([])
+      expect(wronglyAccepted, 'formes non équivalentes acceptées à tort').toEqual([])
     })
   },
 )

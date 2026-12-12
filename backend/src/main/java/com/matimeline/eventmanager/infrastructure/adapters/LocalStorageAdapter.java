@@ -1,9 +1,12 @@
 package com.matimeline.eventmanager.infrastructure.adapters;
 
+import java.io.BufferedOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -57,6 +60,32 @@ public class LocalStorageAdapter implements StoragePort {
     }
 
     @Override
+    public String storeStreaming(ContentWriter writer, String extension) {
+        // #266 : écriture au fil de l'eau dans un fichier temporaire du même dossier, renommé
+        // de façon atomique à la fin : le fichier final n'existe jamais à moitié écrit. Le
+        // temporaire est supprimé quel que soit l'échec (y compris Error).
+        String reference = UUID.randomUUID() + "." + sanitizeExtension(extension);
+        Path target = resolveWithinBase(reference);
+        Path temp = resolveWithinBase(reference + ".part");
+        boolean moved = false;
+        try {
+            Files.createDirectories(baseDir);
+            try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(temp))) {
+                writer.writeTo(out);
+            }
+            Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE);
+            moved = true;
+        } catch (IOException e) {
+            throw new UncheckedIOException("stockage indisponible", e);
+        } finally {
+            if (!moved) {
+                deleteQuietly(temp);
+            }
+        }
+        return reference;
+    }
+
+    @Override
     public Optional<byte[]> load(String reference) {
         Path target = resolveWithinBase(reference);
         if (!Files.exists(target)) {
@@ -75,6 +104,15 @@ public class LocalStorageAdapter implements StoragePort {
             Files.deleteIfExists(resolveWithinBase(reference)); // idempotent
         } catch (IOException e) {
             throw new UncheckedIOException("suppression impossible", e);
+        }
+    }
+
+    private static void deleteQuietly(Path target) {
+        try {
+            Files.deleteIfExists(target);
+        } catch (IOException ignored) {
+            // best effort : la purge des exports expirés supprime par référence en base, elle ne
+            // balaie pas le dossier. Un .part resté après un arrêt brutal du processus y reste.
         }
     }
 

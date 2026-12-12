@@ -7,12 +7,12 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.matimeline.eventmanager.domain.models.export.ExportJob;
-import com.matimeline.eventmanager.domain.models.export.RenderedExport;
 import com.matimeline.eventmanager.domain.models.export.UserDataExport;
 import com.matimeline.eventmanager.domain.ports.repositories.ExportJobRepository;
 import com.matimeline.eventmanager.domain.ports.services.StoragePort;
@@ -39,17 +39,21 @@ public class AsyncExportRunner {
     private final ExportRendererRegistry rendererRegistry;
     private final StoragePort storagePort;
     private final Clock clock;
+    // Plafond d'événements par export (#266), contrôlé avant rendu.
+    private final long maxEvents;
 
     public AsyncExportRunner(ExportJobRepository jobRepository,
                              UserDataExportAssembler assembler,
                              ExportRendererRegistry rendererRegistry,
                              @Qualifier("exportStorage") StoragePort storagePort,
-                             Clock clock) {
+                             Clock clock,
+                             @Value("${app.export.max-events:100000}") long maxEvents) {
         this.jobRepository = jobRepository;
         this.assembler = assembler;
         this.rendererRegistry = rendererRegistry;
         this.storagePort = storagePort;
         this.clock = clock;
+        this.maxEvents = maxEvents;
     }
 
     /**
@@ -68,20 +72,43 @@ public class AsyncExportRunner {
         jobRepository.save(job);
 
         try {
+            // Plafond de volume (#266) : compté en base AVANT tout chargement.
+            long total = assembler.countEvents(job.getOwnerId());
+            if (total > maxEvents) {
+                failTooLarge(job, total);
+                return;
+            }
             UserDataExport data = assembler.assemble(job.getOwnerId());
-            RenderedExport rendered = rendererRegistry.render(job.getFormat(), data);
-            String storageRef = storagePort.store(rendered.content(), job.getFormat().extension());
+            // Filet : le compte a pu grossir entre le comptage et la lecture.
+            long loaded = data.products().stream().mapToLong(p -> p.events().size()).sum();
+            if (loaded > maxEvents) {
+                failTooLarge(job, loaded);
+                return;
+            }
+            String storageRef = storagePort.storeStreaming(
+                    out -> rendererRegistry.renderTo(job.getFormat(), data, out),
+                    job.getFormat().extension());
 
             LocalDateTime now = LocalDateTime.now(clock);
             LocalDateTime expiresAt = now.plusHours(DOWNLOAD_TTL_HOURS);
             job.markCompleted(storageRef, now, expiresAt);
             jobRepository.save(job);
             log.info("export job terminé: job={} format={}", jobId, job.getFormat());
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | Error e) {
             // Code d'erreur BORNÉ (jamais le message/stack : évite toute fuite PII/interne).
-            job.markFailed("GENERATION_ERROR");
+            job.markFailed(ExportJob.ERROR_GENERATION);
             jobRepository.save(job);
             log.error("export job échoué: job={} cause={}", jobId, e.getClass().getSimpleName());
+            if (e instanceof Error error) {
+                throw error; // le job est FAILED, l'erreur grave remonte
+            }
         }
+    }
+
+    private void failTooLarge(ExportJob job, long events) {
+        job.markFailed(ExportJob.ERROR_EXPORT_TOO_LARGE);
+        jobRepository.save(job);
+        log.warn("export job refusé (trop volumineux): job={} events={} max={}",
+                job.getId(), events, maxEvents);
     }
 }

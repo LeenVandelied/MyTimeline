@@ -37,6 +37,7 @@ const completedJob: ExportJobResponse = {
   format: 'ZIP',
   downloadUrl: '/api/export/download/11111111-1111-1111-1111-111111111111?token=t',
   expiresAt: '2999-01-01T10:00:00',
+  errorCode: null,
 }
 
 const pendingJob: ExportJobResponse = {
@@ -45,6 +46,7 @@ const pendingJob: ExportJobResponse = {
   format: 'ZIP',
   downloadUrl: null,
   expiresAt: null,
+  errorCode: null,
 }
 
 afterEach(() => vi.clearAllMocks())
@@ -88,6 +90,38 @@ describe('useExportFlow — format asynchrone', () => {
 
     const { result } = renderHook(() => useExportFlow(), { wrapper })
     act(() => result.current.setFormat('CSV'))
+    act(() => result.current.start())
+
+    await waitFor(() => expect(result.current.phase).toBe('error'))
+    expect(result.current.errorKey).toBe('jobFailed')
+  })
+
+  it('bascule en erreur tooLarge si le job échoue avec EXPORT_TOO_LARGE (#266)', async () => {
+    submitAsyncExport.mockResolvedValue(pendingJob)
+    getExportJob.mockResolvedValue({
+      ...pendingJob,
+      status: 'FAILED',
+      errorCode: 'EXPORT_TOO_LARGE',
+    })
+
+    const { result } = renderHook(() => useExportFlow(), { wrapper })
+    act(() => result.current.setFormat('ZIP'))
+    act(() => result.current.start())
+
+    await waitFor(() => expect(result.current.phase).toBe('error'))
+    expect(result.current.errorKey).toBe('tooLarge')
+  })
+
+  it('garde jobFailed pour un autre code d’erreur (#266)', async () => {
+    submitAsyncExport.mockResolvedValue(pendingJob)
+    getExportJob.mockResolvedValue({
+      ...pendingJob,
+      status: 'FAILED',
+      errorCode: 'GENERATION_ERROR',
+    })
+
+    const { result } = renderHook(() => useExportFlow(), { wrapper })
+    act(() => result.current.setFormat('ZIP'))
     act(() => result.current.start())
 
     await waitFor(() => expect(result.current.phase).toBe('error'))

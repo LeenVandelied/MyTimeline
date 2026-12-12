@@ -1,5 +1,7 @@
 # MyTimeline
 
+[![CI](https://github.com/LeenVandelied/MyTimeline/actions/workflows/ci.yml/badge.svg)](https://github.com/LeenVandelied/MyTimeline/actions/workflows/ci.yml)
+
 Assistant d'organisation personnel. Vous déclarez des **produits** (véhicule, contrat
 d'assurance, aliment, équipement médical…) et les **événements** qui leur sont rattachés
 (échéance, renouvellement, contrôle). MyTimeline les restitue sur une **timeline** et un
@@ -36,6 +38,17 @@ ne résout pas. `/` redirige en 307 vers `/fr`. Locales livrées : `fr` (pilote)
 Backend en architecture **hexagonale stricte** : `domain/` (modèles + ports, aucun import
 Spring/JPA), `application/` (DTO, mappers, services), `infrastructure/` (entités JPA,
 repositories, controllers, sécurité). Décisions d'architecture : [`docs/adr/`](docs/adr/).
+
+## Structure du dépôt
+
+- `backend/` contient l'application Spring Boot en architecture hexagonale, avec les migrations Flyway et les tests JUnit.
+- `frontend/` contient l'application Next.js, ses tests Vitest et la suite Playwright (`e2e/`).
+- `docs/` rassemble les décisions d'architecture (`adr/`), les runbooks, les audits, la documentation d'exploitation (`ops/`), la sécurité et le design.
+- `ai-knowledge/` contient les context packs versionnés du plugin ai-stack, qui décrivent le projet pour les assistants de développement.
+- `scripts/` contient les scripts d'aide, dont `test-quiet.sh` pour lancer les tests.
+- `.github/` contient les workflows de CI, la configuration Dependabot et le fichier des relecteurs.
+
+Pour proposer une modification, lisez [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Démarrage
 
@@ -186,17 +199,21 @@ partagé avec le dépôt principal. Deux conséquences, l'une gênante, l'autre 
   credentials `#160`/`#258` alors que seul l'environnement est en cause — le cas s'est produit
   deux fois, dont un rapport d'agent entièrement faux mais plausible.
 
-`test-quiet.sh frontend` échoue désormais **avant toute étape** (le préflight précède `next build`),
-en sortie 3, avec le répertoire testé, la commande de correction et le rappel ci-dessus.
-Correctif : `( cd frontend && npm ci )` dans la copie concernée.
+Le préflight précède `next build` : un environnement Node inutilisable est détecté **avant toute
+étape**, en sortie 3, avec le répertoire testé, la commande de correction et le rappel ci-dessus.
+Si `node_modules` est absent ou vide, ce même préflight **prépare automatiquement** les
+dépendances de la copie neuve : il lance `npm ci` dans `frontend/`, puis poursuit (réseau requis,
+première exécution plus longue). Cette installation exige le réseau et exécute les scripts d'installation des paquets. Un `node_modules` déjà rempli n'est jamais réinstallé, et un `node_modules` en lien symbolique est refusé en sortie 3 (à supprimer pour laisser le script installer). Si
+l'installation échoue, la sortie reste 3, avec le diagnostic et la commande manuelle
+`( cd frontend && npm ci )`.
 
 La sortie **3** couvre deux causes distinctes, au diagnostic différent : ce préflight
-(`node_modules` absent ou incomplet → `npm ci`), **et** un script npm attendu manquant dans
+(installation automatique échouée, ou paquet manquant malgré un `node_modules` rempli → `npm ci`), **et** un script npm attendu manquant dans
 `frontend/package.json` (`build`, `test`, `typecheck`, `lint` → rétablir le script, ou passer au
 scope `frontend-unit`). Le second cas ne se répare pas par un `npm ci`.
 
-L'**approvisionnement automatique** de `node_modules` dans les worktrees n'est pas traité : c'est
-l'objet de l'issue #272. Le préflight se contente de nommer le problème au lieu de le déguiser.
+`.gitignore` ignore `node_modules` sans barre finale : un lien symbolique du même nom ne peut pas être
+commité par erreur (#272).
 
 Ce que le préflight **n'attrape pas** : il ne lit que les `import` **mono-ligne** de
 `frontend/eslint.config.mjs`. Un import réparti sur plusieurs lignes, ou un `import()` dynamique,
@@ -281,7 +298,7 @@ et son chemin affiché.
 
 ```bash
 ./scripts/test-quiet.sh backend        # JUnit + Testcontainers (Docker requis)
-./scripts/test-quiet.sh frontend       # build + Vitest + typecheck + lint (~1 min)
+./scripts/test-quiet.sh frontend       # build + Vitest + typecheck + lint + format
 ./scripts/test-quiet.sh frontend-unit  # Vitest SEUL (~30 s) — ne dit rien du build
 ./scripts/test-quiet.sh all            # backend puis frontend complet (E2E NON inclus)
 ./scripts/test-quiet.sh e2e            # Playwright (stack complète + navigateurs requis)
@@ -295,6 +312,7 @@ cd frontend && npm run build       # next build (lint bloquant + typecheck inclu
 cd frontend && npm test            # Vitest
 cd frontend && npm run typecheck   # tsc --noEmit
 cd frontend && npm run lint        # eslint .
+cd frontend && npm run format:check # prettier --check .
 ```
 
 Avant de lancer la suite E2E, **lire** :
@@ -306,8 +324,9 @@ Avant de lancer la suite E2E, **lire** :
   troncature des CTA.
 
 `test-quiet.sh frontend` exécute la vérification **complète** dans l'ordre du job CI `frontend` :
-`next build` → Vitest → `tsc --noEmit` → `eslint .`. Il s'arrête au premier échec et remonte le
-code de sortie de l'étape rouge. L'ordre n'est pas « le moins cher d'abord » à dessein :
+`next build` → Vitest → `tsc --noEmit` → `eslint .` → `prettier --check` (`npm run format:check`).
+Il s'arrête au premier échec et remonte le code de sortie de l'étape rouge. L'ordre n'est pas
+« le moins cher d'abord » à dessein :
 `tsconfig.json` inclut `.next/types/**`, donc un typecheck lancé avant le build lit les types d'un
 build antérieur et peut rougir sur une route qui n'existe plus — le build doit les régénérer
 d'abord. Il sort en **3**, avant toute étape, si les dépendances de la copie testée sont absentes

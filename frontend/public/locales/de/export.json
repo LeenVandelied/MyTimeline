@@ -50,6 +50,7 @@
   },
   "errors": {
     "network": "Ein Netzwerkfehler ist aufgetreten. Bitte versuchen Sie es erneut.",
-    "jobFailed": "Die Vorbereitung des Exports ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+    "jobFailed": "Die Vorbereitung des Exports ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "tooLarge": "Ihr Konto ist zu umfangreich für den Export. Bitte wenden Sie sich an den Support, um Ihre Daten zu erhalten."
   }
 }

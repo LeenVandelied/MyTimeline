@@ -40,6 +40,7 @@ const readyFlow: UseExportFlowResult = {
     status: 'COMPLETED',
     downloadUrl: '/api/export/job-1',
     expiresAt: EXPIRES_AT,
+    errorCode: null,
   },
   errorKey: null,
   isBusy: false,

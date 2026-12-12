@@ -4,7 +4,7 @@ import { applyTextX2 } from './support/text-zoom'
 
 /**
  * #799 — WCAG 1.4.4 : la landing reste lisible SANS défilement horizontal à 200 % de
- * texte, en `fr` et en `de`, à 375 et à 1024 px.
+ * texte, en `fr`, `de` et `es`, à 375 et à 1024 px.
  *
  * Simulation : tokens `--text-*` doublés (`support/text-zoom.ts`, PIT-S104-003 —
  * `html{font-size:200%}` ne change rien dans ce dépôt).
@@ -26,6 +26,10 @@ import { applyTextX2 } from './support/text-zoom'
  *      (`scrollWidth - clientWidth <= 1`) ET sa boîte tient dans la fenêtre. La sonde 2
  *      voit ce que la 1 rate : un `h1` qui déborde sur sa voisine sans élargir la page,
  *      ou un débordement masqué par un ancêtre `overflow:hidden`.
+ * Limite assumée de la sonde 2 (#867) : seuls les éléments dont `clientWidth > 0` sont
+ * mesurés pour le contenu. Un élément `display: inline` a `clientWidth` à 0 : son
+ * débordement interne n'est pas vu (sa boîte reste contrôlée par rapport à la fenêtre).
+ * Langues sondées : `fr`, `de` et `es`.
  * Exclusions, chacune justifiée : `.sr-only` (rogné par construction) et les sous-arbres
  * `aria-hidden="true"` — la frise animée du hero est une piste qui DÉFILE dans son
  * viewport `overflow:hidden` (1640 px de piste pour 341 visibles, identique au texte
@@ -67,7 +71,7 @@ interface Offender {
   what: string
 }
 
-for (const locale of ['fr', 'de'] as const) {
+for (const locale of ['fr', 'de', 'es'] as const) {
   for (const width of [375, 1024] as const) {
     test(`${width} px, ${locale}, texte ×2 — aucun débordement horizontal (5 sections)`, async ({
       page,

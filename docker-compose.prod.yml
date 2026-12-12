@@ -18,7 +18,7 @@
 
 services:
   caddy:
-    image: caddy:2-alpine
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped
     ports:
       - "80:80"
@@ -40,7 +40,7 @@ services:
         max-file: "3"
 
   postgres:
-    image: postgres:16
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
     restart: unless-stopped
     # AUCUN `ports:` — la base n'est joignable que depuis le réseau Compose.
     environment:
@@ -95,7 +95,7 @@ services:
 
       # --- Email transactionnel ---
       BREVO_API_KEY: ${BREVO_API_KEY:?BREVO_API_KEY requis}
-      # ⚠ LE DÉFAUT DU CODE EST `no-reply@mytimeline.app` (application.properties:113),
+      # ⚠ LE DÉFAUT DU CODE EST `no-reply@mytimeline.app` (application.properties:130-132),
       # un domaine que le projet NE POSSÈDE PAS, et rien ne le surchargeait en prod.
       # Brevo refuse d'expédier depuis un expéditeur non authentifié : l'appel échoue,
       # `BrevoEmailService` attrape l'exception et se contente de la journaliser

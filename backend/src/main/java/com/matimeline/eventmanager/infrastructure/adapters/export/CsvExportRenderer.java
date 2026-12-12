@@ -1,5 +1,11 @@
 package com.matimeline.eventmanager.infrastructure.adapters.export;
 
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.UncheckedIOException;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 
 import org.springframework.stereotype.Component;
@@ -29,17 +35,34 @@ public class CsvExportRenderer implements ExportRenderer {
     @Override
     public RenderedExport render(UserDataExport data) {
         StringBuilder csv = new StringBuilder();
-        appendProfileSection(csv, data);
-        appendCategoriesSection(csv, data);
-        appendProductsSection(csv, data);
-        appendEventsSection(csv, data);
+        try {
+            writeSections(csv, data);
+        } catch (IOException e) {
+            throw new UncheckedIOException("csv export rendering failed", e); // jamais pour un StringBuilder
+        }
 
         byte[] content = csv.toString().getBytes(StandardCharsets.UTF_8);
         return new RenderedExport(content, ExportFormat.CSV.contentType(),
                 ExportFilenames.forFormat(ExportFormat.CSV, data.generatedAt()));
     }
 
-    private static void appendProfileSection(StringBuilder csv, UserDataExport data) {
+    // #266 : mêmes sections que render() (qui reste la référence, sans délégation), écrites
+    // dans le flux au lieu d'un StringBuilder complet.
+    @Override
+    public void renderTo(UserDataExport data, OutputStream out) throws IOException {
+        Writer writer = new BufferedWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8));
+        writeSections(writer, data);
+        writer.flush(); // le flux appartient à l'appelant, qui le ferme
+    }
+
+    private static void writeSections(Appendable csv, UserDataExport data) throws IOException {
+        writeProfileSection(csv, data);
+        writeCategoriesSection(csv, data);
+        writeProductsSection(csv, data);
+        writeEventsSection(csv, data);
+    }
+
+    private static void writeProfileSection(Appendable csv, UserDataExport data) throws IOException {
         csv.append("# PROFILE\n");
         csv.append("id,username,name,email,role,avatarPresent,themePreference\n");
         UserDataExport.ExportedProfile p = data.profile();
@@ -47,7 +70,7 @@ public class CsvExportRenderer implements ExportRenderer {
                 String.valueOf(p.avatarPresent()), p.themePreference()));
     }
 
-    private static void appendCategoriesSection(StringBuilder csv, UserDataExport data) {
+    private static void writeCategoriesSection(Appendable csv, UserDataExport data) throws IOException {
         csv.append("\n# CATEGORIES\n");
         csv.append("id,name,color,description\n");
         for (ExportedCategory c : data.categories()) {
@@ -55,7 +78,7 @@ public class CsvExportRenderer implements ExportRenderer {
         }
     }
 
-    private static void appendProductsSection(StringBuilder csv, UserDataExport data) {
+    private static void writeProductsSection(Appendable csv, UserDataExport data) throws IOException {
         csv.append("\n# PRODUCTS\n");
         csv.append("id,name,color,categoryId,categoryName\n");
         for (ExportedProduct product : data.products()) {
@@ -64,7 +87,7 @@ public class CsvExportRenderer implements ExportRenderer {
         }
     }
 
-    private static void appendEventsSection(StringBuilder csv, UserDataExport data) {
+    private static void writeEventsSection(Appendable csv, UserDataExport data) throws IOException {
         csv.append("\n# EVENTS\n");
         csv.append("id,productId,title,type,durationValue,durationUnit,isRecurring,"
                 + "recurrenceUnit,recurrenceEndDate,startDate,endDate,isAllDay,color\n");

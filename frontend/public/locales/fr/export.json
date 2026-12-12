@@ -50,6 +50,7 @@
   },
   "errors": {
     "network": "Une erreur réseau est survenue. Veuillez réessayer.",
-    "jobFailed": "La préparation de l'export a échoué. Veuillez réessayer."
+    "jobFailed": "La préparation de l'export a échoué. Veuillez réessayer.",
+    "tooLarge": "Votre compte est trop volumineux pour être exporté. Contactez le support pour obtenir vos données."
   }
 }

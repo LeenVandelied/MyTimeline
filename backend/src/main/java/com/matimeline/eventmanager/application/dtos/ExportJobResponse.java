@@ -19,12 +19,13 @@ import lombok.Getter;
  *   "status": "PENDING|RUNNING|COMPLETED|FAILED",
  *   "format": "ZIP|CSV",
  *   "downloadUrl": "/api/export/download/&lt;jobId&gt;?token=&lt;jwt&gt;" | null,
- *   "expiresAt": "&lt;ISO-8601&gt;" | null
+ *   "expiresAt": "&lt;ISO-8601&gt;" | null,
+ *   "errorCode": "EXPORT_TOO_LARGE|GENERATION_ERROR" | null
  * }
  * </pre>
  * {@code downloadUrl} et {@code expiresAt} ne sont non-null que lorsque {@code status ==
  * COMPLETED}. {@code downloadUrl} porte un token de capacité signé expirant à {@code expiresAt}
- * (24h, cf. ADR-003). Champs internes NON exposés : {@code storageRef}, {@code errorCode},
+ * (24h, cf. ADR-003). {@code errorCode} est un code borné, non-null seulement pour un job FAILED. Champs internes NON exposés : {@code storageRef},
  * {@code ownerId}.
  */
 @Getter
@@ -36,6 +37,8 @@ public class ExportJobResponse {
     private String format;
     private String downloadUrl;
     private LocalDateTime expiresAt;
+    // #266 : code borné (liste blanche de ExportJob), jamais de texte libre ; null hors FAILED.
+    private String errorCode;
 
     /**
      * @param downloadUrl URL de téléchargement signée (null si le job n'est pas terminé),
@@ -47,6 +50,7 @@ public class ExportJobResponse {
                 job.getStatus().name(),
                 job.getFormat().name(),
                 downloadUrl,
-                job.getExpiresAt());
+                job.getExpiresAt(),
+                job.getPublicErrorCode());
     }
 }

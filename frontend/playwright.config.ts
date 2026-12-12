@@ -232,9 +232,10 @@ export default defineConfig({
   // ou absent, et l'artefact uploadé par ci.yml était inexploitable — deux agents
   // du Sprint 63 ont conclu « indéterminé » sur un échec faute de contexte.
   // On garde donc `github` (annotations inline sur la PR) et on lui ADJOINT `html`,
-  // qui écrit le rapport consultable dans `playwright-report/`. Les traces
-  // (`trace: 'on-first-retry'`, plus bas) atterrissent, elles, dans
-  // `test-results/` : ci.yml doit uploader LES DEUX dossiers.
+  // qui écrit le rapport consultable dans `playwright-report/`. Depuis #686 il n'y a
+  // plus de trace en CI (`trace: 'off'`, plus bas) : `test-results/` ne reçoit que les
+  // captures d'écran d'échec, et ci.yml uploade LES DEUX dossiers en excluant les
+  // archives `.zip` par précaution.
   // `open: 'never'` interdit toute tentative d'ouverture de navigateur sur le runner.
   // Le reporter local reste `list` — inchangé.
   // ⚠ Le typage ne protège RIEN ici : `ReporterDescription` accepte `[string, any]`
@@ -269,7 +270,11 @@ export default defineConfig({
   // dépôt sans avoir été calibrée pour rien.
   use: {
     baseURL,
-    trace: 'on-first-retry',
+    // #686 — pas de trace en CI : elle embarque cookies de session et mots de passe de
+    // test. En CI, les captures d'écran ne sont gardées qu'en cas d'échec. En local,
+    // pas de capture et trace inchangée.
+    trace: process.env.CI ? 'off' : 'on-first-retry',
+    screenshot: process.env.CI ? 'only-on-failure' : 'off',
   },
   projects: [
     // Projet `setup` : provisionne UNE fois les comptes E2E fixes (register+login)

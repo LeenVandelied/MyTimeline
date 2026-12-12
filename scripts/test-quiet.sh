@@ -16,7 +16,8 @@
 #   coverage                  → idem + rapport de couverture si jacoco est configuré
 #   frontend                  → vérification frontend COMPLÈTE, alignée sur le job CI `frontend` :
 #                               build (next build) → tests unitaires (vitest run) → typecheck
-#                               (tsc --noEmit) → lint (eslint .). S'arrête au premier échec.
+#                               (tsc --noEmit) → lint (eslint .) → format (prettier --check, `npm run format:check`).
+#                               S'arrête au premier échec.
 #                               E2E NON inclus. Ordre de grandeur mesuré (#434, cache .next
 #                               chaud, macOS/M-series) : ~90 s au total (build 49 s, vitest 27 s,
 #                               typecheck 7 s, lint 5 s). Un cache .next froid rallonge le build.
@@ -27,6 +28,10 @@
 #                               vert » sur ce scope — c'est exactement le malentendu PIT-S60-009
 #                               que le scope `frontend` ci-dessus corrige.
 #   e2e                       → tests E2E Playwright (npm run test:e2e ; navigateurs + stack requis)
+#   ⚠ `frontend`, `frontend-unit` et `all` INSTALLENT les dépendances (`npm ci` dans frontend/) si
+#     node_modules est absent ou vide (#272) : le réseau est requis, la première exécution est plus
+#     longue, et les scripts d'installation des paquets s'exécutent. Un node_modules rempli n'est
+#     jamais réinstallé. Un node_modules en lien symbolique est refusé (sortie 3).
 #   all                       → backend puis vérification frontend complète (idem scope `frontend`).
 #                               E2E NON inclus (nécessite la stack complète — lancer `e2e` séparément).
 #
@@ -46,8 +51,27 @@
 set -euo pipefail
 
 # --- Résolution du repo root depuis l'emplacement réel du script -------------
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/.." >/dev/null 2>&1 && pwd)"
+# Sans sous-processus : sous Windows (Git Bash) chaque `$(…)`, `dirname` ou `grep` coûte
+# 0,1 à 0,2 s, et le test #272 lance ce script plusieurs fois (délai Vitest de 5 s).
+# Chemin Windows natif (antislashs) accepté, comme le faisait `dirname`. Conversion limitée à
+# Git Bash / Cygwin : sous Linux un nom de dossier peut contenir un antislash.
+_script_path="${BASH_SOURCE[0]}"
+case "${OSTYPE:-}" in
+  msys*|cygwin*) _script_path="${_script_path//\\//}" ;;
+esac
+case "${_script_path}" in
+  */*) _script_dir="${_script_path%/*}" ;;
+  *) _script_dir="." ;;
+esac
+_start_dir="${PWD}"
+cd "${_script_dir:-/}" >/dev/null 2>&1
+SCRIPT_DIR="${PWD}"
+cd .. >/dev/null 2>&1
+REPO_ROOT="${PWD}"
+if ! cd "${_start_dir}" >/dev/null 2>&1; then
+  echo "✗ Impossible de revenir au répertoire de départ : ${_start_dir}" >&2
+  exit 1
+fi
 BACKEND_DIR="${REPO_ROOT}/backend"
 FRONTEND_DIR="${REPO_ROOT}/frontend"
 
@@ -112,7 +136,10 @@ run_backend() {
 # qui se lit comme une régression de la garde anti-fuite credentials #160/#258
 # alors que seul l'environnement est en cause. Cas déjà survenu deux fois
 # (PIT-S41-004, PIT-S53-006 : rapport d'agent entièrement faux mais plausible).
-# On échoue donc AVANT vitest, avec le diagnostic et le correctif.
+# #272 — dépendances absentes ou vides : le préflight lance lui-même `npm ci` dans la copie
+# testée, puis poursuit. Si l'installation échoue (hors ligne, erreur), sortie 3 avec le
+# diagnostic et la commande manuelle. Un node_modules déjà rempli n'est jamais réinstallé.
+# Un paquet manquant malgré un dossier rempli échoue toujours AVANT vitest, avec le diagnostic.
 frontend_env_hint() {
   cat >&2 <<EOF
   ─────────────────────────────────────────────────────────────────────────────
@@ -128,23 +155,106 @@ frontend_env_hint() {
   et inversement. Vérifier le dépôt visé :
     /usr/bin/git -C "${REPO_ROOT}" rev-parse --show-toplevel
     /usr/bin/git -C "${REPO_ROOT}" branch --show-current
-  Approvisionnement automatique de node_modules dans les worktrees : issue #272
-  (hors périmètre de ce préflight, qui se contente de nommer le problème).
+  Le script installe lui-même les dépendances d'une copie neuve (#272). Ce message
+  n'apparaît que si cette installation a échoué ou si le dossier est incomplet.
   ─────────────────────────────────────────────────────────────────────────────
 EOF
 }
 
-frontend_preflight() {
-  if [ ! -d "${FRONTEND_DIR}/node_modules" ]; then
-    echo "✗ Frontend : ${FRONTEND_DIR}/node_modules est absent — dépendances jamais installées ici." >&2
+# --- Installation automatique des dépendances frontend (#272) ----------------
+# Verrou par `mkdir` (atomique, portable : pas de `flock` sous Git Bash) dans frontend/, ignoré par
+# git. Le second appelant attend (délai borné) puis revérifie node_modules au lieu de réinstaller.
+# Un verrou périmé (processus tué sans trap) se supprime à la main : le message d'échec le dit.
+FRONTEND_INSTALL_LOCK=".install-deps.lock"
+FRONTEND_INSTALL_LOCK_WAIT=300 # secondes
+
+# Équivalent de `ls -A` non vide, sans sous-processus (le lien mort compte comme une entrée).
+frontend_deps_present() {
+  local dir="${FRONTEND_DIR}/node_modules" entry
+  [ -d "${dir}" ] || return 1
+  for entry in "${dir}"/* "${dir}"/.[!.]* "${dir}"/..?*; do
+    if [ -e "${entry}" ] || [ -L "${entry}" ]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Le package.json du frontend déclare-t-il ce script npm ? Lecture par `read`, sans `grep`.
+frontend_has_script() {
+  local pkg="${FRONTEND_DIR}/package.json" content re
+  [ -f "${pkg}" ] || return 1
+  read -r -d '' content <"${pkg}" || true
+  re="\"$1\"[[:blank:]]*:"
+  [[ "${content}" =~ ${re} ]]
+}
+
+frontend_release_lock() {
+  rmdir "${FRONTEND_DIR}/${FRONTEND_INSTALL_LOCK}" 2>/dev/null || true
+}
+
+frontend_run_install() {
+  if ! command -v npm >/dev/null 2>&1; then
+    echo "✗ Frontend : 'npm' introuvable dans le PATH — impossible d'installer les dépendances." >&2
+    return 127
+  fi
+  local logfile
+  logfile="$(mktemp -t mytimeline-frontend-install.XXXXXX.log)"
+  echo "▶ Frontend : dépendances absentes ou vides — installation pour cette copie (npm ci, cwd=frontend)"
+  echo "  log complet → ${logfile}"
+  if ! ( cd "${FRONTEND_DIR}" && npm ci ) >"${logfile}" 2>&1; then
+    echo "✗ Frontend : l'installation automatique des dépendances (npm ci) a échoué. Sortie complète : ${logfile}" >&2
+    tail -n 20 "${logfile}" >&2 || true
     frontend_env_hint
     return 3
   fi
-  # Répertoire présent mais vide (symlink cassé, install interrompue) : même cause.
-  if [ -z "$(ls -A "${FRONTEND_DIR}/node_modules" 2>/dev/null)" ]; then
-    echo "✗ Frontend : ${FRONTEND_DIR}/node_modules existe mais est VIDE." >&2
-    frontend_env_hint
+  rm -f "${logfile}"
+  echo "✓ Frontend : dépendances installées (npm ci)"
+  return 0
+}
+
+frontend_install_deps() {
+  local lock="${FRONTEND_DIR}/${FRONTEND_INSTALL_LOCK}"
+  local waited=0
+  until mkdir "${lock}" 2>/dev/null; do
+    if [ "${waited}" -ge "${FRONTEND_INSTALL_LOCK_WAIT}" ]; then
+      echo "✗ Frontend : verrou d'installation ${lock} tenu depuis plus de ${FRONTEND_INSTALL_LOCK_WAIT} s." >&2
+      echo "  Si aucune installation ne tourne, le supprimer : rmdir \"${lock}\"" >&2
+      return 3
+    fi
+    [ "${waited}" -eq 0 ] && echo "⏳ Frontend : une autre installation est en cours dans cette copie — attente du verrou."
+    sleep 2
+    waited=$((waited + 2))
+  done
+  # Verrou libéré à la sortie, y compris sur interruption.
+  trap frontend_release_lock EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+
+  local status=0
+  # Revérification sous verrou : l'appelant précédent a pu terminer l'installation.
+  if frontend_deps_present && [ "${waited}" -gt 0 ]; then
+    echo "✓ Frontend : dépendances installées par un autre appelant — pas de réinstallation."
+  elif ! frontend_deps_present; then
+    frontend_run_install || status=$?
+  fi
+  frontend_release_lock
+  trap - EXIT INT TERM
+  return "${status}"
+}
+
+frontend_preflight() {
+  # Un lien symbolique est refusé : l'installation écrirait à travers le lien, dans une autre
+  # copie, et le lien pourrait être commité. Chaque copie a son propre dossier.
+  if [ -L "${FRONTEND_DIR}/node_modules" ]; then
+    echo "✗ Frontend : ${FRONTEND_DIR}/node_modules est un lien symbolique — refus (rien n'est installé à travers le lien)." >&2
+    echo "  Le supprimer (rm \"${FRONTEND_DIR}/node_modules\") : le script installera les dépendances de cette copie." >&2
     return 3
+  fi
+  # Absent, ou présent mais vide (install interrompue), ou installation en cours par un autre
+  # appelant (verrou) : installation propre dans cette copie, sans nouvel essai en cas d'échec.
+  if ! frontend_deps_present || [ -d "${FRONTEND_DIR}/${FRONTEND_INSTALL_LOCK}" ]; then
+    frontend_install_deps || return $?
   fi
 
   if ! command -v node >/dev/null 2>&1; then
@@ -159,6 +269,9 @@ frontend_preflight() {
   # ci-dessus, pas une vérification d'intégrité de node_modules.
   local missing=""
   local probe_status=0
+  # Sans eslint.config.mjs le sondage n'a rien à lire (il sortait déjà à vide) : pas de spawn `node`.
+  # Le corps du `if` n'est pas indenté : le heredoc quoté se termine par PREFLIGHT_JS en colonne 0.
+  if [ -f "${FRONTEND_DIR}/eslint.config.mjs" ]; then
   missing="$(PREFLIGHT_FRONTEND_DIR="${FRONTEND_DIR}" node - <<'PREFLIGHT_JS'
 const fs = require('fs')
 const path = require('path')
@@ -189,6 +302,7 @@ for (const spec of specs) {
 process.stdout.write(missing.join(' '))
 PREFLIGHT_JS
   )" || probe_status=$?
+  fi
 
   if [ "${probe_status}" -ne 0 ]; then
     # Le préflight ne doit jamais empêcher de lancer les tests : on prévient et on passe.
@@ -219,8 +333,7 @@ run_frontend_unit() {
   # Suite unitaire Vitest. Skip explicite si aucun script "test" (plutôt qu'un
   # faux échec) — sauf en mode `required`, cf. run_frontend_npm_step. Code de
   # sortie de Vitest propagé : un test rouge => script rouge (critère #133).
-  if [ -f "${FRONTEND_DIR}/package.json" ] \
-     && grep -qE '"test"[[:space:]]*:' "${FRONTEND_DIR}/package.json"; then
+  if frontend_has_script test; then
     # #308 — échouer avec un diagnostic actionnable plutôt que de laisser Vitest
     # cracher un « Cannot find package » qui accuse le code.
     if [ "${preflight_done}" != "preflight-done" ]; then
@@ -266,17 +379,16 @@ run_frontend_npm_step() {
   local script="$1"
   local label="$2"
   local required="${3:-}"
-  if [ ! -f "${FRONTEND_DIR}/package.json" ] \
-     || ! grep -qE "\"${script}\"[[:space:]]*:" "${FRONTEND_DIR}/package.json"; then
+  if ! frontend_has_script "${script}"; then
     if [ "${required}" = "required" ]; then
       echo "✗ Frontend (${label}) : aucun script \"${script}\" dans ${FRONTEND_DIR}/package.json." >&2
-      echo "  Le scope 'frontend' annonce build + tests + typecheck + lint : une étape" >&2
+      echo "  Le scope 'frontend' annonce build + tests + typecheck + lint + format : une étape" >&2
       echo "  manquante rendrait son verdict faux. Rétablir le script, ou retirer l'étape" >&2
       echo "  de run_frontend ET de son message final." >&2
       return 3
     fi
-    # NOTE (revue S78, cycle 2) : cette branche n'a plus AUCUN appelant — les 3
-    # appels de run_frontend passent `required`. Conservée délibérément : elle est
+    # NOTE (revue S78, cycle 2) : cette branche n'a plus AUCUN appelant — les
+    # 5 appels de run_frontend passent `required`. Conservée délibérément : elle est
     # la politique par défaut de la fonction, et un futur scope optionnel qui
     # réutiliserait ce helper la voudrait. Si elle survit sans appelant plusieurs
     # sprints de plus, la supprimer plutôt que de la laisser documenter une
@@ -289,6 +401,9 @@ run_frontend_npm_step() {
   ( cd "${FRONTEND_DIR}" && npm run "${script}" ) || status=$?
   if [ "${status}" -ne 0 ]; then
     echo "✗ Frontend (${label}) : échec (exit ${status})." >&2
+    if [ "${script}" = "format:check" ]; then
+      echo "  Pour corriger la mise en forme : (cd frontend && npm run format)" >&2
+    fi
     return "${status}"
   fi
   echo "✓ Frontend (${label}) : OK"
@@ -302,7 +417,7 @@ run_frontend_npm_step() {
 # Arbitrage : étendre le scope plutôt que le renommer, pour que son nom redevienne
 # vrai (détail et coût : docs/memory/sprints/sprint-78/issue-434-done.md).
 #
-# ORDRE = celui du job CI `frontend` (build → tests → typecheck → lint), et pas
+# ORDRE = celui du job CI `frontend` (build → tests → typecheck → lint → format), et pas
 # l'ordre « le moins cher d'abord » : tsconfig.json inclut `.next/types/**`, donc
 # un typecheck lancé AVANT le build lit les types d'un build antérieur et peut
 # rougir sur une route fantôme (PIT-S60-007). Le build doit les régénérer d'abord.
@@ -314,23 +429,26 @@ run_frontend() {
     return "${pre}"
   fi
 
-  echo "▶ Frontend : vérification complète (build → tests → typecheck → lint)"
+  echo "▶ Frontend : vérification complète (build → tests → typecheck → lint → format)"
   # `|| return $?` EXPLICITE sur chaque étape (revue du S78, MAJEUR).
   # `set -euo pipefail` en tête de fichier suffisait tant que run_frontend est
   # appelé nûment (c'est le cas aujourd'hui : `case` plus bas), mais `set -e` est
   # DÉSARMÉ dès qu'une fonction est appelée en contexte conditionnel
   # (`run_frontend || x`, `if run_frontend`, `$(run_frontend)`). Le jour où un
-  # appelant l'enveloppe ainsi, les 4 étapes s'enchaîneraient malgré un rouge et
+  # appelant l'enveloppe ainsi, les 5 étapes s'enchaîneraient malgré un rouge et
   # la fonction rendrait 0 en affichant « ✓ OK ». La propagation ne doit pas
   # dépendre du contexte d'appel : on la rend explicite.
   run_frontend_npm_step build "build" required || return $?
-  # `required` : même exigence que les 3 étapes npm — un skip ici rendrait faux le
+  # `required` : même exigence que les étapes npm — un skip ici rendrait faux le
   # « tests unitaires » du message final. `preflight-done` : le préflight vient
   # d'être joué ci-dessus, inutile de relancer son spawn `node`.
   run_frontend_unit required preflight-done || return $?
   run_frontend_npm_step typecheck "typecheck" required || return $?
   run_frontend_npm_step lint "lint" required || return $?
-  echo "✓ Frontend : OK (build + tests unitaires + typecheck + lint)"
+  # Même dernière étape que le job CI `frontend` (#660). Prettier ne corrige pas : l'aide
+  # `npm run format` est affichée par run_frontend_npm_step en cas d'échec.
+  run_frontend_npm_step format:check "format" required || return $?
+  echo "✓ Frontend : OK (build + tests unitaires + typecheck + lint + format)"
   return 0
 }
 
@@ -340,8 +458,7 @@ run_e2e() {
   # (backend + frontend) accessibles là où le script tourne (local + CI, cf. job
   # `e2e` de .github/workflows/ci.yml). Skip explicite si aucun script "test:e2e".
   # Code de sortie de Playwright propagé (critère #207).
-  if [ -f "${FRONTEND_DIR}/package.json" ] \
-     && grep -qE '"test:e2e"[[:space:]]*:' "${FRONTEND_DIR}/package.json"; then
+  if frontend_has_script test:e2e; then
     echo "▶ E2E : npm run test:e2e  (Playwright, cwd=frontend)"
     local status=0
     ( cd "${FRONTEND_DIR}" && npm run test:e2e ) || status=$?
@@ -387,7 +504,7 @@ case "${SCOPE}" in
     run_frontend
     ;;
   -h|--help|help)
-    sed -n '2,45p' "${BASH_SOURCE[0]}"
+    sed -n '2,/^set -euo pipefail/{/^set -euo pipefail/!p}' "${BASH_SOURCE[0]}"
     ;;
   *)
     echo "Scope inconnu : '${SCOPE}'. Scopes valides : unit | backend | coverage | e2e | frontend | frontend-unit | all" >&2
