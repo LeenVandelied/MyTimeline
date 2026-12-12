@@ -3,16 +3,21 @@ import { type Page, type Route } from '@playwright/test'
 import { ensureAuthenticated } from './support/auth'
 import { PROD } from './support/accounts'
 import { sessionState } from './support/session'
+import {
+  LABEL_CHAR_WIDTH_PX,
+  LABEL_MAX_WIDTH_PX,
+  RECURRENCE_PREFIX_CHARS,
+} from '../src/components/timeline/label-reserve'
 
 /**
  * #752 — L'ESTIMATION DE LARGEUR DES LIBELLÉS (`label-reserve.ts`) CONTRE LA LARGEUR RÉELLE.
  *
- * L'estimation (0,525 em de chasse moyenne, glyphe de série `↻ ` compté pour 3 caractères)
+ * L'estimation (0,525 em de chasse moyenne, glyphe de série `↻ ` compté en caractères moyens)
  * a été calibrée sur 12 titres en minuscules. Ni la largeur réelle du glyphe ni celle de
  * titres en CAPITALES n'avaient été mesurées. Cette spec les mesure dans un vrai
  * navigateur, avec la police réellement appliquée aux libellés de la frise (jsdom ne
  * mesure aucun texte), et les compare à l'estimation :
- *  1. le glyphe de série `↻ ` mesuré reste proche des 3 caractères comptés ;
+ *  1. le glyphe de série `↻ ` mesuré reste proche de la largeur comptée ;
  *  2. chaque titre en capitales (fr, de, en, es) tient dans sa place réservée
  *     (`--mt-label-max`), et la place réservée ne dépasse pas sa largeur mesurée de plus
  *     du seuil en moyenne ;
@@ -22,19 +27,14 @@ import { sessionState } from './support/session'
  * mesuré est plus large que sa place réservée, ou que la place réservée dépasse la
  * largeur mesurée de plus de 10 % en moyenne sur l'échantillon.
  *
- * Constantes recopiées de `label-reserve.ts` (et non importées : le module tire `@/…` à
- * l'exécution) — à tenir alignées. Aucune écriture sur le compte : listing STUBBÉ.
+ * Constantes lues dans `label-reserve.ts`. Aucune écriture sur le compte : listing STUBBÉ.
  */
 
 test.use({ storageState: sessionState(PROD) })
 
 const PRODUCTS_LIST_RE = /\/api\/users\/[^/]+\/products(\?.*)?$/
-/** `LABEL_CHAR_WIDTH_PX.desktop` (12 px × 0,525). */
-const CHAR_WIDTH_PX = 6.3
-/** `RECURRENCE_PREFIX_CHARS` : largeur comptée pour `↻ `, en caractères moyens. */
-const RECURRENCE_PREFIX_CHARS = 3
-/** `LABEL_MAX_WIDTH_PX` : plafond de largeur d'un libellé. */
-const LABEL_MAX_WIDTH_PX = 240
+/** Chasse moyenne desktop, lue dans `label-reserve.ts`. */
+const CHAR_WIDTH_PX = LABEL_CHAR_WIDTH_PX.desktop
 /** Seuil retenu : écart relatif toléré entre place réservée et largeur mesurée. */
 const GAP_THRESHOLD = 0.1
 
@@ -156,7 +156,7 @@ async function readLabels(page: Page, titles: string[]): Promise<LabelReading[]>
 }
 
 test.describe('#752 estimation de largeur des libellés contre la police réelle', () => {
-  test('le symbole de série mesuré dans le navigateur reste proche des 3 caractères moyens comptés par l’estimation', async ({
+  test('le symbole de série mesuré dans le navigateur reste proche de la largeur comptée par l’estimation', async ({
     page,
   }) => {
     await openTimeline(page)
