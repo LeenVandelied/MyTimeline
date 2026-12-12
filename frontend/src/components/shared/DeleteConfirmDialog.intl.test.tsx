@@ -195,9 +195,7 @@ describe('DeleteConfirmDialog — intégration next-intl réelle (#441)', () => 
 
     it('actifs seuls, pluriel : texte traduit, aucune erreur de traduction', () => {
       const errors = render4(2, 0)
-      expect(screen.queryByTestId('delete-reassign-explanation')?.textContent).toBe(
-        lang.activeOnly,
-      )
+      expect(screen.queryByTestId('delete-reassign-explanation')?.textContent).toBe(lang.activeOnly)
       expect(errors).toEqual([])
     })
 

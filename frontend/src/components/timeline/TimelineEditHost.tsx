@@ -263,7 +263,9 @@ export const TimelineEditHost: React.FC<TimelineEditHostProps> = (props) => {
                     {createdLine.label}
                   </time>
                   {' · '}
-                  <code className="break-all font-mono text-[10px] normal-case">{createdLine.id}</code>
+                  <code className="font-mono text-[10px] break-all normal-case">
+                    {createdLine.id}
+                  </code>
                 </span>
               )}
             </>
