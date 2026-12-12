@@ -112,7 +112,7 @@ export default function Dashboard() {
   if (!user) return null
 
   return (
-    <div className="bg-bg text-ink flex min-h-screen flex-col" data-testid="dashboard">
+    <div className="bg-bg text-ink flex flex-1 flex-col" data-testid="dashboard">
       {/* #210, RÉVISÉ APRÈS #298 — Enveloppé par le shell applicatif
           (`(app)/layout.tsx`). L'`<aside>` du shell est `hidden md:flex` DEPUIS
           #298 : il est peint dès 768 px (icon-only 64px de 768 à 1023, déplié

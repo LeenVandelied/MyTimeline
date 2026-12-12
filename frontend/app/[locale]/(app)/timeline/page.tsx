@@ -57,7 +57,7 @@ export default function TimelinePage() {
 
   return (
     <section
-      className="flex min-h-screen w-full flex-col gap-6 px-6 py-8"
+      className="flex flex-1 w-full flex-col gap-6 px-6 py-8"
       data-testid="timeline-screen"
     >
       <header className="flex flex-col gap-1">

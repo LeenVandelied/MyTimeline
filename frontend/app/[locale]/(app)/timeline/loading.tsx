@@ -27,7 +27,7 @@ export default function TimelineLoading() {
   const t = useTranslations('shell.timeline')
 
   return (
-    <section className="flex min-h-screen w-full flex-col gap-6 px-6 py-8">
+    <section className="flex flex-1 w-full flex-col gap-6 px-6 py-8">
       <header className="flex flex-col gap-1">
         {/* #632 — `.mt-eyebrow` (DS, se détend en `de`) ; identique à `page.tsx` :
             pas de saut au chargement. */}

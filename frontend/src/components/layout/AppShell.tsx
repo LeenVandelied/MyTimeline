@@ -227,7 +227,7 @@ export function AppShell({ children }: AppShellProps) {
   }
 
   return (
-    <div className="bg-bg text-ink flex min-h-screen" data-testid="app-shell">
+    <div className="bg-bg text-ink flex flex-1" data-testid="app-shell">
       {/* -------- Sidebar persistante : 64px icon-only (md..lg), 248px (>= lg) -------- */}
       <aside
         className="bg-surface border-rule w-sidebar-collapsed lg:w-sidebar sticky top-0 hidden h-screen shrink-0 flex-col border-r md:flex"
@@ -352,11 +352,11 @@ export function AppShell({ children }: AppShellProps) {
           par le shell plutôt qu'écran par écran : un seul point de vérité, calé sur
           la géométrie du FAB par tokens — hauteur `--space-13` + offset `--space-6`
           + encoche `env(safe-area-inset-bottom)` + respiration `--space-4`. Le
-          document défile au niveau fenêtre (`min-h-screen`, `<main>` sans
+          document défile au niveau fenêtre (`flex-1` dans la colonne du corps, `<main>` colonne flex sans
           `overflow`, frise mobile en `overflow-y:hidden`) : le padding allonge donc
           bien la page défilable. ≥ 768 px : aucun padding, desktop inchangé. */}
       <main
-        className="min-w-0 flex-1 max-md:pb-[calc(var(--space-13)+var(--space-6)+var(--space-4)+env(safe-area-inset-bottom))]"
+        className="flex min-w-0 flex-1 flex-col max-md:pb-[calc(var(--space-13)+var(--space-6)+var(--space-4)+env(safe-area-inset-bottom))]"
         data-testid="shell-main"
       >
         {/* #602 — les écrans enveloppés peuvent ouvrir LE drawer du shell. */}
