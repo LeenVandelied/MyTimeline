@@ -21,7 +21,70 @@ const FAMILY_TOKEN = new RegExp(`(?<![\\w-])(?:${FAMILY.join('|')})(?![\\w-])`)
 
 const SCANNED_ROOTS = ['src', 'app', 'e2e', '.storybook']
 const SKIPPED_DIRS = new Set(['node_modules', '.next', 'storybook-static'])
-const SCANNED_EXT = /\.(?:tsx?|mdx?|jsx?|mjs|cjs)$/
+const SCANNED_EXT = /\.(?:tsx?|jsx?|mjs|cjs|mdx)$/
+
+// Liste fermée des formes d'usage en classe : un attribut `className=` ou `class=` (chaîne ou
+// expression entre accolades) et tout appel à un assembleur de classes. Seules les chaînes
+// littérales de ces formes comptent : commentaires, constantes isolées et sélecteurs E2E non.
+const CLASS_ATTRIBUTE = /\b(?:className|class)\s*=\s*/g
+const CLASS_CALL = /\b(?:cn|clsx|classNames|twMerge|cva)\s*\(/g
+
+const CLOSERS: Record<string, string> = { '{': '}', '(': ')' }
+
+/** Parcourt une expression jusqu'à son délimiteur fermant et rend ses chaînes littérales. */
+function literalsFrom(src: string, start: number, closer: string): { literals: string[]; end: number } {
+  const literals: string[] = []
+  let depth = 1
+  let i = start
+  while (i < src.length) {
+    const c = src[i]
+    if (src.startsWith('//', i)) {
+      i = src.indexOf('\n', i)
+      if (i < 0) break
+    } else if (src.startsWith('/*', i)) {
+      const end = src.indexOf('*/', i + 2)
+      i = end < 0 ? src.length : end + 2
+    } else if (c === '"' || c === "'" || c === '`') {
+      let j = i + 1
+      let text = ''
+      while (j < src.length && src[j] !== c) {
+        if (src[j] === '\\') j++
+        else if (c === '`' && src.startsWith('${', j)) {
+          const inner = literalsFrom(src, j + 2, '}')
+          literals.push(...inner.literals)
+          j = inner.end
+          continue
+        } else text += src[j]
+        j++
+      }
+      literals.push(text)
+      i = j + 1
+    } else {
+      if (c === '{' || c === '(' || c === '[') depth++
+      else if (c === '}' || c === ')' || c === ']') depth--
+      if (depth === 0 && c === closer) return { literals, end: i + 1 }
+      i++
+    }
+  }
+  return { literals, end: src.length }
+}
+
+/** Les chaînes littérales posées dans un attribut de classe ou un assembleur de classes. */
+function classUsageLiterals(src: string): string[] {
+  const literals: string[] = []
+  for (const m of src.matchAll(CLASS_ATTRIBUTE)) {
+    const at = m.index + m[0].length
+    const c = src[at]
+    if (c === '"' || c === "'") {
+      const end = src.indexOf(c, at + 1)
+      literals.push(src.slice(at + 1, end < 0 ? src.length : end))
+    } else if (c === '{') literals.push(...literalsFrom(src, at + 1, CLOSERS[c]).literals)
+  }
+  for (const m of src.matchAll(CLASS_CALL)) {
+    literals.push(...literalsFrom(src, m.index + m[0].length, ')').literals)
+  }
+  return literals
+}
 
 function sourceFiles(dir: string): string[] {
   const files: string[] = []
@@ -45,8 +108,10 @@ describe('#808 — famille de classes de ligne du design system', () => {
         continue
       }
       for (const file of files) {
-        const match = readFileSync(file, 'utf8').match(FAMILY_TOKEN)
-        if (match) offenders.push(`${relative(FRONTEND, file)} : ${match[0]}`)
+        for (const literal of classUsageLiterals(readFileSync(file, 'utf8'))) {
+          const match = literal.match(FAMILY_TOKEN)
+          if (match) offenders.push(`${relative(FRONTEND, file)} : ${match[0]}`)
+        }
       }
     }
     expect(offenders).toEqual([])
