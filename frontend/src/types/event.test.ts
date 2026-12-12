@@ -141,6 +141,24 @@ describe('mapToFullCalendarEvent', () => {
     const mapped = mapToFullCalendarEvent(ev, 'Prod', 'cat', 'p1')
     expect(mapped.extendedProps.archived).toBe(true)
   })
+
+  it('#678 — accepte createdAt et le propage au view-model de la frise, et reste valide sans', () => {
+    const createdAt = '2026-03-14T09:30:15'
+
+    const withDate = eventSchema.parse({ ...baseResponse, createdAt })
+    expect(withDate).toMatchObject({ createdAt })
+    expect(mapToFullCalendarEvent(withDate, 'Prod', 'cat', 'p1').extendedProps).toMatchObject({
+      createdAt,
+    })
+
+    const without = eventSchema.safeParse(baseResponse)
+    expect(without.success).toBe(true)
+    if (without.success) {
+      expect(
+        mapToFullCalendarEvent(without.data, 'Prod', 'cat', 'p1').extendedProps.createdAt,
+      ).toBeUndefined()
+    }
+  })
 })
 
 describe('eventCreationSchema', () => {

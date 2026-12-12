@@ -96,6 +96,20 @@ vi.mock('./TimelineResponsive', () => {
         >
           edit archived
         </button>
+        {/* #678 — événement à date de création connue (identifiant complet, 36 caractères). */}
+        <button
+          type="button"
+          data-testid="desktop-edit-trigger-created"
+          onClick={() =>
+            props.onEditEvent?.(
+              positionedEvent('7f3c2a9e-5b1d-4c8a-9e60-2d4f1a8b3c75', 'Created event', false, {
+                createdAt: '2026-03-14T12:00:00',
+              }),
+            )
+          }
+        >
+          edit created
+        </button>
         {/* #676 / BR-EVE-012 — séries mensuelles, bornée puis non bornée (contrôle négatif). */}
         <button
           type="button"
@@ -315,6 +329,35 @@ describe('TimelineEditHost — pré-remplissage de la borne de série (#676 / BR
     const endDate = await screen.findByTestId('event-form-recurrence-end-date')
     expect(endDate).toHaveValue('')
     expect(await screen.findByTestId('event-form-recurrence-capped-hint')).toBeInTheDocument()
+  })
+})
+
+// #678 — l'en-tête d'édition rappelle la date de création et l'identifiant (maquette
+// « CRÉÉ LE <date> · <id> »). next-intl est mocké en clés : la date (`Intl`, locale `fr`) et
+// l'identifiant sont dans des éléments distincts du libellé.
+describe('TimelineEditHost — ligne de création de l’en-tête (#678)', () => {
+  it('affiche « créé le », la date lisible dans la langue de l’utilisateur puis l’identifiant complet', async () => {
+    renderUnderAuth()
+    fireEvent.click(screen.getByTestId('desktop-edit-trigger-created'))
+    await screen.findByTestId('timeline-edit-dialog')
+
+    const line = screen.queryByTestId('timeline-edit-dialog-created')
+    expect(line).toBeInTheDocument()
+    expect(line).toHaveTextContent('products.edit.createdOn')
+    expect(line?.querySelector('time')).toHaveTextContent('14 mars 2026')
+    expect(line?.querySelector('code')).toHaveTextContent('7f3c2a9e-5b1d-4c8a-9e60-2d4f1a8b3c75')
+  })
+
+  it('sans date de création : aucune ligne de création (ni date inventée, ni identifiant seul)', async () => {
+    renderUnderAuth()
+    fireEvent.click(screen.getByTestId('desktop-edit-trigger'))
+    await screen.findByTestId('timeline-edit-dialog')
+
+    expect(screen.queryByTestId('timeline-edit-dialog-created')).not.toBeInTheDocument()
+    expect(screen.getByTestId('timeline-edit-dialog')).not.toHaveTextContent(
+      'products.edit.createdOn',
+    )
+    expect(screen.getByTestId('timeline-edit-dialog')).not.toHaveTextContent('evt-desktop')
   })
 })
 
