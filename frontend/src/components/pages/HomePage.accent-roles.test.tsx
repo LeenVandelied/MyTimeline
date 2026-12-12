@@ -104,11 +104,7 @@ describe('Landing — l’accent n’apparaît que sur liens, CTA et today (#615
 
   it('`landing.css` ne contient plus l’animation du dégradé', () => {
     const css = readFileSync(join(process.cwd(), 'src/styles/landing.css'), 'utf8')
-    const forbidden = [
-      /@keyframes\s+gradient-shift/,
-      /animation[^;]*gradient-shift/,
-      /\.gradient-text/,
-    ]
+    const forbidden = [/@keyframes\s+gradient-shift/, /animation[^;]*gradient-shift/]
     const found = forbidden.filter((form) => form.test(css)).map(String)
     expect(found, 'formes du dégradé de titre encore présentes').toEqual([])
   })

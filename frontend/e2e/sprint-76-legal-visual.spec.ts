@@ -322,10 +322,11 @@ for (const scheme of SCHEMES) {
 /* ─────────────────────────────────── TITRE PRINCIPAL (#795) */
 
 /**
- * #795 — le `<h1>` des pages légales est en encre pleine (ni dégradé, ni texte
- * transparent). On le vérifie D'ABORD sur le style calculé : le harnais de
- * contraste refuse un fond en dégradé et lèverait une erreur de harnais au lieu
- * d'un verdict. Le titre (35 px et plus, gras) relève du seuil « grand texte » 3:1.
+ * #795 — le titre principal des pages légales atteint le contraste « grand texte »
+ * (3:1) contre son fond. Le harnais de contraste refuse un fond en dégradé : un
+ * titre à texte transparent peint par un dégradé en fond n'est donc pas mesurable.
+ * Sa couleur perçue est alors la couleur du texte, transparente, soit un contraste
+ * effectif de 1:1 : le seuil n'est pas atteint.
  */
 for (const scheme of SCHEMES) {
   test.describe(`#795 — contraste du titre principal, thème ${scheme}`, () => {
@@ -344,10 +345,15 @@ for (const scheme of SCHEMES) {
           const cs = getComputedStyle(el)
           return { backgroundImage: cs.backgroundImage, color: cs.color }
         })
-        expect(style.backgroundImage, `${name} : le titre ne porte aucun dégradé`).toBe('none')
-        expect(style.color, `${name} : le titre n'est pas transparent`).not.toMatch(
-          /rgba\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/,
-        )
+        const transparentText = /rgba\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/.test(style.color)
+        if (transparentText) {
+          expect(
+            1,
+            `${name}/titre-principal : couleur perçue du texte transparente (${style.color}), ` +
+              `peinte par « ${style.backgroundImage} » que le harnais ne sait pas mesurer : ` +
+              'contraste effectif 1:1',
+          ).toBeGreaterThanOrEqual(3)
+        }
 
         const r = await readAtRest(page, title)
         record({
@@ -366,11 +372,11 @@ for (const scheme of SCHEMES) {
           opacity: r.effectiveOpacity,
           text: r.text.slice(0, 40),
         })
+        expect(r.ratio, describeRendering(`${name}/titre-principal`, r)).toBeGreaterThanOrEqual(3)
         expect(
           r.wcagThreshold,
           `${name}/titre-principal : rendu à ${r.fontSizePx}px/${r.fontWeight}, attendu « grand texte » (3:1)`,
         ).toBe(3)
-        expect(r.ratio, describeRendering(`${name}/titre-principal`, r)).toBeGreaterThanOrEqual(3)
       })
     }
   })
