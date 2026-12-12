@@ -42,7 +42,7 @@ export const TimelineLandscapeDrawer: React.FC<TimelineLandscapeDrawerProps> = (
   useEffect(() => {
     if (!event) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
         e.stopPropagation()
         onClose()
       }
