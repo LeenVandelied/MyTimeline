@@ -258,4 +258,16 @@ describe('HeaderSection', () => {
     expect(classes).toContain('max-xs:px-2')
     expect(classes).not.toContain('cta-lg')
   })
+
+  it('wordmark is plain ink without accent utility', () => {
+    render(<HeaderSection locale="fr" />)
+    const wordmark = screen.getByText('Ma Timeline')
+    const accent = [...wordmark.classList].filter((c) =>
+      /^(?:[a-z0-9-]+:)*(?:text|bg|border|ring|outline|fill|stroke|decoration|shadow|from|via|to)-accent(?:-[a-z]+)?$/.test(
+        c,
+      ),
+    )
+    expect(accent).toEqual([])
+    expect(wordmark).toHaveClass('text-ink')
+  })
 })
