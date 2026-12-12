@@ -116,6 +116,8 @@ export function DeleteConfirmDialog({
   onCancel,
   isRecurring = false,
   linkedProductsCount = 0,
+  activeProductsCount,
+  archivedProductsCount,
   categoryId,
 }: DeleteConfirmDialogProps) {
   const t = useTranslations('common.deleteDialog')
@@ -162,6 +164,18 @@ export function DeleteConfirmDialog({
       setReassignRequiredByServer(false)
     }
   }
+
+  // #723 : un texte par situation, jamais « 0 produit ». Props absentes : la note serveur reste seule.
+  const active = activeProductsCount ?? 0
+  const archived = archivedProductsCount ?? 0
+  const explanationKey =
+    !needsReassign || active + archived === 0
+      ? null
+      : active === 0
+        ? 'category.reassignExplanation.archivedOnly'
+        : archived === 0
+          ? 'category.reassignExplanation.activeOnly'
+          : 'category.reassignExplanation.activeAndArchived'
 
   const confirmDisabled = deleting || (needsReassign && (noOtherCategory || !reassignTo))
 
@@ -248,6 +262,11 @@ export function DeleteConfirmDialog({
               {t('category.reassignLabel')}
             </label>
 
+            {explanationKey && (
+              <p className="text-muted-foreground text-sm" data-testid="delete-reassign-explanation">
+                {t(explanationKey, { active, archived })}
+              </p>
+            )}
             {/* #546 : explique pourquoi la réassignation apparaît après coup. */}
             {reassignRequiredByServer && (
               <p

@@ -114,6 +114,8 @@ export function CategoryDrawer({
   onSuccess,
   onDeleted,
   linkedProductsCount = 0,
+  activeProductsCount = 0,
+  archivedProductsCount = 0,
   onCloseAutoFocus,
 }: CategoryDrawerProps) {
   const t = useTranslations('categories.drawer')
@@ -467,6 +469,8 @@ export function CategoryDrawer({
           variant="category"
           categoryId={category.id}
           linkedProductsCount={linkedProductsCount}
+          activeProductsCount={activeProductsCount}
+          archivedProductsCount={archivedProductsCount}
           onConfirm={handleDeleteConfirm}
         />
       )}
