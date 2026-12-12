@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { restoreProduct } from '@/services/productService'
 import { queryKeys } from '@/lib/query-keys'
+import { archiveProductMutationKey, type ArchiveProductVariables } from '@/hooks/useArchiveProduct'
 import type { ArchivedProduct } from '@/types/product'
 
 export interface RestoreProductVariables {
@@ -52,6 +53,17 @@ export function useRestoreProduct(userId: string | undefined) {
       return restoreProduct(userId, productId)
     },
     onSuccess: (_result, { productId }) => {
+      // #722 : la trace d'archivage de la session ne vaut plus pour ce produit (restauré).
+      // Un nouvel archivage ajoutera sa propre trace.
+      const mutationCache = queryClient.getMutationCache()
+      mutationCache
+        .findAll({
+          mutationKey: archiveProductMutationKey,
+          predicate: (mutation) =>
+            (mutation.state.variables as ArchiveProductVariables | undefined)?.productId ===
+            productId,
+        })
+        .forEach((mutation) => mutationCache.remove(mutation))
       if (userId) {
         // #718 : la fiche archivée du produit restauré n'est plus valable (404 désormais).
         queryClient.removeQueries({
