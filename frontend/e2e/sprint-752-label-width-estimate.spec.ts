@@ -178,14 +178,17 @@ test.describe('#752 estimation de largeur des libellés contre la police réelle
           `estimé ${Math.ceil(Array.from(r.title).length * CHAR_WIDTH_PX)} px`,
       )
     }
-    for (const r of readings) {
+    // Au-delà de 240 px le plafond coupe quoi que fasse l'estimation : hors de la phrase.
+    const fitting = readings.filter((r) => r.naturalPx <= LABEL_MAX_WIDTH_PX)
+    // Prémisse : l'échantillon contient bien des titres qui tiennent (non vacant).
+    expect(fitting.length).toBeGreaterThan(0)
+    for (const r of fitting) {
       expect(
         r.naturalPx,
         `« ${r.title} » mesuré ${r.naturalPx} px pour ${r.reservedPx} px réservés`,
-      ).toBeLessThanOrEqual(Math.min(r.reservedPx, LABEL_MAX_WIDTH_PX))
+      ).toBeLessThanOrEqual(r.reservedPx)
     }
-    // Écart moyen, sur les titres que le plafond de 240 px ne tronque pas.
-    const fitting = readings.filter((r) => r.reservedPx < LABEL_MAX_WIDTH_PX)
+    // Écart moyen entre place réservée et largeur mesurée, sur ces mêmes titres.
     const gaps = fitting.map((r) => (r.reservedPx - r.naturalPx) / r.naturalPx)
     const meanGap = gaps.reduce((a, b) => a + b, 0) / gaps.length
     console.log(`[#752] écart moyen réservé / mesuré : ${(meanGap * 100).toFixed(1)} %`)

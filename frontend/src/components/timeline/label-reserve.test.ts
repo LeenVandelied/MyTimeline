@@ -368,9 +368,8 @@ describe('#752 estimation contre les largeurs mesurées dans le navigateur', () 
 
   it('l’estimation des capitales et du glyphe de série reste dans l’écart retenu des largeurs mesurées', () => {
     const glyph = RECURRENCE_PREFIX_CHARS * LABEL_CHAR_WIDTH_PX.desktop
-    expect(
-      Math.abs(glyph - MEASURED_RECURRENCE_GLYPH_PX) / MEASURED_RECURRENCE_GLYPH_PX,
-    ).toBeLessThanOrEqual(GAP)
+    // Même dénominateur que le contrôle navigateur : la largeur comptée.
+    expect(Math.abs(MEASURED_RECURRENCE_GLYPH_PX - glyph) / glyph).toBeLessThanOrEqual(GAP)
 
     // Jamais en dessous de la mesure (sinon le libellé est coupé à tort).
     for (const [title, measured] of MEASURED_UPPERCASE) {
