@@ -10,11 +10,11 @@ import {
 import { TimelineView, type TimelineViewProps } from './TimelineView'
 import { TimelineMobilePortrait } from './TimelineMobilePortrait'
 import { TimelineMobileLandscape } from './TimelineMobileLandscape'
-import { visibleWindowSpan } from '@/components/products/eventSpan'
-import { useTimelineMobileState } from './useTimelineMobileState'
+import { useVisibleSpanAnnouncer } from './useVisibleSpanAnnouncer'
+import { useTimelineMobileState, MOBILE_LANE_TRACK_OFFSET_PX } from './useTimelineMobileState'
 import { useTimelineMobileSelection } from './useTimelineMobileSelection'
 import { useTimelineMobileGestures } from './useTimelineMobileGestures'
-import type { PositionedEvent } from './zoom'
+import { visibleWindowSpan, type PositionedEvent } from './zoom'
 
 /**
  * #63/#64 — Point de commutation desktop / mobile portrait / mobile paysage.
@@ -71,28 +71,28 @@ export const TimelineResponsive: React.FC<TimelineResponsiveProps> = ({
   const state = useTimelineMobileState(props.events, props.resources, props.locale, props.today)
 
   // #824 — fenêtre visible des variantes mobiles (le desktop l'annonce lui-même). Même repère que le
-  // desktop (minimap) : la largeur se déduit de la fraction mesurée de la piste.
+  // desktop : premier jour à droite de la gouttière de piste, largeur déduite de la fraction mesurée.
   const isMobile = isMobilePortrait || isMobileLandscape
-  const { viewportStart, viewportRatio, trackWidth, dayWidth, rangeStart, totalDays } = state
+  const { viewportStart, viewportRatio, trackWidth, dayWidth, rangeStart } = state
+  const announceVisibleSpan = useVisibleSpanAnnouncer(onVisibleRangeChange)
   React.useEffect(() => {
-    if (!isMobile || !onVisibleRangeChange) return
+    if (!isMobile) return
     const span = visibleWindowSpan({
       rangeStart,
-      startPx: viewportStart * trackWidth,
-      widthPx: viewportRatio * trackWidth,
+      startPx: viewportStart * trackWidth + MOBILE_LANE_TRACK_OFFSET_PX,
+      widthPx: viewportRatio * trackWidth - MOBILE_LANE_TRACK_OFFSET_PX,
       pxPerDay: dayWidth,
     })
     if (!span) return
-    onVisibleRangeChange(span)
+    announceVisibleSpan(span)
   }, [
     isMobile,
-    onVisibleRangeChange,
+    announceVisibleSpan,
     viewportStart,
     viewportRatio,
     trackWidth,
     dayWidth,
     rangeStart,
-    totalDays,
   ])
   const selection = useTimelineMobileSelection()
   const gestures = useTimelineMobileGestures(

@@ -56,9 +56,11 @@ import {
   zoomLevelForScale,
   type PositionedEvent,
   type RulerTick,
+  type DateSpan,
+  visibleWindowSpan,
 } from './zoom'
 import { useTimelineViewport } from './useTimelineViewport'
-import { visibleWindowSpan } from '@/components/products/eventSpan'
+import { useVisibleSpanAnnouncer } from './useVisibleSpanAnnouncer'
 import {
   LANE_VIRTUALIZATION_MIN_ROWS,
   UNBOUNDED_BAND,
@@ -700,7 +702,7 @@ export interface TimelineViewProps {
    */
   layout?: 'embedded' | 'screen'
   /** #824 — période visible à l'écran (zoom et défilement compris), annoncée au parent. */
-  onVisibleRangeChange?: (range: { from: Date; to: Date }) => void
+  onVisibleRangeChange?: (range: DateSpan) => void
 }
 
 export const TimelineView: React.FC<TimelineViewProps> = ({
@@ -1348,28 +1350,24 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     syncViewportFromScroll()
   }, [syncViewportFromScroll, dayWidth, totalDays])
 
-  // #824 — annonce la période visible au parent (même repère que la minimap : début = scrollLeft moins la gouttière, largeur = clientWidth), une fois la frise mesurée.
+  // #824 — annonce la période visible au parent, une fois la frise mesurée. Premier jour visible =
+  // à droite de la gouttière : `viewportStart` vaut `scrollLeft` moins la gouttière, on la remet.
+  // Largeur visible = `clientWidth` moins la gouttière.
+  const announceVisibleSpan = useVisibleSpanAnnouncer(onVisibleRangeChange)
   useEffect(() => {
-    if (!onVisibleRangeChange) return
     const el = scrollRef.current
     if (!el || el.clientWidth === 0) return
     const span = visibleWindowSpan({
       rangeStart,
-      startPx: viewportStart * trackWidth,
-      widthPx: el.clientWidth,
+      startPx: viewportStart * trackWidth + LANE_TRACK_OFFSET_PX,
+      widthPx: el.clientWidth - LANE_TRACK_OFFSET_PX,
       pxPerDay: dayWidth,
     })
     if (!span) return
-    onVisibleRangeChange(span)
-  }, [
-    onVisibleRangeChange,
-    viewportStart,
-    viewportRatio,
-    rangeStart,
-    totalDays,
-    trackWidth,
-    dayWidth,
-  ])
+    announceVisibleSpan(span)
+    // `viewportRatio` n'est pas lu : il suit `clientWidth` (lu via la ref) et relance l'effet au
+    // redimensionnement.
+  }, [announceVisibleSpan, viewportStart, viewportRatio, rangeStart, trackWidth, dayWidth])
 
   // Applique offsetDays (raccourcis [ ] / T) au scroll horizontal.
   const lastOffsetRef = useRef(0)

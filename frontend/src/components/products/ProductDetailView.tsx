@@ -18,6 +18,7 @@ import { LoadingSkeleton } from '@/components/shared/LoadingSkeleton'
 import { useOpenCreateEvent } from '@/components/layout/CreateEventContext'
 import { TimelineEditHost } from '@/components/timeline'
 import type { Resource } from '@/components/timeline'
+import type { DateSpan } from '@/components/timeline/zoom'
 import { useProductsWithEvents } from '@/hooks/useProductsWithEvents'
 import { useSetEventArchived } from '@/hooks/useSetEventArchived'
 import { useAuth } from '@/hooks/useAuth'
@@ -184,12 +185,18 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
   const [filter, setFilter] = React.useState<EventViewFilter>('active')
   // #824 — fenêtre visible annoncée par la frise ; remise à zéro à chaque changement de filtre
   // (l'étendue totale s'affiche jusqu'à la nouvelle annonce, jamais une plage d'un autre filtre).
-  const [visibleRange, setVisibleRange] = React.useState<{ from: Date; to: Date } | null>(null)
-  const [rangeFilter, setRangeFilter] = React.useState(filter)
-  if (rangeFilter !== filter) {
-    setRangeFilter(filter)
+  const [visibleRange, setVisibleRange] = React.useState<DateSpan | null>(null)
+  const [prevFilter, setPrevFilter] = React.useState(filter)
+  if (prevFilter !== filter) {
+    setPrevFilter(filter)
     setVisibleRange(null)
   }
+  // Nouvelle identité à chaque filtre : la frise ré-annonce sa période après la remise à zéro.
+  const announceVisibleRange = React.useCallback(
+    (span: DateSpan) => setVisibleRange(span),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [filter],
+  )
   const [unarchivingId, setUnarchivingId] = React.useState<string | null>(null)
   const [unarchiveError, setUnarchiveError] = React.useState<{
     id: string
@@ -358,7 +365,8 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
 
   // #607 — jour de référence du critère « passé », lu une fois par rendu.
   const today = new Date()
-  // #664 — plage des événements tracés par la sous-frise (mêmes `events` filtrés).
+  // #664 / #824 — plage de la sous-frise : fenêtre visible annoncée par la frise, étendue totale
+  // des événements tracés (mêmes `events` filtrés) tant qu'elle n'a rien annoncé.
   const timelineRange = visibleRange
     ? formatSpan(visibleRange, locale, today)
     : formatEventSpan(events, locale, today)
@@ -515,7 +523,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             events={events}
             resources={resources}
             locale={locale}
-            onVisibleRangeChange={setVisibleRange}
+            onVisibleRangeChange={announceVisibleRange}
           />
         )}
       </section>

@@ -1,5 +1,5 @@
 import { parseLocalDate } from '@/lib/date-iso'
-import { addDays } from '@/components/timeline/zoom'
+import type { DateSpan } from '@/components/timeline/zoom'
 import type { FullCalendarEvent } from '@/types/event'
 
 /**
@@ -7,12 +7,10 @@ import type { FullCalendarEvent } from '@/types/event'
  * débuts à la plus tardive des fins (`end` absent → `start`, même règle que
  * `computeRange` de la frise). Calculée sur les DONNÉES que `ProductDetailView`
  * passe à la frise, jamais sur son viewport : la fenêtre visible (zoom + défilement)
- * est annoncée par la frise (`visibleWindowSpan`, #824).
+ * est annoncée par la frise (`visibleWindowSpan` du module de zoom, #824).
  * `null` : aucune date exploitable.
  */
-export function eventSpan(
-  events: Pick<FullCalendarEvent, 'start' | 'end'>[],
-): { from: Date; to: Date } | null {
+export function eventSpan(events: Pick<FullCalendarEvent, 'start' | 'end'>[]): DateSpan | null {
   let min = Infinity
   let max = -Infinity
   for (const event of events) {
@@ -50,7 +48,7 @@ export function formatEventSpan(
 }
 
 /** #824 — Même format, pour une période déjà calculée (étendue ou fenêtre visible). */
-export function formatSpan(span: { from: Date; to: Date }, locale: string, today: Date): string {
+export function formatSpan(span: DateSpan, locale: string, today: Date): string {
   const year = today.getFullYear()
   const showYear = span.from.getFullYear() !== year || span.to.getFullYear() !== year
   const fmt = new Intl.DateTimeFormat(locale, {
@@ -61,20 +59,5 @@ export function formatSpan(span: { from: Date; to: Date }, locale: string, today
   return fmt.formatRange(span.from, span.to)
 }
 
-/**
- * #824 — Période réellement visible d'une frise. `startPx` : décalage du bord gauche de la
- * piste visible depuis `rangeStart` ; `widthPx` : largeur visible hors gouttière.
- * `null` tant que l'échelle ou la largeur n'est pas positive (frise pas encore mesurée).
- */
-export function visibleWindowSpan(w: {
-  rangeStart: Date
-  startPx: number
-  widthPx: number
-  pxPerDay: number
-}): { from: Date; to: Date } | null {
-  if (w.pxPerDay <= 0 || w.widthPx <= 0) return null
-  return {
-    from: addDays(w.rangeStart, Math.floor(w.startPx / w.pxPerDay)),
-    to: addDays(w.rangeStart, Math.ceil((w.startPx + w.widthPx) / w.pxPerDay) - 1),
-  }
-}
+// Le calcul vit dans le module de zoom de la frise ; réexporté pour les appelants existants.
+export { visibleWindowSpan } from '@/components/timeline/zoom'
