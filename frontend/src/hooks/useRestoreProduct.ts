@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { restoreProduct } from '@/services/productService'
 import { queryKeys } from '@/lib/query-keys'
-import { archiveProductMutationKey, type ArchiveProductVariables } from '@/hooks/useArchiveProduct'
+import { archiveProductMutationKey, isArchiveMutationOf } from '@/hooks/useArchiveProduct'
 import type { ArchivedProduct } from '@/types/product'
 
 export interface RestoreProductVariables {
@@ -26,6 +26,8 @@ function httpStatusOf(error: unknown): number | undefined {
  *
  * Sur succès (réponse serveur reçue) — PIT-S92-004, l'état doit être juste EN PLACE, pas
  * seulement après rechargement :
+ *   0. #722 : la trace d'un archivage terminé du même produit est retirée du cache des
+ *      mutations (`useIsProductArchivedHere` repasse à faux) ; un archivage en cours reste.
  *   1. `setQueryData(products.archived(userId))` retire la ligne de l'onglet « Archivés »
  *      tout de suite (pas de ligne fantôme pendant le refetch).
  *   2. `invalidateQueries(products.all)` : le préfixe `['products']` couvre
@@ -54,14 +56,13 @@ export function useRestoreProduct(userId: string | undefined) {
     },
     onSuccess: (_result, { productId }) => {
       // #722 : la trace d'archivage de la session ne vaut plus pour ce produit (restauré).
-      // Un nouvel archivage ajoutera sa propre trace.
+      // Un nouvel archivage ajoutera sa propre trace ; un archivage encore en cours est gardé.
       const mutationCache = queryClient.getMutationCache()
+      const isOfProduct = isArchiveMutationOf(productId)
       mutationCache
         .findAll({
           mutationKey: archiveProductMutationKey,
-          predicate: (mutation) =>
-            (mutation.state.variables as ArchiveProductVariables | undefined)?.productId ===
-            productId,
+          predicate: (mutation) => isOfProduct(mutation) && mutation.state.status !== 'pending',
         })
         .forEach((mutation) => mutationCache.remove(mutation))
       if (userId) {

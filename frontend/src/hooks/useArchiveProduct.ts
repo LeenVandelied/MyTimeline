@@ -77,20 +77,32 @@ export function useArchiveProduct(userId: string | undefined, options?: InlineEr
 }
 
 /**
- * Vrai dès qu'un archivage de `productId` lancé depuis ce client est EN COURS ou a RÉUSSI.
+ * Vrai si la mutation d'archivage visait `productId`. Partagé par la lecture de la trace
+ * (`useIsProductArchivedHere`) et son retrait (`useRestoreProduct`, #722) pour qu'elles
+ * ne divergent pas.
+ */
+export function isArchiveMutationOf(productId: string) {
+  return (mutation: { state: { variables?: unknown } }): boolean =>
+    (mutation.state.variables as ArchiveProductVariables | undefined)?.productId === productId
+}
+
+/**
+ * Vrai dès qu'un archivage de `productId` lancé depuis ce client est EN COURS ou a RÉUSSI,
+ * tant qu'une restauration réussie du même produit (`useRestoreProduct`, #722) n'a pas
+ * effacé cette trace.
  *
  * Sert au détail produit : le retrait du cache (ci-dessus) le ferait passer sur « Produit
  * introuvable ou archivé » entre la réponse serveur et l'arrivée sur la liste. Un archivage
  * en échec ne compte pas (le dialog affiche l'erreur, la fiche reste la vraie).
  */
 export function useIsProductArchivedHere(productId: string): boolean {
+  const isOfProduct = isArchiveMutationOf(productId)
   const matches = useMutationState({
     filters: {
       mutationKey: archiveProductMutationKey,
       predicate: (mutation) => {
-        const { status, variables } = mutation.state
-        const target = (variables as ArchiveProductVariables | undefined)?.productId
-        return target === productId && (status === 'pending' || status === 'success')
+        const { status } = mutation.state
+        return isOfProduct(mutation) && (status === 'pending' || status === 'success')
       },
     },
     select: (mutation) => mutation.state.status,
