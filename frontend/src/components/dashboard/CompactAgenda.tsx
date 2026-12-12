@@ -15,7 +15,7 @@ import { useOpenCreateEvent } from '@/components/layout/CreateEventContext'
  * dashboard desktop (#80) conserve `WeekAgenda variant="table"` ; ce composant est
  * la variante compacte dédiée pour l'espace vertical réduit du portrait.
  *
- * Réutilise `getEventsInRange` (lib.ts, même helper que `WeekAgenda`). Filets DS
+ * Réutilise `getEventsInRange` (lib.ts ; `WeekAgenda` utilise désormais `currentWeekEvents`). Filets DS
  * Graphite (pas de `<Card>`), filet couleur event (BR-EVE-009), tri chronologique
  * assuré par `getEventsInRange`. Sépare jour / lendemain par un intertitre mono.
  * `data-testid` contractuels pour l'E2E #85. Largeur fluide 100%.

@@ -97,7 +97,7 @@ describe('#664 — WeekAgenda : « {n} événements » = lignes affichées', () 
   it('pluriel fr, et le compteur égale le nombre de lignes rendues', () => {
     const errors = renderIntl(
       <WeekAgenda
-        // 2 dans la semaine (lun. 13 → dim. 19), 1 hors semaine : non compté.
+        // 2 dans la fenêtre (mer. 15 → mar. 21), 1 hors fenêtre : non compté.
         events={[evt('a', '2026-07-15'), evt('b', '2026-07-17'), evt('x', '2026-07-28')]}
         now={NOW}
         locale="fr"

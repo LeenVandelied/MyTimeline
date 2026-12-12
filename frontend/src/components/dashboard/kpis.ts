@@ -1,7 +1,6 @@
 import type { FullCalendarEvent } from '@/types/event'
-import { getEventsInRange, getWeekRange } from '@/components/timeline/lib'
 import { isRecurringSeries } from '@/components/timeline/recurrence-marks'
-import { parseLocalDate } from '@/lib/date-iso'
+import { parseLocalDate, toLocalIsoDate } from '@/lib/date-iso'
 import { nextStart, occurrencesInRange, startOfLocalDay } from '@/lib/next-occurrence'
 import { MAX_OCCURRENCES, addDays, occurrenceStart, seriesHorizon } from '@/lib/recurrence'
 
@@ -33,19 +32,44 @@ export interface DashboardKpis {
 /** Horizon de « arrivent à échéance sous N jours » (maquette : 14). */
 export const DUE_SOON_DAYS = 14
 
+/** Forme attendue par `occurrencesInRange` / `nextStart` (le `startDate` est l'origine). */
+const seriesOf = (event: FullCalendarEvent) => {
+  const { archived, isRecurring, recurrenceUnit, recurrenceEndDate } = event.extendedProps
+  return {
+    startDate: event.start,
+    archived: archived === true,
+    isRecurring,
+    recurrenceUnit,
+    recurrenceEndDate,
+  }
+}
+
 /**
- * Événements de la semaine courante (lundi → dimanche, ISO 8601) : SOURCE UNIQUE de la
- * liste de `WeekAgenda` et du compteur `week` de « En bref ». Les deux affichages ne
- * peuvent donc pas diverger.
- *
- * ⚠ Écart assumé à la maquette (qui compte les 7 prochains jours, avance la récurrence
- * et inclut les durées en cours) : le briefing du lead exige la cohérence avec la
- * section « Cette semaine » telle qu'elle est livrée — un début d'événement dans la
- * semaine civile courante, sans occurrence fantôme.
+ * Lignes de « Cette semaine » : SOURCE UNIQUE de la liste de `WeekAgenda` et du compteur
+ * `week` de « En bref » (#819). Fenêtre glissante de 7 jours civils (aujourd'hui + 6),
+ * comme la maquette. `start` de chaque ligne est la date AFFICHÉE :
+ * - ponctuel : son début s'il tombe dans la fenêtre ;
+ * - série récurrente : sa prochaine occurrence dans la fenêtre (fin de série incluse) ;
+ * - durée en cours (`isOngoing`, non archivée) : aujourd'hui, `extendedProps.ongoing`, une seule ligne.
+ * Tri par date, la ligne « en cours » avant ses voisines du jour.
  */
 export function currentWeekEvents(events: FullCalendarEvent[], now: Date): FullCalendarEvent[] {
-  const { start, end } = getWeekRange(now)
-  return getEventsInRange(events, start, end)
+  const today = startOfLocalDay(now)
+  const last = addDays(today, 6)
+  const rows: { row: FullCalendarEvent; at: Date; ongoing: boolean }[] = []
+  for (const event of events) {
+    if (event.extendedProps.archived === true) continue
+    const ongoing = isOngoing(event, now)
+    const found = ongoing ? [today] : occurrencesInRange(seriesOf(event), today, last)
+    const at = found[0]
+    if (!at) continue
+    const iso = toLocalIsoDate(at)
+    if (iso === null) continue
+    const extendedProps = ongoing ? { ...event.extendedProps, ongoing: true } : event.extendedProps
+    rows.push({ row: { ...event, start: iso, extendedProps }, at, ongoing })
+  }
+  rows.sort((x, y) => x.at.getTime() - y.at.getTime() || Number(y.ongoing) - Number(x.ongoing))
+  return rows.map((r) => r.row)
 }
 
 const isValid = (date: Date): boolean => !Number.isNaN(date.getTime())
@@ -60,17 +84,7 @@ export const civilDaysBetween = (from: Date, to: Date): number =>
 
 /** Prochaine occurrence ≥ aujourd'hui, via le helper mutualisé du handoff (`nextStart`, #603). */
 function nextStartOf(event: FullCalendarEvent, now: Date): Date | null {
-  const { archived, isRecurring, recurrenceUnit, recurrenceEndDate } = event.extendedProps
-  return nextStart(
-    {
-      startDate: event.start,
-      archived: archived === true,
-      isRecurring,
-      recurrenceUnit,
-      recurrenceEndDate,
-    },
-    now,
-  )
+  return nextStart(seriesOf(event), now)
 }
 
 /**
