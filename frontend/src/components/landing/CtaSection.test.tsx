@@ -43,4 +43,17 @@ describe('CtaSection', () => {
     expect(paragraph.tagName).toBe('P')
     expect(paragraph.classList.contains('leading-normal')).toBe(true)
   })
+
+  /**
+   * #801 — le gabarit large du DS a UNE source : l'utilitaire `cta-lg` de `globals.css`,
+   * déjà portée par les deux CTA du bloc principal. Le bouton du bandeau final la porte
+   * aussi et ne répète aucune métrique en valeurs arbitraires ou en échelle de texte.
+   */
+  it('final button shares the large button template without arbitrary sizing values', () => {
+    render(<CtaSection locale="fr" />)
+    const classes = [...screen.getByTestId('landing-final-cta-register').classList]
+    expect(classes).toContain('cta-lg')
+    expect(classes.filter((c) => /-\[/.test(c) && !c.startsWith('[&'))).toEqual([])
+    expect(classes.filter((c) => /^(text-(xs|sm|md|lg|xl|2xl)|p[xy]?-\d+)$/.test(c))).toEqual([])
+  })
 })
