@@ -139,7 +139,10 @@
     },
     "live": {
       "zoom": "Niveau de zoom :",
-      "selected": "Événement sélectionné :"
+      "selected": "Événement sélectionné :",
+      "nothingToFit": "Aucun événement affiché : rien à recadrer.",
+      "maxZoom": "Zoom maximal atteint.",
+      "minZoom": "Zoom minimal atteint."
     },
     "recurrence": {
       "week": "récurrent chaque semaine",

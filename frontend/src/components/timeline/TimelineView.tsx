@@ -1539,7 +1539,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   const pendingFitRef = useRef(false)
   const fitToEvents = useCallback(() => {
     const el = scrollRef.current
-    if (!el) return
+    if (!el) return false
     const displayed: string[] = []
     for (const [category, resList] of visibleGroups) {
       const categoryCollapsed = collapsed[category] ?? false
@@ -1556,9 +1556,10 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       extent ? trailingLabelReservePx(indexedEvents, displayed, extent.endDay) : 0,
     )
     const fit = computeFit(extent, el.clientWidth - LANE_TRACK_OFFSET_PX, margins)
-    if (!fit) return
+    if (!fit) return false
     pendingFitRef.current = true
     dispatch({ type: 'FIT', pxPerDay: fit.pxPerDay, offsetDays: fit.offsetDays })
+    return true
   }, [visibleGroups, collapsed, collapsedResources, indexedEvents])
 
   /**
@@ -1724,6 +1725,21 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     return Array.from(layers).some((layer) => !root || !root.contains(layer))
   }, [])
 
+  // #81 — Région `aria-live="polite"` (sr-only) : annonce le niveau de zoom à
+  // chaque changement + l'event à l'ouverture du drawer. On garde UNE seule
+  // string ; la dernière écriture gagne (annonce la plus récente).
+  // #807 — `liveSeq` change à chaque pression sans effet : le nœud du message est
+  // re-créé (clé), sinon un lecteur d'écran ne relit pas un texte identique.
+  const [liveMessage, setLiveMessage] = useState('')
+  const [liveSeq, setLiveSeq] = useState(0)
+  const announceNoop = useCallback(
+    (key: string) => {
+      setLiveMessage(t(key))
+      setLiveSeq((n) => n + 1)
+    },
+    [t],
+  )
+
   // Raccourcis clavier globaux (T/[/]/+/-/F/Échap/?). Ignore quand un champ a le
   // focus (saisie utilisateur) ou qu'une couche modale recouvre la frise. Échap
   // ferme le drawer en priorité.
@@ -1775,17 +1791,20 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         case ']':
           dispatch({ type: 'NEXT_PERIOD' })
           break
+        // #807 — une touche sans effet l'annonce (mêmes bornes que les boutons de zoom).
         case '+':
         case '=':
-          dispatch({ type: 'ZOOM_IN' })
+          if (dayWidthRef.current >= MAX_PX_PER_DAY) announceNoop('dashboard.timeline.live.maxZoom')
+          else dispatch({ type: 'ZOOM_IN' })
           break
         case '-':
-          dispatch({ type: 'ZOOM_OUT' })
+          if (dayWidthRef.current <= MIN_PX_PER_DAY) announceNoop('dashboard.timeline.live.minZoom')
+          else dispatch({ type: 'ZOOM_OUT' })
           break
         // #597 — `F` RECADRE (maquette) ; le plein écran n'a plus que son bouton.
         case 'f':
         case 'F':
-          fitToEvents()
+          if (!fitToEvents()) announceNoop('dashboard.timeline.live.nothingToFit')
           break
         default:
           break
@@ -1793,17 +1812,20 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [selected, goToToday, fitToEvents, sidebarPanelOpen, closeSidebarPanel, isOverlayLayerOpen])
+  }, [
+    selected,
+    goToToday,
+    fitToEvents,
+    sidebarPanelOpen,
+    closeSidebarPanel,
+    isOverlayLayerOpen,
+    announceNoop,
+  ])
 
   // #593 — lecture « 1 px = X h » (deux chiffres significatifs, format de la langue).
   const levelLabel = t('dashboard.timeline.zoom.scale', {
     hours: formatHoursPerPx(dayWidth, locale),
   })
-
-  // #81 — Région `aria-live="polite"` (sr-only) : annonce le niveau de zoom à
-  // chaque changement + l'event à l'ouverture du drawer. On garde UNE seule
-  // string ; la dernière écriture gagne (annonce la plus récente).
-  const [liveMessage, setLiveMessage] = useState('')
 
   // Annonce le zoom quand il CHANGE (ignore le rendu initial + les double-invokes
   // StrictMode : on mémorise la dernière échelle annoncée, on ne parle que sur une
@@ -1965,7 +1987,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       <p id="timeline-region-desc" className="sr-only">
         {t('dashboard.timeline.region.description')}
       </p>
-      {/* Région d'annonces vocales (zoom / sélection). polite = non intrusif. */}
+      {/* Région d'annonces vocales (zoom / sélection / touches sans effet). polite = non intrusif. */}
       <div
         className="sr-only"
         role="status"
@@ -1973,7 +1995,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         aria-atomic="true"
         data-testid="timeline-live-region"
       >
-        {liveMessage}
+        <span key={liveSeq}>{liveMessage}</span>
       </div>
       {/* #592 — Sidebar de l'écran Timeline. AVANT la barre d'outils dans le DOM :
           c'est l'ordre visuel ≥ 1024 px (colonne gauche). < 1024 px elle devient
