@@ -255,8 +255,7 @@ signaux cumulés : aplat teinté, encre bleue, `font-medium`.
   `tokens/base.css`. Un token dédié `--color-accent-on-soft` n'aurait couvert que
   les appels déjà écrits.
 - ⚠️ **Ratios cités ailleurs devenus conservateurs** (aucun n'annonce un échec,
-  ils sous-estiment simplement le réel) : `styles/landing.css` (`.gradient-text`,
-  `.nav-link` — 4.59:1 cité), `styles/animations.css` (`.cta-button` — 4.71:1 /
+  ils sous-estiment simplement le réel) : `styles/landing.css` (`.nav-link` — 4.59:1 cité), `styles/animations.css` (`.cta-button` — 4.71:1 /
   6.08:1 cités), `components/landing/landing.hover-pairing.test.ts` et
   `components/ui/button.hover-pairing.test.ts` (paire sanctionnée — 4.71:1 cité).
   À rafraîchir dans un lot de documentation.
