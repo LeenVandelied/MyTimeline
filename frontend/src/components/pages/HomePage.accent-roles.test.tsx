@@ -87,7 +87,7 @@ describe('Landing — l’accent n’apparaît que sur liens, CTA et today (#615
     }
   })
 
-  it('`landing.css` ne peint l’accent que sur le soulignement de lien et le titre légal', () => {
+  it('`landing.css` ne peint l’accent que sur le soulignement de lien', () => {
     const path = join(process.cwd(), 'src/styles/landing.css')
     const selectors: string[] = []
     postcss.parse(readFileSync(path, 'utf8'), { from: path }).walkRules((rule: Rule) => {
@@ -97,8 +97,19 @@ describe('Landing — l’accent n’apparaît que sur liens, CTA et today (#615
       })
       if (usesAccent) selectors.push(rule.selector)
     })
-    // `.nav-link::after` = affordance de lien (conforme). `.gradient-text` = titres des
-    // pages LÉGALES (dégradé encre → accent) : hors landing, signalé en suite.
-    expect(selectors.sort()).toEqual(['.gradient-text', '.nav-link::after'])
+    // `.nav-link::after` = affordance de lien (conforme). Le dégradé des titres légaux
+    // (#795) n'existe plus : plus aucun usage décoratif de l'accent dans cette feuille.
+    expect(selectors.sort()).toEqual(['.nav-link::after'])
+  })
+
+  it('`landing.css` ne contient plus l’animation du dégradé', () => {
+    const css = readFileSync(join(process.cwd(), 'src/styles/landing.css'), 'utf8')
+    const forbidden = [
+      /@keyframes\s+gradient-shift/,
+      /animation[^;]*gradient-shift/,
+      /\.gradient-text/,
+    ]
+    const found = forbidden.filter((form) => form.test(css)).map(String)
+    expect(found, 'formes du dégradé de titre encore présentes').toEqual([])
   })
 })

@@ -319,6 +319,63 @@ for (const scheme of SCHEMES) {
   })
 }
 
+/* ─────────────────────────────────── TITRE PRINCIPAL (#795) */
+
+/**
+ * #795 — le `<h1>` des pages légales est en encre pleine (ni dégradé, ni texte
+ * transparent). On le vérifie D'ABORD sur le style calculé : le harnais de
+ * contraste refuse un fond en dégradé et lèverait une erreur de harnais au lieu
+ * d'un verdict. Le titre (35 px et plus, gras) relève du seuil « grand texte » 3:1.
+ */
+for (const scheme of SCHEMES) {
+  test.describe(`#795 — contraste du titre principal, thème ${scheme}`, () => {
+    test.use({ colorScheme: scheme })
+
+    for (const { name } of PAGES) {
+      test(`/fr/${name} — titre principal`, async ({ page }) => {
+        test.setTimeout(120_000)
+        await page.goto(`/fr/${name}`, { waitUntil: 'domcontentloaded' })
+        const title = page.getByRole('heading', { level: 1 })
+        await expect(title).toBeVisible({ timeout: 30_000 })
+        await waitForFonts(page)
+        await assertThemeApplied(page, scheme)
+
+        const style = await title.evaluate((el) => {
+          const cs = getComputedStyle(el)
+          return { backgroundImage: cs.backgroundImage, color: cs.color }
+        })
+        expect(style.backgroundImage, `${name} : le titre ne porte aucun dégradé`).toBe('none')
+        expect(style.color, `${name} : le titre n'est pas transparent`).not.toMatch(
+          /rgba\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/,
+        )
+
+        const r = await readAtRest(page, title)
+        record({
+          kind: 'contrast',
+          target: `${name}/titre-principal`,
+          page: name,
+          scheme,
+          locale: 'fr',
+          ratio: Number(r.ratio.toFixed(3)),
+          threshold: r.wcagThreshold,
+          fg: r.foreground,
+          bg: r.background,
+          fontSizePx: r.fontSizePx,
+          fontWeight: r.fontWeight,
+          isLargeText: r.isLargeText,
+          opacity: r.effectiveOpacity,
+          text: r.text.slice(0, 40),
+        })
+        expect(
+          r.wcagThreshold,
+          `${name}/titre-principal : rendu à ${r.fontSizePx}px/${r.fontWeight}, attendu « grand texte » (3:1)`,
+        ).toBe(3)
+        expect(r.ratio, describeRendering(`${name}/titre-principal`, r)).toBeGreaterThanOrEqual(3)
+      })
+    }
+  })
+}
+
 /* ═══════════════════════════════════════ 2. DÉBORDEMENT `de` À 375 PX */
 
 interface Offender {
