@@ -371,6 +371,11 @@ export function HeaderSection({ locale }: HeaderSectionProps) {
             #381 — CE BLOC RESTE EXACT pour les paliers concernés : le correctif de
             #381 ne touche que >= `sm` (640 px), à 320 px le logo était et reste à
             `text-md` (21 px, boîte 122 px). */}
+            {/* #801 — ÉCART VOULU avec `cta-lg` (gabarit large du bloc principal et du
+            bandeau final) : ce bouton reste compact. 44 px de haut sous 1024 px (cible
+            tactile), 36 px au-dessus, marges réduites sous 360 px pour tenir dans 320 px
+            en allemand (13 px de marge). Le gabarit large le ferait déborder. Verrouillé
+            par `HeaderSection.test.tsx`. */}
             <Button
               asChild
               className="bg-accent hover:bg-accent-hover text-accent-ink max-xs:px-2 max-xs:text-xs h-11 transition-all lg:h-9"
