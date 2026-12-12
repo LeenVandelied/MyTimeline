@@ -212,12 +212,30 @@ for (const vp of VIEWPORTS) {
       }) => {
         await openWithBanner(page, authPage.path)
 
-        const metrics = await page.evaluate(() => ({
-          scrollHeight: document.documentElement.scrollHeight,
-          clientHeight: document.documentElement.clientHeight,
-        }))
-        // Aucun débordement : la page tient exactement sous la bannière.
-        expect(metrics.scrollHeight).toBe(metrics.clientHeight)
+        // La page n'est jamais plus haute que nécessaire : sa hauteur vaut
+        // max(fenêtre, contenu naturel + bannière). MESURE SANS VALEUR EN DUR :
+        // 1) on relève la hauteur réelle du document ; 2) dans une mesure séparée, on
+        // neutralise tout plancher de hauteur égal à celle de la fenêtre (le
+        // `min-h-screen` d'une racine de page, le `min-height: 100vh` du corps), puis
+        // on lit la hauteur du corps, soit la bannière et les racines de pages en flux
+        // réduites à leur contenu. Un plancher d'une autre valeur (cible tactile, carte)
+        // est du contenu et reste en place. Avec l'ancien `min-h-screen` sous la
+        // bannière, le réel dépasse ce calcul de 32 px sur les pages qui tiennent.
+        const metrics = await page.evaluate(() => {
+          const windowHeight = window.innerHeight
+          const actual = document.documentElement.scrollHeight
+          for (const el of [document.body, ...document.body.querySelectorAll<HTMLElement>('*')]) {
+            const floor = parseFloat(getComputedStyle(el).minHeight)
+            if (Math.abs(floor - windowHeight) <= 1) el.style.minHeight = '0px'
+          }
+          const natural = document.body.getBoundingClientRect().height
+          return { actual, expected: Math.max(windowHeight, natural) }
+        })
+        expect(
+          metrics.actual,
+          `hauteur du document ${metrics.actual}, attendue ${Math.round(metrics.expected)}`,
+        ).toBeLessThanOrEqual(Math.ceil(metrics.expected) + EPSILON)
+        expect(metrics.actual).toBeGreaterThanOrEqual(Math.floor(metrics.expected) - EPSILON)
       })
 
       test(`${authPage.name} — résidu nul : défilé à fond, la bannière ne recouvre pas le coin`, async ({
