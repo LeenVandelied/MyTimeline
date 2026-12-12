@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -204,5 +206,118 @@ describe('#804 (suite) — F : marge droite = réserve réelle du libellé de qu
     fireEvent.keyDown(window, { key: 'f' })
     await waitFor(() => expect(pxPerDay()).toBeCloseTo(FIT_ALL_SCALE, 6))
     expect(scroll.scrollLeft).toBeCloseTo(FIT_ALL_PX, 6)
+  })
+})
+
+/**
+ * #807 — Une touche sans effet est ANNONCÉE dans la région `aria-live` de la frise : F sans
+ * événement affiché, `+` au zoom le plus fin, `-` au zoom le plus large. Les textes sont lus
+ * sous `dashboard.timeline.live.*` (le mock de `next-intl` rend `namespace.clé`).
+ */
+describe('#807 — annonces vocales des touches sans effet', () => {
+  const NOTHING_TO_FIT = 'dashboard.timeline.live.nothingToFit'
+  const MAX_ZOOM = 'dashboard.timeline.live.maxZoom'
+  const MIN_ZOOM = 'dashboard.timeline.live.minZoom'
+  const ZOOM_ANNOUNCEMENT = 'dashboard.timeline.live.zoom'
+  const MAX_KEY_PRESSES = 40
+
+  const liveRegion = () => screen.getByTestId('timeline-live-region')
+
+  /** Presse la touche jusqu'à ce que le bouton de zoom correspondant soit désactivé (borne atteinte). */
+  function pressUntilDisabled(key: string, buttonTestId: string) {
+    for (
+      let i = 0;
+      i < MAX_KEY_PRESSES && !screen.getByTestId(buttonTestId).hasAttribute('disabled');
+      i += 1
+    ) {
+      fireEvent.keyDown(window, { key })
+    }
+    expect(screen.getByTestId(buttonTestId)).toBeDisabled()
+  }
+
+  it('announcesNothingToFitWhenTimelineHasNoEvents', async () => {
+    setupScreen([])
+    expect(liveRegion().textContent).toBe('')
+    fireEvent.keyDown(window, { key: 'f' })
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(NOTHING_TO_FIT))
+  })
+
+  it('announcesNothingToFitWhenEveryCategoryIsHiddenByFilter', async () => {
+    const user = userEvent.setup()
+    setupScreen()
+    for (const category of ['Cat A', 'Cat B', 'Cat C']) await user.click(filterFor(category))
+    await waitFor(() => expect(screen.queryAllByTestId('timeline-group-head')).toHaveLength(0))
+    expect(liveRegion().textContent).not.toContain(NOTHING_TO_FIT)
+    fireEvent.keyDown(window, { key: 'f' })
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(NOTHING_TO_FIT))
+  })
+
+  it('announcesMaximumZoomWhenPlusPressedAtFinestScale', async () => {
+    setupScreen()
+    pressUntilDisabled('=', 'timeline-zoom-in')
+    // Laisse l'annonce de zoom (différée) passer : elle ne doit pas être la réponse à la touche en butée.
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(ZOOM_ANNOUNCEMENT))
+    expect(liveRegion().textContent).not.toContain(MAX_ZOOM)
+    fireEvent.keyDown(window, { key: '+' })
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(MAX_ZOOM))
+  })
+
+  it('announcesMinimumZoomWhenMinusPressedAtWidestScale', async () => {
+    setupScreen()
+    pressUntilDisabled('-', 'timeline-zoom-out')
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(ZOOM_ANNOUNCEMENT))
+    expect(liveRegion().textContent).not.toContain(MIN_ZOOM)
+    fireEvent.keyDown(window, { key: '-' })
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(MIN_ZOOM))
+  })
+
+  it('staysSilentWhenKeyHasAnEffect', async () => {
+    setupScreen()
+    const expectNoImpossibilityMessage = () => {
+      for (const message of [NOTHING_TO_FIT, MAX_ZOOM, MIN_ZOOM]) {
+        expect(liveRegion().textContent).not.toContain(message)
+      }
+    }
+    for (const key of ['f', '=', '-']) {
+      fireEvent.keyDown(window, { key })
+      expectNoImpossibilityMessage()
+    }
+    // Après l'annonce différée du zoom, toujours aucun message d'impossibilité.
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(ZOOM_ANNOUNCEMENT))
+    expectNoImpossibilityMessage()
+  })
+
+  it('repeatsAnnouncementOnEachPressWithoutEffect', async () => {
+    setupScreen([])
+    const region = liveRegion()
+    // Un lecteur d'écran ne relit que si le DOM de la région change : on compte les mutations.
+    let mutations = 0
+    const observer = new MutationObserver((records) => {
+      mutations += records.length
+    })
+    observer.observe(region, { childList: true, characterData: true, subtree: true })
+
+    fireEvent.keyDown(window, { key: 'f' })
+    await waitFor(() => expect(region).toHaveTextContent(NOTHING_TO_FIT))
+    await waitFor(() => expect(mutations).toBeGreaterThan(0))
+    const afterFirstPress = mutations
+
+    fireEvent.keyDown(window, { key: 'f' })
+    await waitFor(() => expect(mutations).toBeGreaterThan(afterFirstPress))
+    expect(region).toHaveTextContent(NOTHING_TO_FIT)
+    observer.disconnect()
+  })
+
+  it('announcementMessagesExistInFrEnEsDe', () => {
+    for (const locale of ['fr', 'en', 'es', 'de']) {
+      const dashboard = JSON.parse(
+        readFileSync(join(process.cwd(), 'public', 'locales', locale, 'dashboard.json'), 'utf-8'),
+      ) as { timeline: { live: Record<string, unknown> } }
+      for (const key of ['nothingToFit', 'maxZoom', 'minZoom']) {
+        const message = dashboard.timeline.live[key]
+        expect(typeof message, `${locale} : timeline.live.${key}`).toBe('string')
+        expect((message as string).trim(), `${locale} : timeline.live.${key}`).not.toBe('')
+      }
+    }
   })
 })
