@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Category } from '@/types/category'
 import { DeleteConfirmDialog } from './DeleteConfirmDialog'
 import commonMessages from '../../../public/locales/fr/common.json'
+import enMessages from '../../../public/locales/en/common.json'
+import deMessages from '../../../public/locales/de/common.json'
+import esMessages from '../../../public/locales/es/common.json'
 
 /**
  * #441 — Intégration next-intl RÉELLE de `DeleteConfirmDialog`.
@@ -46,13 +49,15 @@ const noop = () => {}
  */
 function renderWithRealIntl(
   props: Partial<React.ComponentProps<typeof DeleteConfirmDialog>> = {},
+  locale = 'fr',
+  common: unknown = commonMessages,
 ): string[] {
   const errors: string[] = []
   render(
     <NextIntlClientProvider
-      locale="fr"
+      locale={locale}
       timeZone="Europe/Paris"
-      messages={{ common: commonMessages }}
+      messages={{ common }}
       onError={(error) => errors.push(error.message)}
     >
       <DeleteConfirmDialog open variant="event" onOpenChange={noop} onConfirm={noop} {...props} />
@@ -115,6 +120,71 @@ describe('DeleteConfirmDialog — intégration next-intl réelle (#441)', () => 
     )
     expect(screen.getByText('Choisissez une catégorie de destination')).toBeInTheDocument()
     expect(errors).toEqual([])
+  })
+
+  // #723 — l'explication de la réassignation distingue actifs et archivés, dans les 4 langues,
+  // avec le bon pluriel (3 actifs + 1 archivé, puis 2 archivés seuls).
+  describe.each([
+    {
+      locale: 'fr',
+      messages: commonMessages,
+      mixed:
+        'Cette catégorie contient 3 produits actifs et 1 produit archivé. Les produits archivés comptent aussi : ils doivent être déplacés vers une autre catégorie avant la suppression.',
+      archivedOnly:
+        'Cette catégorie ne contient que 2 produits archivés. Ils doivent quand même être déplacés vers une autre catégorie avant la suppression.',
+    },
+    {
+      locale: 'en',
+      messages: enMessages,
+      mixed:
+        'This category contains 3 active products and 1 archived product. Archived products count too: they must be moved to another category before deletion.',
+      archivedOnly:
+        'This category contains only 2 archived products. They still have to be moved to another category before deletion.',
+    },
+    {
+      locale: 'de',
+      messages: deMessages,
+      mixed:
+        'Diese Kategorie enthält 3 aktive Produkte und 1 archiviertes Produkt. Archivierte Produkte zählen ebenfalls: Sie müssen vor dem Löschen in eine andere Kategorie verschoben werden.',
+      archivedOnly:
+        'Diese Kategorie enthält nur 2 archivierte Produkte. Sie müssen trotzdem vor dem Löschen in eine andere Kategorie verschoben werden.',
+    },
+    {
+      locale: 'es',
+      messages: esMessages,
+      mixed:
+        'Esta categoría contiene 3 productos activos y 1 producto archivado. Los productos archivados también cuentan: deben moverse a otra categoría antes de eliminarla.',
+      archivedOnly:
+        'Esta categoría contiene solo 2 productos archivados. Aun así, deben moverse a otra categoría antes de eliminarla.',
+    },
+  ])('variante catégorie : explication de la réassignation TRADUITE ($locale)', (lang) => {
+    const render4 = (active: number, archived: number) =>
+      renderWithRealIntl(
+        {
+          variant: 'category',
+          linkedProductsCount: active + archived,
+          activeProductsCount: active,
+          archivedProductsCount: archived,
+          categoryId: 'cat-current',
+        },
+        lang.locale,
+        lang.messages,
+      )
+
+    it('actifs et archivés : texte traduit avec les deux pluriels, aucune erreur de traduction', () => {
+      const errors = render4(3, 1)
+      expect(screen.queryByTestId('delete-reassign-explanation')?.textContent).toBe(lang.mixed)
+      expect(errors).toEqual([])
+    })
+
+    it('archivés seuls : texte traduit, jamais un nom de clé', () => {
+      const errors = render4(0, 2)
+      expect(screen.queryByTestId('delete-reassign-explanation')?.textContent).toBe(
+        lang.archivedOnly,
+      )
+      expect(document.body.textContent).not.toMatch(/reassignExplanation/)
+      expect(errors).toEqual([])
+    })
   })
 
   it('variante event récurrente : avertissement de série TRADUIT', () => {

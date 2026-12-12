@@ -20,7 +20,9 @@ vi.mock('@/hooks/useCategories', () => ({
 }))
 
 vi.mock('next-intl', () => ({
-  useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}`,
+  // #723 — les valeurs d'interpolation sont ajoutées (`clé|{json}`) pour vérifier les nombres cités.
+  useTranslations: (namespace: string) => (key: string, values?: Record<string, unknown>) =>
+    `${namespace}.${key}${values ? `|${JSON.stringify(values)}` : ''}`,
 }))
 
 const CATEGORIES: Category[] = [
@@ -441,6 +443,47 @@ describe('DeleteConfirmDialog', () => {
         'common.deleteDialog.errors.conflict',
       )
       expect(screen.queryByTestId('delete-reassign-label')).not.toBeInTheDocument()
+    })
+  })
+
+  // #723 — explication de la réassignation : produits actifs et archivés distingués.
+  describe('#723 — explication de la réassignation (actifs / archivés)', () => {
+    const EXPLANATION = 'delete-reassign-explanation'
+
+    function renderCategory(active: number, archived: number) {
+      render(
+        <DeleteConfirmDialog
+          open
+          variant="category"
+          linkedProductsCount={active + archived}
+          activeProductsCount={active}
+          archivedProductsCount={archived}
+          categoryId="cat-current"
+          onOpenChange={noop}
+          onConfirm={noop}
+        />,
+      )
+    }
+
+    it('catégorie ne portant que des archivés : le message cite le nombre d’archivés et aucun produit actif', () => {
+      renderCategory(0, 2)
+      const explanation = screen.queryByTestId(EXPLANATION)
+      expect(explanation).toHaveTextContent(/reassignExplanation\.archivedOnly\|.*"archived":2/)
+      expect(explanation).not.toHaveTextContent(/activeOnly|activeAndArchived/)
+    })
+
+    it('catégorie avec actifs et archivés : les deux nombres sont distincts', () => {
+      renderCategory(3, 1)
+      expect(screen.queryByTestId(EXPLANATION)).toHaveTextContent(
+        /reassignExplanation\.activeAndArchived\|.*"active":3.*"archived":1/,
+      )
+    })
+
+    it('catégorie ne portant que des actifs : aucune mention d’archivés', () => {
+      renderCategory(2, 0)
+      const explanation = screen.queryByTestId(EXPLANATION)
+      expect(explanation).toHaveTextContent(/reassignExplanation\.activeOnly\|.*"active":2/)
+      expect(explanation).not.toHaveTextContent(/archivedOnly|activeAndArchived/)
     })
   })
 

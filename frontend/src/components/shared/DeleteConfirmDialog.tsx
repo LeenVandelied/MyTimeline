@@ -89,6 +89,9 @@ export interface DeleteConfirmDialogProps {
   isRecurring?: boolean
   /** Variante category : nombre de produits référençant la catégorie. */
   linkedProductsCount?: number
+  /** Variante category : détail du total (#723), sert au texte de réassignation. */
+  activeProductsCount?: number
+  archivedProductsCount?: number
   /** Variante category : id de la catégorie à supprimer (exclue du select). */
   categoryId?: string
 }
