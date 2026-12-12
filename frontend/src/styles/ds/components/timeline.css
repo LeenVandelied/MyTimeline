@@ -978,9 +978,19 @@
 .mt-tlm--landscape .mt-tlm__lane{height:calc(var(--lane-height) + var(--mt-lane-extra, 0px));}
 .mt-tlm--landscape .mt-tlm__ruler{height:var(--ruler-height);}
 /* Bloc event compacté visuellement (24px) MAIS hitbox ≥ 44px conservée via le
-   pseudo `::before` (touch target PRIME sur la densité — réserve ui-design #1). */
-.mt-tlm--landscape .mt-tlm__evt{height:24px; min-height:24px; font-size:10.5px;}
-.mt-tlm--landscape .mt-tlm__evt::before{top:-10px; bottom:-10px;}
+   pseudo `::before` (touch target PRIME sur la densité — réserve ui-design #1).
+   #877 — la barre porte `overflow:hidden` (libellé tronqué) : un pseudo dont le bloc
+   conteneur est la barre est rogné à ses 24 px. La barre n'est donc PAS positionnée en
+   paysage : le bloc conteneur du pseudo devient `.mt-tlm__evt-wrap` (absolu, une bande
+   de lane de base, 34 px) et `overflow` ne le rogne plus. Pseudo centré sur la bande,
+   44 px. Le recouvrement ne concerne que le bas : la lane suivante, peinte après le wrap,
+   couvre les 5 px sous la lane. `::after` (z-index 1, sans `position` sur le wrap donc au
+   niveau des lanes, comme le `⋯`) reprend cette bande. Le `::before` reste SANS z-index :
+   un z-index 1 le ferait passer par-dessus le bas du pin de la lane du dessus (cible
+   44 px débordant), `sprint-91-event-pin`. */
+.mt-tlm--landscape .mt-tlm__evt{position:static; height:24px; min-height:24px; font-size:10.5px;}
+.mt-tlm--landscape .mt-tlm__evt::before{top:calc(50% - 22px); bottom:auto; height:44px;}
+.mt-tlm--landscape .mt-tlm__evt:not(.mt-tlm__evt--pin)::after{content:""; position:absolute; top:calc(50% + 12px); height:10px; left:0; right:0; z-index:1;}
 /* #594 — pin en paysage : la lane dense (34 px) ne peut pas CONTENIR une cible de 44 px.
    Même arbitrage que la hitbox des barres ci-dessus (−10 px ⇒ 44 px) : le bouton garde
    44 px et déborde de 5 px de part et d'autre de la lane (centré par le wrap flex).
