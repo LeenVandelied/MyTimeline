@@ -90,8 +90,8 @@ public class UserRepositoryJpaImpl
 
         // CRÉATION : entité NEUVE. On force id=null pour laisser @GeneratedValue assigner
         // l'UUID et @Version s'initialiser via persist (pattern SAIN des seeds de test).
-        // L'id fourni par le domaine en création n'est pas réutilisé par l'appelant (register
-        // renvoie un message et relit l'utilisateur par username au login).
+        // Le setId(null) ci-dessous est un garde-fou si un appelant fournit un id en création
+        // (register n'en fournit plus).
         UserEntity entity = userMapper.toEntity(domainUser);
         entity.setId(null);
         // #653 : posée ici (infrastructure) et non dans UserMapper — cf. toDomain ci-dessous.
