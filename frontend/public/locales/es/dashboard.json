@@ -19,8 +19,8 @@
   "week": {
     "title": "Esta semana",
     "count": "{count, plural, one {# evento} other {# eventos}}",
-    "label": "Agenda de la semana actual",
-    "empty": "Nada esta semana: añade un evento para seguirlo aquí",
+    "label": "Agenda de los próximos 7 días",
+    "empty": "Nada en los próximos 7 días: añade un evento para seguirlo aquí",
     "emptyCta": "Añadir un evento",
     "ongoing": "en curso"
   },

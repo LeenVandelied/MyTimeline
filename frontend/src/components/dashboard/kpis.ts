@@ -32,13 +32,25 @@ export interface DashboardKpis {
 /** Horizon de « arrivent à échéance sous N jours » (maquette : 14). */
 export const DUE_SOON_DAYS = 14
 
+/** Forme attendue par `occurrencesInRange` / `nextStart` (le `startDate` est l'origine). */
+const seriesOf = (event: FullCalendarEvent) => {
+  const { archived, isRecurring, recurrenceUnit, recurrenceEndDate } = event.extendedProps
+  return {
+    startDate: event.start,
+    archived: archived === true,
+    isRecurring,
+    recurrenceUnit,
+    recurrenceEndDate,
+  }
+}
+
 /**
  * Lignes de « Cette semaine » : SOURCE UNIQUE de la liste de `WeekAgenda` et du compteur
  * `week` de « En bref » (#819). Fenêtre glissante de 7 jours civils (aujourd'hui + 6),
  * comme la maquette. `start` de chaque ligne est la date AFFICHÉE :
  * - ponctuel : son début s'il tombe dans la fenêtre ;
  * - série récurrente : sa prochaine occurrence dans la fenêtre (fin de série incluse) ;
- * - durée en cours (`isOngoing`) : aujourd'hui, `extendedProps.ongoing`, une seule ligne.
+ * - durée en cours (`isOngoing`, non archivée) : aujourd'hui, `extendedProps.ongoing`, une seule ligne.
  * Tri par date, la ligne « en cours » avant ses voisines du jour.
  */
 export function currentWeekEvents(events: FullCalendarEvent[], now: Date): FullCalendarEvent[] {
@@ -46,21 +58,9 @@ export function currentWeekEvents(events: FullCalendarEvent[], now: Date): FullC
   const last = addDays(today, 6)
   const rows: { row: FullCalendarEvent; at: Date; ongoing: boolean }[] = []
   for (const event of events) {
+    if (event.extendedProps.archived === true) continue
     const ongoing = isOngoing(event, now)
-    const { archived, isRecurring, recurrenceUnit, recurrenceEndDate } = event.extendedProps
-    const found = ongoing
-      ? [today]
-      : occurrencesInRange(
-          {
-            startDate: event.start,
-            archived: archived === true,
-            isRecurring,
-            recurrenceUnit,
-            recurrenceEndDate,
-          },
-          today,
-          last,
-        )
+    const found = ongoing ? [today] : occurrencesInRange(seriesOf(event), today, last)
     const at = found[0]
     if (!at) continue
     const iso = toLocalIsoDate(at)
@@ -84,17 +84,7 @@ export const civilDaysBetween = (from: Date, to: Date): number =>
 
 /** Prochaine occurrence ≥ aujourd'hui, via le helper mutualisé du handoff (`nextStart`, #603). */
 function nextStartOf(event: FullCalendarEvent, now: Date): Date | null {
-  const { archived, isRecurring, recurrenceUnit, recurrenceEndDate } = event.extendedProps
-  return nextStart(
-    {
-      startDate: event.start,
-      archived: archived === true,
-      isRecurring,
-      recurrenceUnit,
-      recurrenceEndDate,
-    },
-    now,
-  )
+  return nextStart(seriesOf(event), now)
 }
 
 /**
