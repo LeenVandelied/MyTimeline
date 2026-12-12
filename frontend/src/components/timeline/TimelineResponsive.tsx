@@ -10,6 +10,7 @@ import {
 import { TimelineView, type TimelineViewProps } from './TimelineView'
 import { TimelineMobilePortrait } from './TimelineMobilePortrait'
 import { TimelineMobileLandscape } from './TimelineMobileLandscape'
+import { visibleWindowSpan } from '@/components/products/eventSpan'
 import { useTimelineMobileState } from './useTimelineMobileState'
 import { useTimelineMobileSelection } from './useTimelineMobileSelection'
 import { useTimelineMobileGestures } from './useTimelineMobileGestures'
@@ -57,6 +58,7 @@ export const TimelineResponsive: React.FC<TimelineResponsiveProps> = ({
   // DESKTOP : retenu ici pour que les variantes mobiles, inchangées, ne le
   // reçoivent jamais (ni prop inconnue, ni comportement implicite).
   layout,
+  onVisibleRangeChange,
   ...props
 }) => {
   const isMobilePortrait = useMediaQuery(MOBILE_PORTRAIT_QUERY)
@@ -67,6 +69,31 @@ export const TimelineResponsive: React.FC<TimelineResponsiveProps> = ({
   // Toujours instancié (règles des hooks) ; inerte quand desktop est rendu
   // (scrollRef non monté → effets no-op).
   const state = useTimelineMobileState(props.events, props.resources, props.locale, props.today)
+
+  // #824 — fenêtre visible des variantes mobiles (le desktop l'annonce lui-même). Même repère que le
+  // desktop (minimap) : la largeur se déduit de la fraction mesurée de la piste.
+  const isMobile = isMobilePortrait || isMobileLandscape
+  const { viewportStart, viewportRatio, trackWidth, dayWidth, rangeStart, totalDays } = state
+  React.useEffect(() => {
+    if (!isMobile || !onVisibleRangeChange) return
+    const span = visibleWindowSpan({
+      rangeStart,
+      startPx: viewportStart * trackWidth,
+      widthPx: viewportRatio * trackWidth,
+      pxPerDay: dayWidth,
+    })
+    if (!span) return
+    onVisibleRangeChange(span)
+  }, [
+    isMobile,
+    onVisibleRangeChange,
+    viewportStart,
+    viewportRatio,
+    trackWidth,
+    dayWidth,
+    rangeStart,
+    totalDays,
+  ])
   const selection = useTimelineMobileSelection()
   const gestures = useTimelineMobileGestures(
     state.onPinchZoom,
@@ -107,7 +134,14 @@ export const TimelineResponsive: React.FC<TimelineResponsiveProps> = ({
 
   // #absorb (gap A) — le desktop reçoit aussi onEditEvent (drawer → bouton « Éditer »).
   // Avant, seules les variantes mobiles le recevaient → édition desktop inatteignable.
-  return <TimelineView {...props} layout={layout} onEditEvent={onEditEvent} />
+  return (
+    <TimelineView
+      {...props}
+      layout={layout}
+      onEditEvent={onEditEvent}
+      onVisibleRangeChange={onVisibleRangeChange}
+    />
+  )
 }
 
 export default TimelineResponsive

@@ -27,7 +27,7 @@ import { HANDLES_FORBIDDEN_INLINE } from '@/services/inlineErrorHandling'
 import { mapToFullCalendarEvent, type Event, type FullCalendarEvent } from '@/types/event'
 import type { Product } from '@/types/product'
 import { isPastEvent } from './isPastEvent'
-import { formatEventSpan } from './eventSpan'
+import { formatEventSpan, formatSpan } from './eventSpan'
 import { ArchivedProductDetailView } from './ArchivedProductDetailView'
 
 /**
@@ -182,6 +182,14 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
   // #307 — état de vue par défaut « actifs » : le comportement historique (archivés
   // masqués) reste celui de l'arrivée sur la page, la découverte se fait par l'onglet.
   const [filter, setFilter] = React.useState<EventViewFilter>('active')
+  // #824 — fenêtre visible annoncée par la frise ; remise à zéro à chaque changement de filtre
+  // (l'étendue totale s'affiche jusqu'à la nouvelle annonce, jamais une plage d'un autre filtre).
+  const [visibleRange, setVisibleRange] = React.useState<{ from: Date; to: Date } | null>(null)
+  const [rangeFilter, setRangeFilter] = React.useState(filter)
+  if (rangeFilter !== filter) {
+    setRangeFilter(filter)
+    setVisibleRange(null)
+  }
   const [unarchivingId, setUnarchivingId] = React.useState<string | null>(null)
   const [unarchiveError, setUnarchiveError] = React.useState<{
     id: string
@@ -351,7 +359,9 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
   // #607 — jour de référence du critère « passé », lu une fois par rendu.
   const today = new Date()
   // #664 — plage des événements tracés par la sous-frise (mêmes `events` filtrés).
-  const timelineRange = formatEventSpan(events, locale, today)
+  const timelineRange = visibleRange
+    ? formatSpan(visibleRange, locale, today)
+    : formatEventSpan(events, locale, today)
   const history = (product.events ?? [])
     .filter((e) => matchesEventFilter(e.archived, filter))
     .slice()
@@ -501,7 +511,12 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             {timelineEmptyMessage}
           </p>
         ) : (
-          <TimelineEditHost events={events} resources={resources} locale={locale} />
+          <TimelineEditHost
+            events={events}
+            resources={resources}
+            locale={locale}
+            onVisibleRangeChange={setVisibleRange}
+          />
         )}
       </section>
 

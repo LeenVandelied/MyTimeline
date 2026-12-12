@@ -58,6 +58,7 @@ import {
   type RulerTick,
 } from './zoom'
 import { useTimelineViewport } from './useTimelineViewport'
+import { visibleWindowSpan } from '@/components/products/eventSpan'
 import {
   LANE_VIRTUALIZATION_MIN_ROWS,
   UNBOUNDED_BAND,
@@ -709,6 +710,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   today,
   onEditEvent,
   layout = 'embedded',
+  onVisibleRangeChange,
 }) => {
   const isScreen = layout === 'screen'
   const t = useTranslations()
@@ -1345,6 +1347,29 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   useEffect(() => {
     syncViewportFromScroll()
   }, [syncViewportFromScroll, dayWidth, totalDays])
+
+  // #824 — annonce la période visible au parent (même repère que la minimap : début = scrollLeft moins la gouttière, largeur = clientWidth), une fois la frise mesurée.
+  useEffect(() => {
+    if (!onVisibleRangeChange) return
+    const el = scrollRef.current
+    if (!el || el.clientWidth === 0) return
+    const span = visibleWindowSpan({
+      rangeStart,
+      startPx: viewportStart * trackWidth,
+      widthPx: el.clientWidth,
+      pxPerDay: dayWidth,
+    })
+    if (!span) return
+    onVisibleRangeChange(span)
+  }, [
+    onVisibleRangeChange,
+    viewportStart,
+    viewportRatio,
+    rangeStart,
+    totalDays,
+    trackWidth,
+    dayWidth,
+  ])
 
   // Applique offsetDays (raccourcis [ ] / T) au scroll horizontal.
   const lastOffsetRef = useRef(0)
