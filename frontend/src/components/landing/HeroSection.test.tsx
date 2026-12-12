@@ -19,6 +19,7 @@ vi.mock('next-intl', () => ({
 // `__dirname` et non `import.meta.url` : sous jsdom cette URL n'est pas en `file:`
 // (même choix que `HeroTimelineAnimation.test.tsx`).
 const GLOBALS_CSS = join(__dirname, '../../styles/globals.css')
+const LOCALES_DIR = join(__dirname, '../../../public/locales')
 
 describe('HeroSection', () => {
   it('rend les textes clés du hero (titre, sous-titre, CTA, secondaire)', () => {
@@ -147,5 +148,41 @@ describe('HeroSection', () => {
     expect(body).toMatch(/font-size:\s*14px/)
     expect(body).toMatch(/white-space:\s*normal/)
     expect(body).not.toMatch(/color|background/)
+  })
+
+  /**
+   * #796 — surtitre de la maquette au-dessus du grand titre. Gris neutre de la charte
+   * (pas l'accent : verrou `HomePage.accent-roles.test.tsx`), comme l'étiquette de la
+   * section suivante.
+   */
+  it('renders the eyebrow before the main heading', () => {
+    const { container } = render(<HeroSection locale="fr" />)
+    const eyebrow = screen.queryByText('common.landing.hero.eyebrow')
+    expect(eyebrow).toBeInTheDocument()
+    const heading = container.querySelector('h1')!
+    expect(eyebrow!.parentElement).toBe(heading.parentElement)
+    expect(
+      eyebrow!.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('eyebrow text is defined and non-empty in the four locales', () => {
+    for (const lang of ['fr', 'en', 'es', 'de']) {
+      const json = JSON.parse(readFileSync(join(LOCALES_DIR, lang, 'common.json'), 'utf8'))
+      const eyebrow = json.landing?.hero?.eyebrow
+      expect(typeof eyebrow, lang).toBe('string')
+      expect((eyebrow as string).trim().length, lang).toBeGreaterThan(0)
+    }
+  })
+
+  it('eyebrow uses mono uppercase muted ink and no accent utility', () => {
+    render(<HeroSection locale="fr" />)
+    const eyebrow = screen.queryByText('common.landing.hero.eyebrow')
+    expect(eyebrow).toBeInTheDocument()
+    const classes = [...eyebrow!.classList]
+    expect(classes).toContain('font-mono')
+    expect(classes).toContain('uppercase')
+    expect(classes).toContain('text-ink-muted')
+    expect(classes.filter((c) => /(^|:)(text|bg|border)-accent/.test(c))).toEqual([])
   })
 })
