@@ -61,13 +61,12 @@ describe('common.theme — les 4 locales', () => {
 })
 
 describe('ThemeToggle — points de montage publics', () => {
+  const AUTH_PAGES = ['login', 'register', 'forgot-password', 'reset-password']
   const MOUNTS: Array<[string, string]> = [
     ['landing (nav desktop)', '../landing/HeaderSection.tsx'],
     ['landing (menu mobile)', '../landing/LandingMobileMenu.tsx'],
-    ['auth — connexion', '../../../app/[locale]/login/page.tsx'],
-    ['auth — inscription', '../../../app/[locale]/register/page.tsx'],
-    ['auth — mot de passe oublié', '../../../app/[locale]/forgot-password/page.tsx'],
-    ['auth — réinitialisation', '../../../app/[locale]/reset-password/page.tsx'],
+    // #742 — les 4 pages d'auth passent par ce bloc partagé (garde : auth-corner-single-definition).
+    ['auth — coin partagé des 4 pages', '../auth/AuthCornerControls.tsx'],
   ]
 
   it.each(MOUNTS)('%s monte <ThemeToggle>', (_name, rel) => {
@@ -79,6 +78,14 @@ describe('ThemeToggle — points de montage publics', () => {
   it('monte la bascule À CÔTÉ du sélecteur de langue partout', () => {
     for (const [, rel] of MOUNTS) {
       expect(read(rel), rel).toContain('<LanguageSelector />')
+    }
+  })
+
+  it("n'importe next-themes directement dans aucune des 4 pages d'auth", () => {
+    for (const page of AUTH_PAGES) {
+      expect(read(`../../../app/[locale]/${page}/page.tsx`), page).not.toContain(
+        "from 'next-themes'",
+      )
     }
   })
 

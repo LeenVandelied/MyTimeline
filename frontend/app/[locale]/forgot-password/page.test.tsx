@@ -92,4 +92,12 @@ describe('ForgotPasswordPage', () => {
     expect(within(zone as HTMLElement).getByTestId('forgot-form')).toBeInTheDocument()
     expect(within(panel as HTMLElement).queryByTestId('forgot-form')).toBeNull()
   })
+
+  // #742 — le coin langue et thème est le bloc partagé, pas un conteneur recopié.
+  it('affiche le coin langue et thème partagé', () => {
+    render(<ForgotPasswordPage params={params} />)
+
+    const corner = screen.getByTestId('auth-corner-controls')
+    expect(within(corner).getByTestId('auth-theme-toggle')).toBeInTheDocument()
+  })
 })
