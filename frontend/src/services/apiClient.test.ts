@@ -480,11 +480,12 @@ describe('apiClient response interceptor', () => {
     })
 
     /**
-     * #870 — décision de la personne : 502, 503 et 504 de la sauvegarde du thème
+     * #870 — décision de la personne : 502 et 504 de la sauvegarde du thème
      * allument le bandeau (passerelle ou serveur indisponible = vrai incident).
-     * Seul le 500 déclaré traité reste exempté.
+     * Seul le 500 déclaré traité reste exempté. Le 503 est déjà couvert par le cas
+     * ci-dessus (même requête, même assertion).
      */
-    it.each([502, 503, 504])(
+    it.each([502, 504])(
       '%i sur la sauvegarde du thème avec inlineHandledStatuses [500] : report server-error conservé',
       async (status) => {
         const { networkStatusStore } = await import('./networkStatus')
@@ -496,26 +497,41 @@ describe('apiClient response interceptor', () => {
       },
     )
 
-    // Garde-fou statique : la décision et sa raison s'écrivent à côté de la condition.
+    // Garde-fou statique : la décision, sa raison et sa limite s'écrivent à côté de la condition.
     it('documente la décision 502/503/504 à côté de la condition qui exempte le 500', () => {
+      const MARKER = '#870'
       const source = readFileSync(join(process.cwd(), 'src/services/apiClient.ts'), 'utf8')
       const lines = source.split('\n')
-      const conditionIdx = lines.findIndex((l) =>
-        l.includes('handlesStatusInline(error.config, 500)'),
-      )
-      expect(conditionIdx).toBeGreaterThan(0)
-      // Bloc de commentaires `//` contigu qui précède l'instruction contenant la condition.
-      let start = conditionIdx
-      while (start > 0 && !lines[start].includes('const isTimeout')) start--
-      const comment = []
-      for (let i = start - 1; i >= 0 && lines[i].trim().startsWith('//'); i--) {
-        comment.unshift(lines[i])
+      const isComment = (l: string) => l.trim().startsWith('//')
+      // Fenêtre : bloc `//` contigu qui contient le marqueur. Sans marqueur, repli sur le
+      // bloc de la condition, pour que le rouge liste aussi les autres manques.
+      let anchor = lines.findIndex((l) => isComment(l) && l.includes(MARKER))
+      const markerFound = anchor >= 0
+      if (!markerFound) {
+        anchor = lines.findIndex((l) => l.includes('handlesStatusInline(error.config, 500)'))
+        while (anchor > 0 && !isComment(lines[anchor])) anchor--
       }
-      const text = comment.join('\n')
-      expect(text).toContain('502')
-      expect(text).toContain('503')
-      expect(text).toContain('504')
-      expect(text).toMatch(/restent? signal/i)
+      expect(anchor).toBeGreaterThanOrEqual(0)
+      let start = anchor
+      while (start > 0 && isComment(lines[start - 1])) start--
+      let end = anchor
+      while (end < lines.length - 1 && isComment(lines[end + 1])) end++
+      const text = lines.slice(start, end + 1).join('\n')
+
+      const required: Array<[string, RegExp]> = [
+        [MARKER, new RegExp(MARKER)],
+        ['502', /502/],
+        ['503', /503/],
+        ['504', /504/],
+        ['restent signalés', /restent? signal/i],
+        ['passerelle|indisponible', /passerelle|indisponible/i],
+        ['incident', /incident/i],
+        ['seul le 500', /seul le 500/i],
+      ]
+      const missing = required
+        .filter(([label, re]) => !(label === MARKER ? markerFound : re.test(text)))
+        .map(([label]) => label)
+      expect({ missing }).toEqual({ missing: [] })
     })
 
     it('429 (avec ou sans option) : ni toast ni report — comportement #831 inchangé', async () => {
