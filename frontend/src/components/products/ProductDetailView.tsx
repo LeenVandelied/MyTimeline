@@ -442,8 +442,8 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
         </div>
 
         {/* #606 — fiche d'INVENTAIRE (handoff §5 : libellés mono à gauche, valeurs à droite,
-            filets). Motif DS existant `.mt-kv__row/__k/__v` (`timeline.css`), celui du
-            drawer d'événement : aucune règle locale concurrente. Valeur longue (catégorie en
+            filets). Alias neutre `.mt-kv__row/__k/__v` (#813, `timeline.css`) du motif
+            `.mt-drawer__*` du tiroir d'événement : aucune règle locale concurrente. Valeur longue (catégorie en
             `de`, mot insécable) → retour à la ligne, jamais tronquée : porté par le DS. */}
         <dl className="flex flex-col" data-testid="product-detail-inventory">
           <div className="mt-kv__row" data-testid="product-detail-inventory-row">
