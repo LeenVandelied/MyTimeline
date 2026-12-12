@@ -61,6 +61,7 @@ describe('common.theme — les 4 locales', () => {
 })
 
 describe('ThemeToggle — points de montage publics', () => {
+  const AUTH_PAGES = ['login', 'register', 'forgot-password', 'reset-password']
   const MOUNTS: Array<[string, string]> = [
     ['landing (nav desktop)', '../landing/HeaderSection.tsx'],
     ['landing (menu mobile)', '../landing/LandingMobileMenu.tsx'],
@@ -77,6 +78,14 @@ describe('ThemeToggle — points de montage publics', () => {
   it('monte la bascule À CÔTÉ du sélecteur de langue partout', () => {
     for (const [, rel] of MOUNTS) {
       expect(read(rel), rel).toContain('<LanguageSelector />')
+    }
+  })
+
+  it("n'importe next-themes directement dans aucune des 4 pages d'auth", () => {
+    for (const page of AUTH_PAGES) {
+      expect(read(`../../../app/[locale]/${page}/page.tsx`), page).not.toContain(
+        "from 'next-themes'",
+      )
     }
   })
 

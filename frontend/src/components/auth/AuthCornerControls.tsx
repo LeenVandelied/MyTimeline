@@ -18,7 +18,8 @@ import { ThemeToggle } from '@/components/ui/theme-toggle'
  * Ancré à la PAGE, le coin suit la poussée : y=48 bannière affichée, y=16
  * sans. Mesuré par `e2e/sprint-96-auth-banner-overlap.spec.ts` (boîtes +
  * `elementFromPoint`) : les captures de `sprint-77` MASQUENT la bannière.
- * Cette suite retrouve la bascule comme enfant direct de ce conteneur.
+ * La bascule doit rester enfant direct de ce conteneur : les tests e2e de la
+ * bannière la visent ainsi.
  */
 export function AuthCornerControls() {
   return (
