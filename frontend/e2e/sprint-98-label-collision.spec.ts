@@ -3,7 +3,8 @@ import { type Locator, type Page, type Route } from '@playwright/test'
 import { ensureAuthenticated } from './support/auth'
 import { PROD } from './support/accounts'
 import { sessionState } from './support/session'
-import { INITIAL_PX_PER_DAY, scaleReadout } from './support/timeline-zoom'
+import { DAY_WIDTH_PX } from '../src/components/timeline/zoom'
+import { INITIAL_PX_PER_DAY, scaleAfterSteps, scaleReadout } from './support/timeline-zoom'
 
 /**
  * #746 (Sprint 98) — Frise : aucun LIBELLÉ ne se peint sur l'occurrence suivante de sa
@@ -92,22 +93,64 @@ function product(
   }
 }
 
-const PRODUCTS = [
-  product(1, PIN_LANE, [
-    { title: PIN_LONG, type: 'single', offset: 2, days: 0, color: '#1D4ED8' },
-    { title: AFTER_PIN, type: 'duration', offset: 15, days: 3, color: '#B45309' },
-  ]),
-  product(2, BAR_LANE, [
-    { title: OUTSIDE_BAR, type: 'duration', offset: 2, days: 3, color: '#787878' },
-    { title: AFTER_BAR, type: 'duration', offset: 8, days: 3, color: '#1D4ED8' },
-  ]),
-  product(3, 'S98 Prod bornes', [
-    { title: 'S98 Borne passé', type: 'duration', offset: -400, days: 1, color: '#1D4ED8' },
-    { title: 'S98 Borne futur', type: 'duration', offset: 400, days: 1, color: '#1D4ED8' },
-  ]),
-]
+const TRIO_LANE = 'S98 Prod trois rangées'
+const TRIO_TITLES = [
+  'Jahresabschluss und Steuererklärung vorbereiten',
+  'Renouvellement du contrat de maintenance annuel',
+  'Revisión técnica del vehículo de la empresa',
+] as const
 
-async function stubProducts(page: Page): Promise<void> {
+/**
+ * #751 — L'empilage et la réserve des libellés sont en PIXELS : l'écart en jours qui force
+ * l'empilage dépend de l'échelle (px/jour). Écarts visés en px, convertis en jours à
+ * l'échelle testée. À 12 px/j (Mois) cela redonne les décalages historiques (13 j, 3 j, 3 j).
+ *  - pin → suivante : 156 px, au-delà de l'ancienne réserve (108 desktop, 144 mobile) et en
+ *    deçà de la réserve estimée (259 desktop, 305 mobile) ;
+ *  - barre à libellé extérieur : durée et écart 36 px ;
+ *  - trio : trois pins espacés de 80 px (2 × 80 < réserve ⇒ la 3e tombe en rangée 2).
+ */
+const PIN_GAP_PX = 156
+const BAR_PX = 36
+const TRIO_STEP_PX = 80
+const daysAt = (px: number, pxPerDay: number) => Math.max(1, Math.round(px / pxPerDay))
+
+function buildProducts(pxPerDay: number) {
+  const pinGap = daysAt(PIN_GAP_PX, pxPerDay)
+  const bar = daysAt(BAR_PX, pxPerDay)
+  const step = daysAt(TRIO_STEP_PX, pxPerDay)
+  return [
+    product(1, PIN_LANE, [
+      { title: PIN_LONG, type: 'single', offset: 2, days: 0, color: '#1D4ED8' },
+      { title: AFTER_PIN, type: 'duration', offset: 2 + pinGap, days: bar, color: '#B45309' },
+    ]),
+    product(2, BAR_LANE, [
+      { title: OUTSIDE_BAR, type: 'duration', offset: 2, days: bar, color: '#787878' },
+      { title: AFTER_BAR, type: 'duration', offset: 2 + 2 * bar, days: bar, color: '#1D4ED8' },
+    ]),
+    product(3, 'S98 Prod bornes', [
+      { title: 'S98 Borne passé', type: 'duration', offset: -400, days: 1, color: '#1D4ED8' },
+      { title: 'S98 Borne futur', type: 'duration', offset: 400, days: 1, color: '#1D4ED8' },
+    ]),
+    product(
+      4,
+      TRIO_LANE,
+      TRIO_TITLES.map((title, i) => ({
+        title,
+        type: 'single' as const,
+        offset: 2 + i * step,
+        days: 0,
+        color: '#1D4ED8',
+      })),
+    ),
+  ]
+}
+
+const PRODUCTS = buildProducts(INITIAL_PX_PER_DAY)
+
+async function stubProducts(
+  page: Page,
+  products: () => ReturnType<typeof buildProducts> = () => PRODUCTS,
+): Promise<void> {
   await page.route(PRODUCTS_LIST_RE, async (route: Route) => {
     if (route.request().method() !== 'GET') {
       await route.continue()
@@ -116,7 +159,7 @@ async function stubProducts(page: Page): Promise<void> {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(PRODUCTS),
+      body: JSON.stringify(products()),
     })
   })
 }
@@ -312,3 +355,203 @@ for (const variant of [
     })
   })
 }
+
+/**
+ * #751 — Même contrôle étendu : niveaux Semaine et Trimestre, et ligne à trois rangées.
+ *
+ * Échelles testées. Mobile : les niveaux nommés « Semaine » (34 px/j) et « Trimestre »
+ * (5 px/j), atteints par les boutons de zoom depuis « Mois ». Ordinateur : le zoom est
+ * continu, « Semaine » = trois crans avant depuis l'échelle initiale (40,5 px/j) et
+ * « Trimestre » = la borne de zoom arrière (5 px/j) — décision du plan de sprint.
+ *
+ * CONTRÔLE NÉGATIF : réserve de libellé neutralisée (`label-reserve.ts`) ⇒ chaque cas
+ * rougit à chaque niveau.
+ */
+const DESKTOP_LEVELS = [
+  { name: 'Semaine', steps: 3 },
+  { name: 'Trimestre', steps: -3 },
+] as const
+
+const MOBILE_LEVELS = [
+  { name: 'Semaine', button: 'timeline-zoom-in', pxPerDay: DAY_WIDTH_PX.week },
+  { name: 'Trimestre', button: 'timeline-zoom-out', pxPerDay: DAY_WIDTH_PX.quarter },
+] as const
+
+const MOBILE_VIEWPORTS = [
+  { name: 'portrait', fr: 'portrait', viewport: { width: 390, height: 844 } },
+  { name: 'landscape', fr: 'paysage', viewport: { width: 844, height: 520 } },
+] as const
+
+async function openDesktop(page: Page, steps: number): Promise<void> {
+  await ensureAuthenticated(page)
+  await page.goto('/fr/timeline', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByTestId('timeline-screen')).toBeVisible()
+  await expect(page.getByTestId('timeline-view')).toHaveAttribute('data-layout', 'screen')
+  await expect(laneLocator(page, PIN_LANE)).toHaveCount(1)
+  const level = page.getByTestId('timeline-zoom-level')
+  await expect(level).toHaveText(scaleReadout(INITIAL_PX_PER_DAY))
+  const button = page.getByTestId(steps > 0 ? 'timeline-zoom-in' : 'timeline-zoom-out')
+  for (let i = 0; i < Math.abs(steps); i++) await button.click()
+  await expect(level).toHaveText(scaleReadout(scaleAfterSteps(steps)))
+  await page.keyboard.press('t')
+}
+
+async function openMobile(
+  page: Page,
+  variant: (typeof MOBILE_VIEWPORTS)[number],
+  level?: (typeof MOBILE_LEVELS)[number],
+): Promise<void> {
+  await ensureAuthenticated(page)
+  await page.goto('/fr/timeline', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByTestId(`timeline-mobile-${variant.name}`)).toBeVisible()
+  await expect(laneLocator(page, PIN_LANE)).toHaveCount(1)
+  const readout = page.getByTestId('timeline-zoom-level')
+  await expect(readout).toHaveText('Mois')
+  if (level) {
+    await page.getByTestId(level.button).click()
+    await expect(readout).toHaveText(level.name)
+  }
+  // Pas de raccourci « T » en mobile : recentrage sur la graduation TODAY (cf. plus haut).
+  const todayLeft = await page
+    .locator('.mt-tlm__ruler .mt-tlm__today')
+    .evaluate((el) => parseFloat((el as HTMLElement).style.left))
+  await page
+    .getByTestId('timeline-scroll')
+    .evaluate(
+      (el, x) => el.scrollTo({ left: Math.max(0, x - el.clientWidth / 2), behavior: 'instant' }),
+      todayLeft,
+    )
+}
+
+/** Libellé de chaque occurrence de `titles` contre toutes les autres de la lane. */
+async function assertTrioNoCollision(page: Page, where: string, minLabelPx: number): Promise<void> {
+  for (const owner of TRIO_TITLES) {
+    const m = await measureLabel(page, { lane: TRIO_LANE, owner, kind: 'pin' })
+    for (const next of TRIO_TITLES.filter((t) => t !== owner)) {
+      assertNoCollision(m, { where: `${where} « ${owner} »`, owner, next, minLabelPx })
+    }
+  }
+  const rows = await laneLocator(page, TRIO_LANE).getAttribute('data-lane-rows')
+  expect(rows, `[${where}] la ligne affiche trois rangées`).toBe('3')
+}
+
+test.describe('#751 frise desktop — niveaux Semaine et Trimestre', () => {
+  for (const level of DESKTOP_LEVELS) {
+    test(`frise ordinateur à l'échelle ${level.name} : pin à titre long et libellé extérieur sans chevauchement`, async ({
+      page,
+    }) => {
+      const px = scaleAfterSteps(level.steps)
+      await stubProducts(page, () => buildProducts(px))
+      await openDesktop(page, level.steps)
+      const where = `desktop ${level.name}`
+
+      const pin = await measureLabel(page, { lane: PIN_LANE, owner: PIN_LONG, kind: 'pin' })
+      assertNoCollision(pin, {
+        where: `${where} pin`,
+        owner: PIN_LONG,
+        next: AFTER_PIN,
+        minLabelPx: 100 - 11,
+      })
+      expect(pin.rows, `[${where} pin] la suivante passe en rangée 1`).toBe('2')
+
+      const outside = await measureLabel(page, {
+        lane: BAR_LANE,
+        owner: OUTSIDE_BAR,
+        kind: 'outside',
+      })
+      assertNoCollision(outside, {
+        where: `${where} libellé extérieur`,
+        owner: OUTSIDE_BAR,
+        next: AFTER_BAR,
+        minLabelPx: 150,
+      })
+      expect(outside.rows, `[${where} libellé extérieur] la suivante passe en rangée 1`).toBe('2')
+    })
+  }
+})
+
+for (const variant of MOBILE_VIEWPORTS) {
+  test.describe(`#751 frise mobile ${variant.name} — niveaux Semaine et Trimestre`, () => {
+    test.use({ viewport: variant.viewport })
+
+    for (const level of MOBILE_LEVELS) {
+      test(`frise mobile ${variant.fr} au niveau ${level.name} : pin à titre long sans chevauchement`, async ({
+        page,
+      }) => {
+        await stubProducts(page, () => buildProducts(level.pxPerDay))
+        await openMobile(page, variant, level)
+        const where = `mobile ${variant.name} ${level.name}`
+
+        const pin = await measureLabel(page, { lane: PIN_LANE, owner: PIN_LONG, kind: 'pin' })
+        assertNoCollision(pin, {
+          where: `${where} pin`,
+          owner: PIN_LONG,
+          next: AFTER_PIN,
+          minLabelPx: 90 - 11,
+        })
+        expect(pin.rows, `[${where}] la suivante passe en rangée 1`).toBe('2')
+        await expect(page.getByTestId('timeline-event-outside-label')).toHaveCount(0)
+      })
+    }
+  })
+}
+
+test.describe('#751 frise à trois rangées', () => {
+  test('frise ordinateur à trois rangées : trois libellés longs consécutifs sans chevauchement', async ({
+    page,
+  }) => {
+    await stubProducts(page)
+    await openDesktop(page, 0)
+    await assertTrioNoCollision(page, 'desktop trio', 100 - 11)
+  })
+
+  test('frise mobile à trois rangées : trois libellés longs consécutifs sans chevauchement', async ({
+    page,
+  }) => {
+    await stubProducts(page)
+    for (const variant of MOBILE_VIEWPORTS) {
+      await page.setViewportSize(variant.viewport)
+      await openMobile(page, variant)
+      await assertTrioNoCollision(page, `mobile ${variant.name} trio`, 90 - 11)
+    }
+  })
+})
+
+test.describe('#751 garde de non-vacuité', () => {
+  test('garde de non-vacuité : le nombre de rangées attendu est atteint à chaque niveau et sur chaque frise testés', async ({
+    page,
+  }) => {
+    let pxPerDay = INITIAL_PX_PER_DAY
+    await stubProducts(page, () => buildProducts(pxPerDay))
+    const rowsOf = (lane: string) => laneLocator(page, lane).getAttribute('data-lane-rows')
+
+    // Ordinateur : un chargement par niveau (le jeu dépend de l'échelle, le zoom ne refetch pas).
+    await page.setViewportSize({ width: 1280, height: 720 })
+    for (const steps of [0, ...DESKTOP_LEVELS.map((l) => l.steps)]) {
+      pxPerDay = scaleAfterSteps(steps)
+      await openDesktop(page, steps)
+      const where = `desktop ${steps} crans`
+      expect(await rowsOf(PIN_LANE), `[${where}] ligne du pin long`).toBe('2')
+      expect(await rowsOf(BAR_LANE), `[${where}] ligne du libellé extérieur`).toBe('2')
+      if (steps === 0) expect(await rowsOf(TRIO_LANE), `[${where}] ligne à trois rangées`).toBe('3')
+    }
+
+    // Mobile : chaque frise, chaque niveau nommé.
+    for (const variant of MOBILE_VIEWPORTS) {
+      await page.setViewportSize(variant.viewport)
+      pxPerDay = INITIAL_PX_PER_DAY
+      await openMobile(page, variant)
+      const where = `mobile ${variant.name} Mois`
+      expect(await rowsOf(PIN_LANE), `[${where}] ligne du pin long`).toBe('2')
+      expect(await rowsOf(TRIO_LANE), `[${where}] ligne à trois rangées`).toBe('3')
+      for (const level of MOBILE_LEVELS) {
+        pxPerDay = level.pxPerDay
+        await openMobile(page, variant, level)
+        expect(
+          await rowsOf(PIN_LANE),
+          `[mobile ${variant.name} ${level.name}] ligne du pin long`,
+        ).toBe('2')
+      }
+    }
+  })
+})
