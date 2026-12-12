@@ -442,13 +442,13 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
         </div>
 
         {/* #606 — fiche d'INVENTAIRE (handoff §5 : libellés mono à gauche, valeurs à droite,
-            filets). Motif DS existant `.mt-drawer__row/__k/__v` (`timeline.css`), celui du
-            drawer d'événement : aucune règle locale concurrente. Valeur longue (catégorie en
+            filets). Alias neutre `.mt-kv__row/__k/__v` (#813, `timeline.css`) du motif
+            `.mt-drawer__*` du tiroir d'événement : aucune règle locale concurrente. Valeur longue (catégorie en
             `de`, mot insécable) → retour à la ligne, jamais tronquée : porté par le DS. */}
         <dl className="flex flex-col" data-testid="product-detail-inventory">
-          <div className="mt-drawer__row" data-testid="product-detail-inventory-row">
-            <dt className="mt-drawer__k">{t('fields.category')}</dt>
-            <dd className="mt-drawer__v">
+          <div className="mt-kv__row" data-testid="product-detail-inventory-row">
+            <dt className="mt-kv__k">{t('fields.category')}</dt>
+            <dd className="mt-kv__v">
               {product.category ? (
                 <span
                   // `inline-block max-w-full` (et non `inline-flex`) : une pastille à
@@ -467,10 +467,10 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
               )}
             </dd>
           </div>
-          <div className="mt-drawer__row" data-testid="product-detail-inventory-row">
-            <dt className="mt-drawer__k">{t('fields.color')}</dt>
+          <div className="mt-kv__row" data-testid="product-detail-inventory-row">
+            <dt className="mt-kv__k">{t('fields.color')}</dt>
             {/* Valeur hexadécimale : seule valeur en mono (donnée machine). */}
-            <dd className="mt-drawer__v font-mono">{effectiveColor ?? '—'}</dd>
+            <dd className="mt-kv__v font-mono">{effectiveColor ?? '—'}</dd>
           </div>
         </dl>
       </section>
