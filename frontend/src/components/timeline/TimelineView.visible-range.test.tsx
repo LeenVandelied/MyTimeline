@@ -130,6 +130,16 @@ describe('#824 TimelineView — période visible annoncée au parent', () => {
     // Dans l'étendue de la frise, sans la dépasser.
     expect(range.from.getTime()).toBeGreaterThanOrEqual(rangeStart.getTime())
     expect(range.to.getTime()).toBeLessThanOrEqual(end.getTime())
+    // Les bornes sont celles de la fenêtre réelle : largeur visible / échelle depuis la position
+    // de défilement posée (gouttière retirée), à un jour d'arrondi près.
+    const startDay = 200
+    await scrollToTrackDay(startDay, LANE_TRACK_OFFSET_PX)
+    const scrolled = lastRange(onVisibleRangeChange)
+    const visibleDays = Math.ceil(CLIENT_WIDTH_PX / pxPerDay(LANE_TRACK_OFFSET_PX))
+    const expectedFrom = addDays(rangeStart, startDay)
+    const expectedTo = addDays(rangeStart, startDay + visibleDays - 1)
+    expect(Math.abs(daysBetween(expectedFrom, scrolled.from))).toBeLessThanOrEqual(1)
+    expect(Math.abs(daysBetween(expectedTo, scrolled.to))).toBeLessThanOrEqual(1)
     // Une fenêtre de quelques mois sur plus de deux ans d'événements.
     expect(lengthInDays(range)).toBeGreaterThan(0)
     expect(lengthInDays(range)).toBeLessThan(totalDays / 2)
