@@ -277,6 +277,7 @@ class CategoryControllerTest {
 
     // ---------------- PATCH ----------------
 
+    // BR-CAT-006 : la modification de catégorie est tenue par PATCH /api/categories/{id}.
     @Test
     void patchCategory_ownValid_returns200() throws Exception {
         stubCaller();

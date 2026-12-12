@@ -4,7 +4,13 @@ import { SHARED } from './support/accounts'
 import { sessionState } from './support/session'
 import { ensureAuthenticated } from './support/auth'
 import { neutralizeDevToolingPointerEvents } from './support/dev-tooling'
-import { expectAllTouchable, expectClickableBox, expectHitbox } from './support/touch-targets'
+import {
+  EPS,
+  MIN_TARGET,
+  expectAllTouchable,
+  expectClickableBox,
+  expectHitbox,
+} from './support/touch-targets'
 
 /**
  * #837 (Sprint 117) — CIBLES TACTILES RESTANTES : tiroir mobile du tableau de bord et
@@ -145,7 +151,7 @@ const PRODUCTS = [
   ]),
 ]
 
-async function stubProducts(page: Page): Promise<void> {
+async function stubProducts(page: Page, products: unknown[] = PRODUCTS): Promise<void> {
   await page.route(PRODUCTS_LIST_RE, async (route: Route) => {
     if (route.request().method() !== 'GET') {
       await route.continue()
@@ -154,7 +160,7 @@ async function stubProducts(page: Page): Promise<void> {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(PRODUCTS),
+      body: JSON.stringify(products),
     })
   })
 }
@@ -190,4 +196,119 @@ test.describe('#837 — frise mobile PAYSAGE (844×390) : `⋯` cliquable sur 44
       await expectClickableBox(`timeline-event-more (${name})`, eventMore(page, title), TOUCH)
     })
   }
+})
+
+/* ------------------------------------------------------------------------------- */
+
+/**
+ * #877 (Sprint 117) — ZONE TACTILE DES BARRES DE DURÉE EN PAYSAGE. Le `::before` des
+ * barres (`.mt-tlm--landscape .mt-tlm__evt::before`, top/bottom −10 px) vise 44 px, mais
+ * la barre porte `overflow:hidden` (texte tronqué) : le pseudo est rogné à la boîte de
+ * 24 px (PIT-S41-001). `getBoundingClientRect` de la barre ne le voit pas, d'où une
+ * mesure par `elementFromPoint` le long de l'axe vertical de la barre.
+ *
+ *  - T1 : hauteur de la zone qui désigne la barre (balayage au demi-pixel autour du
+ *    centre) >= 44 px. Une lane existe au-dessus ET au-dessous : sans voisine, un
+ *    recouvrement par la lane suivante (PIT-S91-003) passerait inaperçu.
+ *  - T2 : la mise en page ne bouge pas. Ligne 34 px, barre visible 24 px, `overflow:hidden`
+ *    conservé, texte tronqué (ellipse + contenu plus large que sa boîte).
+ */
+const HIT_TAG = '#877'
+const HIT_STEP = 0.5
+const HIT_RANGE = 40
+const LONG_TITLE = 'S877 Durée au libellé volontairement très long pour être tronqué par la barre'
+
+const DURATION_PRODUCTS = [
+  product(11, 'S877 Prod dessus', [
+    { title: 'S877 Dessus', type: 'duration', offset: -60, days: 1 },
+  ]),
+  product(12, 'S877 Prod barre', [{ title: LONG_TITLE, type: 'duration', offset: 20, days: 3 }]),
+  product(13, 'S877 Prod dessous', [
+    { title: 'S877 Dessous', type: 'duration', offset: -60, days: 1 },
+  ]),
+]
+
+test.describe('#877 — frise mobile PAYSAGE (844×390) : barre de durée', () => {
+  test.use({ viewport: { width: 844, height: 390 }, storageState: sessionState(SHARED) })
+
+  async function openLandscape(page: Page): Promise<{ bar: Locator; lane: Locator }> {
+    await neutralizeDevToolingPointerEvents(page)
+    await stubProducts(page, DURATION_PRODUCTS)
+    await ensureAuthenticated(page)
+    await page.goto('/fr/timeline', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByTestId('timeline-mobile-landscape')).toBeVisible({ timeout: BUDGET })
+    await expect(page.getByTestId('timeline-zoom-level')).toHaveText('Mois')
+    const bar = page.locator(`[data-testid="timeline-event"][data-event-title="${LONG_TITLE}"]`)
+    await expect(bar).toHaveCount(1)
+    await expect(bar).toBeVisible({ timeout: BUDGET })
+    const lane = page
+      .getByTestId('timeline-resource-row')
+      .filter({ has: page.locator(`[data-event-title="${LONG_TITLE}"]`) })
+    await expect(lane).toHaveCount(1)
+    return { bar, lane }
+  }
+
+  test('landscape duration bar hitbox is at least 44px', async ({ page }) => {
+    const { bar } = await openLandscape(page)
+    // Amène la barre au centre du viewport (instant : pas de défilement animé).
+    await bar.evaluate((el) =>
+      el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }),
+    )
+    const m = await bar.evaluate(
+      (el, p) => {
+        const box = el.getBoundingClientRect()
+        const x = box.left + box.width / 2
+        const cy = box.top + box.height / 2
+        const hits = (y: number): boolean => {
+          const hit = document.elementFromPoint(x, y)
+          return hit !== null && (hit === el || el.contains(hit))
+        }
+        let top = cy
+        let bottom = cy
+        if (hits(cy)) {
+          while (top - p.step >= cy - p.range && hits(top - p.step)) top -= p.step
+          while (bottom + p.step <= cy + p.range && hits(bottom + p.step)) bottom += p.step
+        }
+        const describe = (y: number): string => {
+          const n = document.elementFromPoint(x, y)
+          return n ? `${n.tagName}.${(n.getAttribute('class') ?? '').slice(0, 40)}` : 'null'
+        }
+        return {
+          box: `${box.width.toFixed(1)}x${box.height.toFixed(1)}`,
+          centerHit: hits(cy),
+          // Zone touchable = étendue contiguë qui désigne la barre (un point = `step`).
+          height: bottom - top + p.step,
+          above: describe(top - p.step),
+          below: describe(bottom + p.step),
+        }
+      },
+      { step: HIT_STEP, range: HIT_RANGE },
+    )
+    console.log(
+      `[${HIT_TAG} hitbox barre paysage] boîte=${m.box} zone touchable=${m.height}px (centre touché=${m.centerHit}) — au-dessus : ${m.above} ; au-dessous : ${m.below}`,
+    )
+    expect(m.centerHit, 'le centre de la barre désigne la barre').toBe(true)
+    // Convention des bords : la mesure compte les DEUX bords (une boîte de 24 px rend
+    // 24,5 px), le seuil est donc 44 + un pas, pas 44 − un pas.
+    expect(m.height, 'hauteur de la zone qui réagit au toucher').toBeGreaterThanOrEqual(
+      MIN_TARGET + HIT_STEP,
+    )
+  })
+
+  test('landscape lane height stays 34px', async ({ page }) => {
+    const { bar, lane } = await openLandscape(page)
+    expect((await lane.boundingBox())?.height, 'hauteur de la ligne paysage').toBeCloseTo(34, 0)
+    // Boîte de la barre : la zone étendue n'en fait pas partie, c'est la hauteur PEINTE.
+    expect((await bar.boundingBox())?.height, 'hauteur visible de la barre').toBeCloseTo(24, 0)
+    // Décision du plan (2026-12-11, spec.md « Décisions du plan ») : la barre GARDE sa
+    // découpe `overflow:hidden` (elle tronque les textes longs), et la zone tactile est
+    // portée par un élément non rogné. Retirer la découpe pour libérer le `::before`
+    // est donc interdit ici.
+    await expect(bar).toHaveCSS('overflow', 'hidden')
+    const title = bar.locator('.mt-tlm__evt-title')
+    await expect(title).toHaveCSS('text-overflow', 'ellipsis')
+    await expect(title).toHaveCSS('white-space', 'nowrap')
+    const overflowing = await title.evaluate((el) => el.scrollWidth - el.clientWidth)
+    expect(overflowing, 'le libellé déborde de sa boîte (donc tronqué)').toBeGreaterThan(EPS)
+  })
 })

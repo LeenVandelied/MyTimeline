@@ -53,6 +53,8 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public Product createProduct(ProductCreateCommand command) {
+        // BR-PRO-003 : l'utilisateur cible doit exister, sinon UserNotFoundException. La colonne
+        // products.user_id reste nullable en base (V1) : la contrainte NOT NULL relève d'un suivi.
         User user = userRepository.findDomainUserById(command.userId())
                 .orElseThrow(() -> new UserNotFoundException(command.userId()));
 
@@ -170,6 +172,7 @@ public class ProductServiceImpl implements ProductService {
      * 404 (et non 403) ferme l'oracle : un 403 confirmerait l'existence de l'UUID.
      */
     private Category resolveAssignableCategory(UUID categoryId, UUID callerId) {
+        // BR-CAT-005 : un produit doit viser une catégorie existante, sinon CategoryNotFoundException (404).
         Category category = categoryRepository.findDomainCategoryById(categoryId)
                 .orElseThrow(() -> new CategoryNotFoundException(categoryId));
         UUID owner = category.getOwnerId();
