@@ -124,9 +124,17 @@ describe('#603 — nextStart : récurrences', () => {
     expect(nextStart(series('b', '2026-01-10', 'MONTH', '2026-10-09'), now())).toBeNull()
   })
 
-  it('série non bornée au-delà de l’horizon de 5 ans (`seriesHorizon`, comme la frise) → null', () => {
-    expect(nextStart(series('h', '2021-01-10', 'MONTH'), now())).toBeNull()
+  it('nextStart_unboundedSeriesOlderThanFiveYears_returnsNextOccurrence', () => {
+    expect(iso(nextStart(series('h', '2021-01-10', 'MONTH'), now()))).toBe('2026-10-10')
+  })
+
+  it('série non bornée démarrée il y a moins de cinq ans → prochaine occurrence', () => {
     expect(iso(nextStart(series('h', '2021-10-10', 'MONTH'), now()))).toBe('2026-10-10')
+  })
+
+  it('nextStart_oldUnboundedMonthlyOnThe31st_staysOnTheRightCivilDayInWestTimezone', () => {
+    expect(at(2026, 9, 15).getTimezoneOffset()).toBeGreaterThan(0)
+    expect(iso(nextStart(series('e', '2020-01-31', 'MONTH'), now()))).toBe('2026-09-30')
   })
 })
 
