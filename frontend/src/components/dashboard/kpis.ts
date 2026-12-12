@@ -2,8 +2,8 @@ import type { FullCalendarEvent } from '@/types/event'
 import { getEventsInRange, getWeekRange } from '@/components/timeline/lib'
 import { isRecurringSeries } from '@/components/timeline/recurrence-marks'
 import { parseLocalDate } from '@/lib/date-iso'
-import { nextStart, startOfLocalDay } from '@/lib/next-occurrence'
-import { MAX_OCCURRENCES, occurrenceStart, seriesHorizon } from '@/lib/recurrence'
+import { nextStart, occurrencesInRange, startOfLocalDay } from '@/lib/next-occurrence'
+import { MAX_OCCURRENCES, addDays, occurrenceStart, seriesHorizon } from '@/lib/recurrence'
 
 /**
  * #640 (DEC-S82-007, arbitrage dev DEC-S108-004) — les 4 métriques de « En bref ».
@@ -70,14 +70,31 @@ function nextStartOf(event: FullCalendarEvent, now: Date): Date | null {
   )
 }
 
-/** Durée en cours : `début ≤ aujourd'hui ≤ fin`, bornes INCLUSES, en jours civils locaux. */
+/**
+ * Durée en cours : `début ≤ aujourd'hui ≤ fin`, bornes INCLUSES, en jours civils locaux.
+ * Une série (BR-EVE-006) l'est dès qu'une de ses occurrences, de même durée que l'origine,
+ * contient aujourd'hui (#820). Les occurrences sont celles de `occurrencesInRange` (fin de
+ * série incluse, comme le ruban de densité) ; une occurrence commencée avant la fin de série
+ * va jusqu'au bout de sa durée. Le compteur boucle sur les événements : une série compte une fois.
+ */
 export function isOngoing(event: FullCalendarEvent, now: Date): boolean {
   if (event.extendedProps.type !== 'duration') return false
   const start = parseLocalDate(event.start)
   const end = parseLocalDate(event.end || event.start)
   if (!isValid(start) || !isValid(end)) return false
   const today = startOfLocalDay(now)
-  return civilDaysBetween(start, today) >= 0 && civilDaysBetween(today, end) >= 0
+  const span = civilDaysBetween(start, end)
+  if (span < 0) return false
+  const { isRecurring, recurrenceUnit, recurrenceEndDate } = event.extendedProps
+  if (!isRecurring || !recurrenceUnit) {
+    return civilDaysBetween(start, today) >= 0 && civilDaysBetween(today, end) >= 0
+  }
+  const occurrences = occurrencesInRange(
+    { startDate: event.start, archived: false, isRecurring, recurrenceUnit, recurrenceEndDate },
+    addDays(today, -span),
+    today,
+  )
+  return occurrences.length > 0
 }
 
 /**
