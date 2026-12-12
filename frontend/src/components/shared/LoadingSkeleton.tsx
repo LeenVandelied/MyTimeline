@@ -94,7 +94,7 @@ function Lanes({ rows }: { rows: number }) {
           style={{ height: 'var(--lane-height)' }}
           data-testid="loading-skeleton-item"
         >
-          <Bar className="h-full w-[var(--lane-header-w)] shrink-0" />
+          <Bar className="h-full w-lane-header shrink-0" />
           <Bar className="h-6 flex-1" />
         </div>
       ))}
