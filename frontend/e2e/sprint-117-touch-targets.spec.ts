@@ -284,8 +284,10 @@ test.describe('#877 — frise mobile PAYSAGE (844×390) : barre de durée', () =
       `[${HIT_TAG} hitbox barre paysage] boîte=${m.box} zone touchable=${m.height}px (centre touché=${m.centerHit}) — au-dessus : ${m.above} ; au-dessous : ${m.below}`,
     )
     expect(m.centerHit, 'le centre de la barre désigne la barre').toBe(true)
+    // Convention des bords : la mesure compte les DEUX bords (une boîte de 24 px rend
+    // 24,5 px), le seuil est donc 44 + un pas, pas 44 − un pas.
     expect(m.height, 'hauteur de la zone qui réagit au toucher').toBeGreaterThanOrEqual(
-      MIN_TARGET - HIT_STEP,
+      MIN_TARGET + HIT_STEP,
     )
   })
 
@@ -294,6 +296,10 @@ test.describe('#877 — frise mobile PAYSAGE (844×390) : barre de durée', () =
     expect((await lane.boundingBox())?.height, 'hauteur de la ligne paysage').toBeCloseTo(34, 0)
     // Boîte de la barre : la zone étendue n'en fait pas partie, c'est la hauteur PEINTE.
     expect((await bar.boundingBox())?.height, 'hauteur visible de la barre').toBeCloseTo(24, 0)
+    // Décision du plan (2026-12-11, spec.md « Décisions du plan ») : la barre GARDE sa
+    // découpe `overflow:hidden` (elle tronque les textes longs), et la zone tactile est
+    // portée par un élément non rogné. Retirer la découpe pour libérer le `::before`
+    // est donc interdit ici.
     await expect(bar).toHaveCSS('overflow', 'hidden')
     const title = bar.locator('.mt-tlm__evt-title')
     await expect(title).toHaveCSS('text-overflow', 'ellipsis')
