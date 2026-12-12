@@ -43,7 +43,7 @@ vi.mock('@/components/ui/popoverPicker', () => ({
   ),
 }))
 
-// Le hint « plafond 4000 » n'a rien à voir avec cette garde : on neutralise la query.
+// Le hint d'horizon de 5 ans n'a rien à voir avec cette garde : on neutralise la query.
 vi.mock('@/hooks/useRecurrencePreview', () => ({
   useRecurrencePreview: () => ({ data: undefined }),
 }))
