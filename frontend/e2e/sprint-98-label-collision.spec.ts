@@ -114,8 +114,8 @@ const BAR_PX = 36
 const TRIO_STEP_PX = 80
 const daysAt = (px: number, pxPerDay: number) => Math.max(1, Math.round(px / pxPerDay))
 
-function buildProducts(pxPerDay: number) {
-  const pinGap = daysAt(PIN_GAP_PX, pxPerDay)
+function buildProducts(pxPerDay: number, pinGapDays?: number) {
+  const pinGap = pinGapDays ?? daysAt(PIN_GAP_PX, pxPerDay)
   const bar = daysAt(BAR_PX, pxPerDay)
   const step = daysAt(TRIO_STEP_PX, pxPerDay)
   return [
@@ -368,8 +368,9 @@ for (const variant of [
  * rougit à chaque niveau.
  */
 const DESKTOP_LEVELS = [
-  { name: 'Semaine', steps: 3 },
-  { name: 'Trimestre', steps: -3 },
+  { name: 'Semaine', steps: 3, outsideLabel: true, pinGapDays: undefined },
+  // Trimestre : suivante à 22 jours du pin (110 px à 5 px/j, juste au-delà de l'ancienne réserve de 108 px : en deçà, elle empilait déjà). Le libellé extérieur relève de Semaine.
+  { name: 'Trimestre', steps: -3, outsideLabel: false, pinGapDays: 22 },
 ] as const
 
 const MOBILE_LEVELS = [
@@ -437,11 +438,14 @@ async function assertTrioNoCollision(page: Page, where: string, minLabelPx: numb
 
 test.describe('#751 frise desktop — niveaux Semaine et Trimestre', () => {
   for (const level of DESKTOP_LEVELS) {
-    test(`frise ordinateur à l'échelle ${level.name} : pin à titre long et libellé extérieur sans chevauchement`, async ({
+    const subject = level.outsideLabel
+      ? 'pin à titre long et libellé extérieur'
+      : 'pin à titre long'
+    test(`frise ordinateur à l'échelle ${level.name} : ${subject} sans chevauchement`, async ({
       page,
     }) => {
       const px = scaleAfterSteps(level.steps)
-      await stubProducts(page, () => buildProducts(px))
+      await stubProducts(page, () => buildProducts(px, level.pinGapDays))
       await openDesktop(page, level.steps)
       const where = `desktop ${level.name}`
 
@@ -453,6 +457,7 @@ test.describe('#751 frise desktop — niveaux Semaine et Trimestre', () => {
         minLabelPx: 100 - 11,
       })
       expect(pin.rows, `[${where} pin] la suivante passe en rangée 1`).toBe('2')
+      if (!level.outsideLabel) return
 
       const outside = await measureLabel(page, {
         lane: BAR_LANE,
@@ -522,13 +527,15 @@ test.describe('#751 garde de non-vacuité', () => {
     page,
   }) => {
     let pxPerDay = INITIAL_PX_PER_DAY
-    await stubProducts(page, () => buildProducts(pxPerDay))
+    let pinGapDays: number | undefined
+    await stubProducts(page, () => buildProducts(pxPerDay, pinGapDays))
     const rowsOf = (lane: string) => laneLocator(page, lane).getAttribute('data-lane-rows')
 
     // Ordinateur : un chargement par niveau (le jeu dépend de l'échelle, le zoom ne refetch pas).
     await page.setViewportSize({ width: 1280, height: 720 })
     for (const steps of [0, ...DESKTOP_LEVELS.map((l) => l.steps)]) {
       pxPerDay = scaleAfterSteps(steps)
+      pinGapDays = DESKTOP_LEVELS.find((l) => l.steps === steps)?.pinGapDays
       await openDesktop(page, steps)
       const where = `desktop ${steps} crans`
       expect(await rowsOf(PIN_LANE), `[${where}] ligne du pin long`).toBe('2')
@@ -537,6 +544,7 @@ test.describe('#751 garde de non-vacuité', () => {
     }
 
     // Mobile : chaque frise, chaque niveau nommé.
+    pinGapDays = undefined
     for (const variant of MOBILE_VIEWPORTS) {
       await page.setViewportSize(variant.viewport)
       pxPerDay = INITIAL_PX_PER_DAY
