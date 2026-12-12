@@ -20,17 +20,20 @@ import deCommon from '../../../public/locales/de/common.json'
  *     de Radix (premier focusable) ne doit pas passer sur la croix.
  */
 function renderOpenDialog() {
+  // #859 — le nom de la croix suit la langue de l'interface : fournisseur fr, nom « Fermer ».
   render(
-    <Dialog open>
-      <DialogContent>
-        <DialogTitle>Titre</DialogTitle>
-        <DialogDescription>Description</DialogDescription>
-        <input aria-label="premier champ" />
-      </DialogContent>
-    </Dialog>,
+    <NextIntlClientProvider locale="fr" messages={{ common: frCommon }}>
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>Titre</DialogTitle>
+          <DialogDescription>Description</DialogDescription>
+          <input aria-label="premier champ" />
+        </DialogContent>
+      </Dialog>
+    </NextIntlClientProvider>,
   )
   const content = screen.getByRole('dialog')
-  const close = screen.getByRole('button', { name: 'Close' })
+  const close = screen.getByRole('button', { name: 'Fermer' })
   return { content, close }
 }
 
