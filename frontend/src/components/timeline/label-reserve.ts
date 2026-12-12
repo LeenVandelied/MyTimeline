@@ -36,13 +36,20 @@ import {
  *    8,1 px/car. (6,3 estimé) et dépassaient TOUS leur place réservée de 10 à 29 %
  *    (« CONTRÔLE TECHNIQUE » : 140,7 px pour 114 px, coupé par l'ellipse). Les deux
  *    conditions de réglage du plan (titre plus large que sa place, écart moyen > 10 %)
- *    étaient vraies. DÉCISION : réglage. Le préfixe de série compte pour 2 caractères
- *    (12,6 px estimés pour 12,4 mesurés) et chaque lettre capitale ajoute
- *    `UPPERCASE_EXTRA_CHARS` : une chasse globale plus haute surréserverait de près de
- *    20 % les titres en minuscules (calibrage d'origine). Sur l'échantillon, la place
- *    estimée couvre chaque titre et dépasse la mesure de 7 % en moyenne. La chasse des
- *    minuscules (0,525 em, 6,3 / 6,6 px) n'a pas été remesurée. Rejouable :
- *    `e2e/sprint-752-label-width-estimate.spec.ts` ;
+ *    étaient vraies. DÉCISION : réglage. Le préfixe de série compte pour 2,1 caractères
+ *    (13,2 px estimés pour 12,4 mesurés, une petite marge sur la chasse des minuscules) et
+ *    chaque lettre capitale ajoute `UPPERCASE_EXTRA_CHARS` : une chasse globale plus haute
+ *    surréserverait de près de 20 % les titres en minuscules (calibrage d'origine). Sur
+ *    l'échantillon, la place estimée couvre chaque titre de 4 à 34 px (au moins 2 %) et
+ *    dépasse la mesure de 9,1 % en moyenne (0,35 par capitale donnerait 10,5 %, au-delà du
+ *    seuil). La chasse des minuscules (0,525 em, 6,3 / 6,6 px) n'a pas été remesurée.
+ *    Rejouable : `e2e/sprint-752-label-width-estimate.spec.ts` ;
+ *  - LIMITES DE LA MESURE : faite sous Chromium sous Windows seulement (le glyphe `↻` peut
+ *    venir d'une police de repli qui varie selon la plateforme, donc sa largeur aussi) ;
+ *    vue mobile non mesurée (ratios repris par proportion de la chasse desktop) ; libellé
+ *    extérieur des barres non mesuré (même estimation que le pin, padding en plus) ; un
+ *    titre à majuscule initiale (« Contrôle technique ») prend environ 2 px par capitale
+ *    de plus que ses minuscules, que la chasse moyenne ne couvre qu'en partie ;
  *  - pin : emprise = décalage de départ du libellé (`x + 11`) + texte, PLANCHER = l'emprise
  *    historique (100 / 90 px), PLAFOND = décalage + 240 px (l'ancien `max-width`) ;
  *  - libellé extérieur (desktop seulement : les frises mobiles n'en rendent pas) :
@@ -65,10 +72,10 @@ export type LabelView = 'desktop' | 'mobile'
 export const LABEL_CHAR_WIDTH_PX = { desktop: 6.3, mobile: 6.6 } as const
 
 /** Largeur comptée pour le préfixe de série `↻ ` (en caractères moyens). */
-export const RECURRENCE_PREFIX_CHARS = 2
+export const RECURRENCE_PREFIX_CHARS = 2.1
 
 /** Surcharge par lettre capitale (en caractères moyens) : une capitale est plus large (#752). */
-export const UPPERCASE_EXTRA_CHARS = 0.3
+export const UPPERCASE_EXTRA_CHARS = 0.33
 
 /** Départ du libellé d'un pin depuis la date : pin à `x − 5`, largeur 10, gap 6 ⇒ `x + 11`. */
 export const PIN_LABEL_OFFSET_PX = PIN_HALF_WIDTH_PX + 6
