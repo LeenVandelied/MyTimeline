@@ -34,6 +34,8 @@ interface CtaSectionProps {
  * donc imbattable par une utilitaire) : 1.08, mesuré 29,16 px à 27 px et 37,8 px à
  * 35 px, IDENTIQUE avant et après le retrait de l'utilitaire inerte qu'il portait.
  * Ne s'applique qu'aux titres : le `<p>` en dessous n'est pas couvert par cette règle.
+ * #802 — le `<p>` porte donc son propre `leading-normal` (1,5), sinon `md:text-lg`
+ * lui appairait 1,5556.
  *
  * #799 (WCAG 1.4.4) — `[overflow-wrap:anywhere]` sur le bouton. Il est `inline-flex` :
  * sa largeur est bornée par la taille min-content de son texte, que le `break-words`
@@ -51,7 +53,7 @@ export function CtaSection({ locale }: CtaSectionProps) {
         <h2 className="text-accent-ink mb-6 text-lg font-bold md:text-xl">
           {t('common.landing.cta.title')}
         </h2>
-        <p className="text-accent-ink text-md mx-auto mb-10 max-w-3xl md:text-lg">
+        <p className="text-accent-ink text-md mx-auto mb-10 max-w-3xl leading-normal md:text-lg">
           {t('common.landing.cta.subtitle')}
         </p>
         <Button
