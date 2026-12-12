@@ -22,7 +22,7 @@ export default function ProductDetailLoading() {
   const t = useTranslations('products')
 
   return (
-    <div className="bg-bg text-ink flex min-h-screen flex-col">
+    <div className="bg-bg text-ink flex flex-1 flex-col">
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4">
           <div className="bg-surface-2 h-9 w-28 animate-pulse rounded-md" aria-hidden="true" />

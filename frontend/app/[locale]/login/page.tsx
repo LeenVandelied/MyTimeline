@@ -60,7 +60,7 @@ export default function LoginPage({ params }: { params: Promise<{ locale: string
   }
 
   return (
-    <div className="bg-bg text-ink relative flex min-h-screen flex-col">
+    <div className="bg-bg text-ink relative flex flex-1 flex-col">
       {/* `relative` ci-dessus ancre le coin sous la bannière (#656), voir AuthCornerControls. */}
       <AuthCornerControls />
 

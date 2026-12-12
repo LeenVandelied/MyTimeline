@@ -15,6 +15,10 @@ import { cn } from '@/lib/utils'
  * L'appelant fournit les libellés déjà traduits (next-intl côté appelant) et les
  * actions (liens de retour préfixés locale, bouton `reset`). Les libellés ne
  * sont jamais hardcodés ici.
+ *
+ * #741 — Hauteur : `flex-1` dans le corps en colonne de `globals.css` (`min-height: 100vh`),
+ * que les écrans racine (`global-error`, `global-not-found`) importent aussi. Plein écran
+ * sans bannière ; avec elle, l'écran prend le reste sans faire déborder le document.
  */
 
 export interface StateScreenProps {
@@ -132,7 +136,7 @@ export function StateScreen({
       <main
         data-testid={testId}
         className={cn(
-          'bg-bg text-ink flex min-h-[100dvh] flex-col items-center justify-center px-6 py-16',
+          'bg-bg text-ink flex flex-1 flex-col items-center justify-center px-6 py-16',
           className,
         )}
       >
@@ -160,7 +164,7 @@ export function StateScreen({
     <main
       data-testid={testId}
       className={cn(
-        'bg-bg text-ink flex min-h-[100dvh] flex-col items-center justify-center px-6 py-16 text-center',
+        'bg-bg text-ink flex flex-1 flex-col items-center justify-center px-6 py-16 text-center',
         className,
       )}
     >

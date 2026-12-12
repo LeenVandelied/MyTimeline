@@ -49,7 +49,7 @@ export default function HomePage({ params }: HomePageProps) {
   useSectionAnimation()
 
   return (
-    <div className="bg-bg text-ink min-h-screen break-words">
+    <div className="bg-bg text-ink flex-1 break-words">
       <HeaderSection locale={locale} />
       <HeroSection locale={locale} />
       <HowItWorksSection />

@@ -209,11 +209,12 @@ export function AppShell({ children }: AppShellProps) {
 
   // Anti-flash anonyme : tant que la session se restaure (`loading`) ou qu'aucun
   // `user` n'est présent (anonyme, avant la redirection déclenchée par la garde),
-  // on rend un spinner plein écran — jamais la chrome authentifiée.
+  // on rend un spinner plein écran (`flex-1` dans la colonne du corps, #741) — jamais la
+  // chrome authentifiée.
   if (loading || !user) {
     return (
       <div
-        className="bg-bg flex h-screen items-center justify-center"
+        className="bg-bg flex flex-1 items-center justify-center"
         data-testid="app-shell-loading"
       >
         <div
@@ -227,10 +228,12 @@ export function AppShell({ children }: AppShellProps) {
   }
 
   return (
-    <div className="bg-bg text-ink flex min-h-screen" data-testid="app-shell">
-      {/* -------- Sidebar persistante : 64px icon-only (md..lg), 248px (>= lg) -------- */}
+    <div className="bg-bg text-ink flex flex-1" data-testid="app-shell">
+      {/* -------- Sidebar persistante : 64px icon-only (md..lg), 248px (>= lg) --------
+          #741 — Hauteur étirée à celle de la rangée, bornée à la fenêtre (`max-h-screen`)
+          et collante : un `h-screen` fixe débordait de la bannière sous la rangée. */}
       <aside
-        className="bg-surface border-rule w-sidebar-collapsed lg:w-sidebar sticky top-0 hidden h-screen shrink-0 flex-col border-r md:flex"
+        className="bg-surface border-rule w-sidebar-collapsed lg:w-sidebar sticky top-0 hidden max-h-screen shrink-0 flex-col border-r md:flex"
         data-testid="shell-sidebar"
       >
         {/* Logo / marque — l'icône seule tient le rôle de marque en replié. */}
@@ -352,11 +355,11 @@ export function AppShell({ children }: AppShellProps) {
           par le shell plutôt qu'écran par écran : un seul point de vérité, calé sur
           la géométrie du FAB par tokens — hauteur `--space-13` + offset `--space-6`
           + encoche `env(safe-area-inset-bottom)` + respiration `--space-4`. Le
-          document défile au niveau fenêtre (`min-h-screen`, `<main>` sans
-          `overflow`, frise mobile en `overflow-y:hidden`) : le padding allonge donc
-          bien la page défilable. ≥ 768 px : aucun padding, desktop inchangé. */}
+          document défile au niveau fenêtre (`flex-1` dans la colonne du corps, `<main>`
+          colonne flex sans `overflow`, frise mobile en `overflow-y:hidden`) : le padding
+          allonge donc bien la page défilable. ≥ 768 px : aucun padding, desktop inchangé. */}
       <main
-        className="min-w-0 flex-1 max-md:pb-[calc(var(--space-13)+var(--space-6)+var(--space-4)+env(safe-area-inset-bottom))]"
+        className="flex min-w-0 flex-1 flex-col max-md:pb-[calc(var(--space-13)+var(--space-6)+var(--space-4)+env(safe-area-inset-bottom))]"
         data-testid="shell-main"
       >
         {/* #602 — les écrans enveloppés peuvent ouvrir LE drawer du shell. */}

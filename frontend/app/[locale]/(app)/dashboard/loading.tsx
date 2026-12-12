@@ -123,7 +123,7 @@ export default function DashboardLoading() {
   const t = useTranslations('common')
 
   return (
-    <div className="bg-bg text-ink flex min-h-screen flex-col">
+    <div className="bg-bg text-ink flex flex-1 flex-col">
       {/* Relais d'annonce des tailles où la région `status` bureau est masquée. */}
       <p aria-live="polite" className="dashboard-landscape:block sr-only hidden max-md:block">
         {t('loading.default')}

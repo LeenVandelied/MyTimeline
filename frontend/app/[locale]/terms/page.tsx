@@ -37,7 +37,7 @@ export default async function TermsOfService({ params }: { params: Promise<{ loc
   const tCommon = await getTranslations({ locale, namespace: 'common' })
 
   return (
-    <div className="bg-bg text-ink min-h-screen">
+    <div className="bg-bg text-ink flex-1">
       <div className="container mx-auto px-4 py-8">
         <div className="mb-6 flex flex-wrap items-center gap-y-2">
           <Link href={`/${locale}`} passHref>
