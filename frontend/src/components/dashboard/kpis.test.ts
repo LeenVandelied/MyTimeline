@@ -199,13 +199,13 @@ describe('#820 — couvertures récurrentes « en cours actuellement »', () => 
   })
 
   it('la dernière occurrence, commencée avant la fin de la série, est comptée jusqu’à sa fin', () => {
-    // 10 jours, le 11 de chaque mois, série arrêtée le 18 juillet : dernière occurrence
-    // du 11 au 20 juillet, commencée il y a 4 jours.
+    // 10 jours, le 11 de chaque mois, série arrêtée le 13 juillet (avant aujourd'hui, le 15) :
+    // dernière occurrence du 11 au 20 juillet, commencée avant la fin de série.
     const event = evt('derniere', '2026-05-11', {
       type: 'duration',
       end: '2026-05-20',
       unit: 'MONTH',
-      recurrenceEndDate: '2026-07-18',
+      recurrenceEndDate: '2026-07-13',
     })
     expect(isOngoing(event, now())).toBe(true)
     expect(ongoing(event)).toBe(1)
