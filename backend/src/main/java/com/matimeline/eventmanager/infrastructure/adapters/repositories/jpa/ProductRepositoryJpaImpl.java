@@ -68,6 +68,43 @@ public class ProductRepositoryJpaImpl
         return findAll().stream().map(productMapper::toDomain).toList();
     }
 
+    @Override
+    public long countEventsByUserId(UUID userId) {
+        return entityManager.createQuery(
+                        "SELECT COUNT(e) FROM ProductEntity p JOIN p.events e WHERE p.user.id = :userId",
+                        Long.class)
+                .setParameter("userId", userId)
+                .getSingleResult();
+    }
+
+    @Override
+    public List<Product> findByUserId(UUID userId, int page, int size) {
+        // #266 : tri stable par id (décalage page * size : l'API par page est celle du port). Deux requêtes, car paginer un LEFT JOIN FETCH de collection
+        // se ferait en mémoire (Hibernate) : on pagine d'abord les ids, puis on charge les
+        // produits de la page avec leurs événements.
+        List<UUID> ids = entityManager.createQuery(
+                        "SELECT p.id FROM ProductEntity p WHERE p.user.id = :userId ORDER BY p.id",
+                        UUID.class)
+                .setParameter("userId", userId)
+                .setFirstResult(page * size)
+                .setMaxResults(size)
+                .getResultList();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return entityManager.createQuery(
+                        "SELECT DISTINCT p FROM ProductEntity p "
+                                + "LEFT JOIN FETCH p.events "
+                                + "WHERE p.user.id = :userId AND p.id IN :ids ORDER BY p.id",
+                        ProductEntity.class)
+                .setParameter("userId", userId)
+                .setParameter("ids", ids)
+                .getResultList()
+                .stream()
+                .map(productMapper::toDomain)
+                .toList();
+    }
+
     // #124 — Filtrage user_id EN SQL (remplace findAllProducts() + filtre Java du
     // service). Le prédicat p.user.id se compile sur la colonne FK user_id (pas de
     // jointure vers users), donc le WHERE porte directement sur user_id -> l'index

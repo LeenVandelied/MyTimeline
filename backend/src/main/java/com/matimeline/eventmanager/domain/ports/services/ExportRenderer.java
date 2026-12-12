@@ -1,5 +1,8 @@
 package com.matimeline.eventmanager.domain.ports.services;
 
+import java.io.IOException;
+import java.io.OutputStream;
+
 import com.matimeline.eventmanager.domain.models.export.ExportFormat;
 import com.matimeline.eventmanager.domain.models.export.RenderedExport;
 import com.matimeline.eventmanager.domain.models.export.UserDataExport;
@@ -18,4 +21,9 @@ public interface ExportRenderer {
 
     /** Rend le snapshot dans le format supporté. */
     RenderedExport render(UserDataExport data);
+
+    /** #266 : rend le snapshot directement dans {@code out} (ZIP et CSV seulement). */
+    default void renderTo(UserDataExport data, OutputStream out) throws IOException {
+        throw new UnsupportedOperationException("rendu par flux non implémenté");
+    }
 }

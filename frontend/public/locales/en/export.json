@@ -50,6 +50,7 @@
   },
   "errors": {
     "network": "A network error occurred. Please try again.",
-    "jobFailed": "Export preparation failed. Please try again."
+    "jobFailed": "Export preparation failed. Please try again.",
+    "tooLarge": "Your account is too large to export. Please contact support to get your data."
   }
 }

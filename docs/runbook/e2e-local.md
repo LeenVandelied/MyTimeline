@@ -188,7 +188,8 @@ de 3 lignes est un artefact RTK, pas un plantage de l'app : passer par `rtk prox
 
 ## Régénérer les références visuelles (`sprint-77-theme-visual`)
 
-Seules les références `-linux` sont comparées en CI : ne jamais committer de `-win32` ni de `-darwin`. Elles se
+Seules les références `-linux` sont comparées en CI : ne jamais committer de `-win32` ni de `-darwin`. Hors Linux,
+la spec visuelle est ignorée par une garde (#548) : `--update-snapshots` n'y écrit rien. Elles se
 régénèrent dans l'image du runner, sur un build de production, sans backend (pages publiques) :
 
 ```bash

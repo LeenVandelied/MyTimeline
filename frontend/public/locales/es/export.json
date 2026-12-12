@@ -50,6 +50,7 @@
   },
   "errors": {
     "network": "Se ha producido un error de red. Inténtelo de nuevo.",
-    "jobFailed": "La preparación de la exportación ha fallado. Inténtelo de nuevo."
+    "jobFailed": "La preparación de la exportación ha fallado. Inténtelo de nuevo.",
+    "tooLarge": "Su cuenta es demasiado grande para exportarla. Póngase en contacto con el soporte para obtener sus datos."
   }
 }

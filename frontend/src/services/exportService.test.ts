@@ -22,6 +22,7 @@ const job = {
   format: 'ZIP',
   downloadUrl: null,
   expiresAt: null,
+  errorCode: null,
 }
 
 afterEach(() => vi.clearAllMocks())

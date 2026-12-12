@@ -145,6 +145,7 @@ async function withFakeExport(page: Page): Promise<{ set: (m: ExportMode) => voi
         format: 'ZIP',
         downloadUrl: req.method() === 'POST' ? null : `/api/export/download/${jobId}?token=t`,
         expiresAt: req.method() === 'POST' ? null : expiresAt,
+        errorCode: null,
       },
     })
   })

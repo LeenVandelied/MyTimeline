@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it, vi } from 'vitest'
 import { EVENT_PALETTE } from '@/lib/event-palette'
 import { HowItWorksSection, MILESTONES } from './HowItWorksSection'
+import { findReminderPromises } from './reminderPromiseGuard'
 import fr from '../../../public/locales/fr/common.json'
 import en from '../../../public/locales/en/common.json'
 import es from '../../../public/locales/es/common.json'
@@ -50,6 +51,13 @@ function renderWithMessages(locale: string, messages: Record<string, unknown>) {
 }
 
 const NS = 'common.landing.howItWorks'
+
+/** Toutes les valeurs texte d'un bloc de messages, à plat. */
+function collectStrings(node: unknown): string[] {
+  if (typeof node === 'string') return [node]
+  if (node && typeof node === 'object') return Object.values(node).flatMap(collectStrings)
+  return []
+}
 
 describe('HowItWorksSection — frise de cas d’usage (#612)', () => {
   it('porte l’ancre #how-it-works ciblée par la navigation et le CTA secondaire du hero', () => {
@@ -134,9 +142,46 @@ describe('HowItWorksSection — frise de cas d’usage (#612)', () => {
     // notification — la frise ne doit pas en promettre. Vérifié sur le texte RENDU.
     it(`ne promet ni rappel ni notification en \`${locale}\` (#797)`, () => {
       renderWithMessages(locale, messages)
-      expect(document.body.textContent).not.toMatch(
-        /rappel|prévenu|prévien|remind|warned|notif|alert|recordatorio|avisamos|erinnerung|informiert/i,
-      )
+      expect(findReminderPromises(document.body.textContent ?? '')).toEqual([])
     })
   }
+
+  // #867 : la garde doit échouer sur les formulations qui lui échappaient.
+  it('rejects averti, benachrichtig, warnt, Mitteilung, avisa and notified promises', () => {
+    const promises: Array<[text: string, term: string]> = [
+      ['Vous serez averti avant chaque échéance', 'averti'],
+      ['Sie werden rechtzeitig benachrichtigt', 'benachrichtigt'],
+      ['Die App warnt Sie vor Terminen', 'warnt'],
+      ['Eine Mitteilung erreicht Sie per E-Mail', 'Mitteilung'],
+      ['La aplicación te avisa antes de cada fecha', 'avisa'],
+      ['You will be notified before each deadline', 'notified'],
+    ]
+    // Le terme trouvé doit être le mot attendu ou son préfixe d'au moins 4 caractères.
+    const found = (text: string, term: string): boolean =>
+      findReminderPromises(text).some(
+        (hit) => hit.length >= 4 && term.toLowerCase().startsWith(hit.toLowerCase()),
+      )
+    const missed = promises.filter(([text, term]) => !found(text, term)).map(([, term]) => term)
+    expect(missed, 'termes de promesse qui échappent encore à la garde').toEqual([])
+    // Un texte sans promesse ne doit pas être signalé.
+    expect(findReminderPromises('Une frise pour suivre votre projet')).toEqual([])
+  })
+
+  // #867 : la garde couvre tout le bloc `landing`, pas seulement la frise.
+  it('no reminder promise anywhere in the landing locale block', () => {
+    for (const [locale, messages] of Object.entries({ fr, en, es, de })) {
+      // Audit des composants de la landing : tout le texte vient de `landing`, sauf
+      // `footer.allRightsReserved` (FooterSection) et `login.title` (HeaderSection).
+      const texts = collectStrings([
+        messages.landing,
+        messages.footer?.allRightsReserved,
+        messages.login?.title,
+      ])
+      // Garde de vacuité : le bloc doit avoir été réellement parcouru.
+      expect(texts.length, `${locale} : textes de landing parcourus`).toBeGreaterThan(20)
+      for (const text of texts) {
+        expect(findReminderPromises(text), `${locale} : ${text}`).toEqual([])
+      }
+    }
+  })
 })

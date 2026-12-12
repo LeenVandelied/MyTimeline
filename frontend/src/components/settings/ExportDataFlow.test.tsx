@@ -101,6 +101,7 @@ describe('ExportDataFlow', () => {
         format: 'ZIP',
         downloadUrl: '/api/export/download/abc?token=t',
         expiresAt: EXPIRES_AT,
+        errorCode: null,
       },
     })
     render(<ExportDataFlow />)
@@ -129,6 +130,7 @@ describe('ExportDataFlow', () => {
         format: 'ZIP',
         downloadUrl: '/api/export/download/abc?token=t',
         expiresAt: '2000-01-01T10:00:00',
+        errorCode: null,
       },
     })
     render(<ExportDataFlow />)
@@ -152,6 +154,7 @@ describe('ExportDataFlow', () => {
         format: 'ZIP',
         downloadUrl: '/api/export/download/abc?token=t',
         expiresAt: '2026-01-01T09:30:00',
+        errorCode: null,
       },
     })
     render(<ExportDataFlow />)
@@ -180,5 +183,13 @@ describe('ExportDataFlow', () => {
     expect(err).toHaveTextContent('errors.jobFailed')
     fireEvent.click(screen.getByTestId('export-retry'))
     expect(reset).toHaveBeenCalledOnce()
+  })
+
+  it('erreur export trop volumineux : message dédié, pas de bouton réessayer (#266)', () => {
+    flowState = makeFlow({ phase: 'error', errorKey: 'tooLarge' })
+    render(<ExportDataFlow />)
+
+    expect(screen.getByTestId('export-step-error')).toHaveTextContent('errors.tooLarge')
+    expect(screen.queryByTestId('export-retry')).not.toBeInTheDocument()
   })
 })

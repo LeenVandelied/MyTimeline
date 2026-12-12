@@ -6,18 +6,22 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.matimeline.eventmanager.domain.models.Category;
@@ -235,5 +239,51 @@ class ExportRenderersTest {
         String none = new String(new MarkdownExportRenderer().render(exportWithTheme(null))
                 .content(), StandardCharsets.UTF_8);
         assertTrue(none.contains("- **Préférence de thème** : aucune"), none);
+    }
+
+    // ----- #266 : rendu par flux identique au rendu actuel (ZIP et CSV) -----
+    // render() actuel sert de RÉFÉRENCE : il ne doit pas déléguer à renderTo(). Sinon la
+    // comparaison ci-dessous deviendrait tautologique.
+
+    private static Map<String, String> zipEntries(byte[] zipBytes) throws IOException {
+        Map<String, String> entries = new LinkedHashMap<>();
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipBytes))) {
+            ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null) {
+                entries.put(entry.getName(), new String(zip.readAllBytes(), StandardCharsets.UTF_8));
+            }
+        }
+        return entries;
+    }
+
+    @Test
+    @DisplayName("T4 streamed zip has the same entries as before")
+    void zip_streamedHasSameEntriesAsRender() throws IOException {
+        ZipExportRenderer renderer = new ZipExportRenderer(
+                new JsonExportRenderer(), new MarkdownExportRenderer(), new CsvExportRenderer());
+        UserDataExport export = sampleExport();
+
+        ByteArrayOutputStream streamed = new ByteArrayOutputStream();
+        renderer.renderTo(export, streamed);
+
+        Map<String, String> expected = zipEntries(renderer.render(export).content());
+        assertEquals(Set.of("data.json", "data.md", "data.csv"), expected.keySet());
+        assertEquals(expected, zipEntries(streamed.toByteArray()),
+                "mêmes entrées, même contenu que le rendu actuel");
+    }
+
+    @Test
+    @DisplayName("T4 streamed csv has the same lines as before")
+    void csv_streamedHasSameLinesAsRender() throws IOException {
+        CsvExportRenderer renderer = new CsvExportRenderer();
+        UserDataExport export = sampleExport();
+
+        ByteArrayOutputStream streamed = new ByteArrayOutputStream();
+        renderer.renderTo(export, streamed);
+
+        String expected = new String(renderer.render(export).content(), StandardCharsets.UTF_8);
+        assertEquals(List.of(expected.split("\n", -1)),
+                List.of(streamed.toString(StandardCharsets.UTF_8).split("\n", -1)),
+                "mêmes lignes que le rendu actuel");
     }
 }
