@@ -54,7 +54,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public Product createProduct(ProductCreateCommand command) {
         // BR-PRO-003 : l'utilisateur cible doit exister, sinon UserNotFoundException. La colonne
-        // products.user_id reste nullable en base (V5) : la contrainte NOT NULL relève d'un suivi.
+        // products.user_id reste nullable en base (V1) : la contrainte NOT NULL relève d'un suivi.
         User user = userRepository.findDomainUserById(command.userId())
                 .orElseThrow(() -> new UserNotFoundException(command.userId()));
 
