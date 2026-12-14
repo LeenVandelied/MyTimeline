@@ -110,6 +110,8 @@ function renderHint(locale: Locale) {
   return { hint: screen.getByTestId('event-form-recurrence-capped-hint'), errors }
 }
 
+const FRENCH_ANCHOR = /5\s*ans qui suivent la date de début/
+
 const expectedHint = (locale: Locale) =>
   MESSAGES[locale].products.add.event.form.recurrenceCappedHint
 
@@ -117,14 +119,23 @@ describe('EventEditForm — #679 hint de plafond avec les vraies traductions', (
   it('renders the French hint text instead of the translation key', () => {
     const { hint, errors } = renderHint('fr')
     expect(hint.textContent).toBe(expectedHint('fr'))
-    expect(hint.textContent).toMatch(/5\s*ans qui suivent la date de début/)
+    expect(hint.textContent).toMatch(FRENCH_ANCHOR)
     expect(hint.textContent).not.toContain('recurrenceCappedHint')
     expect(errors).toEqual([])
   })
 
   it('renders the translated hint text in en, de and es', () => {
+    // Ancres ÉCRITES ici (fragment distinctif de la phrase réelle de chaque langue) :
+    // un JSON qui contiendrait le texte français ou une autre traduction fait rougir.
+    const anchors = {
+      en: /5 years following the start date/,
+      de: /5 Jahre ab dem Startdatum/,
+      es: /5 años siguientes a la fecha de inicio/,
+    } as const
     for (const locale of ['en', 'de', 'es'] as const) {
       const { hint, errors } = renderHint(locale)
+      expect(hint.textContent, locale).toMatch(anchors[locale])
+      expect(hint.textContent, locale).not.toMatch(FRENCH_ANCHOR)
       expect(hint.textContent, locale).toBe(expectedHint(locale))
       expect(hint.textContent, locale).not.toContain('recurrenceCappedHint')
       expect(errors, locale).toEqual([])
