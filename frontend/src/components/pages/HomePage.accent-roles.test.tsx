@@ -20,7 +20,8 @@ import HomePage from './HomePage'
  *      survols, CTA, soulignement de lien ;
  *   2. OU appartenir à la bande CTA finale (fond `bg-accent` + encre `accent-ink`) :
  *      c'est un appel à l'action, reconnu par son CTA `landing-final-cta-register` ;
- *   3. OU figurer dans `PENDING` ci-dessous : dérogation NOMMÉE, en attente d'arbitrage.
+ * Aucune autre dérogation n'existe : le nom du produit (en-tête et pied de page) est en
+ * encre depuis #794.
  * Le marqueur « today » de la frise du hero est peint par CSS (`.mt-tlv__today*`),
  * sans utilitaire d'accent : hors du champ de ce balayage, et conforme.
  *
@@ -35,20 +36,12 @@ vi.mock('next-intl', () => ({
 const ACCENT_UTILITY =
   /^(?:[a-z0-9-]+:)*(?:text|bg|border|ring|outline|fill|stroke|decoration|shadow|from|via|to)-accent(?:-[a-z]+)?$/
 
-/**
- * Dérogations en attente d'arbitrage — PAS des usages conformes.
- * Le wordmark « Ma Timeline » (header + footer) est en `text-accent` : ce n'est ni un
- * lien, ni un CTA, ni today. Il est hors de la liste de l'issue et relève de
- * l'identité de marque : signalé en suite (issue-615-done.md), non modifié ici.
- */
-const PENDING = [{ text: 'Ma Timeline', classes: ['text-accent'], reason: 'wordmark — arbitrage' }]
-
 function accentClasses(el: Element): string[] {
   return Array.from(el.classList).filter((c) => ACCENT_UTILITY.test(c))
 }
 
 describe('Landing — l’accent n’apparaît que sur liens, CTA et today (#615)', () => {
-  it('aucune utilitaire d’accent hors lien / contrôle / bande CTA / dérogation nommée', async () => {
+  it('aucune utilitaire d’accent hors lien / contrôle / bande CTA, sans dérogation', async () => {
     const user = userEvent.setup()
     const { container } = render(<HomePage params={{ locale: 'fr' }} />)
     await user.click(screen.getByTestId('landing-header-menu-toggle'))
@@ -63,10 +56,6 @@ describe('Landing — l’accent n’apparaît que sur liens, CTA et today (#615
       if (el.closest('a, button')) continue
       const section = el.closest('section')
       if (section?.querySelector('[data-testid="landing-final-cta-register"]')) continue
-      const pending = PENDING.find(
-        (p) => el.textContent?.trim() === p.text && classes.every((c) => p.classes.includes(c)),
-      )
-      if (pending) continue
       offenders.push(
         `<${el.tagName.toLowerCase()} class="${el.className}"> « ${el.textContent?.trim().slice(0, 40)} »`,
       )
@@ -77,17 +66,7 @@ describe('Landing — l’accent n’apparaît que sur liens, CTA et today (#615
     expect(offenders, 'accent décoratif (ni lien, ni CTA, ni today)').toEqual([])
   })
 
-  it('les dérogations nommées existent encore (sinon les retirer de PENDING)', () => {
-    render(<HomePage params={{ locale: 'fr' }} />)
-    for (const p of PENDING) {
-      const hits = screen
-        .getAllByText(p.text)
-        .filter((el) => p.classes.every((c) => el.classList.contains(c)))
-      expect(hits.length, `${p.reason} : dérogation périmée`).toBeGreaterThan(0)
-    }
-  })
-
-  it('`landing.css` ne peint l’accent que sur le soulignement de lien et le titre légal', () => {
+  it('`landing.css` ne peint l’accent que sur le soulignement de lien', () => {
     const path = join(process.cwd(), 'src/styles/landing.css')
     const selectors: string[] = []
     postcss.parse(readFileSync(path, 'utf8'), { from: path }).walkRules((rule: Rule) => {
@@ -97,8 +76,15 @@ describe('Landing — l’accent n’apparaît que sur liens, CTA et today (#615
       })
       if (usesAccent) selectors.push(rule.selector)
     })
-    // `.nav-link::after` = affordance de lien (conforme). `.gradient-text` = titres des
-    // pages LÉGALES (dégradé encre → accent) : hors landing, signalé en suite.
-    expect(selectors.sort()).toEqual(['.gradient-text', '.nav-link::after'])
+    // `.nav-link::after` = affordance de lien (conforme). Le dégradé des titres légaux
+    // (#795) n'existe plus : plus aucun usage décoratif de l'accent dans cette feuille.
+    expect(selectors.sort()).toEqual(['.nav-link::after'])
+  })
+
+  it('`landing.css` ne contient plus l’animation du dégradé', () => {
+    const css = readFileSync(join(process.cwd(), 'src/styles/landing.css'), 'utf8')
+    const forbidden = [/@keyframes\s+gradient-shift/, /animation[^;]*gradient-shift/]
+    const found = forbidden.filter((form) => form.test(css)).map(String)
+    expect(found, 'formes du dégradé de titre encore présentes').toEqual([])
   })
 })

@@ -319,6 +319,119 @@ for (const scheme of SCHEMES) {
   })
 }
 
+/* ─────────────────────────────────── TITRE PRINCIPAL (#795) */
+
+/**
+ * #795 — le titre principal des pages légales atteint le contraste « grand texte »
+ * (3:1) contre son fond. Le contraste est mesuré sur ce qui est PEINT : le fond est
+ * la couleur modale des pixels de la boîte du titre, l'encre est la couleur pleine du
+ * texte, ou chaque couleur du dégradé quand le texte est peint par `background-clip:
+ * text` (le pire des arrêts fait foi, quelle que soit la position de l'animation).
+ * Un pixel de glyphe lu à l'écran sert de témoin : il doit lui aussi tenir le seuil.
+ */
+const LARGE_TEXT_RATIO = 3
+
+function parseCssColors(value: string): Array<{ r: number; g: number; b: number; a: number }> {
+  const out: Array<{ r: number; g: number; b: number; a: number }> = []
+  for (const m of value.matchAll(
+    /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/g,
+  )) {
+    out.push({
+      r: Number(m[1]),
+      g: Number(m[2]),
+      b: Number(m[3]),
+      a: m[4] == null ? 1 : Number(m[4]),
+    })
+  }
+  return out
+}
+
+for (const scheme of SCHEMES) {
+  test.describe(`#795 — contraste du titre principal, thème ${scheme}`, () => {
+    test.use({ colorScheme: scheme })
+
+    for (const { name } of PAGES) {
+      test(`/fr/${name} — titre principal`, async ({ page }) => {
+        test.setTimeout(120_000)
+        await page.goto(`/fr/${name}`, { waitUntil: 'domcontentloaded' })
+        const title = page.getByRole('heading', { level: 1 })
+        await expect(title).toBeVisible({ timeout: 30_000 })
+        await waitForFonts(page)
+        await assertThemeApplied(page, scheme)
+
+        const style = await title.evaluate((el) => {
+          const cs = getComputedStyle(el)
+          return {
+            backgroundImage: cs.backgroundImage,
+            color: cs.color,
+            fontSizePx: Number.parseFloat(cs.fontSize),
+            fontWeight: Number(cs.fontWeight),
+          }
+        })
+
+        // Fond PEINT : couleur modale des pixels de la boîte du titre.
+        const painted = await measurePaintedGlyph(page, title, { insetPx: 0 })
+        const fill = painted.fill
+
+        // Encres déclarées : couleur pleine, ou arrêts du dégradé si le texte est transparent.
+        const solid = parseCssColors(style.color)[0]
+        const transparentText = solid == null || solid.a === 0
+        const inks = transparentText ? parseCssColors(style.backgroundImage) : [solid]
+        expect(
+          inks.length,
+          `${name}/titre-principal : aucune couleur d'encre lisible (color « ${style.color} », ` +
+            `background-image « ${style.backgroundImage} »)`,
+        ).toBeGreaterThan(0)
+        const declared = Math.min(
+          ...inks.map((c) =>
+            contrastRatio(
+              {
+                r: c.r * c.a + fill.r * (1 - c.a),
+                g: c.g * c.a + fill.g * (1 - c.a),
+                b: c.b * c.a + fill.b * (1 - c.a),
+              },
+              fill,
+            ),
+          ),
+        )
+        const measured = Math.min(declared, painted.ratio)
+
+        record({
+          kind: 'contrast',
+          target: `${name}/titre-principal`,
+          page: name,
+          scheme,
+          locale: 'fr',
+          ratio: Number(measured.toFixed(3)),
+          declaredRatio: Number(declared.toFixed(3)),
+          paintedRatio: Number(painted.ratio.toFixed(3)),
+          threshold: LARGE_TEXT_RATIO,
+          paintedFill: painted.fillHex,
+          glyphInkHex: painted.extremeHex,
+          paintedInk: transparentText ? 'gradient' : 'solid',
+          fontSizePx: style.fontSizePx,
+          fontWeight: style.fontWeight,
+        })
+        console.log(
+          `[#795] ${scheme} /fr/${name} contraste mesuré ${measured.toFixed(2)}:1 ` +
+            `(encre déclarée ${declared.toFixed(2)}:1, pixel peint ${painted.ratio.toFixed(2)}:1, ` +
+            `fond peint ${painted.fillHex}, ${transparentText ? 'dégradé' : 'couleur pleine'})`,
+        )
+        expect(
+          style.fontSizePx >= 24 || (style.fontSizePx >= 18.66 && style.fontWeight >= 700),
+          `${name}/titre-principal : rendu à ${style.fontSizePx}px/${style.fontWeight}, attendu « grand texte » (3:1)`,
+        ).toBe(true)
+        expect(
+          measured,
+          `${name}/titre-principal : contraste peint ${measured.toFixed(2)}:1 ` +
+            `(encre déclarée ${declared.toFixed(2)}:1, pixel peint ${painted.ratio.toFixed(2)}:1 ` +
+            `sur ${painted.fillHex}), seuil « grand texte » ${LARGE_TEXT_RATIO}:1`,
+        ).toBeGreaterThanOrEqual(LARGE_TEXT_RATIO)
+      })
+    }
+  })
+}
+
 /* ═══════════════════════════════════════ 2. DÉBORDEMENT `de` À 375 PX */
 
 interface Offender {

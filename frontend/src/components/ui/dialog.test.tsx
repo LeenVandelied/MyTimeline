@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it } from 'vitest'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './dialog'
+import frCommon from '../../../public/locales/fr/common.json'
+import deCommon from '../../../public/locales/de/common.json'
 
 /**
  * #732/#740 — garde-fou STRUCTUREL de l'ancre de la croix de `DialogContent`.
@@ -17,17 +20,20 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from './dialog'
  *     de Radix (premier focusable) ne doit pas passer sur la croix.
  */
 function renderOpenDialog() {
+  // #859 — le nom de la croix suit la langue de l'interface : fournisseur fr, nom « Fermer ».
   render(
-    <Dialog open>
-      <DialogContent>
-        <DialogTitle>Titre</DialogTitle>
-        <DialogDescription>Description</DialogDescription>
-        <input aria-label="premier champ" />
-      </DialogContent>
-    </Dialog>,
+    <NextIntlClientProvider locale="fr" messages={{ common: frCommon }}>
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>Titre</DialogTitle>
+          <DialogDescription>Description</DialogDescription>
+          <input aria-label="premier champ" />
+        </DialogContent>
+      </Dialog>
+    </NextIntlClientProvider>,
   )
   const content = screen.getByRole('dialog')
-  const close = screen.getByRole('button', { name: 'Close' })
+  const close = screen.getByRole('button', { name: 'Fermer' })
   return { content, close }
 }
 
@@ -128,5 +134,35 @@ describe('DialogContent — palier z modal (#456)', () => {
         'z-50',
       )
     }
+  })
+})
+
+/**
+ * #859 — le nom accessible de la croix suit la langue de l'interface (plus de « Close » en dur).
+ * VRAI fournisseur next-intl, VRAIS messages : la clé `common.buttons.close` existe en 4 langues.
+ */
+describe('DialogContent — nom de la croix traduit (#859)', () => {
+  function renderIn(locale: string, common: unknown) {
+    return render(
+      <NextIntlClientProvider locale={locale} messages={{ common }}>
+        <Dialog open>
+          <DialogContent>
+            <DialogTitle>Titre</DialogTitle>
+            <DialogDescription>Description</DialogDescription>
+          </DialogContent>
+        </Dialog>
+      </NextIntlClientProvider>,
+    )
+  }
+
+  it('closeButtonNameFollowsInterfaceLanguage', () => {
+    const fr = renderIn('fr', frCommon)
+    expect(screen.getByRole('button', { name: 'Fermer' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
+    fr.unmount()
+
+    renderIn('de', deCommon)
+    expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
   })
 })

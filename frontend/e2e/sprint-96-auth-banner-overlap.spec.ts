@@ -57,17 +57,14 @@ import { expect, test } from './support/fixtures'
  * l'arbitrage ne se pose pas.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * CE QUI RESTE, ET QUI EST ENCADRÉ PLUTÔT QUE TU
+ * RÉSIDU DE DÉFILEMENT (#741) : CORRIGÉ, DÉSORMAIS EXIGÉ NUL
  * ─────────────────────────────────────────────────────────────────────────────
- * La racine reste `min-h-screen` (100vh) sous une bannière de 32px DANS LE FLUX :
- * le document dépasse donc de 32px et la page est défilable d'autant. Défilée à
- * fond, la bannière collante revient recouvrir 16px du conteneur. Ce résidu N'EST
- * PAS propre à l'auth (toute racine `min-h-screen` déborde de la hauteur de la
- * bannière) et le dégager exigerait de refaire la mise en page de `<body>` en
- * colonne flex — hors périmètre de #656. Le test `residu` l'ENCADRE (exactement
- * 32px de débordement, exactement 16px de recouvrement) : la spec rougit si la
- * géométrie dérive dans un sens COMME dans l'autre, y compris si quelqu'un corrige
- * le résidu sans mettre à jour ce contrat.
+ * Une racine `min-h-screen` (100vh) sous une bannière de 32px DANS LE FLUX faisait
+ * déborder le document de 32px : défilée à fond, la bannière collante recouvrait
+ * 16px du conteneur. #656 l'encadrait (32px et 16px exactement). #741 le supprime à
+ * la source (corps de page en colonne flex) : les tests `résidu nul` exigent zéro
+ * débordement et zéro recouvrement, et `page publique` et `sans bannière` couvrent
+ * le reste du périmètre.
  * Ce que 2.4.11/2.4.12 exigent est en revanche vérifié : au moment où le contrôle
  * REÇOIT le focus clavier, il est intégralement dégagé (test `focus clavier`).
  *
@@ -210,34 +207,86 @@ for (const vp of VIEWPORTS) {
         ).toBeGreaterThanOrEqual(banner.y + banner.height - EPSILON)
       })
 
-      test(`${authPage.name} — résidu de défilement encadré (hors périmètre #656)`, async ({
+      test(`${authPage.name} — résidu nul : la page ne dépasse plus la fenêtre, bannière affichée`, async ({
         page,
       }) => {
         await openWithBanner(page, authPage.path)
+
+        // La page n'est jamais plus haute que nécessaire : sa hauteur vaut
+        // max(fenêtre, contenu naturel + bannière). MESURE SANS VALEUR EN DUR :
+        // 1) on relève la hauteur réelle du document ; 2) dans une mesure séparée, on
+        // neutralise tout plancher de hauteur égal à celle de la fenêtre (le
+        // `min-h-screen` d'une racine de page, le `min-height: 100vh` du corps), puis
+        // on lit la hauteur du corps, soit la bannière et les racines de pages en flux
+        // réduites à leur contenu. Un plancher d'une autre valeur (cible tactile, carte)
+        // est du contenu et reste en place. Avec l'ancien `min-h-screen` sous la
+        // bannière, le réel dépasse ce calcul de 32 px sur les pages qui tiennent.
+        const metrics = await page.evaluate(() => {
+          const windowHeight = window.innerHeight
+          const actual = document.documentElement.scrollHeight
+          for (const el of [document.body, ...document.body.querySelectorAll<HTMLElement>('*')]) {
+            const floor = parseFloat(getComputedStyle(el).minHeight)
+            if (Math.abs(floor - windowHeight) <= 1) el.style.minHeight = '0px'
+          }
+          const natural = document.body.getBoundingClientRect().height
+          return { actual, expected: Math.max(windowHeight, natural) }
+        })
+        expect(
+          metrics.actual,
+          `hauteur du document ${metrics.actual}, attendue ${Math.round(metrics.expected)}`,
+        ).toBeLessThanOrEqual(Math.ceil(metrics.expected) + EPSILON)
+        expect(metrics.actual).toBeGreaterThanOrEqual(Math.floor(metrics.expected) - EPSILON)
+      })
+
+      test(`${authPage.name} — résidu nul : défilé à fond, la bannière ne recouvre pas le coin`, async ({
+        page,
+      }) => {
+        await openWithBanner(page, authPage.path)
+
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+
+        const banner = await box(page, BANNER)
+        const controls = await box(page, CONTROLS)
+        const overlap = Math.max(0, banner.y + banner.height - controls.y)
+        expect(Math.round(overlap), `défilé, conteneur ${fmt(controls)}`).toBe(0)
+      })
+
+      test(`${authPage.name} — sans bannière : aucun défilement sur les pages d'authentification`, async ({
+        page,
+      }) => {
+        await page.goto(authPage.path)
+        await expect(page.getByTestId('auth-theme-toggle')).toBeVisible()
+        await expect(page.getByTestId('network-banner')).toHaveCount(0)
 
         const metrics = await page.evaluate(() => ({
           scrollHeight: document.documentElement.scrollHeight,
           clientHeight: document.documentElement.clientHeight,
         }))
-        // Le débordement vaut EXACTEMENT la hauteur de la bannière : c'est la
-        // signature d'une racine `min-h-screen` sous une bannière en flux.
-        expect(metrics.scrollHeight - metrics.clientHeight).toBe(BANNER_H)
-
-        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-        await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(BANNER_H)
-
-        const banner = await box(page, BANNER)
-        const controls = await box(page, CONTROLS)
-        const overlap = Math.max(0, banner.y + banner.height - controls.y)
-        // ENCADRÉ (min ET max) : un résidu qui GRANDIT est une régression, un résidu
-        // qui RÉTRÉCIT signifie que la mise en page a bougé sous ce contrat.
-        expect(Math.round(overlap), `résidu défilé, conteneur ${fmt(controls)}`).toBe(
-          BANNER_H - CONTROLS_INSET,
-        )
+        expect(metrics.scrollHeight).toBe(metrics.clientHeight)
       })
     }
   })
 }
+
+/**
+ * #741 — page publique hors authentification : dans une fenêtre assez haute pour tout
+ * le texte, le document ne déborde pas de la fenêtre sous la bannière.
+ */
+test.describe('#741 — page publique sous la bannière (1280x3000)', () => {
+  test.use({ viewport: { width: 1280, height: 3000 } })
+
+  test('page publique hors authentification : aucun débordement, bannière affichée', async ({
+    page,
+  }) => {
+    await openWithBanner(page, '/fr/privacy')
+
+    const metrics = await page.evaluate(() => ({
+      scrollHeight: document.documentElement.scrollHeight,
+      clientHeight: document.documentElement.clientHeight,
+    }))
+    expect(metrics.scrollHeight).toBe(metrics.clientHeight)
+  })
+})
 
 /**
  * #625 — palier tablette : la carte (380 px au plus) ne doit pas passer sous le coin

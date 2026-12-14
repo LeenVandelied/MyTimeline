@@ -18,31 +18,6 @@
  * avec `FeaturesSection`, son seul consommateur.
  */
 
-/* Titre en dégradé — pages légales (`privacy`, `terms`).
- * Dégradé encre → accent : les deux extrémités tiennent AA (≥4.5:1) sur `bg` comme
- * sur `surface`, dans les deux modes (mesuré : min 4.59:1 en clair, 6.48:1 en sombre),
- * donc aucune position de l'animation ne peut rendre le titre illisible. */
-.gradient-text {
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  background-image: linear-gradient(to right, var(--color-ink), var(--color-accent));
-  background-size: 200% 100%;
-  animation: gradient-shift 3s ease infinite;
-}
-
-@keyframes gradient-shift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
 /* #610 — le halo flou `.hero-image-container` (+ son keyframe `hero-halo-pulse`) est
  * retiré avec l'image statique du hero : le panneau de la frise qui la remplace est une
  * surface au repos, donc un filet sans halo ni ombre (#574). ⚠ Si un keyframe revient

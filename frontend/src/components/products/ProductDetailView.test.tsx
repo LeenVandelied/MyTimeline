@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -305,10 +305,10 @@ describe('ProductDetailView', () => {
     expect(screen.queryByTestId('product-detail-error')).not.toBeInTheDocument()
   })
 
-  // #606 — fiche d'inventaire = motif DS `.mt-drawer__row/__k/__v` (libellé mono à gauche,
+  // #606, #813 — fiche d'inventaire = motif DS `.mt-kv__row/__k/__v` (alias neutre de `.mt-drawer__*`) (libellé mono à gauche,
   // valeur à droite, filet). Classes seulement : le rendu (mono, filets, retour à la ligne
   // d'une valeur longue en `de`) est mesuré par `e2e/sprint-106-product-detail.spec.ts`.
-  it('#606 — l’en-tête est une fiche d’inventaire au motif DS, sans grille ad hoc', () => {
+  it('#813 — l’en-tête est une fiche d’inventaire au motif DS neutre, sans grille ad hoc ni ancien nom', () => {
     render(<ProductDetailView productId="p-alpha" />)
     const inventory = screen.getByTestId('product-detail-inventory')
     expect(inventory.tagName).toBe('DL')
@@ -316,9 +316,12 @@ describe('ProductDetailView', () => {
     const rows = screen.getAllByTestId('product-detail-inventory-row')
     expect(rows).toHaveLength(2)
     for (const row of rows) {
-      expect(row).toHaveClass('mt-drawer__row')
-      expect(row.querySelector('dt')).toHaveClass('mt-drawer__k')
-      expect(row.querySelector('dd')).toHaveClass('mt-drawer__v')
+      expect(row).toHaveClass('mt-kv__row')
+      expect(row.querySelector('dt')).toHaveClass('mt-kv__k')
+      expect(row.querySelector('dd')).toHaveClass('mt-kv__v')
+      expect(row).not.toHaveClass('mt-drawer__row')
+      expect(row.querySelector('dt')).not.toHaveClass('mt-drawer__k')
+      expect(row.querySelector('dd')).not.toHaveClass('mt-drawer__v')
     }
     expect(rows[0]).toHaveTextContent('products.detail.fields.category')
     expect(rows[0].querySelector('dd')).toContainElement(
@@ -837,6 +840,57 @@ describe('ProductDetailView', () => {
       for (const cls of ['uppercase', 'mt-eyebrow']) expect(classes).not.toContain(cls)
       // Le sur-titre reste absent : rien AVANT le h2 dans sa rangée.
       expect(h2.previousElementSibling).toBeNull()
+    })
+
+    // #824 — la plage suit la fenêtre VISIBLE de la frise, annoncée par `onVisibleRangeChange`.
+    type VisibleRange = { from: Date; to: Date }
+    type HostProps = {
+      events: Array<{ start: string; end?: string }>
+      onVisibleRangeChange?: (range: VisibleRange) => void
+    }
+    const hostProps = () => timelineSpy.mock.calls.at(-1)?.[0] as HostProps
+    const announce = (range: VisibleRange) =>
+      act(() => {
+        hostProps().onVisibleRangeChange?.(range)
+      })
+    /** Fenêtre d'une frise réelle : calculée sur SES événements (ici, étendue élargie de 3 jours). */
+    const windowOfHostEvents = (): VisibleRange => {
+      const starts = hostProps().events.map((e) => new Date(`${e.start.slice(0, 10)}T00:00:00`))
+      const ends = hostProps().events.map(
+        (e) => new Date(`${(e.end ?? e.start).slice(0, 10)}T00:00:00`),
+      )
+      const min = new Date(Math.min(...starts.map(Number)))
+      const max = new Date(Math.max(...ends.map(Number)))
+      return {
+        from: new Date(min.getFullYear(), min.getMonth(), min.getDate() - 3),
+        to: new Date(max.getFullYear(), max.getMonth(), max.getDate() + 3),
+      }
+    }
+
+    it('timelineRangeFollowsVisibleWindowForEachFilter : la plage affichée est la fenêtre de la frise de chaque filtre', async () => {
+      const user = userEvent.setup()
+      render(<ProductDetailView productId="p-alpha" />)
+      announce(windowOfHostEvents())
+      expect(rangeText()).toBe('29 mai – 4 juin')
+
+      await user.click(screen.getByTestId('product-detail-filter-archived'))
+      announce(windowOfHostEvents())
+      expect(rangeText()).toBe('28 avr. – 4 mai')
+
+      await user.click(screen.getByTestId('product-detail-filter-all'))
+      announce(windowOfHostEvents())
+      expect(rangeText()).toBe('28 avr. – 4 juin')
+    })
+
+    it('showsFullSpanUntilTimelineIsMeasured : étendue totale, puis fenêtre dès la première mesure', async () => {
+      const user = userEvent.setup()
+      render(<ProductDetailView productId="p-alpha" />)
+      await user.click(screen.getByTestId('product-detail-filter-all'))
+      // Aucune fenêtre annoncée : du premier début à la dernière fin des événements.
+      expect(rangeText()).toBe('1 mai – 1 juin')
+
+      announce({ from: new Date(2026, 4, 20), to: new Date(2026, 5, 1) })
+      expect(rangeText()).toBe('20 mai – 1 juin')
     })
 
     it('sous-frise vide (vue « archivés » sans archivé) : pas de plage', async () => {

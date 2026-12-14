@@ -3,6 +3,7 @@
 import * as React from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 import { cn } from '@/lib/utils'
 import { useReturnFocus } from '@/hooks/useReturnFocus'
@@ -52,6 +53,7 @@ const DialogContent = React.forwardRef<
   // front n'a de `Dialog.Trigger` : sans ça, Radix le laisse tomber sur `body`).
   // Un `onCloseAutoFocus` d'hôte qui fait `preventDefault` garde la main (#700).
   const returnFocus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus)
+  const t = useTranslations('common.buttons')
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -117,7 +119,7 @@ const DialogContent = React.forwardRef<
         <div className="sticky top-0 z-10 order-first -mb-4 h-0">
           <DialogPrimitive.Close className="bg-background text-muted-foreground hover:bg-accent-soft absolute -top-2 -right-2 flex items-center justify-center rounded-full shadow-xs transition-colors disabled:pointer-events-none max-md:h-11 max-md:w-11">
             <X className="h-4 w-4" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t('close')}</span>
           </DialogPrimitive.Close>
         </div>
       </DialogPrimitive.Content>

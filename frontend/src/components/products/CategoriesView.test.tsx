@@ -123,12 +123,16 @@ vi.mock('@/components/shared/DeleteConfirmDialog', () => ({
     variant,
     categoryId,
     linkedProductsCount,
+    activeProductsCount,
+    archivedProductsCount,
     onConfirm,
   }: {
     open: boolean
     variant: string
     categoryId?: string
     linkedProductsCount?: number
+    activeProductsCount?: number
+    archivedProductsCount?: number
     onConfirm: (id?: string) => void | Promise<void>
   }) =>
     open ? (
@@ -137,6 +141,8 @@ vi.mock('@/components/shared/DeleteConfirmDialog', () => ({
         data-testid={`delete-dialog-${variant}`}
         data-category-id={categoryId}
         data-linked={linkedProductsCount}
+        data-active={activeProductsCount}
+        data-archived={archivedProductsCount}
         onClick={() => onConfirm('reassign-target')}
       >
         confirm
@@ -352,6 +358,23 @@ describe('CategoriesView', () => {
     render(<CategoriesView />)
     await user.click(screen.getByTestId('categories-delete-c-2'))
     expect(screen.getByTestId('delete-dialog-category')).toHaveAttribute('data-linked', '1')
+  })
+
+  // #723 — le dialogue distingue actifs et archivés : la liste lui transmet les deux nombres.
+  it('transmet les nombres d’actifs et d’archivés au dialogue de suppression', async () => {
+    const user = userEvent.setup()
+    mockAll({
+      data: [
+        { ...CATEGORIES[0], productCount: 1, archivedProductCount: 2 },
+        ...CATEGORIES.slice(1),
+      ],
+    })
+    render(<CategoriesView />)
+    await user.click(screen.getByTestId('categories-delete-c-1'))
+    const dialog = screen.getByTestId('delete-dialog-category')
+    expect(dialog).toHaveAttribute('data-active', '1')
+    expect(dialog).toHaveAttribute('data-archived', '2')
+    expect(dialog).toHaveAttribute('data-linked', '3')
   })
 
   it('affiche l’état vide', () => {

@@ -221,6 +221,16 @@
 /* base.css du DS gère déjà body { background:var(--color-bg); color:var(--color-ink) }.
    On ne hardcode plus aucune couleur ici. */
 
+/* #741 — Corps en colonne de hauteur minimale 100vh : la bannière collante du
+   layout prend sa place dans le flux, et les racines de pages (`flex-1`, plus de
+   `min-h-screen`) se partagent le reste. Sans bannière, la hauteur reste celle
+   de la fenêtre ; avec, le document ne déborde plus de la hauteur de la bannière. */
+body {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
 /* #86 — Densité d'affichage (Réglages > Préférences). `useDensity` pose
    `data-density` sur <html> ; on ajuste la taille de base (rem) pour un rendu
    plus dense ou plus aéré, sans rechargement. `normal` = défaut (aucun override).
@@ -299,7 +309,7 @@ html[data-density='comfortable'] {
 }
 
 /* #682 — Gabarit `lg` du DS Graphite pour un CTA de la landing : UNE source pour
-   les deux appels à l'action du hero (maquette : `Button variant="accent" size="lg"`).
+   les deux appels à l'action du hero et le bouton du bandeau final (maquette : `Button variant="accent" size="lg"`).
    Reprend la métrique de `ds/components/core.css` `.mt-btn--lg` (padding 12/22 px,
    corps 14 px) et de `ds/components/i18n.css` `.mt-btn--wrap.mt-btn--lg` (repli
    autorisé, centré, hauteur minimale 46 px — qui tient aussi la cible tactile ≥ 44 px).
@@ -318,7 +328,8 @@ html[data-density='comfortable'] {
      (0,1,1) contre (0,1,0) tranche sans dépendre de cet ordre, tout en restant
      dans le layer `utilities` (une variante `hover:` à (0,2,0) garde la main).
    Verrous : `HeroSection.test.tsx` (structure), `e2e/sprint-104-hero-cta-single-line.spec.ts`
-   (une ligne entre 1024 et 1279 px, 4 locales). */
+   (une ligne entre 1024 et 1279 px, 4 locales), `CtaSection.test.tsx` et
+   `e2e/landing-final-cta-size.spec.ts` (bouton du bandeau final). */
 @utility cta-lg {
   &:is(a, button) {
     height: auto;

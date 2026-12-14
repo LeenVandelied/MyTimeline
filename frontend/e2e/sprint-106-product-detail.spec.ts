@@ -11,7 +11,7 @@ import { trackSeed } from './support/seed-cleanup'
 /**
  * Sprint 106 — détail produit et chargements.
  *
- *  #606 — l'en-tête du détail est une FICHE D'INVENTAIRE au motif DS `.mt-drawer__row`
+ *  #606 — l'en-tête du détail est une FICHE D'INVENTAIRE au motif DS `.mt-kv__row`
  *         (libellé mono majuscule à gauche, valeur à droite, filet), et une valeur longue
  *         (catégorie allemande insécable, viewport étroit) passe à la ligne DANS la ligne.
  *  #607 — dans l'historique, un événement PASSÉ est désaturé sur toute sa ligne SANS

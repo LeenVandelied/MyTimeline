@@ -4,7 +4,15 @@ import { PROD } from './support/accounts'
 import { sessionState } from './support/session'
 import { ensureAuthenticated } from './support/auth'
 import { neutralizeDevToolingPointerEvents } from './support/dev-tooling'
-import { deleteProduct, getUserId, seedCategory, seedProduct, unique } from './support/products'
+import { pointerRequiredAtCenter } from './support/pointer-check'
+import {
+  deleteProduct,
+  getUserId,
+  seedCategory,
+  seedProduct,
+  todayIsoDate,
+  unique,
+} from './support/products'
 
 /**
  * #758 (Sprint 101) — LE FAB NE RECOUVRE PAS LA FIN DU TABLEAU DE BORD EN PAYSAGE MOBILE.
@@ -83,7 +91,9 @@ function intersects(a: Box, b: Box): boolean {
 async function gotoLandscapeDashboard(page: Page): Promise<void> {
   await page.goto('/fr/dashboard', { waitUntil: 'domcontentloaded', timeout: FIRST_NAV_BUDGET })
   await expect(page.getByTestId('dashboard-landscape')).toBeVisible({ timeout: FIRST_NAV_BUDGET })
-  await expect(page.getByTestId('dashboard-loading')).toHaveCount(0, { timeout: READY_BUDGET })
+  await expect(page.getByTestId('dashboard-loading-landscape')).toHaveCount(0, {
+    timeout: READY_BUDGET,
+  })
   // Données chargées : l'agenda liste les événements seedés du jour.
   await expect(page.getByTestId('dashboard-compact-agenda-today')).toBeVisible({
     timeout: READY_BUDGET,
@@ -233,182 +243,298 @@ async function appendProbes(page: Page): Promise<void> {
   )
 }
 
+interface ClockScenario {
+  label: string
+  timezoneId: string
+  /** Instant simulé pour le jour `date` (yyyy-mm-dd, jour du semis). */
+  instantFor: (date: string) => Date
+}
+
+/** Instant UTC où il est `hour`:`minute` à Paris le jour `date` (heure d'hiver ou d'été). */
+function parisInstant(date: string, hour: number, minute: number): Date {
+  const [y, m, d] = date.split('-').map(Number)
+  const parisClock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Paris',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
+  for (const offset of [1, 2]) {
+    const candidate = new Date(Date.UTC(y, m - 1, d, hour - offset, minute))
+    if (
+      parisClock.format(candidate) ===
+      `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+    )
+      return candidate
+  }
+  throw new Error(`heure de Paris introuvable pour ${date} ${hour}:${minute}`)
+}
+
+const PARIS_SCENARIOS: ClockScenario[] = [
+  { label: 'Paris 00h30', timezoneId: 'Europe/Paris', instantFor: (d) => parisInstant(d, 0, 30) },
+  { label: 'Paris 14h00', timezoneId: 'Europe/Paris', instantFor: (d) => parisInstant(d, 14, 0) },
+]
+
+async function dashboardHeaderBottom(page: Page): Promise<number> {
+  return page.getByTestId('dashboard-header').evaluate((el) => el.getBoundingClientRect().bottom)
+}
+
+/** Défile la fenêtre de `dy` px (instant, 2 frames) : lire juste après donne une position périmée. */
+async function scrollWindowBy(page: Page, dy: number): Promise<void> {
+  await page.evaluate(async (delta) => {
+    window.scrollBy({ top: delta, left: 0, behavior: 'instant' })
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+  }, dy)
+}
+
+async function lowestAgendaRow(page: Page, fab: Box): Promise<Reading> {
+  const row = (await measure(page, fab, 'real')).find((r) =>
+    r.label.startsWith('dashboard-landscape-agenda › plus bas élément'),
+  )
+  if (!row) throw new Error('plus bas élément de l’agenda absent')
+  return row
+}
+
+/**
+ * 3 produits à événement du jour : agenda et carrousel non vides, colonnes assez hautes
+ * pour que le document défile (sinon la mesure est vacante). `scenario` simule fuseau et
+ * heure du navigateur (horloge Playwright), jamais l'horloge du poste.
+ */
+function seedDashboardHooks(scenario?: ClockScenario): void {
+  let userId = ''
+  const productIds: string[] = []
+
+  test.beforeEach(async ({ page }) => {
+    if (scenario) await page.clock.install({ time: scenario.instantFor(todayIsoDate()) })
+    await neutralizeDevToolingPointerEvents(page)
+    // Warm-up : absorbe la compilation à froid de `next dev`.
+    await page.goto('/fr/dashboard', {
+      waitUntil: 'domcontentloaded',
+      timeout: FIRST_NAV_BUDGET,
+    })
+    await expect(page.getByTestId('dashboard')).toBeVisible({ timeout: FIRST_NAV_BUDGET })
+    await ensureAuthenticated(page)
+    userId = await getUserId(page)
+    const cat = await seedCategory(page, unique('S101 FAB Cat'))
+    for (let i = 0; i < 3; i++) {
+      const p = await seedProduct(page, {
+        userId,
+        name: unique('S101 FAB'),
+        categoryId: cat.id,
+      })
+      productIds.push(p.id)
+    }
+  })
+
+  test.afterEach(async ({ page }) => {
+    for (const productId of productIds.splice(0)) {
+      await deleteProduct(page, { userId, productId })
+    }
+  })
+}
+
+async function checkFabClearance(page: Page, viewport: { width: number; height: number }) {
+  await gotoLandscapeDashboard(page)
+
+  // ── (0) Profil ──────────────────────────────────────────────────────────
+  await expect(page.getByTestId('dashboard-mobile-portrait')).toHaveCount(0)
+  const reserve = await page
+    .getByTestId('shell-main')
+    .evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom))
+  expect(reserve, 'padding-bottom de shell-main sous md').toBeGreaterThan(52)
+
+  // ── (1) Structure de défilement ─────────────────────────────────────────
+  await scrollAllToBottom(page)
+  const structure = await page.evaluate(() => {
+    const grid = document.querySelector('[data-testid="dashboard-landscape-agenda"]')?.parentElement
+    if (!grid) throw new Error('grille paysage absente')
+    const doc = document.documentElement
+    return {
+      gridOverflowY: getComputedStyle(grid).overflowY,
+      gridScrollHeight: grid.scrollHeight,
+      gridClientHeight: grid.clientHeight,
+      gridScrollWidth: grid.scrollWidth,
+      gridClientWidth: grid.clientWidth,
+      gridScrollLeft: grid.scrollLeft,
+      docScrollHeight: doc.scrollHeight,
+      docScrollWidth: doc.scrollWidth,
+      docClientWidth: doc.clientWidth,
+      innerHeight: window.innerHeight,
+    }
+  })
+  console.log(`[#758] ${viewport.width}×${viewport.height} structure ${JSON.stringify(structure)}`)
+  // Prémisse de l'issue : la grille EST déclarée défilante…
+  expect(structure.gridOverflowY).toBe('auto')
+  // …mais n'a aucun débordement interne : c'est le document qui défile, donc la
+  // réserve de `shell-main` s'applique. Si ce verrou rougit, un scrollport
+  // interne borné est apparu et la réserve doit être portée DANS la grille.
+  expect(
+    structure.gridScrollHeight,
+    'la grille paysage ne doit pas défiler en interne (réserve shell-main hors scrollport)',
+  ).toBeLessThanOrEqual(structure.gridClientHeight + 1)
+  expect(
+    structure.docScrollHeight,
+    'le document doit défiler (sinon mesure vacante)',
+  ).toBeGreaterThan(structure.innerHeight)
+  expect(structure.gridScrollLeft).toBe(0)
+  expect(structure.gridScrollWidth).toBeLessThanOrEqual(structure.gridClientWidth)
+  expect(structure.docScrollWidth).toBeLessThanOrEqual(structure.docClientWidth)
+
+  // ── (2) Éléments réels ──────────────────────────────────────────────────
+  const fab = await fabBox(page)
+  const headerBottom = await dashboardHeaderBottom(page)
+  const real = await measure(page, fab, 'real')
+  console.log(`[#758] ${viewport.width}×${viewport.height} fab ${JSON.stringify(fab)}`)
+  for (const r of real) {
+    console.log(`[#758] ${viewport.width}×${viewport.height} ${r.label} ${JSON.stringify(r.box)}`)
+    expect(
+      r.box.bottom,
+      `${r.label} doit finir au-dessus du FAB (top ${fab.top})`,
+    ).toBeLessThanOrEqual(fab.top)
+    expect(intersects(r.box, fab), `${r.label} croise le FAB`).toBe(false)
+    // En bas de page, la fin des colonnes est déjà remontée AU-DESSUS de la
+    // fenêtre (pied + réserve dessous) : le pointeur n'est vérifiable que sur ce
+    // qui est peint ; les colonnes le sont en (3), une fois positionnées.
+    const cy = (r.box.top + r.box.bottom) / 2
+    if (pointerRequiredAtCenter(cy, viewport.height, headerBottom)) {
+      expect(r.hitAtCenter, `${r.label} doit recevoir le pointeur au centre`).toBe(true)
+    }
+  }
+
+  // ── (3) Sondes en fin de colonne ────────────────────────────────────────
+  await appendProbes(page)
+  await scrollAllToBottom(page)
+  const probes = await measure(page, await fabBox(page), 'probes')
+  expect(probes).toHaveLength(2)
+  for (const p of probes) {
+    console.log(`[#758] ${viewport.width}×${viewport.height} ${p.label} ${JSON.stringify(p.box)}`)
+    expect(p.box.bottom, `${p.label} doit finir au-dessus du FAB`).toBeLessThanOrEqual(fab.top)
+    expect(intersects(p.box, fab), `${p.label} croise le FAB`).toBe(false)
+  }
+  // Position la plus défavorable ATTEIGNABLE : on remonte la fenêtre pour poser le
+  // bas de chaque sonde au ras du haut du FAB (reculer depuis le bas de page, donc
+  // atteignable, au plus jusqu'à `scrollY = 0`) ; elle doit y être peinte et
+  // cliquable, y compris à l'aplomb du FAB pour la colonne de droite.
+  for (const column of COLUMNS) {
+    await scrollAllToBottom(page)
+    const before = (await measure(page, fab, 'probes')).find((p) => p.label.includes(column))
+    expect(before, `sonde ${column}`).toBeDefined()
+    const delta = Math.floor(fab.top - before!.box.bottom)
+    expect(delta).toBeGreaterThanOrEqual(0)
+    await page.evaluate(async (dy) => {
+      window.scrollBy({ top: -dy, left: 0, behavior: 'instant' })
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    }, delta)
+    const placed = (await measure(page, fab, 'probes')).find((p) => p.label.includes(column))
+    console.log(
+      `[#758] ${viewport.width}×${viewport.height} ${placed!.label} au ras du FAB ${JSON.stringify(placed!.box)}`,
+    )
+    // `scrollBy` est borné à 0 : une sonde haute dans la page (colonne gauche, plus
+    // courte) peut ne jamais descendre jusqu'au FAB — elle reste alors plus haut.
+    expect(placed!.box.top, `${placed!.label} peinte dans la fenêtre`).toBeGreaterThanOrEqual(0)
+    expect(placed!.box.bottom).toBeLessThanOrEqual(fab.top)
+    expect(placed!.hitAtCenter, `${placed!.label} cliquable au centre`).toBe(true)
+    if (column === 'dashboard-landscape-products') {
+      // La colonne de droite passe à l'aplomb du FAB (bord droit commun) : c'est
+      // elle que le FAB masquerait.
+      expect(placed!.box.right).toBeGreaterThan(fab.left)
+      expect(placed!.hitUnderFab, 'sonde de droite cliquable à l’aplomb du FAB').toBe(true)
+    }
+  }
+
+  // ── (4) Témoin : sans réserve ni pied, la sonde de droite DOIT passer sous le FAB
+  await page.evaluate(() => {
+    const main = document.querySelector<HTMLElement>('[data-testid="shell-main"]')
+    if (!main) throw new Error('shell-main absent')
+    main.style.paddingBottom = '0px'
+    document.querySelectorAll<HTMLElement>('footer').forEach((f) => {
+      f.style.display = 'none'
+    })
+  })
+  await scrollAllToBottom(page)
+  const witnessFab = await fabBox(page)
+  const witness = (await measure(page, witnessFab, 'probes')).find((p) =>
+    p.label.includes('dashboard-landscape-products'),
+  )
+  expect(witness, 'sonde témoin').toBeDefined()
+  console.log(
+    `[#758] ${viewport.width}×${viewport.height} TÉMOIN ${witness!.label} ${JSON.stringify(witness!.box)}`,
+  )
+  expect(
+    intersects(witness!.box, witnessFab),
+    'TÉMOIN — sans réserve ni pied, la sonde doit croiser le FAB (sinon l’oracle est vacant)',
+  ).toBe(true)
+  expect(witness!.hitUnderFab, 'TÉMOIN — le FAB doit masquer la sonde').toBe(false)
+}
+
 for (const viewport of LANDSCAPES) {
   test.describe(`#758 — paysage ${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport })
-
-    let userId = ''
-    const productIds: string[] = []
-
-    test.beforeEach(async ({ page }) => {
-      await neutralizeDevToolingPointerEvents(page)
-      // Warm-up : absorbe la compilation à froid de `next dev`.
-      await page.goto('/fr/dashboard', {
-        waitUntil: 'domcontentloaded',
-        timeout: FIRST_NAV_BUDGET,
-      })
-      await expect(page.getByTestId('dashboard')).toBeVisible({ timeout: FIRST_NAV_BUDGET })
-      await ensureAuthenticated(page)
-      // 3 produits à événement du jour : agenda et carrousel non vides, colonnes
-      // assez hautes pour que le document défile (sinon la mesure est vacante).
-      userId = await getUserId(page)
-      const cat = await seedCategory(page, unique('S101 FAB Cat'))
-      for (let i = 0; i < 3; i++) {
-        const p = await seedProduct(page, {
-          userId,
-          name: unique('S101 FAB'),
-          categoryId: cat.id,
-        })
-        productIds.push(p.id)
-      }
-    })
-
-    test.afterEach(async ({ page }) => {
-      for (const productId of productIds.splice(0)) {
-        await deleteProduct(page, { userId, productId })
-      }
-    })
+    seedDashboardHooks()
 
     test('fin des colonnes et pied dégagés du FAB, témoin sans réserve', async ({ page }) => {
       test.setTimeout(150_000)
+      await checkFabClearance(page, viewport)
+    })
+
+    // #769 — un élément dont le centre est sous l'en-tête collant (56 px) n'est pas
+    // peint au pointeur : le contrôle ne l'exige pas, et exige toujours ceux dessous.
+    test('le contrôle du pointeur au centre ignore les éléments masqués par l’en-tête collant', async ({
+      page,
+    }) => {
+      test.setTimeout(150_000)
       await gotoLandscapeDashboard(page)
-
-      // ── (0) Profil ──────────────────────────────────────────────────────────
-      await expect(page.getByTestId('dashboard-mobile-portrait')).toHaveCount(0)
-      const reserve = await page
-        .getByTestId('shell-main')
-        .evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom))
-      expect(reserve, 'padding-bottom de shell-main sous md').toBeGreaterThan(52)
-
-      // ── (1) Structure de défilement ─────────────────────────────────────────
       await scrollAllToBottom(page)
-      const structure = await page.evaluate(() => {
-        const grid = document.querySelector(
-          '[data-testid="dashboard-landscape-agenda"]',
-        )?.parentElement
-        if (!grid) throw new Error('grille paysage absente')
-        const doc = document.documentElement
-        return {
-          gridOverflowY: getComputedStyle(grid).overflowY,
-          gridScrollHeight: grid.scrollHeight,
-          gridClientHeight: grid.clientHeight,
-          gridScrollWidth: grid.scrollWidth,
-          gridClientWidth: grid.clientWidth,
-          gridScrollLeft: grid.scrollLeft,
-          docScrollHeight: doc.scrollHeight,
-          docScrollWidth: doc.scrollWidth,
-          docClientWidth: doc.clientWidth,
-          innerHeight: window.innerHeight,
-        }
-      })
-      console.log(
-        `[#758] ${viewport.width}×${viewport.height} structure ${JSON.stringify(structure)}`,
-      )
-      // Prémisse de l'issue : la grille EST déclarée défilante…
-      expect(structure.gridOverflowY).toBe('auto')
-      // …mais n'a aucun débordement interne : c'est le document qui défile, donc la
-      // réserve de `shell-main` s'applique. Si ce verrou rougit, un scrollport
-      // interne borné est apparu et la réserve doit être portée DANS la grille.
-      expect(
-        structure.gridScrollHeight,
-        'la grille paysage ne doit pas défiler en interne (réserve shell-main hors scrollport)',
-      ).toBeLessThanOrEqual(structure.gridClientHeight + 1)
-      expect(
-        structure.docScrollHeight,
-        'le document doit défiler (sinon mesure vacante)',
-      ).toBeGreaterThan(structure.innerHeight)
-      expect(structure.gridScrollLeft).toBe(0)
-      expect(structure.gridScrollWidth).toBeLessThanOrEqual(structure.gridClientWidth)
-      expect(structure.docScrollWidth).toBeLessThanOrEqual(structure.docClientWidth)
-
-      // ── (2) Éléments réels ──────────────────────────────────────────────────
-      const fab = await fabBox(page)
-      const real = await measure(page, fab, 'real')
-      console.log(`[#758] ${viewport.width}×${viewport.height} fab ${JSON.stringify(fab)}`)
-      for (const r of real) {
-        console.log(
-          `[#758] ${viewport.width}×${viewport.height} ${r.label} ${JSON.stringify(r.box)}`,
-        )
-        expect(
-          r.box.bottom,
-          `${r.label} doit finir au-dessus du FAB (top ${fab.top})`,
-        ).toBeLessThanOrEqual(fab.top)
-        expect(intersects(r.box, fab), `${r.label} croise le FAB`).toBe(false)
-        // En bas de page, la fin des colonnes est déjà remontée AU-DESSUS de la
-        // fenêtre (pied + réserve dessous) : le pointeur n'est vérifiable que sur ce
-        // qui est peint ; les colonnes le sont en (3), une fois positionnées.
-        const cy = (r.box.top + r.box.bottom) / 2
-        if (cy >= 0 && cy < viewport.height) {
-          expect(r.hitAtCenter, `${r.label} doit recevoir le pointeur au centre`).toBe(true)
-        }
-      }
-
-      // ── (3) Sondes en fin de colonne ────────────────────────────────────────
-      await appendProbes(page)
-      await scrollAllToBottom(page)
-      const probes = await measure(page, await fabBox(page), 'probes')
-      expect(probes).toHaveLength(2)
-      for (const p of probes) {
-        console.log(
-          `[#758] ${viewport.width}×${viewport.height} ${p.label} ${JSON.stringify(p.box)}`,
-        )
-        expect(p.box.bottom, `${p.label} doit finir au-dessus du FAB`).toBeLessThanOrEqual(fab.top)
-        expect(intersects(p.box, fab), `${p.label} croise le FAB`).toBe(false)
-      }
-      // Position la plus défavorable ATTEIGNABLE : on remonte la fenêtre pour poser le
-      // bas de chaque sonde au ras du haut du FAB (reculer depuis le bas de page, donc
-      // atteignable, au plus jusqu'à `scrollY = 0`) ; elle doit y être peinte et
-      // cliquable, y compris à l'aplomb du FAB pour la colonne de droite.
-      for (const column of COLUMNS) {
-        await scrollAllToBottom(page)
-        const before = (await measure(page, fab, 'probes')).find((p) => p.label.includes(column))
-        expect(before, `sonde ${column}`).toBeDefined()
-        const delta = Math.floor(fab.top - before!.box.bottom)
-        expect(delta).toBeGreaterThanOrEqual(0)
-        await page.evaluate(async (dy) => {
-          window.scrollBy({ top: -dy, left: 0, behavior: 'instant' })
-          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
-        }, delta)
-        const placed = (await measure(page, fab, 'probes')).find((p) => p.label.includes(column))
-        console.log(
-          `[#758] ${viewport.width}×${viewport.height} ${placed!.label} au ras du FAB ${JSON.stringify(placed!.box)}`,
-        )
-        // `scrollBy` est borné à 0 : une sonde haute dans la page (colonne gauche, plus
-        // courte) peut ne jamais descendre jusqu'au FAB — elle reste alors plus haut.
-        expect(placed!.box.top, `${placed!.label} peinte dans la fenêtre`).toBeGreaterThanOrEqual(0)
-        expect(placed!.box.bottom).toBeLessThanOrEqual(fab.top)
-        expect(placed!.hitAtCenter, `${placed!.label} cliquable au centre`).toBe(true)
-        if (column === 'dashboard-landscape-products') {
-          // La colonne de droite passe à l'aplomb du FAB (bord droit commun) : c'est
-          // elle que le FAB masquerait.
-          expect(placed!.box.right).toBeGreaterThan(fab.left)
-          expect(placed!.hitUnderFab, 'sonde de droite cliquable à l’aplomb du FAB').toBe(true)
-        }
-      }
-
-      // ── (4) Témoin : sans réserve ni pied, la sonde de droite DOIT passer sous le FAB
-      await page.evaluate(() => {
+      // Compte e2e partagé entre workers : le nombre de rangées d'agenda varie et la fenêtre
+      // peut déjà être au défilement maximal. Une réserve de bas de page rend le défilement possible.
+      await page.evaluate((reserve) => {
         const main = document.querySelector<HTMLElement>('[data-testid="shell-main"]')
         if (!main) throw new Error('shell-main absent')
-        main.style.paddingBottom = '0px'
-        document.querySelectorAll<HTMLElement>('footer').forEach((f) => {
-          f.style.display = 'none'
-        })
-      })
-      await scrollAllToBottom(page)
-      const witnessFab = await fabBox(page)
-      const witness = (await measure(page, witnessFab, 'probes')).find((p) =>
-        p.label.includes('dashboard-landscape-products'),
+        main.style.paddingBottom = `${reserve}px`
+      }, viewport.height)
+      const fab = await fabBox(page)
+      const headerBottom = await dashboardHeaderBottom(page)
+      const centerOf = (r: Reading) => (r.box.top + r.box.bottom) / 2
+
+      // Centre de la dernière rangée d'agenda amené au milieu de l'en-tête.
+      await scrollWindowBy(page, centerOf(await lowestAgendaRow(page, fab)) - headerBottom / 2)
+      const masked = await lowestAgendaRow(page, fab)
+      expect(centerOf(masked), 'centre sous l’en-tête (mesure non vacante)').toBeGreaterThanOrEqual(
+        0,
       )
-      expect(witness, 'sonde témoin').toBeDefined()
-      console.log(
-        `[#758] ${viewport.width}×${viewport.height} TÉMOIN ${witness!.label} ${JSON.stringify(witness!.box)}`,
+      expect(centerOf(masked), 'centre sous l’en-tête (mesure non vacante)').toBeLessThan(
+        headerBottom,
       )
+      expect(masked.hitAtCenter, 'l’en-tête recouvre bien la rangée').toBe(false)
       expect(
-        intersects(witness!.box, witnessFab),
-        'TÉMOIN — sans réserve ni pied, la sonde doit croiser le FAB (sinon l’oracle est vacant)',
+        pointerRequiredAtCenter(centerOf(masked), viewport.height, headerBottom),
+        'élément masqué par l’en-tête : pointeur non exigé',
+      ).toBe(false)
+
+      // La même rangée, descendue sous l'en-tête et peinte : le pointeur reste exigé.
+      await scrollWindowBy(page, centerOf(masked) - viewport.height / 2)
+      const visible = await lowestAgendaRow(page, fab)
+      expect(centerOf(visible), 'rangée sous l’en-tête').toBeGreaterThanOrEqual(headerBottom)
+      expect(centerOf(visible)).toBeLessThan(viewport.height)
+      expect(visible.hitAtCenter, 'rangée visible : reçoit le pointeur').toBe(true)
+      expect(
+        pointerRequiredAtCenter(centerOf(visible), viewport.height, headerBottom),
+        'élément visible sous l’en-tête : pointeur exigé',
       ).toBe(true)
-      expect(witness!.hitUnderFab, 'TÉMOIN — le FAB doit masquer la sonde').toBe(false)
+    })
+  })
+}
+
+// #769 — même contrôle à 667×375 avec fuseau et heure du navigateur simulés : le jour du
+// semis (date du poste) reste le jour du navigateur, seule l'heure change.
+for (const scenario of PARIS_SCENARIOS) {
+  test.describe(`#758 — paysage 667×375, ${scenario.label}`, () => {
+    test.use({ viewport: { width: 667, height: 375 }, timezoneId: scenario.timezoneId })
+    seedDashboardHooks(scenario)
+
+    test('fin des colonnes et pied dégagés du FAB, témoin sans réserve', async ({ page }) => {
+      test.setTimeout(150_000)
+      await checkFabClearance(page, { width: 667, height: 375 })
     })
   })
 }

@@ -28,7 +28,7 @@ export default function SettingsLoading() {
   const t = useTranslations('settings')
 
   return (
-    <div className="bg-bg text-ink flex min-h-screen flex-col">
+    <div className="bg-bg text-ink flex flex-1 flex-col">
       <div className="flex-grow px-4 py-6 md:px-6 md:py-8">
         <div className="mx-auto w-full max-w-5xl">
           <div className="mb-6 flex items-center gap-3">

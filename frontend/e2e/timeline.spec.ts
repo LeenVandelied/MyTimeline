@@ -13,19 +13,7 @@ import {
   scaleAfterSteps,
   scaleReadout,
 } from './support/timeline-zoom'
-import { FIT_MIN_PX_PER_DAY } from '../src/components/timeline/zoom'
-
-/**
- * #330 (lot b) — stub PAGE de l'API Fullscreen pour `timeline-fullscreen` (cf.
- * rationale dans la spec). Déclaré au niveau module : `page.addInitScript` sérialise
- * la fonction, mais son typage (donc l'absence de `any`) est vérifié ICI.
- */
-declare global {
-  interface Window {
-    __fullscreenCalls?: number
-    __fullscreenExits?: number
-  }
-}
+import { DESKTOP_RANGE_PAD_DAYS, FIT_MIN_PX_PER_DAY } from '../src/components/timeline/zoom'
 
 /**
  * #314 (Sprint 47) — PASSE E2E UNIQUE de l'écran `/timeline` et du drawer de
@@ -136,6 +124,11 @@ async function gotoTimeline(page: Page): Promise<void> {
   await ensureAuthenticated(page)
   await page.goto('/fr/timeline', { waitUntil: 'domcontentloaded' })
   await expect(page.getByTestId('timeline-screen')).toBeVisible()
+}
+
+/** L'élément en plein écran, décrit par son `data-testid` (ou `null`). */
+function fullscreenTestId(page: Page): Promise<string | null> {
+  return page.evaluate(() => document.fullscreenElement?.getAttribute('data-testid') ?? null)
 }
 
 /** Ouvre le drawer de création depuis le bouton « Nouvel événement » du shell. */
@@ -747,121 +740,86 @@ test.describe('#330 Toolbar desktop — zoom-out / today / weekend / aide / plei
     await expect(pop).toHaveCSS('opacity', '0')
   })
 
-  test('plein écran : bascule requestFullscreen/exitFullscreen (API stubée, rationale ci-dessous)', async ({
-    page,
-  }) => {
-    // L'API Fullscreen réelle n'offre AUCUNE garantie de support/activation en
-    // Chromium headless. On stube au niveau PAGE (pas composant) : le vrai bouton,
-    // le vrai handler, la VRAIE invocation de l'API sont exercés — seule
-    // l'implémentation navigateur est simulée, à l'identique de la technique déjà
-    // validée en RTL (`TimelineView.test.tsx`: `Element.prototype.requestFullscreen
-    // = vi.fn()`), transposée ici pour couvrir le clic RÉEL bout en bout (bouton ->
-    // handler -> API), toggle complet (entrée ET sortie), pas juste l'entrée.
-    //
-    // #330-fix (Sprint 54) — PRÉMISSE FAUSSE : poser ce stub via `page.addInitScript`
-    // (exécuté avant TOUT script de page, y compris le bundle Next/React) échoue de
-    // façon déterministe ici — `requestFullscreen` EST bien invoqué (compteur à 1,
-    // confirmé), mais la relecture de `document.fullscreenElement` retombe ensuite
-    // sur `false` malgré un getter qui, lui, s'exécute et voit la bonne valeur
-    // (reproduit hors suite : le même override posé par un `page.evaluate()` APRÈS
-    // le chargement de la page fonctionne à l'identique, à 100%). La cause exacte
-    // (probablement un script du bundle dev qui retouche `Element.prototype`/
-    // `document` après l'`addInitScript` mais avant le clic) n'affecte QUE le
-    // MOMENT où le stub doit être posé, pas le comportement du composant : le
-    // bouton n'appelle jamais l'API tant qu'on ne clique pas, donc poser le stub
-    // juste avant le clic (au lieu d'avant le tout premier rendu) exerce exactement
-    // la même chaîne RÉELLE bouton -> handler -> API, sans rien affaiblir.
+  // #726 — VRAI plein écran, sans simulation. Mesuré au Sprint 94 (cf.
+  // `sprint-94-fullscreen-overlays.spec.ts`) : `requestFullscreen` et `exitFullscreen`
+  // fonctionnent en Chromium headless. Une simulation masquait que la sortie est
+  // ASYNCHRONE (la promesse d'`exitFullscreen` se résout après coup).
+  test('plein écran : le bouton entre dans le vrai plein écran puis en sort', async ({ page }) => {
     await gotoTimelineWithProduct(page)
-    await page.evaluate(() => {
-      // Pas de `this` aliasé (identité de l'élément non pertinente ici, seule la
-      // TRUTHINESS de `document.fullscreenElement` est consommée par le handler).
-      let active = false
-      const root = document.documentElement
-      Object.defineProperty(document, 'fullscreenElement', {
-        configurable: true,
-        get: () => (active ? root : null),
-      })
-      // #395 — le stub DOIT émettre `fullscreenchange` à chaque transition, comme
-      // le fait un vrai navigateur. Sans cela il est INFIDÈLE : un composant qui
-      // dérive correctement son état de cet événement (source de vérité) resterait
-      // figé sous le stub, et le test rougirait sur du code JUSTE. Émettre l'événement
-      // rend le stub plus proche du réel, PAS plus permissif.
-      Element.prototype.requestFullscreen = function requestFullscreenStub() {
-        active = true
-        window.__fullscreenCalls = (window.__fullscreenCalls ?? 0) + 1
-        document.dispatchEvent(new Event('fullscreenchange'))
-        return Promise.resolve()
-      }
-      document.exitFullscreen = function exitFullscreenStub() {
-        active = false
-        window.__fullscreenExits = (window.__fullscreenExits ?? 0) + 1
-        document.dispatchEvent(new Event('fullscreenchange'))
-        return Promise.resolve()
-      }
-    })
 
     // #395 — état observable AVANT toute interaction : le bouton s'annonce non actif.
     const fsButton = page.getByTestId('timeline-fullscreen')
     await expect(fsButton).toHaveAttribute('aria-pressed', 'false')
+    expect(await fullscreenTestId(page)).toBeNull()
 
-    await page.getByTestId('timeline-fullscreen').click()
-    await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true)
-    expect(await page.evaluate(() => window.__fullscreenCalls)).toBe(1)
-    // Oracle #395 : un changement d'état RÉELLEMENT visible dans l'UI, pas seulement
-    // l'appel d'une API stubée. Ce test rougirait si le clic ne changeait plus l'UI.
+    await fsButton.click()
+    await expect.poll(() => fullscreenTestId(page)).toBe('timeline-view')
     await expect(fsButton).toHaveAttribute('aria-pressed', 'true')
 
-    await page.getByTestId('timeline-fullscreen').click()
-    await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(false)
-    expect(await page.evaluate(() => window.__fullscreenExits)).toBe(1)
+    await fsButton.click()
+    await expect.poll(() => fullscreenTestId(page)).toBeNull()
     await expect(fsButton).toHaveAttribute('aria-pressed', 'false')
   })
 
-  test('plein écran : `aria-pressed` suit une SORTIE qui ne passe pas par le bouton (#395)', async ({
+  test('plein écran : l’état du bouton suit une sortie qui ne passe pas par le bouton', async ({
     page,
   }) => {
-    // Cas DISCRIMINANT de l'issue #395 : c'est lui — et lui seul — qui distingue un
-    // état dérivé de `fullscreenchange` d'un `useState` basculé dans le handler du
-    // bouton. Le plein écran se quitte aussi par la touche Échap (gérée par le
-    // composant), l'Échap NATIF du navigateur, F11 ou le menu du navigateur : aucun
-    // de ces chemins ne repasse par `onClick`. Un état optimiste resterait à `true`
-    // et le bouton annoncerait « activé » hors plein écran (attribut MENSONGER,
-    // annoncé tel quel par un lecteur d'écran). Ici on sort SANS toucher le bouton.
+    // Cas DISCRIMINANT de #395 : un état dérivé de `fullscreenchange` suit une sortie
+    // faite hors du bouton, un `useState` basculé dans le handler resterait à `true`.
+    // La sortie est demandée à la page elle-même (le navigateur), sans toucher le
+    // bouton : l'Échap est géré par le composant, il ne prouverait rien ici.
     await gotoTimelineWithProduct(page)
-    await page.evaluate(() => {
-      let active = false
-      const root = document.documentElement
-      Object.defineProperty(document, 'fullscreenElement', {
-        configurable: true,
-        get: () => (active ? root : null),
-      })
-      Element.prototype.requestFullscreen = function requestFullscreenStub() {
-        active = true
-        window.__fullscreenCalls = (window.__fullscreenCalls ?? 0) + 1
-        document.dispatchEvent(new Event('fullscreenchange'))
-        return Promise.resolve()
-      }
-      document.exitFullscreen = function exitFullscreenStub() {
-        active = false
-        window.__fullscreenExits = (window.__fullscreenExits ?? 0) + 1
-        document.dispatchEvent(new Event('fullscreenchange'))
-        return Promise.resolve()
-      }
-    })
 
     const fsButton = page.getByTestId('timeline-fullscreen')
     await fsButton.click()
+    await expect.poll(() => fullscreenTestId(page)).toBe('timeline-view')
     await expect(fsButton).toHaveAttribute('aria-pressed', 'true')
 
-    // Sortie HORS bouton (équivalent Échap natif / F11 / menu navigateur).
     await page.evaluate(() => document.exitFullscreen())
-    await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(false)
+    await expect.poll(() => fullscreenTestId(page)).toBeNull()
     await expect(fsButton).toHaveAttribute('aria-pressed', 'false')
-    // Le bouton reste fonctionnel APRÈS une sortie externe : il ré-entre en plein
-    // écran (et n'essaie pas de « sortir » d'un état qu'il croirait encore actif).
+
+    // Le bouton reste utilisable : il ré-entre en plein écran réel.
     await fsButton.click()
+    await expect.poll(() => fullscreenTestId(page)).toBe('timeline-view')
     await expect(fsButton).toHaveAttribute('aria-pressed', 'true')
-    expect(await page.evaluate(() => window.__fullscreenCalls)).toBe(2)
+  })
+
+  test('plein écran actif : ouvrir la création quitte le plein écran avant d’ouvrir le panneau', async ({
+    page,
+  }) => {
+    await gotoTimelineWithProduct(page)
+
+    const fsButton = page.getByTestId('timeline-fullscreen')
+    await fsButton.click()
+    await expect.poll(() => fullscreenTestId(page)).toBe('timeline-view')
+
+    // `exitFullscreen()` est asynchrone : lire `fullscreenElement` APRÈS l'apparition du
+    // panneau ne distingue pas « on a attendu la sortie » de « la sortie a fini entre
+    // deux lectures ». On note donc l'état du plein écran à l'instant exact où le
+    // panneau entre dans le DOM.
+    await page.evaluate(() => {
+      const mark = () => {
+        if (!document.querySelector('[data-testid="shell-new-event-drawer"]')) return false
+        document.documentElement.dataset.fsAtDrawerMount = String(
+          Boolean(document.fullscreenElement),
+        )
+        return true
+      }
+      const observer = new MutationObserver(() => {
+        if (mark()) observer.disconnect()
+      })
+      observer.observe(document.documentElement, { childList: true, subtree: true })
+    })
+
+    await page.getByTestId('timeline-new-event').click()
+    await expect(page.getByTestId('shell-new-event-drawer')).toBeVisible()
+
+    expect(
+      await page.evaluate(() => document.documentElement.dataset.fsAtDrawerMount),
+      'le panneau ne doit être monté qu’une fois le plein écran quitté',
+    ).toBe('false')
+    expect(await fullscreenTestId(page)).toBeNull()
   })
 })
 
@@ -1215,14 +1173,21 @@ test.describe('#330 (étape 1bis, #331) — options de récurrence WEEK et YEAR'
  * gouttière est alors inatteignable à
  * la SOURIS À TOUT NIVEAU DE SCROLL : défiler vers la droite déplace l'en-tête
  * avec le viewport, il recouvre toujours autant. `computeRange` (zoom.ts) pose
- * `rangeStart` à 30 jours avant le 1er event → le 1er event est à
- * `30 * dayWidth` px, ce qui passe SOUS la gouttière à deux niveaux de zoom
+ * `rangeStart` à `padDays` avant le 1er event. Au constat, c'était 30 jours : le 1er event
+ * était à `30 * dayWidth` px, ce qui passe SOUS la gouttière à deux niveaux de zoom
  * (classement identique à 168 et à 176 px — #674 n'en fait basculer aucun) :
  *   Trimestre 30*5   = 150px  < 176  ✗
  *   Année     30*2.2 =  66px  < 176  ✗
  *   Mois      30*12  = 360px         ✓
  *   Semaine   30*34  = 1020px        ✓
  *   Jour      30*96  = 2880px        ✓
+ *
+ * DEPUIS #806 la frise ordinateur réserve `DESKTOP_RANGE_PAD_DAYS` (130) jours : aucune
+ * pastille n'est plus à moins de 130 * 2,2 = 286 px de l'origine de la piste, donc plus
+ * sous la gouttière à `scrollLeft` 0. Le décalage de piste `LANE_TRACK_OFFSET_PX` (#392)
+ * garde pourtant son rôle : il pose l'ORIGINE de la piste (jour 0 de l'étendue) après la
+ * gouttière. Les parcours le vérifient sur cette origine, déduite de la pastille
+ * (`pillRailX - DESKTOP_RANGE_PAD_DAYS * dayWidth`), plus sur la pastille elle-même.
  *
  * ⚠ E2E OBLIGATOIRE (pas de test jsdom) : jsdom ne fait AUCUN hit-testing —
  * un test unitaire ne verra JAMAIS « intercepts pointer events » et serait un
@@ -1243,8 +1208,8 @@ const STICKY_EVENT_ID = '3a1f0000-0000-4000-8000-000000000393'
 const STICKY_CATEGORY_ID = '3a1f0000-0000-4000-8000-000000000394'
 
 /**
- * Stub : UN produit, UN événement daté du jour → `rangeStart = aujourd'hui - 30`
- * (`computeRange`, padDays=30) et donc `dayOffset = 30` exactement.
+ * Stub : UN produit, UN événement daté du jour → `rangeStart = aujourd'hui - 130`
+ * (`computeRange`, `DESKTOP_RANGE_PAD_DAYS`) et donc `dayOffset = 130` exactement.
  * Couleur `#1D4ED8` (ratio 6.70 > AA) : évite le libellé extérieur de secours,
  * qui ajouterait un nœud parasite au voisinage de la pastille (cf. #81 point 6).
  * `extraProducts` : produits ajoutés APRÈS celui-ci (le recadrage `F` à l'échelle la
@@ -1284,12 +1249,15 @@ async function stubStickyLaneFixture(
  * INDÉPENDANTE du scroll courant) :
  *   - `pillRailX`  : abscisse de la pastille depuis l'origine du rail
  *     (`pill.x - scroll.x + scrollLeft`) ;
+ *   - `trackOriginX` : abscisse de l'origine de la piste (jour 0 de l'étendue) depuis
+ *     l'origine du rail, soit `pillRailX` moins les 130 jours de marge à `dayWidthPx` ;
  *   - `headWidth`  : largeur de l'en-tête sticky = épaisseur de la bande que
  *     l'en-tête recouvre EN PERMANENCE au bord gauche du viewport.
  *
- * `pillRailX >= headWidth` est l'invariant de reachability : il signifie qu'à
- * `scrollLeft = 0` (position la plus à gauche atteignable) la pastille est
- * entièrement hors de la bande recouverte. C'est le SEUL énoncé durable —
+ * `trackOriginX >= headWidth` est l'invariant de reachability : il signifie qu'à
+ * `scrollLeft = 0` (position la plus à gauche atteignable) le début de l'étendue, donc
+ * tout event qui s'y poserait, est entièrement hors de la bande recouverte. Sans le
+ * décalage #392, `trackOriginX` vaut 0 et l'invariant rougit. C'est le SEUL énoncé durable —
  * comparer les boîtes écran ne vaut qu'au scroll courant, et à un scroll
  * quelconque TOUTE pastille peut passer sous l'en-tête (c'est le principe même
  * d'un en-tête sticky, pas le bug).
@@ -1297,7 +1265,8 @@ async function stubStickyLaneFixture(
 async function laneOcclusionGeometry(
   page: Page,
   productName: string,
-): Promise<{ pillRailX: number; headWidth: number }> {
+  dayWidthPx: number,
+): Promise<{ pillRailX: number; trackOriginX: number; headWidth: number }> {
   const head = resourceHead(page, productName)
   const scroll = page.getByTestId('timeline-scroll')
   const pill = resourceRow(page, productName).locator('[data-testid="timeline-event"]').first()
@@ -1309,8 +1278,12 @@ async function laneOcclusionGeometry(
   expect(pillBox, 'la pastille doit être mesurable').not.toBeNull()
   expect(scrollBox, 'le conteneur de scroll doit être mesurable').not.toBeNull()
   const scrollLeft = await scroll.evaluate((el) => el.scrollLeft)
+  const pillRailX = pillBox!.x - scrollBox!.x + scrollLeft
+  // Le pin est centré sur sa date (#594) : l'origine se déduit de son centre, pas de son bord.
+  const pillCenterRailX = pillRailX + pillBox!.width / 2
   return {
-    pillRailX: pillBox!.x - scrollBox!.x + scrollLeft,
+    pillRailX,
+    trackOriginX: pillCenterRailX - DESKTOP_RANGE_PAD_DAYS * dayWidthPx,
     headWidth: headBox!.width,
   }
 }
@@ -1336,15 +1309,19 @@ test.describe('#392 /timeline — en-tête de lane sticky et pastilles atteignab
       scaleReadout(scaleAfterSteps(-3)),
     )
 
-    // Prémisse : à ce zoom la pastille tombe bien dans la zone que l'en-tête
-    // recouvrait (30j * 5px = 150px < 176px, gouttière #674). Sans cette garde le test pourrait
-    // devenir vert à vide si la géométrie de l'étendue changeait.
-    const scroll = page.getByTestId('timeline-scroll')
-    const noOverflow = await scroll.evaluate((el) => el.scrollWidth <= el.clientWidth)
+    // #806 — la marge de 130 jours place la pastille à 130j * 5px = 650px de l'origine de
+    // la piste : elle n'est plus sous la gouttière à scrollLeft 0, la prémisse d'origine
+    // (rail tenant dans le viewport) n'existe plus. La protection du #392 reste vérifiée sur
+    // l'ORIGINE de la piste (jour 0), qui doit démarrer après l'en-tête sticky.
+    const { trackOriginX, headWidth } = await laneOcclusionGeometry(
+      page,
+      productName,
+      scaleAfterSteps(-3),
+    )
     expect(
-      noOverflow,
-      'à ce zoom le rail tient dans le viewport : AUCUN scroll ne peut dégager la pastille',
-    ).toBeTruthy()
+      trackOriginX,
+      'le début de l’étendue démarre hors de la bande recouverte par l’en-tête',
+    ).toBeGreaterThanOrEqual(headWidth - 0.5)
 
     const pill = resourceRow(page, productName).locator('[data-testid="timeline-event"]').first()
     await pill.click()
@@ -1386,16 +1363,16 @@ test.describe('#392 /timeline — en-tête de lane sticky et pastilles atteignab
       const expected = scaleReadout(scale)
       await expect(level).toHaveText(expected)
 
-      // Aux zooms étroits la pastille (30 j après `rangeStart`) sort de la bande
+      // Aux zooms étroits la pastille (130 j après `rangeStart`) sort de la bande
       // de virtualisation horizontale et n'est PAS montée : elle n'est donc pas
       // mesurable sans amener la fenêtre sur elle. Raccourci « T » (GO_TO_TODAY)
       // — chemin produit réel, aucun scroll bricolé par le test.
       await page.keyboard.press('t')
 
-      const { pillRailX, headWidth } = await laneOcclusionGeometry(page, productName)
+      const { trackOriginX, headWidth } = await laneOcclusionGeometry(page, productName, scale)
       expect(
-        pillRailX,
-        `zoom ${expected} : la pastille démarre à ${pillRailX}px de l'origine du rail, ` +
+        trackOriginX,
+        `zoom ${expected} : la piste démarre à ${trackOriginX}px de l'origine du rail, ` +
           `sous les ${headWidth}px recouverts en permanence par l'en-tête sticky`,
       ).toBeGreaterThanOrEqual(headWidth - 0.5)
     }
@@ -1404,8 +1381,8 @@ test.describe('#392 /timeline — en-tête de lane sticky et pastilles atteignab
   /**
    * #593 — l'ancien niveau année (2,2 px/j) ne s'atteint plus qu'au recadrage `F`. Une
    * étendue longue (événement futur à J+1500, autre produit) fait descendre `F` à
-   * `FIT_MIN_PX_PER_DAY` : la pastille du jour, 30 j × 2,2 = 66 px après l'origine,
-   * tomberait sous l'en-tête sans le décalage de piste de #392.
+   * `FIT_MIN_PX_PER_DAY` : l'origine de la piste, sans le décalage de #392, serait à 0 px
+   * et la marge de 130 j × 2,2 = 286 px (#806) ne suffirait pas à la protéger.
    */
   test('recadrage F à 2,2 px/j : la pastille ne démarre pas sous l’en-tête sticky', async ({
     page,
@@ -1442,10 +1419,14 @@ test.describe('#392 /timeline — en-tête de lane sticky et pastilles atteignab
       scaleReadout(FIT_MIN_PX_PER_DAY),
     )
 
-    const { pillRailX, headWidth } = await laneOcclusionGeometry(page, productName)
+    const { trackOriginX, headWidth } = await laneOcclusionGeometry(
+      page,
+      productName,
+      FIT_MIN_PX_PER_DAY,
+    )
     expect(
-      pillRailX,
-      `F à 2,2 px/j : la pastille démarre à ${pillRailX}px de l'origine du rail, ` +
+      trackOriginX,
+      `F à 2,2 px/j : la piste démarre à ${trackOriginX}px de l'origine du rail, ` +
         `sous les ${headWidth}px recouverts en permanence par l'en-tête sticky`,
     ).toBeGreaterThanOrEqual(headWidth - 0.5)
   })
@@ -1495,9 +1476,11 @@ test.describe('#392 /timeline — en-tête de lane sticky et pastilles atteignab
  * (`OVERSCAN_X_PX = 600`) : elles ne sont plus MONTÉES. La frise paraît vide
  * alors que les lanes restent visibles.
  *
- * Sans le correctif : `scrollLeft` = 26691 pour un `scrollWidth - clientWidth`
- * de 26691 (rabattu à l'unité près), pastille du jour montée 0 fois.
- * Avec : 24865 (= 4973,08 j × 5 px/j), pastille du jour toujours montée.
+ * Sans le correctif : `scrollLeft` égal à `scrollWidth - clientWidth` (rabattu au
+ * bord droit), pastille du jour montée 0 fois.
+ * Avec : `scrollLeft` ré-ancré sur le jour regardé, pastille du jour toujours montée. Les
+ * valeurs en px mesurées à l'origine dépendaient de l'étendue d'alors (marge de 30 jours) :
+ * depuis #806 l'étendue fait 5701 jours, soit 5701 × 5 + 176 px de rail au zoom Trimestre.
  *
  * ⚠ E2E OBLIGATOIRE, jamais jsdom : jsdom NE CLAMPE PAS `scrollLeft` (il relit
  * ce qu'on lui écrit) — le défaut y est structurellement invisible et un test
@@ -1525,8 +1508,8 @@ function isoOffsetDate(days: number): string {
 
 /**
  * UN produit, TROIS events : J-4970, J (l'oracle) et J+470. `computeRange`
- * (padDays = 30) rend donc une étendue de 5501 jours avec aujourd'hui au jour
- * 5000 — soit, au zoom Mois (12 px/j), une piste qui déborde largement ET un
+ * (marge ordinateur 130 j, #806) rend donc une étendue de 5701 jours avec aujourd'hui au jour
+ * 5100 — soit, au zoom Mois (12 px/j), une piste qui déborde largement ET un
  * centrage sur aujourd'hui qui n'est PAS le bord droit. C'est exactement la
  * configuration où le rabattement se voit.
  */
@@ -1626,8 +1609,8 @@ test.describe('#449 /timeline — le zoom arrière conserve la zone temporelle',
  * ÉTAT DES LIEUX (vérifié, contrôle négatif rejoué le 2026-09-02). Le correctif
  * de #449 (`3dcc5ea`) est en place et la spec ci-dessus l'épingle bien : en
  * neutralisant la re-projection d'ancre (`useLayoutEffect` sur `[dayWidth]`,
- * `TimelineView.tsx:894`), elle rougit sur `scrollLeft=26691` pour un maximum de
- * `26691`. Le corps de l'issue #451 (« `scrollToToday()` en `useEffect(…, [])`,
+ * `TimelineView.tsx:894`), elle rougit sur un `scrollLeft` égal à son maximum
+ * (`scrollWidth - clientWidth`, mesuré à l'origine sur l'étendue de 30 jours de marge). Le corps de l'issue #451 (« `scrollToToday()` en `useEffect(…, [])`,
  * lignes 795-820 ») décrit un code qui n'existe plus.
  *
  * CE QUI MANQUAIT MALGRÉ TOUT. La spec #449 ne prouve QU'UNE chose : que la
@@ -1641,10 +1624,10 @@ test.describe('#449 /timeline — le zoom arrière conserve la zone temporelle',
  * Les deux laisseraient la spec #449 VERTE.
  *
  * CE QUE CETTE SPEC AJOUTE. Une zone regardée LOIN d'aujourd'hui et PROCHE DU
- * DÉBUT DE L'ÉTENDUE (jour 300 sur 5501), atteinte par le raccourci `]` — donc
+ * DÉBUT DE L'ÉTENDUE (jour 300 sur 5701), atteinte par le raccourci `]` — donc
  * un contrôle produit réel, ce qui vaut aussi non-régression de `[` / `]`. À
  * cette position AUCUN rabattement n'est possible : `scrollLeft` (3600 px au
- * zoom Mois) reste très en dessous du maximum du zoom Trimestre (26691 px), et
+ * zoom Mois) reste très en dessous du maximum du zoom Trimestre (5701 j × 5 px/j + gouttière − viewport), et
  * la spec l'ASSERTE en prémisse. L'oracle n'est donc plus « la frise n'a pas
  * sauté au bord droit » mais « le jour qu'on regardait est toujours celui qu'on
  * regarde » — la seule formulation qu'un recentrage sur aujourd'hui ne peut pas
@@ -1694,10 +1677,10 @@ const DAY_WIDTH_MONTH_PX = INITIAL_PX_PER_DAY
 const DAY_WIDTH_ONE_STEP_OUT_PX = scaleAfterSteps(-1)
 
 /**
- * UN produit, TROIS events. Les deux bornes fixent une étendue de 5501 jours
- * (`computeRange`, padDays = 30) ; l'ORACLE est posé au jour 300 — proche du
- * DÉBUT de l'étendue et à ~4700 jours d'aujourd'hui, donc hors de portée d'un
- * recentrage sur aujourd'hui. Aucun event au jour 5000 : la pastille du jour ne
+ * UN produit, TROIS events. Les deux bornes fixent une étendue de 5701 jours
+ * (`computeRange`, marge ordinateur 130 j, #806) ; l'ORACLE est posé au jour 300 — proche du
+ * DÉBUT de l'étendue et à ~4800 jours d'aujourd'hui, donc hors de portée d'un
+ * recentrage sur aujourd'hui. Aucun event au jour 5100 : la pastille du jour ne
  * peut pas se substituer à l'oracle par accident.
  */
 async function stubEarlyRangeFixture(page: Page, oracleTitle: string): Promise<void> {
@@ -1718,9 +1701,9 @@ async function stubEarlyRangeFixture(page: Page, oracleTitle: string): Promise<v
       color: '#1D4ED8',
       category: { id: `${EARLY_PRODUCT_ID}-cat`, name: 'Early Cat', color: '#1D4ED8' },
       events: [
-        // rangeStart = ce jour − 30 → l'oracle tombe au jour 300 de l'étendue.
+        // rangeStart = « Borne debut » − 130 j → l'oracle tombe au jour 300 de l'étendue.
         mkEvent('start', 'Borne debut', -4970),
-        mkEvent('oracle', oracleTitle, -4700),
+        mkEvent('oracle', oracleTitle, -4800),
         mkEvent('end', 'Borne futur', 470),
       ],
     },
@@ -1843,7 +1826,7 @@ test.describe('#451 /timeline — le zoom arrière conserve le JOUR regardé, pa
  * symptôme est un saut au bord droit — c'est ce clamp que #449 attrape. Au zoom
  * avant la piste s'ÉLARGIT : **aucun clamp n'est possible**, `scrollLeft` reste
  * simplement à sa valeur périmée, qui désigne désormais un jour BEAUCOUP PLUS
- * TÔT (1440 px valent le jour 120 à 12 px/j, mais le jour 42 à 34 px/j). La
+ * TÔT (1800 px valent le jour 150 à 12 px/j, mais le jour 53 à 34 px/j). La
  * frise glisse silencieusement vers le passé, sans jamais toucher une borne.
  * Un oracle géométrique du type « la frise n'a pas sauté au bord » est donc
  * STRUCTURELLEMENT AVEUGLE ici : il est satisfait dans les deux cas. L'oracle
@@ -1860,26 +1843,26 @@ test.describe('#451 /timeline — le zoom arrière conserve le JOUR regardé, pa
  * (`TimelineView.tsx:1044-1046`, les deux alias que cite l'issue) et le bouton
  * `timeline-zoom-in`, qu'AUCUNE spec d'ancrage n'utilisait.
  *
- * ÉTENDUE COURTE, ET C'EST DÉLIBÉRÉ. Le fixture de #449/#451 fait 5501 jours.
+ * ÉTENDUE COURTE, ET C'EST DÉLIBÉRÉ. Le fixture de #449/#451 fait 5701 jours.
  * `MAJOR_TICK_UNIT` vaut `'day'` aux niveaux Semaine ET Jour (`zoom.ts`), et la
  * règle n'est PAS virtualisée (`TimelineRuler` mappe `ticks` en entier) :
- * réutiliser ce fixture ferait rendre ~5500 graduations + ~1570 segments
- * week-end à chaque zoom avant. On pose donc une étendue de 731 jours, qui
+ * réutiliser ce fixture ferait rendre ~5700 graduations + ~1570 segments
+ * week-end à chaque zoom avant. On pose donc une étendue de 931 jours, qui
  * suffit très largement à la démonstration (cf. arithmétique ci-dessous).
  *
- * ARITHMÉTIQUE (étendue 731 j, oracle au jour 120, aujourd'hui au jour 630 ;
+ * ARITHMÉTIQUE (étendue 931 j, oracle au jour 150, aujourd'hui au jour 730 ;
  * bande de virtualisation ≈ [scrollLeft − 776, scrollLeft + 1424], soit
  * `OVERSCAN_X_PX` 600 + `LANE_TRACK_OFFSET_PX` 176 de part et d'autre d'un
  * conteneur de ~1000 px ; bornes recalculées à 176 px par #674) :
  *
  *   niveau    px/j   scrollLeft attendu   bande de rendu    pastille à
- *   Mois       12    1440 (= 120 × 12)    [ 664,  2864]     1440  → MONTÉE
- *   Semaine    34    4080 (= 120 × 34)    [3304,  5504]     4080  → MONTÉE
- *   Jour       96   11520 (= 120 × 96)    [10744,12944]    11520  → MONTÉE
+ *   Mois       12    1800 (= 150 × 12)    [1024,  3224]     1800  → MONTÉE
+ *   Semaine    34    5100 (= 150 × 34)    [4324,  6524]     5100  → MONTÉE
+ *   Jour       96   14400 (= 150 × 96)    [13624,15824]    14400  → MONTÉE
  *
  *   contrôle négatif (`useLayoutEffect` neutralisé) : `scrollLeft` RESTE à
- *   1440 aux trois niveaux, la bande reste [664, 2864], et la pastille passe à
- *   4080 puis 11520 px — hors bande de 1216 px puis de 8656 px → DÉMONTÉE (0).
+ *   1800 aux trois niveaux, la bande reste [1024, 3224], et la pastille passe à
+ *   5100 puis 14400 px — hors bande de 1876 px puis de 11176 px → DÉMONTÉE (0).
  *
  * AUCUN RABATTEMENT N'EST EN CAUSE, et la spec l'ASSERTE : `scrollLeft` reste
  * très en dessous du maximum aux trois niveaux (la piste ne fait que grandir).
@@ -1892,17 +1875,17 @@ test.describe('#451 /timeline — le zoom arrière conserve le JOUR regardé, pa
 
 const ZOOM_IN_PRODUCT_ID = '4a1f0000-0000-4000-8000-000000000477'
 
-/** Nombre de `]` joués au zoom Mois : 4 × 30 j = jour 120 de l'étendue. */
-const ZOOM_IN_PERIOD_PRESSES = 4
+/** Nombre de `]` joués au zoom Mois : 5 × 30 j = jour 150 de l'étendue. */
+const ZOOM_IN_PERIOD_PRESSES = 5
 /** Échelles px/jour ATTEINTES par un puis deux crans avant (#593 : 18 puis 27 px/j). */
 const DAY_WIDTH_ONE_STEP_IN_PX = scaleAfterSteps(1)
 const DAY_WIDTH_TWO_STEPS_IN_PX = scaleAfterSteps(2)
 
 /**
- * UN produit, TROIS events : J−600, J−510 (l'ORACLE) et J+70. `computeRange`
- * (padDays = 30) rend une étendue de 731 jours démarrant à J−630 — donc
- * l'oracle au jour 120 et AUJOURD'HUI au jour 630, à 510 jours de là. À
- * l'échelle la plus fine traversée (27 px/j) cela fait 13 770 px d'écart : un
+ * UN produit, TROIS events : J−600, J−580 (l'ORACLE) et J+70. `computeRange`
+ * (marge ordinateur 130 j, #806) rend une étendue de 931 jours démarrant à J−730 — donc
+ * l'oracle au jour 150 et AUJOURD'HUI au jour 730, à 580 jours de là. À
+ * l'échelle la plus fine traversée (27 px/j) cela fait 15 660 px d'écart : un
  * recentrage sur aujourd'hui — le faux correctif que #451 documente — ne peut
  * en aucun cas laisser la pastille de l'oracle dans la bande de rendu.
  *
@@ -1927,9 +1910,9 @@ async function stubZoomInRangeFixture(page: Page, oracleTitle: string): Promise<
       color: '#1D4ED8',
       category: { id: `${ZOOM_IN_PRODUCT_ID}-cat`, name: 'Zoom In Cat', color: '#1D4ED8' },
       events: [
-        // rangeStart = ce jour − 630 → l'oracle tombe au jour 120 de l'étendue.
+        // rangeStart = « Borne debut » − 130 j → l'oracle tombe au jour 150 de l'étendue.
         mkEvent('start', 'Borne debut', -600),
-        mkEvent('oracle', oracleTitle, -510),
+        mkEvent('oracle', oracleTitle, -580),
         mkEvent('end', 'Borne futur', 70),
       ],
     },
@@ -1937,13 +1920,13 @@ async function stubZoomInRangeFixture(page: Page, oracleTitle: string): Promise<
 }
 
 /**
- * Amène la vue au jour 120 au zoom Mois via le raccourci `]` — contrôle produit
+ * Amène la vue au jour 150 au zoom Mois via le raccourci `]` — contrôle produit
  * réel (`SET_OFFSET` → `scrollLeft = offsetDays × dayWidth` en repère PISTE,
  * #392), et non une écriture de `scrollLeft` par la spec : la position de
  * départ est ainsi posée par le MÊME chemin que celui d'un utilisateur.
  * Retourne le jour ancré et la mesure de départ, toutes deux ASSERTÉES.
  */
-async function anchorAtDay120(
+async function anchorAtDay150(
   page: Page,
   oracleTitle: string,
 ): Promise<{ targetDay: number; offsetBefore: number }> {
@@ -2033,7 +2016,7 @@ test.describe('#477 /timeline — le zoom AVANT conserve le JOUR regardé', () =
       scaleReadout(INITIAL_PX_PER_DAY),
     )
 
-    const { targetDay, offsetBefore } = await anchorAtDay120(page, oracleTitle)
+    const { targetDay, offsetBefore } = await anchorAtDay150(page, oracleTitle)
     expect(
       Math.round(offsetBefore),
       `#392 avant le zoom : la pastille affleure déjà l’en-tête sticky (${LANE_TRACK_OFFSET_PX} px)`,
@@ -2059,7 +2042,7 @@ test.describe('#477 /timeline — le zoom AVANT conserve le JOUR regardé', () =
       scaleReadout(INITIAL_PX_PER_DAY),
     )
 
-    const { targetDay } = await anchorAtDay120(page, oracleTitle)
+    const { targetDay } = await anchorAtDay150(page, oracleTitle)
 
     // Le bouton dispatche le MÊME `ZOOM_IN` que le raccourci, mais c'est la
     // commande visible de l'écran, et aucune spec d'ancrage ne l'empruntait.

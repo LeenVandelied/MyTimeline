@@ -32,7 +32,7 @@ vi.mock('@/components/ui/popoverPicker', () => ({
 }))
 
 // #67 — `EventEditForm` interroge désormais `useRecurrencePreview` (useQuery) pour
-// le hint « plafond 4000 ». On mocke le HOOK (pas de QueryClientProvider dans ces
+// le hint de troncature (horizon de 5 ans). On mocke le HOOK (pas de QueryClientProvider dans ces
 // tests, et on veut piloter `capped` sans réseau). Défaut : aucune donnée → pas de hint.
 vi.mock('@/hooks/useRecurrencePreview', () => ({
   useRecurrencePreview: vi.fn(() => ({ data: undefined })),
@@ -279,6 +279,62 @@ describe('EventEditForm — focus à la fermeture du ConflictDialog (#836)', () 
     rerenderWith('idle')
 
     await waitFor(() => expect(screen.getByTestId('event-form-submit')).toHaveFocus())
+  })
+})
+
+/**
+ * #860 — « garder mes modifications » puis échec du nouvel envoi : le focus, replié sur le
+ * `<form>` pendant `submitting`, revient sur « Enregistrer » dès qu'il est actionnable,
+ * sauf si la personne l'a placé elle-même ailleurs.
+ */
+describe('EventEditForm — focus après échec de « garder mes modifications » (#860)', () => {
+  type SubmitState = React.ComponentProps<typeof EventEditForm>['submitState']
+
+  async function keepMineThenSubmitting() {
+    const props = {
+      defaultValues: baseDefaults,
+      onSubmit: vi.fn().mockResolvedValue(undefined),
+      onCancel: vi.fn(),
+      onKeepMine: vi.fn(),
+    }
+    const view = render(<EventEditForm {...props} submitState="conflict" />)
+    const rerenderWith = (submitState: SubmitState) =>
+      view.rerender(<EventEditForm {...props} submitState={submitState} />)
+    rerenderWith('submitting')
+    await waitFor(() => expect(screen.getByTestId('event-form')).toHaveFocus())
+    return { rerenderWith }
+  }
+
+  it('refocusesSubmitAfterKeepMineForbidden', async () => {
+    const { rerenderWith } = await keepMineThenSubmitting()
+
+    rerenderWith('forbidden')
+
+    expect(screen.getByTestId('event-form-submit')).not.toBeDisabled()
+    await waitFor(() => expect(screen.getByTestId('event-form-submit')).toHaveFocus())
+  })
+
+  it('refocusesSubmitAfterKeepMineServerError', async () => {
+    const { rerenderWith } = await keepMineThenSubmitting()
+
+    rerenderWith('error')
+
+    expect(screen.getByTestId('event-form-submit')).not.toBeDisabled()
+    await waitFor(() => expect(screen.getByTestId('event-form-submit')).toHaveFocus())
+  })
+
+  it('doesNotStealFocusWhenUserMovedFocusMeanwhile', async () => {
+    const { rerenderWith } = await keepMineThenSubmitting()
+    const title = screen.getByTestId('event-form-title-input')
+    title.focus()
+    expect(title).toHaveFocus()
+
+    rerenderWith('error')
+
+    expect(screen.getByTestId('event-form-submit')).not.toBeDisabled()
+    // Laisse passer un éventuel retour de focus différé avant de vérifier l'absence de vol.
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(title).toHaveFocus()
   })
 })
 
@@ -592,11 +648,11 @@ beforeEach(() => {
 })
 
 /* ===========================================================================
-   #67 — Hint « plafond 4000 occurrences récurrentes » (flag `capped` de la
+   #67 — Hint d'horizon de 5 ans (flag `capped` de la
    preview #439). NON bloquant, sous le champ `recurrenceEndDate`. Le hook
    `useRecurrencePreview` est mocké (cf. haut de fichier) pour piloter `capped`.
    =========================================================================== */
-describe('EventEditForm — #67 hint plafond 4000 occurrences', () => {
+describe('EventEditForm — #67 hint horizon de 5 ans', () => {
   const recurringDefaults: EventEditFormValues = {
     ...baseDefaults,
     isRecurring: true,

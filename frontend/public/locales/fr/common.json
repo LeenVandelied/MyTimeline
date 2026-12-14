@@ -70,13 +70,15 @@
     "event": {
       "title": "Supprimer cet événement ?",
       "description": "Cette action est irréversible.",
-      "recurringWarning": "Cette action supprime uniquement cet événement, pas la série."
+      "recurringWarning": "Cette action supprime uniquement cet événement, pas la série.",
+      "notFound": "Cet événement n'existe plus."
     },
     "product": {
       "title": "Archiver ce produit ?",
       "description": "Le produit n'apparaîtra plus dans vos listes, mais rien n'est perdu : vous pourrez le désarchiver depuis l'onglet « Archivés ».",
       "confirm": "Archiver",
-      "confirming": "Archivage en cours"
+      "confirming": "Archivage en cours",
+      "notFound": "Ce produit n'existe plus."
     },
     "category": {
       "title": "Supprimer cette catégorie ?",
@@ -84,10 +86,15 @@
       "reassignLabel": "Déplacer les produits vers…",
       "reassignPlaceholder": "Choisissez une catégorie de destination",
       "noOtherCategory": "Aucune autre catégorie disponible pour réassigner les produits. Créez d'abord une autre catégorie.",
-      "reassignRequired": "Cette catégorie est encore rattachée à des produits, archivés compris. Choisissez une catégorie vers laquelle les déplacer pour pouvoir la supprimer."
+      "reassignExplanation": {
+        "archivedOnly": "Cette catégorie ne contient que {archived, plural, one {# produit archivé} other {# produits archivés}}. {archived, plural, one {Il doit} other {Ils doivent}} quand même être déplacé{archived, plural, one {} other {s}} vers une autre catégorie avant la suppression.",
+        "activeAndArchived": "Cette catégorie contient {active, plural, one {# produit actif} other {# produits actifs}} et {archived, plural, one {# produit archivé} other {# produits archivés}}. Les produits archivés comptent aussi : ils doivent être déplacés vers une autre catégorie avant la suppression.",
+        "activeOnly": "Cette catégorie contient {active, plural, one {# produit actif} other {# produits actifs}}. {active, plural, one {Il doit être déplacé} other {Ils doivent être déplacés}} vers une autre catégorie avant la suppression."
+      },
+      "reassignRequired": "Cette catégorie est encore rattachée à des produits, archivés compris. Choisissez une catégorie vers laquelle les déplacer pour pouvoir la supprimer.",
+      "notFound": "Cette catégorie n'existe plus."
     },
     "errors": {
-      "notFound": "Cette catégorie n'existe plus.",
       "conflict": "Impossible de réassigner les produits vers cette catégorie.",
       "generic": "Une erreur est survenue lors de la suppression, veuillez réessayer.",
       "forbidden": "Action refusée : vous n'avez pas l'autorisation de supprimer ou d'archiver cet élément."
@@ -159,6 +166,7 @@
       "register": "Inscription"
     },
     "hero": {
+      "eyebrow": "Assistant d'organisation",
       "title": "Organisez votre vie avec Ma Timeline",
       "subtitle": "Votre assistant personnel pour gérer vos échéances, optimiser votre temps et atteindre vos objectifs plus efficacement.",
       "cta": "Commencer gratuitement",

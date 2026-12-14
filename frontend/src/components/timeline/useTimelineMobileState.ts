@@ -177,6 +177,9 @@ export interface TimelineMobileState {
   /** Fenêtre visible pour la minimap (fraction [0..1]). */
   viewportStart: number
   viewportRatio: number
+  /** #824 — `scrollLeft` et `clientWidth` bruts (non bornés), pour la période visible. */
+  scrollPx: number
+  clientPx: number
   // Actions
   zoomIn: () => void
   zoomOut: () => void
@@ -198,6 +201,8 @@ export function useTimelineMobileState(
   const railRef = useRef<HTMLDivElement>(null)
   const [viewportStart, setViewportStart] = useState(0)
   const [viewportRatio, setViewportRatio] = useState(1)
+  const [scrollPx, setScrollPx] = useState(0)
+  const [clientPx, setClientPx] = useState(0)
 
   const now = useMemo(() => today ?? new Date(), [today])
   const dayWidth = DAY_WIDTH_PX[zoom.level]
@@ -390,6 +395,8 @@ export function useTimelineMobileState(
     if (!el || trackWidth === 0) return
     setViewportStart(Math.max(0, (el.scrollLeft - MOBILE_LANE_TRACK_OFFSET_PX) / trackWidth))
     setViewportRatio(Math.min(1, el.clientWidth / trackWidth))
+    setScrollPx(el.scrollLeft)
+    setClientPx(el.clientWidth)
   }, [trackWidth])
 
   // #69 — Coalescence à une mesure par frame : `onScroll` déclenchait un rendu
@@ -571,6 +578,8 @@ export function useTimelineMobileState(
     zoomLevel: zoom.level,
     viewportStart,
     viewportRatio,
+    scrollPx,
+    clientPx,
     zoomIn,
     zoomOut,
     onScroll,

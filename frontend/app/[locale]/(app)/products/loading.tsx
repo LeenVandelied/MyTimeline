@@ -24,7 +24,7 @@ export default function ProductsLoading() {
   const t = useTranslations('products')
 
   return (
-    <div className="bg-bg text-ink flex min-h-screen flex-col">
+    <div className="bg-bg text-ink flex flex-1 flex-col">
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <div className="mt-tabs mb-6" aria-hidden="true">
           <span className="mt-tab">{t('list.title')}</span>

@@ -27,7 +27,7 @@ afterAll(() => {
   else process.env.TZ = previousTz
 })
 
-/** Mercredi 15 juillet 2026, 9 h locale — semaine ISO du lundi 13 au dimanche 19. */
+/** Mercredi 15 juillet 2026, 9 h locale — liste des 7 jours du 15 au 21 (#819). */
 const now = () => new Date(2026, 6, 15, 9, 0, 0)
 
 interface EvtOptions {
@@ -73,34 +73,85 @@ describe('#640 — compte vide', () => {
 })
 
 describe('#640 — « … événements cette semaine, dont … récurrents »', () => {
-  it('compte la semaine civile lundi → dimanche, bornes incluses', () => {
+  it('compte les 7 prochains jours (#819), bornes incluses', () => {
     const events = [
-      evt('lun', '2026-07-13'),
-      evt('dim', '2026-07-19'),
-      evt('dim-avant', '2026-07-12'),
-      evt('lun-apres', '2026-07-20'),
+      evt('auj', '2026-07-15'),
+      evt('j6', '2026-07-21'),
+      evt('hier', '2026-07-14'),
+      evt('j7', '2026-07-22'),
     ]
     expect(computeDashboardKpis(events, now()).week).toBe(2)
   })
 
   it('isole les récurrents (BR-EVE-006 : `isRecurring` ET `recurrenceUnit`)', () => {
     const events = [
-      evt('mensuel', '2026-07-14', { unit: 'MONTH' }),
-      evt('sans-unite', '2026-07-16', { isRecurring: true, unit: null }),
-      evt('ponctuel', '2026-07-17'),
+      evt('mensuel', '2026-07-16', { unit: 'MONTH' }),
+      evt('sans-unite', '2026-07-17', { isRecurring: true, unit: null }),
+      evt('ponctuel', '2026-07-18'),
     ]
     const kpis = computeDashboardKpis(events, now())
     expect(kpis.week).toBe(3)
     expect(kpis.weekRecurring).toBe(1)
   })
+})
 
-  it('MÊME liste que `WeekAgenda` : une série née avant la semaine n’y figure pas', () => {
-    // Occurrence mensuelle le 17 juillet, origine le 17 juin : la section « Cette
-    // semaine » ne liste que les débuts réels — le compteur la suit (arbitrage lead).
-    const events = [evt('serie-juin', '2026-06-17', { unit: 'MONTH' }), evt('mer', '2026-07-15')]
+describe('#819 — liste des 7 prochains jours (`currentWeekEvents`)', () => {
+  const ids = (events: FullCalendarEvent[]) => currentWeekEvents(events, now()).map((e) => e.id)
+
+  it('keepsEventsFromTodayThroughSixthFollowingDay', () => {
+    const events = [evt('auj', '2026-07-15'), evt('j6', '2026-07-21'), evt('j7', '2026-07-22')]
+    expect(ids(events)).toEqual(['auj', 'j6'])
+  })
+
+  it('dropsEarlierEventsOfTheCurrentIsoWeek', () => {
+    expect(ids([evt('lundi', '2026-07-13')])).toEqual([])
+  })
+
+  it('listsNextOccurrenceOfSeriesBornBeforeWindow', () => {
+    // Mensuelle née le 17 juin : prochaine occurrence le vendredi 17 juillet (J+2).
+    const rows = currentWeekEvents([evt('serie-juin', '2026-06-17', { unit: 'MONTH' })], now())
+    expect(rows.map((e) => [e.id, e.start])).toEqual([['serie-juin', '2026-07-17']])
+  })
+
+  it('omitsSeriesWhoseSeriesEndedBeforeWindow', () => {
+    // Hebdomadaire du lundi 4 mai, arrêtée le 15 juin : sans cette borne, le lundi 20 juillet
+    // tomberait dans la fenêtre.
+    const ended = evt('hebdo-finie', '2026-05-04', {
+      unit: 'WEEK',
+      recurrenceEndDate: '2026-06-15',
+    })
+    expect(ids([ended])).toEqual([])
+  })
+
+  it('listsOngoingDurationOnceAtTodayDate', () => {
+    // Commencée il y a deux mois (15 mai), finit dans quatre mois (15 novembre).
+    const assurance = evt('assurance', '2026-05-15', { type: 'duration', end: '2026-11-15' })
+    const rows = currentWeekEvents([assurance], now())
+    expect(rows.map((e) => [e.id, e.start])).toEqual([['assurance', '2026-07-15']])
+  })
+
+  it('sortsRowsByDateAscendingWithOngoingFirst', () => {
+    const events = [
+      evt('dans3', '2026-07-18'),
+      evt('auj', '2026-07-15'),
+      evt('couverture', '2026-01-01', { type: 'duration', end: '2026-12-31' }),
+      evt('demain', '2026-07-16'),
+    ]
+    expect(ids(events)).toEqual(['couverture', 'auj', 'demain', 'dans3'])
+  })
+
+  it('weekCounterAndRecurringCountFollowSharedList', () => {
+    const events = [
+      evt('ponctuel', '2026-07-16'),
+      evt('serie-juin', '2026-06-17', { unit: 'MONTH' }),
+      evt('couverture', '2026-01-01', { type: 'duration', end: '2026-12-31' }),
+      evt('hors-fenetre', '2026-07-30'),
+    ]
+    const rows = currentWeekEvents(events, now())
     const kpis = computeDashboardKpis(events, now())
-    expect(kpis.week).toBe(currentWeekEvents(events, now()).length)
-    expect(kpis.week).toBe(1)
+    expect(rows).toHaveLength(3)
+    expect(kpis.week).toBe(rows.length)
+    expect(kpis.weekRecurring).toBe(1)
   })
 })
 
@@ -156,6 +207,86 @@ describe('#640 — « … couvertures sont en cours actuellement »', () => {
         now(),
       ).ongoing,
     ).toBe(2)
+  })
+})
+
+describe('#820 — couvertures récurrentes « en cours actuellement »', () => {
+  const ongoing = (event: FullCalendarEvent) => computeDashboardKpis([event], now()).ongoing
+
+  it('une couverture annuelle dont l’occurrence courante a commencé il y a un mois est comptée', () => {
+    // Un an moins un jour, commencée le 15 juin 2025 : l’origine est finie, la 2e occurrence
+    // court du 15 juin 2026 au 14 juin 2027.
+    const event = evt('assurance', '2025-06-15', {
+      type: 'duration',
+      end: '2026-06-14',
+      unit: 'YEAR',
+    })
+    expect(isOngoing(event, now())).toBe(true)
+    expect(ongoing(event)).toBe(1)
+  })
+
+  it('une couverture mensuelle n’est pas comptée entre deux occurrences', () => {
+    // 3 jours, le 6 de chaque mois : finie le 8 juillet, repart le 6 août.
+    const event = evt('entre-deux', '2026-06-06', {
+      type: 'duration',
+      end: '2026-06-08',
+      unit: 'MONTH',
+    })
+    expect(isOngoing(event, now())).toBe(false)
+    expect(ongoing(event)).toBe(0)
+  })
+
+  it('une couverture dont la série est terminée n’est plus comptée', () => {
+    // Série arrêtée le 20 juin : dernière occurrence 14 → 16 juin. Sans cette borne,
+    // l’occurrence du 14 au 16 juillet contiendrait aujourd’hui.
+    const event = evt('serie-finie', '2026-04-14', {
+      type: 'duration',
+      end: '2026-04-16',
+      unit: 'MONTH',
+      recurrenceEndDate: '2026-06-20',
+    })
+    expect(isOngoing(event, now())).toBe(false)
+    expect(ongoing(event)).toBe(0)
+  })
+
+  it('la dernière occurrence, commencée avant la fin de la série, est comptée jusqu’à sa fin', () => {
+    // 10 jours, le 11 de chaque mois : dernière occurrence du 11 au 20 juillet, commencée il y a
+    // quatre jours (aujourd'hui, le 15).
+    const serie = (recurrenceEndDate: string) =>
+      evt('derniere', '2026-05-11', {
+        type: 'duration',
+        end: '2026-05-20',
+        unit: 'MONTH',
+        recurrenceEndDate,
+      })
+
+    // Cas A : la série s'arrête dans trois jours (18 juillet), après aujourd'hui.
+    const avantFinDeSerie = serie('2026-07-18')
+    expect(
+      isOngoing(avantFinDeSerie, now()),
+      'cas A : fin de série le 18/07, après aujourd’hui',
+    ).toBe(true)
+    expect(ongoing(avantFinDeSerie), 'cas A : compteur, fin de série le 18/07').toBe(1)
+
+    // Cas B : la série s'est arrêtée le 13 juillet, avant aujourd'hui, mais l'occurrence commencée
+    // le 11 compte jusqu'à sa propre fin.
+    const apresFinDeSerie = serie('2026-07-13')
+    expect(
+      isOngoing(apresFinDeSerie, now()),
+      'cas B : fin de série le 13/07, avant aujourd’hui',
+    ).toBe(true)
+    expect(ongoing(apresFinDeSerie), 'cas B : compteur, fin de série le 13/07').toBe(1)
+  })
+
+  it('une couverture dont deux occurrences se recouvrent n’ajoute qu’un au compteur', () => {
+    // 40 jours, le 10 de chaque mois : 10 juin → 19 juillet et 10 juillet → 18 août
+    // contiennent toutes deux aujourd’hui ; l’origine (10 mai → 18 juin) est finie.
+    const event = evt('chevauche', '2026-05-10', {
+      type: 'duration',
+      end: '2026-06-18',
+      unit: 'MONTH',
+    })
+    expect(ongoing(event)).toBe(1)
   })
 })
 

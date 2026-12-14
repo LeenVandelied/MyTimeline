@@ -37,7 +37,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
   const tCommon = await getTranslations({ locale, namespace: 'common' })
 
   return (
-    <div className="bg-bg text-ink min-h-screen">
+    <div className="bg-bg text-ink flex-1">
       <div className="container mx-auto px-4 py-8">
         <div className="mb-6 flex flex-wrap items-center gap-y-2">
           <Link href={`/${locale}`} passHref>
@@ -81,7 +81,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
               ≤ 375 px, où `hyphens-auto` (l'attribut `lang` est posé sur `<html>`,
               `app/[locale]/layout.tsx:50`) coupe à la syllabe quand le moteur dispose du
               dictionnaire, et retombe sur la coupure brute sinon. */}
-          <h1 className="gradient-text w-full min-w-0 text-xl font-bold break-words hyphens-auto sm:w-auto md:text-2xl lg:text-3xl">
+          <h1 className="w-full min-w-0 text-xl font-bold break-words hyphens-auto sm:w-auto md:text-2xl lg:text-3xl">
             {t('privacy.title')}
           </h1>
         </div>

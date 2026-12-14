@@ -178,7 +178,7 @@ for (const scheme of ['light', 'dark'] as const) {
       const form = page.getByTestId('product-drawer-form')
       await expect(form).toBeVisible({ timeout: BUDGET })
       const dialog = page.locator('[role="dialog"]').filter({ has: form })
-      const close = dialog.getByRole('button', { name: 'Close' })
+      const close = dialog.getByRole('button', { name: 'Fermer' })
       await settleForMeasurement(page)
 
       // 1. Défilement NUL : géométrie d'avant #757 (prémisses mesurées, pas supposées).

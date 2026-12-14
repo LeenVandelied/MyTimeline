@@ -14,7 +14,8 @@ import { waitForFonts } from './support/contrast'
  *   `dashboard-product-list-count`     — « {n} produits », desktop (ProductList)
  *   `dashboard-compact-agenda-count`   — « {n} événements », mobile (CompactAgenda)
  *   `dashboard-product-carousel-count` — « {n} produits », mobile (ProductCarousel)
- *   `product-detail-timeline-range`    — « {début} – {fin} », fiche produit (sous-frise)
+ *   `product-detail-timeline-range`    — « {début} – {fin} », fiche produit (sous-frise) :
+ *                                        période VISIBLE de la frise (#824), pas l'étendue des événements
  *
  * CE QUE LES TESTS UNITAIRES NE DISENT PAS (`section-counts.test.tsx`,
  * `ProductDetailView.test.tsx`) : la police mono effective, la casse peinte, et surtout
@@ -26,10 +27,11 @@ import { waitForFonts } from './support/contrast'
  * exacts n'y sont pas atteignables autrement. La fiche produit lit le même listing
  * (`useProductsWithEvents`) : le stub la sert aussi. Rien n'est soumis.
  *
- * « Aujourd'hui » est lu DANS LE NAVIGATEUR (fuseau émulé). La plage attendue est
- * calculée DANS LE NAVIGATEUR par le même `Intl.DateTimeFormat#formatRange` que le
- * composant (PIT-S108-002 : espaces fines U+2009 — jamais de littéral saisi à la main
- * comme oracle principal).
+ * « Aujourd'hui » est lu DANS LE NAVIGATEUR (fuseau émulé). Depuis #824 la fiche annonce la
+ * fenêtre visible de la frise (elle dépend du jour et de la largeur d'écran). Le test retrouve
+ * dans le NAVIGATEUR la fenêtre [aujourd'hui − a, aujourd'hui + b] dont le `formatRange` égale le
+ * texte annoncé (même `Intl.DateTimeFormat#formatRange` que le composant, PIT-S108-002 : espaces
+ * fines U+2009), puis vérifie qu'elle entoure aujourd'hui et n'est pas l'étendue des événements.
  *
  * Mesures, pas captures : aucune référence visuelle n'est créée ni modifiée.
  */
@@ -133,16 +135,61 @@ async function openProduct(page: Page, locale: Locale): Promise<void> {
   await waitForFonts(page)
 }
 
-/** Plage attendue, formatée PAR LE NAVIGATEUR comme le fait `formatEventSpan`. */
-async function expectedRange(page: Page, locale: Locale): Promise<string> {
+/**
+ * Retrouve, dans le navigateur, la fenêtre (jours avant / après aujourd'hui) dont la plage
+ * formatée comme `formatSpan` égale `text`. `null` si aucune fenêtre autour d'aujourd'hui
+ * (jusqu'à `MAX_DAYS` jours de chaque côté) ne produit ce texte.
+ */
+const MAX_DAYS = 200
+
+async function visibleWindowAround(
+  page: Page,
+  locale: Locale,
+  text: string,
+): Promise<{ before: number; after: number } | null> {
   return page.evaluate(
-    (loc) =>
-      new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric' }).formatRange(
-        new Date(2024, 2, 5),
-        new Date(2024, 5, 20),
-      ),
-    locale,
+    ([loc, target, max]) => {
+      const today = new Date()
+      const at = (o: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + o)
+      const clean = (s: string) => s.replace(/[\u2009\u202F\u00A0]/g, ' ')
+      const year = today.getFullYear()
+      const fmtYear = new Intl.DateTimeFormat(loc, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+      const fmtShort = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' })
+      const want = clean(target)
+      for (let before = 0; before <= max; before++) {
+        for (let after = 0; after <= max; after++) {
+          const from = at(-before)
+          const to = at(after)
+          const showYear = from.getFullYear() !== year || to.getFullYear() !== year
+          const text = (showYear ? fmtYear : fmtShort).formatRange(from, to)
+          if (clean(text) === want) return { before, after }
+        }
+      }
+      return null
+    },
+    [locale, text, MAX_DAYS] as const,
   )
+}
+
+/**
+ * #824 : la fiche annonce la période VISIBLE de la frise. Elle entoure aujourd'hui (la frise
+ * s'ouvre sur le présent) et ne reprend pas l'étendue des événements (mars à juin 2024).
+ */
+async function expectVisiblePeriod(page: Page, locale: Locale): Promise<void> {
+  const range = page.getByTestId('product-detail-timeline-range')
+  await expect(range).toBeVisible()
+  const text = (await range.textContent()) ?? ''
+  expect(norm(text), 'plage des événements 2024 au lieu de la période visible').not.toMatch(/2024/)
+  const window = await visibleWindowAround(page, locale, text)
+  expect(
+    window,
+    `période visible « ${norm(text)} » : pas une fenêtre autour d'aujourd'hui`,
+  ).not.toBeNull()
+  expect(window!.before + window!.after, 'période visible vide').toBeGreaterThan(0)
 }
 
 const norm = (s: string | null) => (s ?? '').replace(/[\u2009\u202F\u00A0]/g, ' ')
@@ -253,15 +300,11 @@ for (const locale of LOCALES) {
       )
     })
 
-    test(`fiche produit : plage des événements tracés · ${locale}`, async ({ page }) => {
+    test(`fiche produit : période visible de la frise · ${locale}`, async ({ page }) => {
       await openProduct(page, locale)
       const range = page.getByTestId('product-detail-timeline-range')
       await expect(range).toBeVisible()
-      await expect(range).toHaveText(await expectedRange(page, locale))
-      // Garde-fou lisible (normalisé) : l'oracle navigateur ne doit pas être vide/aberrant.
-      expect(norm(await range.textContent())).toMatch(
-        locale === 'fr' ? /^5 mars.*20 juin 2024$/ : /^5\. März.*20\. Juni 2024$/,
-      )
+      await expectVisiblePeriod(page, locale)
       const mono = (await measure(page.getByTestId('product-detail-card').locator('dd.font-mono')))
         .fontFamily
       await expectCounterInSection(
@@ -321,7 +364,8 @@ for (const locale of LOCALES) {
     }) => {
       await openProduct(page, locale)
       const range = page.getByTestId('product-detail-timeline-range')
-      await expect(range).toHaveText(await expectedRange(page, locale))
+      await expect(range).toBeVisible()
+      await expectVisiblePeriod(page, locale)
       const mono = (await measure(page.getByTestId('product-detail-card').locator('dd.font-mono')))
         .fontFamily
       await expectCounterInSection(

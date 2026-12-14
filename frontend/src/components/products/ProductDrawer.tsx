@@ -62,7 +62,8 @@ import { productCreateSchema, productUpdateSchema } from '@/types/product'
  *
  * Responsive (charte Graphite, cohérent avec DeleteConfirmDialog #65) :
  *   - Desktop (sm+) : drawer latéral ancré à droite, largeur 452px, pleine hauteur.
- *   - Mobile : bottom sheet plein écran, swipe-down = Escape/overlay natif Radix.
+ *   - Mobile : bottom sheet plein écran, le glissement vers le bas ne ferme pas
+ *     (Échap et toucher sur le fond ferment).
  *
  * Couleur (#158) : héritée de la catégorie sélectionnée (`category.color`),
  * surchargeable au niveau produit et PERSISTÉE côté backend (`ProductCreationRequest`/
@@ -239,7 +240,7 @@ export function ProductDrawer({
         // aucun événement couplé n'était jamais envoyé (parcours création produit+event cassé).
         const firstEventDate = form.getValues('firstEventDate')
         if (firstEventDate) {
-          payload.events = [{ name: values.name, type: 'single', date: new Date(firstEventDate) }]
+          payload.events = [{ name: values.name, type: 'single', date: firstEventDate }]
         }
         productCreateSchema.parse(payload)
         await createMutation.mutateAsync(payload)

@@ -30,13 +30,15 @@
     "event": {
       "title": "Delete this event?",
       "description": "This action cannot be undone.",
-      "recurringWarning": "This only deletes this event, not the series."
+      "recurringWarning": "This only deletes this event, not the series.",
+      "notFound": "This event no longer exists."
     },
     "product": {
       "title": "Archive this product?",
       "description": "The product will no longer appear in your lists, but nothing is deleted: you can unarchive it from the “Archived” tab.",
       "confirm": "Archive",
-      "confirming": "Archiving"
+      "confirming": "Archiving",
+      "notFound": "This product no longer exists."
     },
     "category": {
       "title": "Delete this category?",
@@ -44,10 +46,15 @@
       "reassignLabel": "Move products to…",
       "reassignPlaceholder": "Choose a destination category",
       "noOtherCategory": "No other category available to reassign the products. Create another category first.",
-      "reassignRequired": "This category is still linked to products, including archived ones. Choose a category to move them to before deleting it."
+      "reassignExplanation": {
+        "archivedOnly": "This category contains only {archived, plural, one {# archived product} other {# archived products}}. {archived, plural, one {It still has} other {They still have}} to be moved to another category before deletion.",
+        "activeAndArchived": "This category contains {active, plural, one {# active product} other {# active products}} and {archived, plural, one {# archived product} other {# archived products}}. Archived products count too: they must be moved to another category before deletion.",
+        "activeOnly": "This category contains {active, plural, one {# active product} other {# active products}}. {active, plural, one {It must} other {They must}} be moved to another category before deletion."
+      },
+      "reassignRequired": "This category is still linked to products, including archived ones. Choose a category to move them to before deleting it.",
+      "notFound": "This category no longer exists."
     },
     "errors": {
-      "notFound": "This category no longer exists.",
       "conflict": "Cannot reassign the products to this category.",
       "generic": "An error occurred while deleting, please try again.",
       "forbidden": "Action denied: you are not allowed to delete or archive this item."
@@ -119,6 +126,7 @@
       "register": "Sign up"
     },
     "hero": {
+      "eyebrow": "Organization assistant",
       "title": "Organize your life with My Timeline",
       "subtitle": "Your personal assistant to manage deadlines, optimize your time, and achieve your goals more efficiently.",
       "cta": "Start for free",
