@@ -135,12 +135,18 @@ describe('#335 — palette et unicité des règles de la landing', () => {
 
     it('aucun keyframe ne porte un nom générique réservé par Tailwind', () => {
       const names: string[] = []
-      for (const path of Object.values(FILES)) {
-        postcss.parse(readFileSync(path, 'utf8'), { from: path }).walkAtRules('keyframes', (at) => {
+      // #1103 a retiré le dernier keyframe de la landing : la garde porte sur la lecture des fichiers
+      for (const [file, path] of Object.entries(FILES)) {
+        const root = postcss.parse(readFileSync(path, 'utf8'), { from: path })
+        let rules = 0
+        root.walkRules(() => {
+          rules++
+        })
+        expect(rules, `${file} : aucune règle CSS parsée`).toBeGreaterThan(0)
+        root.walkAtRules('keyframes', (at) => {
           names.push(at.params.trim())
         })
       }
-      expect(names.length).toBeGreaterThan(0)
       expect(names.filter((n) => RESERVED.includes(n))).toEqual([])
     })
   })
