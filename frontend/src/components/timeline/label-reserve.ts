@@ -42,9 +42,11 @@ import {
  *    surréserverait de près de 20 % les titres en minuscules (calibrage d'origine). Sur
  *    l'échantillon, la place estimée couvre chaque titre de 4 à 34 px (au moins 2 %) et
  *    dépasse la mesure de 9,1 % en moyenne (0,35 par capitale donnerait 10,5 %, au-delà du
- *    seuil). La chasse des minuscules (0,525 em, 6,3 / 6,6 px) n'a pas été remesurée.
+ *    seuil). Sous Linux (CI), les avances de glyphe arrondies à l'entier élargissent ces titres :
+ *    0,34 par capitale couvre les deux rendus (voir `UPPERCASE_EXTRA_CHARS`). La chasse des
+ *    minuscules (0,525 em, 6,3 / 6,6 px) n'a pas été remesurée.
  *    Rejouable : `e2e/sprint-752-label-width-estimate.spec.ts` ;
- *  - LIMITES DE LA MESURE : faite sous Chromium sous Windows seulement (le glyphe `↻` peut
+ *  - LIMITES DE LA MESURE : faite sous Windows, recontrôlée sous Linux pour les capitales (le glyphe `↻` peut
  *    venir d'une police de repli qui varie selon la plateforme, donc sa largeur aussi) ;
  *    vue mobile non mesurée (ratios repris par proportion de la chasse desktop) ; libellé
  *    extérieur des barres non mesuré (même estimation que le pin, padding en plus) ; un
@@ -74,8 +76,15 @@ export const LABEL_CHAR_WIDTH_PX = { desktop: 6.3, mobile: 6.6 } as const
 /** Largeur comptée pour le préfixe de série `↻ ` (en caractères moyens). */
 export const RECURRENCE_PREFIX_CHARS = 2.1
 
-/** Surcharge par lettre capitale (en caractères moyens) : une capitale est plus large (#752). */
-export const UPPERCASE_EXTRA_CHARS = 0.33
+/**
+ * Surcharge par lettre capitale (en caractères moyens) : une capitale est plus large (#752).
+ * 0,34 et non 0,33 : sous Linux, Chromium arrondit chaque avance de glyphe à l'entier (sous
+ * Windows elle reste fractionnaire), ce qui élargit les titres en capitales de 2 à 5 % (CI,
+ * image Playwright 1.61 noble : « STEUERERKLÄRUNG ABGEBEN » 192 px mesurés, 186,95 sans arrondi,
+ * pour 191 px réservés à 0,33). 0,34 est la valeur la plus basse qui couvre les deux rendus :
+ * marge d'au moins 1 px sous Linux (écart moyen 6,7 %), 9,8 % sous Windows (seuil 10 %).
+ */
+export const UPPERCASE_EXTRA_CHARS = 0.34
 
 /** Départ du libellé d'un pin depuis la date : pin à `x − 5`, largeur 10, gap 6 ⇒ `x + 11`. */
 export const PIN_LABEL_OFFSET_PX = PIN_HALF_WIDTH_PX + 6
