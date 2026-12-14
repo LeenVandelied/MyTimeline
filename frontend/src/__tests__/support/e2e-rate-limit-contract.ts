@@ -1,11 +1,13 @@
-import * as ts from 'typescript'
-
 /**
  * Noyau d'analyse du recompte du budget de requêtes des tests de bout en bout, extrait tel quel
  * de `e2e-rate-limit-budget.test.ts` (#691) : le contrôle du contrat « retry sur échec de requête »
  * y est durci sans toucher le fichier de test verrouillé. Pas de `.test.` dans le nom : Vitest
  * ne collecte pas ce module.
  */
+
+import { dirname, resolve } from 'node:path'
+
+import * as ts from 'typescript'
 
 export interface Signature {
   /** `data-testid` du bouton de soumission qui déclenche l'appel (absent si aucun écran). */
@@ -158,6 +160,7 @@ export const RETRY_ON_FAILURE_ANNOTATION = 'rate-limit-budget: retry-on-request-
 const RETRY_CLASSIFIERS = new Set(['classifyRegisterResponse'])
 /** Seul module d'où le classificateur est reconnu (`e2e/support/register-retry`). */
 const RETRY_CLASSIFIER_MODULE = 'register-retry'
+const REAL_CLASSIFIER_MODULE = resolve(__dirname, '../../../e2e/support/register-retry')
 
 /** Relecture des statuts DÉJÀ observés (201 tardif) : seul statut non mesuré admis à être classé. */
 const STATUS_REREADS = new Set(['acceptedRegisterStatus'])
@@ -366,45 +369,83 @@ export function isRetryOnFailureLoop(loop: ts.IterationStatement): boolean {
 }
 
 /**
+ * Vrai si `specifier`, résolu depuis le fichier analysé, désigne le module de support : le vrai
+ * `e2e/support/register-retry`, ou le `support/register-retry` voisin d'une source synthétique.
+ * Le chemin entier compte, pas son dernier segment (`./ailleurs/register-retry` est refusé).
+ */
+function isSupportModule(specifier: string, source: ts.SourceFile): boolean {
+  if (!specifier.startsWith('.')) return false
+  const directory = dirname(resolve(source.fileName))
+  const target = resolve(directory, specifier.replace(/\.ts$/, ''))
+  return (
+    target === resolve(REAL_CLASSIFIER_MODULE) ||
+    target === resolve(directory, 'support', RETRY_CLASSIFIER_MODULE)
+  )
+}
+
+/** Nom lié (variable, paramètre, déstructuration, fonction) qui reprend celui du classificateur. */
+function reboundName(n: ts.Node): ts.Identifier | undefined {
+  if (ts.isFunctionDeclaration(n) && n.name)
+    return RETRY_CLASSIFIERS.has(n.name.text) ? n.name : undefined
+  if (!ts.isVariableDeclaration(n) && !ts.isParameter(n) && !ts.isBindingElement(n))
+    return undefined
+  if (!ts.isIdentifier(n.name)) return undefined
+  const imported = ts.isBindingElement(n) && n.propertyName ? n.propertyName.getText() : null
+  return RETRY_CLASSIFIERS.has(n.name.text) ||
+    (imported !== null && RETRY_CLASSIFIERS.has(imported))
+    ? n.name
+    : undefined
+}
+
+/**
  * Le classificateur n'est reconnu par son nom que si le fichier ne le redéclare pas (#691) :
- * importé sous un alias, importé d'un autre module que le support, ou défini sur place, il
- * pourrait décider de l'issue sans être le vrai. Aucune déclaration : accepté (sources
- * synthétiques sans import, `auth.setup.ts` importe sans renommage).
+ * importé sous un alias, par défaut, via un espace de noms ou d'un autre module que le support,
+ * lié par déstructuration ou par un paramètre, ou défini sur place, il pourrait décider de
+ * l'issue sans être le vrai. Aucune déclaration : accepté (sources synthétiques sans import,
+ * `auth.setup.ts` importe sans renommage).
  */
 function foreignClassifier(source: ts.SourceFile): string | null {
   const notSupport = (name: string, why: string): string =>
     `\`${name}\` ${why} : il n'est pas celui du module de support ${RETRY_CLASSIFIER_MODULE}`
+  const foreignNamespaces = new Set<string>()
   for (const statement of source.statements) {
     if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier))
       continue
-    const bindings = statement.importClause?.namedBindings
+    const from = statement.moduleSpecifier.text
+    const clause = statement.importClause
+    if (clause?.name && RETRY_CLASSIFIERS.has(clause.name.text))
+      return notSupport(clause.name.text, `est importé par défaut de \`${from}\``)
+    const bindings = clause?.namedBindings
+    if (bindings && ts.isNamespaceImport(bindings) && !isSupportModule(from, source))
+      foreignNamespaces.add(bindings.name.text)
     if (!bindings || !ts.isNamedImports(bindings)) continue
-    const fromSupport = statement.moduleSpecifier.text.split('/').pop() === RETRY_CLASSIFIER_MODULE
     for (const element of bindings.elements) {
       const local = element.name.text
       const imported = (element.propertyName ?? element.name).text
       if (!RETRY_CLASSIFIERS.has(local) && !RETRY_CLASSIFIERS.has(imported)) continue
       if (local !== imported)
         return notSupport(local, `est importé sous l'alias de \`${imported}\``)
-      if (!fromSupport)
-        return notSupport(local, `est importé de \`${statement.moduleSpecifier.text}\``)
+      if (!isSupportModule(from, source)) return notSupport(local, `est importé de \`${from}\``)
     }
   }
-  const local = findNode(
+  const viaNamespace = findNode(
     source,
-    (n): n is ts.FunctionDeclaration | ts.VariableDeclaration =>
-      (ts.isFunctionDeclaration(n) && n.name !== undefined && RETRY_CLASSIFIERS.has(n.name.text)) ||
-      (ts.isVariableDeclaration(n) &&
-        ts.isIdentifier(n.name) &&
-        RETRY_CLASSIFIERS.has(n.name.text)),
+    (n): n is ts.PropertyAccessExpression =>
+      ts.isPropertyAccessExpression(n) &&
+      ts.isIdentifier(n.expression) &&
+      foreignNamespaces.has(n.expression.text) &&
+      RETRY_CLASSIFIERS.has(n.name.text),
   )
-  if (local?.name !== undefined)
-    return notSupport(local.name.getText(), 'est défini dans ce fichier')
-  return null
+  if (viaNamespace) return notSupport(viaNamespace.getText(), "vient d'un espace de noms importé")
+  const rebound = findNode(source, (n): n is ts.Node => reboundName(n) !== undefined)
+  const name = rebound && reboundName(rebound)
+  return name
+    ? notSupport(name.text, 'est lié dans ce fichier (définition, paramètre ou déstructuration)')
+    : null
 }
 
 /** Première clause du contrat violée, ou `null` si la boucle le respecte. */
-export function retryContractViolation(
+function retryContractViolation(
   loop: ts.IterationStatement,
   signature: Signature,
   emitting: Map<string, number>,
