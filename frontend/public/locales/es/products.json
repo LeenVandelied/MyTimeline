@@ -47,7 +47,8 @@
     }
   },
   "edit": {
-    "title": "Editar Evento"
+    "title": "Editar Evento",
+    "createdOn": "Creado el"
   },
   "eventCategory": {
     "label": "Categoría",

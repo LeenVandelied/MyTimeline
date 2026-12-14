@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Category } from '@/types/category'
@@ -177,6 +177,71 @@ describe('ProductDrawer', () => {
       expect(createMutateAsync).toHaveBeenCalledWith({ name: 'Ma voiture', category: CAT_A }),
     )
     await waitFor(() => expect(onSuccess).toHaveBeenCalled())
+  })
+
+  // #688 — le premier événement part avec le jour saisi tel quel (`YYYY-MM-DD`), pas un instant.
+  it('mode création : le premier événement part avec la date seule saisie', async () => {
+    const user = userEvent.setup()
+    createMutateAsync.mockResolvedValue({})
+    render(<ProductDrawer open onOpenChange={noop} mode="create" />)
+
+    await user.type(
+      screen.getByPlaceholderText('products.drawer.fields.namePlaceholder'),
+      'Ma voiture',
+    )
+    await selectCategory(user, 'Véhicules')
+    fireEvent.change(screen.getByTestId('product-first-event-date'), {
+      target: { value: '2026-06-24' },
+    })
+    await user.click(screen.getByText('products.drawer.actions.create'))
+
+    await waitFor(() =>
+      expect(createMutateAsync).toHaveBeenCalledWith({
+        name: 'Ma voiture',
+        category: CAT_A,
+        events: [{ name: 'Ma voiture', type: 'single', date: '2026-06-24' }],
+      }),
+    )
+  })
+
+  it('mode création : le jour envoyé est le jour saisi sous New York, UTC et Pacific/Kiritimati', async () => {
+    const previousTz = process.env.TZ
+    // Décalage attendu en juin 2026 (minutes, convention getTimezoneOffset) : preuve que le fuseau est actif.
+    const zones: Array<[string, number]> = [
+      ['America/New_York', 240],
+      ['UTC', 0],
+      ['Pacific/Kiritimati', -840],
+    ]
+    try {
+      for (const [tz, offset] of zones) {
+        process.env.TZ = tz
+        expect(new Date(2026, 5, 24).getTimezoneOffset()).toBe(offset)
+
+        const user = userEvent.setup()
+        createMutateAsync.mockReset()
+        createMutateAsync.mockResolvedValue({})
+        const { unmount } = render(<ProductDrawer open onOpenChange={noop} mode="create" />)
+
+        await user.type(
+          screen.getByPlaceholderText('products.drawer.fields.namePlaceholder'),
+          'Ma voiture',
+        )
+        await selectCategory(user, 'Véhicules')
+        fireEvent.change(screen.getByTestId('product-first-event-date'), {
+          target: { value: '2026-06-24' },
+        })
+        await user.click(screen.getByText('products.drawer.actions.create'))
+
+        await waitFor(() => expect(createMutateAsync).toHaveBeenCalledTimes(1))
+        const payload = createMutateAsync.mock.calls[0][0]
+        expect(payload.events[0].date, tz).toBe('2026-06-24')
+        unmount()
+      }
+    } finally {
+      // PIT-S83-007 : `process.env.TZ = undefined` écrirait la CHAÎNE "undefined".
+      if (previousTz === undefined) delete process.env.TZ
+      else process.env.TZ = previousTz
+    }
   })
 
   it('#621 — création réussie : toast de confirmation', async () => {

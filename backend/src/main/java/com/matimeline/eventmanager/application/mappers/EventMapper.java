@@ -30,6 +30,8 @@ public class EventMapper {
       // #absorb (BR-EVE-015) : la version @Version (infra) est remontée au domaine pour
       // l'exposer en sortie (EventResponse) et alimenter le check optimiste déterministe.
       event.setVersion(eventEntity.getVersion());
+      // Date de création (colonne created_at, non modifiable) : lecture seule, toEntity ne la copie pas.
+      event.setCreatedAt(eventEntity.getCreatedAt());
       return event;
   }
 

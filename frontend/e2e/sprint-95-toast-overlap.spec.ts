@@ -321,7 +321,7 @@ async function measureRegime(page: Page, viewport: { width: number; height: numb
     `la sheet ne doit pas déborder en largeur (scrollWidth=${overflowX.scrollWidth}, clientWidth=${overflowX.clientWidth}) — c'est ce débordement qui faussait la géométrie jusqu'au S99`,
   ).toBeLessThanOrEqual(overflowX.clientWidth)
 
-  const close = sheet(page).getByRole('button', { name: 'Close' })
+  const close = sheet(page).getByRole('button', { name: 'Fermer' })
   const closeBox = await stableBox(close, 'croix de la sheet')
   const cardBox = await stableBox(toast, 'carte du toast')
   const { overlay, contentScrollHeight } = await portalMetrics(page)

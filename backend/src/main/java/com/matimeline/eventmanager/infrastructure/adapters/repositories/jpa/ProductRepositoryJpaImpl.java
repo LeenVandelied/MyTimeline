@@ -324,6 +324,7 @@ public class ProductRepositoryJpaImpl
                     e.getStartDate(), e.getEndDate(), productId, e.getIsAllDay(),
                     e.getColor(), e.isArchived());
             event.setVersion(e.getVersion());
+            event.setCreatedAt(e.getCreatedAt());
             product.addEvent(event);
         }
         return Optional.of(product);

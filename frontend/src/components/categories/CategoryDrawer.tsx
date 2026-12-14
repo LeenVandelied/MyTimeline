@@ -84,6 +84,9 @@ export interface CategoryDrawerProps {
   onDeleted?: () => void
   /** Variante category : nb de produits liés, pour forcer le select de réassignation à la suppression. */
   linkedProductsCount?: number
+  /** Détail du total (#723), relayé au dialogue de suppression. */
+  activeProductsCount?: number
+  archivedProductsCount?: number
   /**
    * Relayé tel quel à `DialogContent` (Radix) : appelé quand le drawer rend le focus
    * à sa fermeture. `event.preventDefault()` + focus explicite permet à l'appelant de
@@ -111,6 +114,8 @@ export function CategoryDrawer({
   onSuccess,
   onDeleted,
   linkedProductsCount = 0,
+  activeProductsCount = 0,
+  archivedProductsCount = 0,
   onCloseAutoFocus,
 }: CategoryDrawerProps) {
   const t = useTranslations('categories.drawer')
@@ -260,7 +265,8 @@ export function CategoryDrawer({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           className={cn(
-            // Mobile : bottom sheet plein écran, swipe-down = fermeture native.
+            // Mobile : bottom sheet plein écran. Le glissement vers le bas ne ferme pas :
+            // Échap et toucher sur le fond ferment.
             'top-auto right-0 bottom-0 left-0 max-h-[92vh] max-w-full translate-x-0 translate-y-0 overflow-y-auto rounded-t-2xl rounded-b-none',
             // Desktop (sm+) : drawer latéral droit 452px, pleine hauteur.
             'sm:top-0 sm:right-0 sm:bottom-0 sm:left-auto sm:h-full sm:max-h-screen sm:w-[452px] sm:max-w-[452px] sm:translate-x-0 sm:translate-y-0 sm:rounded-none',
@@ -464,6 +470,8 @@ export function CategoryDrawer({
           variant="category"
           categoryId={category.id}
           linkedProductsCount={linkedProductsCount}
+          activeProductsCount={activeProductsCount}
+          archivedProductsCount={archivedProductsCount}
           onConfirm={handleDeleteConfirm}
         />
       )}

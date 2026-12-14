@@ -23,8 +23,9 @@ export type DurationUnit = z.infer<typeof durationUnitEnum>
 //   - Requête : { startDate, recurrenceUnit (enum MAJUSCULE), recurrenceEndDate? }.
 //     ⚠ #439 : `recurrenceUnit` est bindé sur l'enum EXACT WEEK/MONTH/YEAR (pas de
 //     parsing tolérant) → on réutilise `recurrenceUnitEnum`, jamais les unités de durée.
-//   - Réponse 200 : { count, capped }. `capped=true` = série tronquée (horizon 5 ans
-//     sans borne, ou plafond MAX_OCCURRENCES=4000 avec borne) → pilote le hint #67.
+//   - Réponse 200 : { count, capped }. `capped=true` = série tronquée (horizon de 5 ans
+//     sans borne, plafond MAX_OCCURRENCES=4000 seulement avec une borne très lointaine)
+//     → pilote le hint #67.
 export type RecurrencePreviewRequest = {
   startDate: string
   recurrenceUnit: RecurrenceUnit
@@ -59,6 +60,9 @@ export const eventSchema = z.object({
   // `.nullable().optional()` : défensif (corps 409 enrichi #231 la porte via serverEvent ;
   // rétro-compat d'un GET legacy sans le champ).
   version: z.number().nullable().optional(),
+  // #678 — date de création (LocalDateTime serveur, sans fuseau). Optionnelle : GET legacy,
+  // corps 409 (serverEvent) et détail archivé ne la portent pas toujours.
+  createdAt: z.string().nullable().optional(),
 })
 
 export type Event = z.infer<typeof eventSchema>
@@ -90,7 +94,7 @@ export const eventCreationSchema = z
   .object({
     name: z.string().min(1).max(100, "Le nom de l'événement est requis"),
     type: z.enum(['duration', 'single']),
-    date: z.date().optional(),
+    date: z.iso.date().optional(),
     durationValue: z.number().optional(),
     durationUnit: durationUnitEnum.optional(),
     isRecurring: z.boolean().optional(),
@@ -161,6 +165,8 @@ export type FullCalendarEvent = {
     // #absorb (BR-EVE-015) — version optimiste propagée au view-model pour la threader
     // dans le PATCH d'édition (409 déterministe). Le formulaire la renvoie telle quelle.
     version?: number | null
+    // #678 — date de création (LocalDateTime serveur, sans fuseau) pour l'en-tête d'édition.
+    createdAt?: string | null
   }
 }
 
@@ -226,6 +232,8 @@ export const mapToFullCalendarEvent = (
       durationUnit: event.durationUnit,
       // #absorb — propage `version` pour armer le 409 déterministe au PATCH (BR-EVE-015).
       version: event.version,
+      // #678 — date de création pour l'en-tête d'édition.
+      createdAt: event.createdAt,
     },
   }
 }

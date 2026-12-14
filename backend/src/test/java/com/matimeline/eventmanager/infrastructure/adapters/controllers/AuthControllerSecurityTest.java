@@ -242,6 +242,27 @@ class AuthControllerSecurityTest {
                 .andExpect(jsonPath("$.error").value("unauthorized"));
     }
 
+    /**
+     * Issue #834 : l'inscription transmet à la création un utilisateur sans identifiant
+     * préassigné (la base le génère).
+     */
+    @Test
+    void register_buildsUserWithoutPreAssignedId() throws Exception {
+        when(userService.findDomainUserByUsername(anyString())).thenReturn(Optional.empty());
+
+        String body = "{\"name\":\"validName\",\"username\":\"validUser\","
+                + "\"email\":\"valid@example.com\",\"password\":\"Secret60\"}";
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated());
+
+        org.mockito.ArgumentCaptor<User> captor = org.mockito.ArgumentCaptor.forClass(User.class);
+        org.mockito.Mockito.verify(userService).createUser(captor.capture());
+        org.junit.jupiter.api.Assertions.assertNull(captor.getValue().getId());
+    }
+
     @Test
     void register_duplicateUsername_returns409() throws Exception {
         when(userService.findDomainUserByUsername(anyString())).thenReturn(Optional.empty());

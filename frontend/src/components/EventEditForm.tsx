@@ -273,9 +273,15 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
    * encore désactivé. Le défaut Radix viserait un `Dialog.Trigger` absent → `body`, et le
    * message d'erreur éventuel (403/5xx) arriverait hors de portée du clavier. Le focus va
    * donc au `<form>` (`tabIndex={-1}`), qui reste dans le panneau hôte.
+   *
+   * #860 — « Enregistrer » reprend ensuite le focus, mais seulement après un ÉCHEC du renvoi
+   * (`forbidden` ou `error`) : il redevient actionnable, et la personne n'a pas déplacé le
+   * focus ailleurs (seuls `<form>` et `body` sont « perdus »). Toute autre sortie de l'envoi
+   * (`idle`, succès) baisse le drapeau sans toucher au focus.
    */
   const submitButtonRef = React.useRef<HTMLButtonElement>(null)
   const formRef = React.useRef<HTMLFormElement>(null)
+  const refocusSubmitPending = React.useRef(false)
   const handleConflictCloseAutoFocus: NonNullable<ConflictDialogProps['onCloseAutoFocus']> = (
     event,
   ) => {
@@ -284,7 +290,20 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
     if (!target?.isConnected) return
     event.preventDefault()
     target.focus({ preventScroll: true })
+    // Replié sur le formulaire : « Enregistrer » reprendra le focus dès qu'il sera actionnable.
+    if (target === formRef.current) refocusSubmitPending.current = true
   }
+  React.useEffect(() => {
+    if (!refocusSubmitPending.current || submitState === 'submitting' || submitState === 'conflict')
+      return
+    refocusSubmitPending.current = false
+    if (submitState !== 'forbidden' && submitState !== 'error') return
+    const submit = submitButtonRef.current
+    const active = document.activeElement
+    if (!submit?.isConnected || submit.disabled) return
+    if (active !== formRef.current && active !== document.body) return
+    submit.focus({ preventScroll: true })
+  }, [submitState])
   // #300 — champs gouvernés par l'asymétrie du contrat create/update (cf. `EventFormMode`).
   const isCreate = mode === 'create'
 
@@ -353,10 +372,11 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
       ? `${t('recurring')} · ${tUnits(RECURRENCE_UNIT_KEY[previewRecurrenceUnit])}`
       : null
 
-  // #67 — Preview du plafond d'occurrences (POST /events/recurrence-preview, #439).
+  // #67 — Aperçu de troncature : horizon de 5 ans, plafond seulement pour une fin très
+  // lointaine (POST /events/recurrence-preview, #439).
   // `recurrenceEndDate` débouncée comme les autres watches : la query se recalcule
   // quand l'utilisateur pose/déplace la borne (le hint disparaît dès que `count`
-  // repasse sous 4000 → `capped:false`). Le hook s'auto-désactive tant que la
+  // ne tronque plus → `capped:false`). Le hook s'auto-désactive tant que la
   // récurrence n'est pas active + startDate/unit définis (cf. `enabled`).
   //
   // `&& !isCreate` : le champ `recurrenceEndDate` — et donc le hint qu'il porte —
@@ -842,11 +862,13 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
                                   />
                                 </FormControl>
                                 <p className="text-ink-muted text-xs">{t('recurrenceEndHint')}</p>
-                                {/* #67 — hint NON bloquant : la série dépasse le plafond
-                                    de 4000 occurrences (flag `capped` de la preview #439).
+                                {/* #67 — hint NON bloquant : la série est tronquée (flag `capped` de la
+                                    preview #439) par l'horizon de 5 ans sans date de fin, ou
+                                    par le plafond MAX_OCCURRENCES (4000) pour une date de fin
+                                    très lointaine.
                                     Ton informatif (pas d'erreur, pas de rouge), voisin de
                                     `recurrenceEndHint`. Ne conditionne RIEN de la soumission.
-                                    Disparaît dès qu'une borne ramène `count` sous 4000. */}
+                                    Disparaît dès qu'une borne rapproche la fin et lève la troncature. */}
                                 {recurrenceCapped && (
                                   <p
                                     role="status"
