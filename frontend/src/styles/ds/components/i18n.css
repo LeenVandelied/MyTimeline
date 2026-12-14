@@ -7,8 +7,8 @@
    #632 (S109) — CONSOMMATION. Câblées : `.mt-eyebrow` (sur-titres du dashboard,
    de la Frise, de l'agenda compact, du tiroir mobile ; verrouillée par
    `eyebrow-consumers.test.tsx`), `.mt-nav-label`, `.mt-sysbanner*`, `.mt-num`,
-   `.mt-date--*`. #822 : en `de`, `.mt-drawer__k` (clés du tiroir de détail) et
-   `.mt-badge` se détendent aussi à `.02em` (règles §2ter, hors layer).
+   `.mt-date--*`. #822 : en `de`, `.mt-drawer__k` et son alias `.mt-kv__k` (clés du tiroir de
+   détail et de la fiche produit) et `.mt-badge` se détendent aussi à `.02em` (règles §2ter, hors layer).
    VOLONTAIREMENT DORMANTES (0 consommateur, grep S109 ; CSS conservée telle quelle,
    à câbler le jour où le cas d'usage apparaît) :
    • `.mt-timeline-ltr`, `.mt-dir-icon`, `.mt-sheet-accent` (§8 RTL) — aucune locale
@@ -98,9 +98,10 @@
 
 /* 2ter · CLÉS DU TIROIR ET BADGES  →  même dégressivité DE (#822)
    ------------------------------------------------------------
-   `.mt-drawer__k` (timeline.css) et `.mt-badge` (core.css) posent `.06em`.
+   `.mt-drawer__k` et son alias `.mt-kv__k` (timeline.css, #813) et `.mt-badge` (core.css)
+   posent `.06em`.
    Ce fichier hors layer l'emporte sans toucher à leurs feuilles. */
-[lang="de"] .mt-drawer__k, .mt-drawer__k:lang(de){letter-spacing:.02em;}
+[lang="de"] .mt-drawer__k, [lang="de"] .mt-kv__k, .mt-drawer__k:lang(de), .mt-kv__k:lang(de){letter-spacing:.02em;}
 [lang="de"] .mt-badge, .mt-badge:lang(de){letter-spacing:.02em;}
 
 /* ============================================================
