@@ -156,6 +156,8 @@ function where(node: ts.Node): string {
  */
 export const RETRY_ON_FAILURE_ANNOTATION = 'rate-limit-budget: retry-on-request-failure'
 const RETRY_CLASSIFIERS = new Set(['classifyRegisterResponse'])
+/** Seul module d'où le classificateur est reconnu (`e2e/support/register-retry`). */
+const RETRY_CLASSIFIER_MODULE = 'register-retry'
 
 /** Relecture des statuts DÉJÀ observés (201 tardif) : seul statut non mesuré admis à être classé. */
 const STATUS_REREADS = new Set(['acceptedRegisterStatus'])
@@ -363,6 +365,44 @@ export function isRetryOnFailureLoop(loop: ts.IterationStatement): boolean {
   )
 }
 
+/**
+ * Le classificateur n'est reconnu par son nom que si le fichier ne le redéclare pas (#691) :
+ * importé sous un alias, importé d'un autre module que le support, ou défini sur place, il
+ * pourrait décider de l'issue sans être le vrai. Aucune déclaration : accepté (sources
+ * synthétiques sans import, `auth.setup.ts` importe sans renommage).
+ */
+function foreignClassifier(source: ts.SourceFile): string | null {
+  const notSupport = (name: string, why: string): string =>
+    `\`${name}\` ${why} : il n'est pas celui du module de support ${RETRY_CLASSIFIER_MODULE}`
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier))
+      continue
+    const bindings = statement.importClause?.namedBindings
+    if (!bindings || !ts.isNamedImports(bindings)) continue
+    const fromSupport = statement.moduleSpecifier.text.split('/').pop() === RETRY_CLASSIFIER_MODULE
+    for (const element of bindings.elements) {
+      const local = element.name.text
+      const imported = (element.propertyName ?? element.name).text
+      if (!RETRY_CLASSIFIERS.has(local) && !RETRY_CLASSIFIERS.has(imported)) continue
+      if (local !== imported)
+        return notSupport(local, `est importé sous l'alias de \`${imported}\``)
+      if (!fromSupport)
+        return notSupport(local, `est importé de \`${statement.moduleSpecifier.text}\``)
+    }
+  }
+  const local = findNode(
+    source,
+    (n): n is ts.FunctionDeclaration | ts.VariableDeclaration =>
+      (ts.isFunctionDeclaration(n) && n.name !== undefined && RETRY_CLASSIFIERS.has(n.name.text)) ||
+      (ts.isVariableDeclaration(n) &&
+        ts.isIdentifier(n.name) &&
+        RETRY_CLASSIFIERS.has(n.name.text)),
+  )
+  if (local?.name !== undefined)
+    return notSupport(local.name.getText(), 'est défini dans ce fichier')
+  return null
+}
+
 /** Première clause du contrat violée, ou `null` si la boucle le respecte. */
 export function retryContractViolation(
   loop: ts.IterationStatement,
@@ -380,6 +420,8 @@ export function retryContractViolation(
       operand.right.text === 'retry',
   )
   if (!guard) return "la condition doit contenir `<issue> === 'retry'`"
+  const foreign = foreignClassifier(loop.getSourceFile())
+  if (foreign !== null) return foreign
   const outcome = (guard.left as ts.Identifier).text
   const classifiers = [...RETRY_CLASSIFIERS].join(', ')
   const violations: string[] = []
