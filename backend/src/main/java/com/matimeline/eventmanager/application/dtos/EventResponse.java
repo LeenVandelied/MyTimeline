@@ -1,6 +1,7 @@
 package com.matimeline.eventmanager.application.dtos;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import com.matimeline.eventmanager.domain.models.Event;
@@ -45,6 +46,8 @@ public class EventResponse {
     private String color;
     private boolean archived;
     private Integer version;
+    // Date de création (events.created_at), horodatage sans fuseau. Optionnelle côté client.
+    private LocalDateTime createdAt;
 
     public static EventResponse fromDomain(Event event) {
         return new EventResponse(
@@ -62,6 +65,7 @@ public class EventResponse {
                 event.getIsAllDay(),
                 event.getColor(),
                 event.isArchived(),
-                event.getVersion());
+                event.getVersion(),
+                event.getCreatedAt());
     }
 }

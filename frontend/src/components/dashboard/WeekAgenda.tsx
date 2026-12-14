@@ -11,9 +11,10 @@ import { useOpenCreateEvent } from '@/components/layout/CreateEventContext'
 import { currentWeekEvents } from './kpis'
 
 /**
- * #80 — Agenda de la semaine courante (spec Designer §3). Filets (pas de `<Card>`
+ * #80 — Agenda « Cette semaine » (spec Designer §3) : fenêtre glissante des 7 prochains
+ * jours (aujourd'hui + 6, #819), pas la semaine calendaire. Filets (pas de `<Card>`
  * shadcn) : date stamp mono + filet couleur event (BR-EVE-009) + titre + produit,
- * tri chronologique. Réutilise `getWeekRange`/`getEventsInRange`. `variant` table
+ * tri chronologique. Source : `currentWeekEvents` (kpis.ts, partagée avec « En bref »). `variant` table
  * (desktop) | stack (mobile #83/#85). Largeur fluide 100%.
  */
 export interface WeekAgendaProps {
@@ -142,6 +143,14 @@ export const WeekAgenda: React.FC<WeekAgendaProps> = ({
               <span className="text-ink min-w-0 flex-1 truncate text-xs font-medium">
                 {event.title}
               </span>
+              {event.extendedProps.ongoing && (
+                <span
+                  className="text-ink-muted text-2xs shrink-0"
+                  data-testid={`dashboard-week-agenda-ongoing-${event.id}`}
+                >
+                  {t('ongoing')}
+                </span>
+              )}
               <span className="text-ink-muted text-2xs hidden truncate sm:inline">
                 {event.extendedProps.productName}
               </span>

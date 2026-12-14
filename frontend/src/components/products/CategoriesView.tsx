@@ -415,6 +415,8 @@ export function CategoriesView({ onShowArchived }: CategoriesViewProps = {}) {
           mode="edit"
           category={editCategory}
           linkedProductsCount={linkedCountOf(editCategory)}
+          activeProductsCount={editCategory.productCount ?? 0}
+          archivedProductsCount={editCategory.archivedProductCount ?? 0}
         />
       )}
 
@@ -428,6 +430,8 @@ export function CategoriesView({ onShowArchived }: CategoriesViewProps = {}) {
           variant="category"
           categoryId={deleteCategoryState.id}
           linkedProductsCount={linkedCountOf(deleteCategoryState)}
+          activeProductsCount={deleteCategoryState.productCount ?? 0}
+          archivedProductsCount={deleteCategoryState.archivedProductCount ?? 0}
           onConfirm={handleDeleteConfirm}
         />
       )}

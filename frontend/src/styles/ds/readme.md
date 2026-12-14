@@ -158,7 +158,7 @@ shadowed feature cards. The new system rejects all of that.
 - `display/` — **Badge**, **Tag**, **Avatar**, **Card**
 - `feedback/` — **Toast**, **Tooltip**, **Dialog**
 - `navigation/` — **Tabs**
-- `timeline/` — **TimelineRuler**, **TimelineLane**, **TimelineEventBar**,
+- `timeline/` — **TimelineRuler**, **TimelineEventBar**,
   **TimelineCursor**, **TimelineMinimap**, **TimelineZoomControls**, **DateStamp**,
   **EventPill**, **RecurrenceBadge**
 - Component styles ship via `components/core.css` + `components/timeline.css`.

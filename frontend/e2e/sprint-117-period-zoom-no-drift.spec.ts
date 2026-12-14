@@ -29,8 +29,8 @@ import { INITIAL_PX_PER_DAY, scaleAfterSteps, scaleReadout } from './support/tim
  * séquences sont frappées SANS attente entre les touches ; la mesure attend l'arrêt.
  *
  * FIXTURE — listing produits STUBBÉ (motif `sprint-105-fit-shortcut`) : un produit, trois
- * ponctuels J−600, J−300, J+70. `computeRange` (30 j de marge) → étendue de 731 j
- * démarrant à J−630 : aujourd'hui au jour 630. Aucune séquence n'atteint un bord du rail
+ * ponctuels J−600, J−300, J+70. `computeRange` (130 j de marge ordinateur) → étendue de 931 j
+ * démarrant à J−730 : aujourd'hui au jour 730. Aucune séquence n'atteint un bord du rail
  * (prémisse assertée : `0 < attendu < maxScroll`), sinon l'oracle serait une borne.
  *
  * CONTRÔLE NÉGATIF (consigné au done.md de #805) : l'effet `offsetDays` remis en
@@ -53,8 +53,8 @@ const DW = { in1: scaleAfterSteps(1), month: INITIAL_PX_PER_DAY, out1: scaleAfte
  * donc à 40,5 px/j.
  */
 const STEP = { month: 30, week: 14 } as const
-/** Aujourd'hui dans l'étendue : J−600 − 30 j de marge. */
-const TODAY_DAY = 630
+/** Aujourd'hui dans l'étendue : J−600 − 130 j de marge. */
+const TODAY_DAY = 730
 
 function isoDay(offsetDays: number): string {
   const d = new Date()

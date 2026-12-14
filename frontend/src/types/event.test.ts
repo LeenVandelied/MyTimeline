@@ -141,6 +141,24 @@ describe('mapToFullCalendarEvent', () => {
     const mapped = mapToFullCalendarEvent(ev, 'Prod', 'cat', 'p1')
     expect(mapped.extendedProps.archived).toBe(true)
   })
+
+  it('#678 — accepte createdAt et le propage au view-model de la frise, et reste valide sans', () => {
+    const createdAt = '2026-03-14T09:30:15'
+
+    const withDate = eventSchema.parse({ ...baseResponse, createdAt })
+    expect(withDate).toMatchObject({ createdAt })
+    expect(mapToFullCalendarEvent(withDate, 'Prod', 'cat', 'p1').extendedProps).toMatchObject({
+      createdAt,
+    })
+
+    const without = eventSchema.safeParse(baseResponse)
+    expect(without.success).toBe(true)
+    if (without.success) {
+      expect(
+        mapToFullCalendarEvent(without.data, 'Prod', 'cat', 'p1').extendedProps.createdAt,
+      ).toBeUndefined()
+    }
+  })
 })
 
 describe('eventCreationSchema', () => {
@@ -151,6 +169,18 @@ describe('eventCreationSchema', () => {
       color: '#abcdef',
     })
     expect(parsed.color).toBe('#abcdef')
+  })
+
+  // #688 — le contrat ne connaît que le jour (LocalDate côté serveur).
+  it('eventCreationSchema accepte une date seule et refuse un instant complet ou un objet date', () => {
+    const base = { name: 'X', type: 'single' as const }
+    expect(eventCreationSchema.safeParse({ ...base, date: '2026-06-24' }).success).toBe(true)
+    expect(
+      eventCreationSchema.safeParse({ ...base, date: '2026-06-24T00:00:00.000Z' }).success,
+    ).toBe(false)
+    expect(eventCreationSchema.safeParse({ ...base, date: new Date('2026-06-24') }).success).toBe(
+      false,
+    )
   })
 
   it('recurrenceUnit requis quand isRecurring=true (BR-EVE-006)', () => {

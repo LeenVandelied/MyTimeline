@@ -3,6 +3,7 @@ import { type Page, type Route } from '@playwright/test'
 import { ensureAuthenticated } from './support/auth'
 import { PROD } from './support/accounts'
 import { sessionState } from './support/session'
+import { PIN_LABEL_OFFSET_PX, estimateLabelWidthPx } from '../src/components/timeline/label-reserve'
 import { INITIAL_PX_PER_DAY, MAX_PX_PER_DAY, scaleReadout } from './support/timeline-zoom'
 
 /**
@@ -283,6 +284,26 @@ test.describe('#597 — touche F : recadrage de la frise', () => {
       .toBe(Math.round(framed.scrollLeft))
     await expectPinsFramed(page, shown, 'F après défilement manuel')
   })
+
+  test('fit centred on a set near the range edge', async ({ page }) => {
+    // Alpha..Gamma : le dernier pin (+200 j) est le dernier jour de l'étendue des
+    // événements, la marge de queue du rail est donc la seule réserve à sa droite.
+    await gotoTimeline(page, BASE)
+    await expectUsableWidthPremise(page)
+    await page.keyboard.press('f')
+    await expectPinsFramed(page, TITLES, 'bord de l’étendue')
+    const framed = await readFrame(page, TITLES)
+    // Le navigateur ne rabat pas le défilement : il reste de la place à droite.
+    expect(framed.scrollLeft, 'défilement non rabattu au bord droit du rail').toBeLessThan(
+      framed.maxScroll,
+    )
+    // Emprise pin + libellé centrée : écart droit − écart gauche = marge droite − marge gauche.
+    const g = gaps(framed)
+    expect(
+      Math.abs(g.right - g.left - (FIT_TRAIL_PX - FIT_LEAD_PX)),
+      `centrage ${g.left} vs ${g.right} (écart attendu ${FIT_TRAIL_PX - FIT_LEAD_PX})`,
+    ).toBeLessThanOrEqual(1.5)
+  })
 })
 
 /* ============================================================================
@@ -307,7 +328,8 @@ test.describe('#597 — touche F : recadrage de la frise', () => {
  * rabattrait le défilement, PIT-S105-003) — prémisse assertée par la lecture de l'échelle.
  * Le 4e jeu porte un titre de queue de 31 caractères (> 19) : au-delà du plancher de
  * 100 px, seule la réserve réelle du libellé (#804 suite, `trailingLabelReservePx`, même
- * estimation 11 + ⌈31 × 6,3⌉ = 207 px) le garde entier.
+ * estimation, `estimateLabelWidthPx` importée de src : capitales et préfixe compris) le
+ * garde entier.
  *
  * CONTRÔLES NÉGATIFS (consignés au done.md de #805) : marges 40 / 40 ⇒ jeux 1 à 4 rouges ;
  * réserve réelle ignorée (marge droite 135) ⇒ jeu 4 rouge.
@@ -315,8 +337,11 @@ test.describe('#597 — touche F : recadrage de la frise', () => {
 
 /** Emprise plancher d'un pin après sa date (`PIN_FOOTPRINT_PX.desktop`). */
 const PIN_FOOTPRINT_PX = 100
-/** Réserve estimée du libellé long du jeu 4 (`pinFootprintPx`, 31 car. × 6,3 + 11). */
-const LONG_TAIL_RESERVE_PX = 11 + Math.ceil(31 * 6.3)
+/** Titre de queue du jeu 4 (31 caractères, une capitale). */
+const LONG_TAIL_TITLE = 'S117 échéance de queue allongée'
+/** Réserve estimée du libellé long du jeu 4 (même estimation que `pinFootprintPx`). */
+const LONG_TAIL_RESERVE_PX =
+  PIN_LABEL_OFFSET_PX + estimateLabelWidthPx(LONG_TAIL_TITLE, false, 'desktop')
 /** Échelles visées par les jeux serrés (anciens paliers semaine et trimestre). */
 const DAY_WIDTH = { week: 34, quarter: 5 } as const
 
@@ -476,7 +501,7 @@ const LABEL_CASES: ReadonlyArray<{
     events: (u) => [
       { title: 'S117 Tête D', start: 15 },
       {
-        title: 'S117 échéance de queue allongée',
+        title: LONG_TAIL_TITLE,
         start: 15 + tightSpan(u, LONG_TAIL_TRAIL_PX, DAY_WIDTH.week),
       },
     ],

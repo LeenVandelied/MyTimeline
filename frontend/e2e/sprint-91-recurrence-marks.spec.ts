@@ -96,18 +96,18 @@ const C_START = addDays(A_START, -21)
 /**
  * Bornes d'étendue, ancrées sur `A_START` et NON sur aujourd'hui — c'est ce qui rend
  * `C_GHOST_COUNT` invariant. `computeRange` (`zoom.ts:123`) pose l'étendue à
- * [min − 30 j, max + 30 j] : ancrées ici, `rangeStart` vaut `A_START − 430 j`,
- * `RANGE_END` vaut `A_START + 431 j` et `totalDays` vaut 862 QUEL QUE SOIT le jour où la
+ * [min − 130 j, max + 130 j] (marge ordinateur, #806) : ancrées ici, `rangeStart` vaut
+ * `A_START − 530 j`, `RANGE_END` vaut `A_START + 531 j` et `totalDays` vaut 1062 QUEL QUE SOIT le jour où la
  * spec est jouée (aujourd'hui reste dans l'étendue : `A_START − 400 j` est toujours dans
  * le passé, `A_START` étant à 45–75 j d'ici).
  *
- * Ancrées sur aujourd'hui, l'écart `RANGE_END − C_START` valait `452 − (A_START − TODAY)`
+ * Ancrées sur aujourd'hui, l'écart `RANGE_END − C_START` valait `552 − (A_START − TODAY)`
  * et tombait sur un multiple de 7 un jour sur sept : le dernier fantôme de C atterrissait
  * alors PILE sur le dernier jour de l'étendue, où `scaleRecurrenceMarks`
  * (`recurrence-marks.ts:193`) le RETIRE — sa peinture (`leftPx + GHOST_PIN_HALF_PX`,
  * 4 px) déborderait la piste. `assertGhostBounds` attendait 54 fantômes, la frise en
- * rendait 53 (mesuré horloge figée au 2026-09-22). Ancré, l'écart vaut toujours 452 j,
- * soit 64 fantômes dont le dernier à `RANGE_END − 4 j` (8,8 px de marge au zoom Année,
+ * rendait 53 (mesuré horloge figée au 2026-09-22). Ancré, l'écart vaut toujours 552 j,
+ * soit 78 fantômes dont le dernier à `RANGE_END − 6 j` (13,2 px de marge au zoom Année,
  * pour 4 px de débord) — la coupe de peinture n'est jamais frôlée.
  */
 const BOUND_PAST = addDays(A_START, -400)
@@ -123,14 +123,18 @@ const B_GHOSTS = [7, 14, 21].map((n) => iso(addDays(B_START, n)))
 
 /**
  * Fantômes de C, série non bornée : coupés à la FIN DE L'ÉTENDUE existante
- * (`computeRange` : fin max + 30 j ; la borne future dure 1 j) — jamais étirée.
+ * (`computeRange`, marge ordinateur : fin max + 130 j ; la borne future dure 1 j) — jamais étirée.
  */
-const RANGE_END = addDays(BOUND_FUTURE, 1 + 30)
-const C_GHOST_COUNT = (() => {
+const RANGE_END = addDays(BOUND_FUTURE, 1 + 130)
+/** Frises téléphone : marge par défaut de `computeRange` (30 jours). */
+const MOBILE_RANGE_END = addDays(BOUND_FUTURE, 1 + 30)
+function ghostCountUntil(end: Date): number {
   let n = 0
-  for (let d = addDays(C_START, 7); d.getTime() <= RANGE_END.getTime(); d = addDays(d, 7)) n++
+  for (let d = addDays(C_START, 7); d.getTime() <= end.getTime(); d = addDays(d, 7)) n++
   return n
-})()
+}
+const C_GHOST_COUNT = ghostCountUntil(RANGE_END)
+const MOBILE_C_GHOST_COUNT = ghostCountUntil(MOBILE_RANGE_END)
 
 const CAT = { id: uuid('91a59500', 1), name: CATEGORY, color: '#1D4ED8' }
 
@@ -300,8 +304,8 @@ const EVENT_DAYS: Record<string, Date> = {
   [C_TITLE]: C_START,
 }
 const daysFrom = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 86_400_000)
-/** Étendue de la fixture en jours (cf. bornes ci-dessus). */
-const TOTAL_DAYS = 862
+/** Étendue de la fixture ordinateur en jours (cf. bornes ci-dessus). */
+const TOTAL_DAYS = 1062
 
 /** #593 — échelle exacte de la frise desktop : (largeur du rail − gouttière) / étendue. */
 async function desktopDayWidth(page: Page): Promise<number> {
@@ -624,17 +628,24 @@ async function assertGhostBounds(page: Page, where: string, desktop = false) {
   // Année, PLUS que la bande rendue en portrait (340 + 2 × 600 px) — la frise n'en monte
   // qu'une partie. On réunit donc deux cadrages (autour de A, puis fin de l'étendue), dont
   // les bandes se recouvrent quel que soit l'écart aujourd'hui → A (45 à 75 j).
+  const rangeEnd = desktop ? RANGE_END : MOBILE_RANGE_END
+  const ghostCount = desktop ? C_GHOST_COUNT : MOBILE_C_GHOST_COUNT
   const cDates = new Set(await ghostDates(page, C_ID))
-  await scrollToDay(page, RANGE_END)
+  // Étendue ordinateur élargie (#806) : un cadrage tous les 150 j garde les bandes jointives.
+  for (let d = addDays(A_START, 150); d.getTime() < rangeEnd.getTime(); d = addDays(d, 150)) {
+    await scrollToDay(page, d)
+    for (const g of await ghostDates(page, C_ID)) cDates.add(g)
+  }
+  await scrollToDay(page, rangeEnd)
   await expect
     .poll(async () =>
-      (await ghostDates(page, C_ID)).includes(iso(addDays(C_START, 7 * C_GHOST_COUNT))),
+      (await ghostDates(page, C_ID)).includes(iso(addDays(C_START, 7 * ghostCount))),
     )
     .toBe(true)
   for (const d of await ghostDates(page, C_ID)) cDates.add(d)
   const sorted = [...cDates].sort()
-  expect(sorted, `[${where}] C non bornée, coupée à l’étendue`).toHaveLength(C_GHOST_COUNT)
-  expect(sorted.every((d) => d <= iso(RANGE_END))).toBe(true)
+  expect(sorted, `[${where}] C non bornée, coupée à l’étendue`).toHaveLength(ghostCount)
+  expect(sorted.every((d) => d <= iso(rangeEnd))).toBe(true)
   // Aucun fantôme avant le début de sa série.
   expect(sorted.every((d) => d > iso(C_START))).toBe(true)
 }

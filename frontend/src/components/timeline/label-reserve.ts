@@ -29,8 +29,29 @@ import {
  *  - largeur du texte = nombre de caractères × chasse moyenne de la police du libellé
  *    (Archivo semibold ; mesurée en navigateur le 2026-09-21 sur 12 titres fr/de/en/es :
  *    5,7 à 6,7 px/car. à 12 px, 5,9 à 7,0 à 12,5 px) — retenu ≈ 0,525 em, soit 6,3 px
- *    desktop (12 px) et 6,6 px mobile (12,5 px) ; le préfixe de série `↻ ` compte pour
- *    3 caractères (glyphe plus large qu'un caractère moyen) ;
+ *    desktop (12 px) et 6,6 px mobile (12,5 px) ;
+ *  - #752 — seconde mesure (Chromium, 1440 px, 12 px, police réelle des libellés de pin) :
+ *    le glyphe `↻ ` mesure 12,4 px, compté 18,9 px avec 3 caractères (+ 52 %, soit 34 %
+ *    de trop sur la largeur comptée) ; 9 titres en capitales fr/de/en/es mesurent 7,0 à
+ *    8,1 px/car. (6,3 estimé) et dépassaient TOUS leur place réservée de 10 à 29 %
+ *    (« CONTRÔLE TECHNIQUE » : 140,7 px pour 114 px, coupé par l'ellipse). Les deux
+ *    conditions de réglage du plan (titre plus large que sa place, écart moyen > 10 %)
+ *    étaient vraies. DÉCISION : réglage. Le préfixe de série compte pour 2,1 caractères
+ *    (13,2 px estimés pour 12,4 mesurés, une petite marge sur la chasse des minuscules) et
+ *    chaque lettre capitale ajoute `UPPERCASE_EXTRA_CHARS` : une chasse globale plus haute
+ *    surréserverait de près de 20 % les titres en minuscules (calibrage d'origine). Sur
+ *    l'échantillon, la place estimée couvre chaque titre de 4 à 34 px (au moins 2 %) et
+ *    dépasse la mesure de 9,1 % en moyenne (0,35 par capitale donnerait 10,5 %, au-delà du
+ *    seuil). Sous Linux (CI), les avances de glyphe arrondies à l'entier élargissent ces titres :
+ *    0,34 par capitale couvre les deux rendus (voir `UPPERCASE_EXTRA_CHARS`). La chasse des
+ *    minuscules (0,525 em, 6,3 / 6,6 px) n'a pas été remesurée.
+ *    Rejouable : `e2e/sprint-752-label-width-estimate.spec.ts` ;
+ *  - LIMITES DE LA MESURE : faite sous Windows, recontrôlée sous Linux pour les capitales (le glyphe `↻` peut
+ *    venir d'une police de repli qui varie selon la plateforme, donc sa largeur aussi) ;
+ *    vue mobile non mesurée (ratios repris par proportion de la chasse desktop) ; libellé
+ *    extérieur des barres non mesuré (même estimation que le pin, padding en plus) ; un
+ *    titre à majuscule initiale (« Contrôle technique ») prend environ 2 px par capitale
+ *    de plus que ses minuscules, que la chasse moyenne ne couvre qu'en partie ;
  *  - pin : emprise = décalage de départ du libellé (`x + 11`) + texte, PLANCHER = l'emprise
  *    historique (100 / 90 px), PLAFOND = décalage + 240 px (l'ancien `max-width`) ;
  *  - libellé extérieur (desktop seulement : les frises mobiles n'en rendent pas) :
@@ -53,7 +74,17 @@ export type LabelView = 'desktop' | 'mobile'
 export const LABEL_CHAR_WIDTH_PX = { desktop: 6.3, mobile: 6.6 } as const
 
 /** Largeur comptée pour le préfixe de série `↻ ` (en caractères moyens). */
-export const RECURRENCE_PREFIX_CHARS = 3
+export const RECURRENCE_PREFIX_CHARS = 2.1
+
+/**
+ * Surcharge par lettre capitale (en caractères moyens) : une capitale est plus large (#752).
+ * 0,34 et non 0,33 : sous Linux, Chromium arrondit chaque avance de glyphe à l'entier (sous
+ * Windows elle reste fractionnaire), ce qui élargit les titres en capitales de 2 à 5 % (CI,
+ * image Playwright 1.61 noble : « STEUERERKLÄRUNG ABGEBEN » 192 px mesurés, 186,95 sans arrondi,
+ * pour 191 px réservés à 0,33). 0,34 est la valeur la plus basse qui couvre les deux rendus :
+ * marge d'au moins 1 px sous Linux (écart moyen 6,7 %), 9,8 % sous Windows (seuil 10 %).
+ */
+export const UPPERCASE_EXTRA_CHARS = 0.34
 
 /** Départ du libellé d'un pin depuis la date : pin à `x − 5`, largeur 10, gap 6 ⇒ `x + 11`. */
 export const PIN_LABEL_OFFSET_PX = PIN_HALF_WIDTH_PX + 6
@@ -70,7 +101,11 @@ export const OUTSIDE_LABEL_PADDING_PX = 8
 /** Largeur estimée (px, entière) d'un libellé, glyphe de série compris. */
 export function estimateLabelWidthPx(title: string, recurring: boolean, view: LabelView): number {
   // Points de code, pas unités UTF-16 : un emoji compte pour un caractère.
-  const chars = Array.from(title).length + (recurring ? RECURRENCE_PREFIX_CHARS : 0)
+  const capitals = title.match(/\p{Lu}/gu)?.length ?? 0
+  const chars =
+    Array.from(title).length +
+    capitals * UPPERCASE_EXTRA_CHARS +
+    (recurring ? RECURRENCE_PREFIX_CHARS : 0)
   return Math.ceil(chars * LABEL_CHAR_WIDTH_PX[view])
 }
 

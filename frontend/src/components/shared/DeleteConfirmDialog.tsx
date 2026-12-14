@@ -29,7 +29,8 @@ import { CATEGORY_IN_USE, apiErrorCodeOf } from '@/types/api-error'
 /**
  * #65 — Dialog de confirmation de suppression, 3 variantes (event / product /
  * category), responsive desktop (modal centré) / mobile (bottom sheet, boutons
- * stackés, swipe-down = Escape/close natif Radix).
+ * stackés, le glissement vers le bas ne ferme pas ; Échap, le fond et le bouton
+ * de fermeture ferment).
  *
  * Réutilise les primitives `ui/` (dialog Radix, select, button, spinner) — pas
  * de réinvention. Couleurs danger + états désactivés via tokens Graphite
@@ -89,6 +90,9 @@ export interface DeleteConfirmDialogProps {
   isRecurring?: boolean
   /** Variante category : nombre de produits référençant la catégorie. */
   linkedProductsCount?: number
+  /** Variante category : détail du total (#723), sert au texte de réassignation. */
+  activeProductsCount?: number
+  archivedProductsCount?: number
   /** Variante category : id de la catégorie à supprimer (exclue du select). */
   categoryId?: string
 }
@@ -113,6 +117,8 @@ export function DeleteConfirmDialog({
   onCancel,
   isRecurring = false,
   linkedProductsCount = 0,
+  activeProductsCount = 0,
+  archivedProductsCount = 0,
   categoryId,
 }: DeleteConfirmDialogProps) {
   const t = useTranslations('common.deleteDialog')
@@ -160,6 +166,24 @@ export function DeleteConfirmDialog({
     }
   }
 
+  // #723 : un texte par situation, jamais « 0 produit ». Props absentes : la note serveur reste seule.
+  const active = activeProductsCount
+  const archived = archivedProductsCount
+  const explanationKey =
+    !needsReassign || active + archived === 0
+      ? null
+      : active === 0
+        ? 'category.reassignExplanation.archivedOnly'
+        : archived === 0
+          ? 'category.reassignExplanation.activeOnly'
+          : 'category.reassignExplanation.activeAndArchived'
+
+  // Les notes liées au select, relues par le lecteur d'écran en revenant dessus.
+  const reassignDescribedBy =
+    [explanationKey && 'reassign-explanation', reassignRequiredByServer && 'reassign-required-note']
+      .filter(Boolean)
+      .join(' ') || undefined
+
   const confirmDisabled = deleting || (needsReassign && (noOtherCategory || !reassignTo))
 
   // #605 — libellés d'action PAR VARIANTE : `product` archive (soft delete), les autres
@@ -192,7 +216,7 @@ export function DeleteConfirmDialog({
       )
         setReassignRequiredByServer(true)
       else if (status === 403) setErrorMessage(t('errors.forbidden'))
-      else if (status === 404) setErrorMessage(t('errors.notFound'))
+      else if (status === 404) setErrorMessage(t(`${variant}.notFound`))
       else if (status === 409) setErrorMessage(t('errors.conflict'))
       else setErrorMessage(t('errors.generic'))
     } finally {
@@ -211,7 +235,8 @@ export function DeleteConfirmDialog({
       <DialogContent
         className={cn(
           // Mobile : bottom sheet ancré en bas, pleine largeur, coins arrondis
-          // haut. Swipe-down → Radix ferme via Escape/overlay/close (a11y).
+          // haut. Le glissement vers le bas ne ferme pas : Échap, le fond et le bouton
+          // de fermeture ferment.
           'top-auto right-0 bottom-0 left-0 max-w-full translate-x-0 translate-y-0 rounded-t-2xl rounded-b-none',
           // Desktop (sm+) : on rebascule sur le modal centré par défaut.
           'sm:top-[50%] sm:right-auto sm:bottom-auto sm:left-[50%] sm:max-w-lg sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg',
@@ -245,6 +270,15 @@ export function DeleteConfirmDialog({
               {t('category.reassignLabel')}
             </label>
 
+            {explanationKey && (
+              <p
+                id="reassign-explanation"
+                className="text-muted-foreground text-sm"
+                data-testid="delete-reassign-explanation"
+              >
+                {t(explanationKey, { active, archived })}
+              </p>
+            )}
             {/* #546 : explique pourquoi la réassignation apparaît après coup. */}
             {reassignRequiredByServer && (
               <p
@@ -272,7 +306,7 @@ export function DeleteConfirmDialog({
                   aria-label={t('category.reassignLabel')}
                   // #546 (revue S89) : le lecteur d'écran relit la raison en revenant sur le select,
                   // pas seulement à l'apparition de la note (role="alert").
-                  aria-describedby={reassignRequiredByServer ? 'reassign-required-note' : undefined}
+                  aria-describedby={reassignDescribedBy}
                   data-testid="delete-reassign-select"
                 >
                   <SelectValue placeholder={t('category.reassignPlaceholder')} />

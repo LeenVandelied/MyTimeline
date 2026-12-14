@@ -138,6 +138,47 @@ describe('SessionList', () => {
     )
   })
 
+  it("#755 — le repère de la session en cours est hors du paragraphe tronqué du nom (nom de 90 caractères), l'infobulle reste le nom seul", () => {
+    const longName = 'A'.repeat(90)
+    render(
+      <SessionList
+        sessions={[{ ...SESSIONS[0], deviceInfo: longName }]}
+        isLoading={false}
+        isError={false}
+        revokingId={null}
+        onRevoke={noop}
+        onRevokeOthers={noop}
+        isRevokingOthers={false}
+      />,
+    )
+    const nameParagraph = screen.getByText(longName).closest('p')
+    const badge = screen.getByText('settings.security.sessions.current')
+    expect(nameParagraph).toHaveAttribute('title', longName)
+    expect(nameParagraph).not.toContainElement(badge)
+    expect(badge.closest('.truncate')).toBeNull()
+  })
+
+  it('#755 — le repère de la session en cours ne se rétrécit pas quand la place manque', () => {
+    const longName = 'A'.repeat(90)
+    render(
+      <SessionList
+        sessions={[{ ...SESSIONS[0], deviceInfo: longName }]}
+        isLoading={false}
+        isError={false}
+        revokingId={null}
+        onRevoke={noop}
+        onRevokeOthers={noop}
+        isRevokingOthers={false}
+      />,
+    )
+    // Le nom peut rétrécir (min-w-0 sur lui ou un ancêtre) et se tronquer.
+    const nameElement = screen.getByText(longName).closest('.truncate')
+    expect(nameElement).not.toBeNull()
+    expect(nameElement?.closest('.min-w-0')).not.toBeNull()
+    // Le repère, lui, refuse de rétrécir.
+    expect(screen.getByText('settings.security.sessions.current')).toHaveClass('shrink-0')
+  })
+
   it('#459 — title = IP (ou repli) + horodatage complet sur la ligne tronquée', () => {
     render(
       <SessionList

@@ -1,24 +1,26 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FullCalendarEvent } from '@/types/event'
 import type { Resource } from './lib'
 import { LANE_TRACK_OFFSET_PX, TimelineView } from './TimelineView'
-import { computeRange, DAY_WIDTH_PX } from './zoom'
+import { computeRange, DAY_WIDTH_PX, DESKTOP_RANGE_PAD_DAYS } from './zoom'
 
 /**
  * #597 — La touche `F` RECADRE la frise sur les événements AFFICHÉS (maquette) ; le
  * plein écran ne s'ouvre plus qu'au bouton `timeline-fullscreen`.
  *
- * Repères (fixture ci-dessous, aujourd'hui = 15/07/2026) : `rangeStart` = 10/06
- * (premier événement − 30 j). Événements aux jours 30 (Cat A, ×2 : 10 et 11/07),
- * 38 (Cat B, 18/07) et 46 (Cat C, 26/07). Viewport de 1000 px → piste utile
+ * Repères (fixture ci-dessous, aujourd'hui = 15/07/2026) : `rangeStart` = 02/03
+ * (premier événement − 130 j, marge ordinateur). Événements aux jours 130 (Cat A, ×2 : 10 et
+ * 11/07), 138 (Cat B, 18/07) et 146 (Cat C, 26/07). Viewport de 1000 px → piste utile
  * 1000 − 176 (gouttière) − 40 − 135 (marges #804 `FIT_MARGINS_PX.desktop`) = 649 px.
  * #593 — `F` pose l'échelle CONTINUE idéale : l'étendue remplit la piste utile, l'avance
  * se réduit à la marge de 40 px.
- *  - tout affiché : 16 j → 649 / 16 = 40,5625 px/j ⇒ `scrollLeft` = 30 × 40,5625 − 40
- *    = 1176,875 ;
- *  - Cat C exclue : 8 j → 81,125 px/j ⇒ 30 × 81,125 − 40 = 2393,75.
+ *  - tout affiché : 16 j → 649 / 16 = 40,5625 px/j ⇒ `scrollLeft` = 130 × 40,5625 − 40
+ *    = 5233,125 ;
+ *  - Cat C exclue : 8 j → 81,125 px/j ⇒ 130 × 81,125 − 40 = 10506,25.
  * L'échelle se lit sur la largeur du rail (étendue en jours × px/jour + gouttière).
  *
  * ⚠ jsdom ne clampe pas `scrollLeft` et ne mesure rien : la position RÉELLE des
@@ -59,10 +61,10 @@ const RESOURCES: Resource[] = [
 ]
 
 const FIT_ALL_SCALE = 649 / 16
-const FIT_ALL_PX = 1176.875
+const FIT_ALL_PX = 5233.125
 const FIT_WITHOUT_C_SCALE = 649 / 8
-const FIT_WITHOUT_C_PX = 2393.75
-const TOTAL_DAYS = computeRange(EVENTS, new Date(2026, 6, 15)).totalDays
+const FIT_WITHOUT_C_PX = 10506.25
+const TOTAL_DAYS = computeRange(EVENTS, new Date(2026, 6, 15), DESKTOP_RANGE_PAD_DAYS).totalDays
 
 function pxPerDay(): number {
   const rail = screen.getByTestId('timeline-scroll').firstElementChild as HTMLElement
@@ -179,16 +181,16 @@ describe('#597 touche F = recadrage', () => {
 
 /**
  * #804 (suite, Sprint 117) — la marge droite du cadrage suit la réserve RÉELLE du libellé
- * du pin de queue. Titre de 44 caractères sur c1 (jour 46) : réserve 11 + 240 = 251 px
+ * du pin de queue. Titre de 44 caractères sur c1 (jour 146) : réserve 11 + 240 = 251 px
  * (plafond `label-reserve.ts`) ⇒ `trailPx` = 251 + 35 = 286 ; piste utile
  * 1000 − 176 − 40 − 286 = 498 px ; 16 j → 31,125 px/j (#593 : échelle continue) ⇒
- * `scrollLeft` = 30 × 31,125 − 40 = 893,75. Avec le seul plancher (135 px) on restait à
+ * `scrollLeft` = 130 × 31,125 − 40 = 4006,25. Avec le seul plancher (135 px) on restait à
  * 40,5625 px/j et le libellé débordait la piste.
  */
 describe('#804 (suite) — F : marge droite = réserve réelle du libellé de queue', () => {
   const LONG_TITLE = 'Kfz-Haftpflichtversicherungsbeitragserhöhung'
   const FIT_LONG_TAIL_SCALE = 498 / 16
-  const FIT_LONG_TAIL_PX = 893.75
+  const FIT_LONG_TAIL_PX = 4006.25
 
   it('titre long en queue : échelle plus large et avance recalculée', async () => {
     const events = EVENTS.map((e) => (e.id === 'c1' ? { ...e, title: LONG_TITLE } : e))
@@ -204,5 +206,118 @@ describe('#804 (suite) — F : marge droite = réserve réelle du libellé de qu
     fireEvent.keyDown(window, { key: 'f' })
     await waitFor(() => expect(pxPerDay()).toBeCloseTo(FIT_ALL_SCALE, 6))
     expect(scroll.scrollLeft).toBeCloseTo(FIT_ALL_PX, 6)
+  })
+})
+
+/**
+ * #807 — Une touche sans effet est ANNONCÉE dans la région `aria-live` de la frise : F sans
+ * événement affiché, `+` au zoom le plus fin, `-` au zoom le plus large. Les textes sont lus
+ * sous `dashboard.timeline.live.*` (le mock de `next-intl` rend `namespace.clé`).
+ */
+describe('#807 — annonces vocales des touches sans effet', () => {
+  const NOTHING_TO_FIT = 'dashboard.timeline.live.nothingToFit'
+  const MAX_ZOOM = 'dashboard.timeline.live.maxZoom'
+  const MIN_ZOOM = 'dashboard.timeline.live.minZoom'
+  const ZOOM_ANNOUNCEMENT = 'dashboard.timeline.live.zoom'
+  const MAX_KEY_PRESSES = 40
+
+  const liveRegion = () => screen.getByTestId('timeline-live-region')
+
+  /** Presse la touche jusqu'à ce que le bouton de zoom correspondant soit désactivé (borne atteinte). */
+  function pressUntilDisabled(key: string, buttonTestId: string) {
+    for (
+      let i = 0;
+      i < MAX_KEY_PRESSES && !screen.getByTestId(buttonTestId).hasAttribute('disabled');
+      i += 1
+    ) {
+      fireEvent.keyDown(window, { key })
+    }
+    expect(screen.getByTestId(buttonTestId)).toBeDisabled()
+  }
+
+  it('announcesNothingToFitWhenTimelineHasNoEvents', async () => {
+    setupScreen([])
+    expect(liveRegion().textContent).toBe('')
+    fireEvent.keyDown(window, { key: 'f' })
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(NOTHING_TO_FIT))
+  })
+
+  it('announcesNothingToFitWhenEveryCategoryIsHiddenByFilter', async () => {
+    const user = userEvent.setup()
+    setupScreen()
+    for (const category of ['Cat A', 'Cat B', 'Cat C']) await user.click(filterFor(category))
+    await waitFor(() => expect(screen.queryAllByTestId('timeline-group-head')).toHaveLength(0))
+    expect(liveRegion().textContent).not.toContain(NOTHING_TO_FIT)
+    fireEvent.keyDown(window, { key: 'f' })
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(NOTHING_TO_FIT))
+  })
+
+  it('announcesMaximumZoomWhenPlusPressedAtFinestScale', async () => {
+    setupScreen()
+    pressUntilDisabled('=', 'timeline-zoom-in')
+    // Laisse l'annonce de zoom (différée) passer : elle ne doit pas être la réponse à la touche en butée.
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(ZOOM_ANNOUNCEMENT))
+    expect(liveRegion().textContent).not.toContain(MAX_ZOOM)
+    fireEvent.keyDown(window, { key: '+' })
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(MAX_ZOOM))
+  })
+
+  it('announcesMinimumZoomWhenMinusPressedAtWidestScale', async () => {
+    setupScreen()
+    pressUntilDisabled('-', 'timeline-zoom-out')
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(ZOOM_ANNOUNCEMENT))
+    expect(liveRegion().textContent).not.toContain(MIN_ZOOM)
+    fireEvent.keyDown(window, { key: '-' })
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(MIN_ZOOM))
+  })
+
+  it('staysSilentWhenKeyHasAnEffect', async () => {
+    setupScreen()
+    const expectNoImpossibilityMessage = () => {
+      for (const message of [NOTHING_TO_FIT, MAX_ZOOM, MIN_ZOOM]) {
+        expect(liveRegion().textContent).not.toContain(message)
+      }
+    }
+    for (const key of ['f', '=', '-']) {
+      fireEvent.keyDown(window, { key })
+      expectNoImpossibilityMessage()
+    }
+    // Après l'annonce différée du zoom, toujours aucun message d'impossibilité.
+    await waitFor(() => expect(liveRegion()).toHaveTextContent(ZOOM_ANNOUNCEMENT))
+    expectNoImpossibilityMessage()
+  })
+
+  it('repeatsAnnouncementOnEachPressWithoutEffect', async () => {
+    setupScreen([])
+    const region = liveRegion()
+    // Un lecteur d'écran ne relit que si le DOM de la région change : on compte les mutations.
+    let mutations = 0
+    const observer = new MutationObserver((records) => {
+      mutations += records.length
+    })
+    observer.observe(region, { childList: true, characterData: true, subtree: true })
+
+    fireEvent.keyDown(window, { key: 'f' })
+    await waitFor(() => expect(region).toHaveTextContent(NOTHING_TO_FIT))
+    await waitFor(() => expect(mutations).toBeGreaterThan(0))
+    const afterFirstPress = mutations
+
+    fireEvent.keyDown(window, { key: 'f' })
+    await waitFor(() => expect(mutations).toBeGreaterThan(afterFirstPress))
+    expect(region).toHaveTextContent(NOTHING_TO_FIT)
+    observer.disconnect()
+  })
+
+  it('announcementMessagesExistInFrEnEsDe', () => {
+    for (const locale of ['fr', 'en', 'es', 'de']) {
+      const dashboard = JSON.parse(
+        readFileSync(join(process.cwd(), 'public', 'locales', locale, 'dashboard.json'), 'utf-8'),
+      ) as { timeline: { live: Record<string, unknown> } }
+      for (const key of ['nothingToFit', 'maxZoom', 'minZoom']) {
+        const message = dashboard.timeline.live[key]
+        expect(typeof message, `${locale} : timeline.live.${key}`).toBe('string')
+        expect((message as string).trim(), `${locale} : timeline.live.${key}`).not.toBe('')
+      }
+    }
   })
 })

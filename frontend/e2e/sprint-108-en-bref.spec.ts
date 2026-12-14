@@ -146,7 +146,7 @@ test.describe('#640 — « En bref » : 4 phrases de la maquette', () => {
         events: [
           // Durée qui COMMENCE aujourd'hui : semaine + échéance + en cours.
           event('21', { productId: P2, type: 'duration', endDate: in30 }),
-          // Durée commencée en 2020 : en cours seulement.
+          // Durée commencée en 2020 : en cours, listée à la date du jour (#819).
           event('22', { productId: P2, type: 'duration', startDate: '2020-01-01', endDate: in365 }),
           // J+20 : hors semaine, hors 14 j. S'il tombe ce mois, Beta égale Alpha (2-2)
           // et l’ex æquo retient « S108 Alpha » (ordre alphabétique) : même résultat.
@@ -156,13 +156,13 @@ test.describe('#640 — « En bref » : 4 phrases de la maquette', () => {
     ])
     await openDashboard(page)
 
-    await expect(page.getByTestId('dashboard-kpi-week')).toHaveText('3')
+    await expect(page.getByTestId('dashboard-kpi-week')).toHaveText('4')
     await expect(page.getByTestId('dashboard-kpi-recurring')).toHaveText('1')
     await expect(page.getByTestId('dashboard-kpi-due-14d')).toHaveText('3')
     await expect(page.getByTestId('dashboard-kpi-ongoing')).toHaveText('2')
     await expect(page.getByTestId('dashboard-kpi-busiest-category')).toHaveText('S108 Alpha')
     await expect(page.getByTestId('dashboard-kpi-week-sentence')).toHaveText(
-      'Tu as 3 événements cette semaine, dont 1 récurrent.',
+      'Tu as 4 événements cette semaine, dont 1 récurrent.',
     )
     await expect(page.getByTestId('dashboard-kpi-ongoing-sentence')).toHaveText(
       '2 couvertures sont en cours actuellement.',
@@ -173,7 +173,7 @@ test.describe('#640 — « En bref » : 4 phrases de la maquette', () => {
       page
         .getByTestId('dashboard-week-agenda')
         .locator('[data-testid^="dashboard-week-agenda-row-"]'),
-    ).toHaveCount(3)
+    ).toHaveCount(4)
 
     // Style maquette : le 2e chiffre (échéances) porte l'accent, pas l'encre des autres.
     const color = (testid: string) =>
