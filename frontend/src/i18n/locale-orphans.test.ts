@@ -105,7 +105,7 @@ const DYNAMIC_KEY_EXCEPTIONS: readonly DynamicKeyException[] = [
     values: ['event', 'product', 'category'],
     file: 'src/components/shared/DeleteConfirmDialog.tsx',
     reason:
-      't(`${variant}.title`) et t(`${variant}.description`), variant = event, product ou category',
+      't(`${variant}.title`), t(`${variant}.description`) et la lecture à la volée du message "n\'existe plus" par variante, variant = event, product ou category',
   },
   {
     prefix: 'common.landing.hero.timeline.lanes.',

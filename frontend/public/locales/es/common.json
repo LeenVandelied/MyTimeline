@@ -30,13 +30,15 @@
     "event": {
       "title": "¿Eliminar este evento?",
       "description": "Esta acción no se puede deshacer.",
-      "recurringWarning": "Esto elimina únicamente este evento, no la serie."
+      "recurringWarning": "Esto elimina únicamente este evento, no la serie.",
+      "notFound": "Este evento ya no existe."
     },
     "product": {
       "title": "¿Archivar este producto?",
       "description": "El producto dejará de aparecer en tus listas, pero no se elimina nada: podrás desarchivarlo desde la pestaña «Archivados».",
       "confirm": "Archivar",
-      "confirming": "Archivando"
+      "confirming": "Archivando",
+      "notFound": "Este producto ya no existe."
     },
     "category": {
       "title": "¿Eliminar esta categoría?",
@@ -44,10 +46,15 @@
       "reassignLabel": "Mover los productos a…",
       "reassignPlaceholder": "Elige una categoría de destino",
       "noOtherCategory": "No hay otra categoría disponible para reasignar los productos. Crea primero otra categoría.",
-      "reassignRequired": "Esta categoría sigue vinculada a productos, incluidos los archivados. Elige una categoría a la que moverlos para poder eliminarla."
+      "reassignExplanation": {
+        "archivedOnly": "Esta categoría contiene solo {archived, plural, one {# producto archivado} other {# productos archivados}}. Aun así, {archived, plural, one {debe moverse} other {deben moverse}} a otra categoría antes de eliminarla.",
+        "activeAndArchived": "Esta categoría contiene {active, plural, one {# producto activo} other {# productos activos}} y {archived, plural, one {# producto archivado} other {# productos archivados}}. Los productos archivados también cuentan: deben moverse a otra categoría antes de eliminarla.",
+        "activeOnly": "Esta categoría contiene {active, plural, one {# producto activo} other {# productos activos}}. {active, plural, one {Debe} other {Deben}} moverse a otra categoría antes de eliminarla."
+      },
+      "reassignRequired": "Esta categoría sigue vinculada a productos, incluidos los archivados. Elige una categoría a la que moverlos para poder eliminarla.",
+      "notFound": "Esta categoría ya no existe."
     },
     "errors": {
-      "notFound": "Esta categoría ya no existe.",
       "conflict": "No se pueden reasignar los productos a esta categoría.",
       "generic": "Ocurrió un error al eliminar, inténtalo de nuevo.",
       "forbidden": "Acción denegada: no tienes permiso para eliminar o archivar este elemento."
@@ -128,6 +135,7 @@
       "register": "Registrarse"
     },
     "hero": {
+      "eyebrow": "Asistente de organización",
       "title": "Organiza tu vida con Mi Timeline",
       "subtitle": "Tu asistente personal para gestionar plazos, optimizar tu tiempo y alcanzar tus objetivos más eficientemente.",
       "cta": "Comenzar gratis",

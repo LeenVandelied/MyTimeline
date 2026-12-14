@@ -78,16 +78,22 @@ vi.mock('@/components/shared/DeleteConfirmDialog', () => ({
     open,
     onConfirm,
     linkedProductsCount,
+    activeProductsCount,
+    archivedProductsCount,
   }: {
     open: boolean
     onConfirm: (id?: string) => void | Promise<void>
     linkedProductsCount?: number
+    activeProductsCount?: number
+    archivedProductsCount?: number
   }) =>
     open ? (
       <button
         type="button"
         data-testid="confirm-delete"
         data-linked-count={linkedProductsCount}
+        data-active-count={activeProductsCount}
+        data-archived-count={archivedProductsCount}
         onClick={() => onConfirm()}
       >
         confirm
@@ -309,6 +315,27 @@ describe('CategoryDrawer', () => {
     await user.click(screen.getByTestId('category-delete-button'))
     // Le drawer doit transmettre le compteur (>0) → needsReassign true côté dialog.
     expect(screen.getByTestId('confirm-delete')).toHaveAttribute('data-linked-count', '2')
+  })
+
+  // #723 — le dialogue distingue actifs et archivés : le tiroir lui relaie les deux nombres.
+  it('mode édition : transmet les nombres d’actifs et d’archivés au dialogue de suppression', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    render(
+      <CategoryDrawer
+        open
+        onOpenChange={noop}
+        mode="edit"
+        category={editableCategory}
+        linkedProductsCount={3}
+        activeProductsCount={2}
+        archivedProductsCount={1}
+      />,
+    )
+
+    await user.click(screen.getByTestId('category-delete-button'))
+    const dialog = screen.getByTestId('confirm-delete')
+    expect(dialog).toHaveAttribute('data-active-count', '2')
+    expect(dialog).toHaveAttribute('data-archived-count', '1')
   })
 
   it('catégorie système : actions modifier/supprimer masquées (ADR-002)', () => {

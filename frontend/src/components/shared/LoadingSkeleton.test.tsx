@@ -33,6 +33,17 @@ describe('LoadingSkeleton', () => {
     expect(screen.getAllByTestId('loading-skeleton-item')).toHaveLength(2)
   })
 
+  it("variant timeline : la colonne d'en-tête de chaque ligne utilise l'alias de largeur d'en-tête", () => {
+    render(<LoadingSkeleton variant="timeline" rows={2} />)
+    const lanes = screen.getAllByTestId('loading-skeleton-item')
+    expect(lanes).toHaveLength(2)
+    for (const lane of lanes) {
+      const headerColumn = lane.firstElementChild as HTMLElement
+      expect(headerColumn).toHaveClass('w-lane-header')
+      expect(headerColumn.className).not.toContain('--lane-header-w')
+    }
+  })
+
   it('testId personnalisable + rendu thème sombre', () => {
     render(
       <div className="dark">

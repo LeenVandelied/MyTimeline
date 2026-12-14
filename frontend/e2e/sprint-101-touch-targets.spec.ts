@@ -351,7 +351,7 @@ test.describe('#754 — desktop (1280×800) : géométrie inchangée', () => {
     expect
       .soft((await dialog.getByRole('button', { name: 'Annuler' }).boundingBox())!.height)
       .toBe(36)
-    const close = await dialog.getByRole('button', { name: 'Close' }).boundingBox()
+    const close = await dialog.getByRole('button', { name: 'Fermer' }).boundingBox()
     expect(close).not.toBeNull()
     expect.soft(close!.width).toBe(16)
     expect.soft(close!.height).toBe(16)
@@ -364,7 +364,7 @@ test.describe('#754 — desktop (1280×800) : géométrie inchangée', () => {
     const dialog = dialogWith(page, 'product-drawer-form')
     await expect(dialog).toBeVisible({ timeout: BUDGET })
     expect.soft((await dialog.getByTestId('product-submit').boundingBox())!.height).toBe(36)
-    const close = await dialog.getByRole('button', { name: 'Close' }).boundingBox()
+    const close = await dialog.getByRole('button', { name: 'Fermer' }).boundingBox()
     expect(close).not.toBeNull()
     expect.soft(close!.width).toBe(16)
     expect.soft(close!.height).toBe(16)

@@ -15,10 +15,10 @@ import { safeErrorMessage } from '@/lib/safe-error'
  * recurrence-preview`, endpoint livré par #439). `apiClient` préfixe déjà `/api`.
  *
  * Le flag `capped` de la réponse alimente un hint NON bloquant sous le champ
- * `recurrenceEndDate` (plafond 4000 occurrences). Erreur PROPAGÉE (le hook
- * TanStack la mappe en état de query, jamais avalée). ⚠ `recurrenceUnit` doit
- * rester en MAJUSCULE (WEEK/MONTH/YEAR) — le backend #439 ne tolère pas les
- * unités legacy minuscules (400).
+ * `recurrenceEndDate` (horizon de 5 ans, plafond MAX_OCCURRENCES de 4000 en cas
+ * extrême). Erreur PROPAGÉE (le hook TanStack la mappe en état de query, jamais
+ * avalée). ⚠ `recurrenceUnit` doit rester en MAJUSCULE (WEEK/MONTH/YEAR) — le
+ * backend #439 ne tolère pas les unités legacy minuscules (400).
  */
 export const previewRecurrence = async (
   payload: RecurrencePreviewRequest,
