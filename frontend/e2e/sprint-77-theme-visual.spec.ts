@@ -143,7 +143,9 @@ const RESET_TOKEN = 'e2e-visual-reference-token'
  * Carte des 4 écrans d'authentification.
  * `app/[locale]/{login,register,forgot-password,reset-password}/page.tsx` rendent tous
  * la MÊME enveloppe, la carte `auth-form-card` du gabarit `AuthSplitLayout` (#625, 380 px au
- * plus, `border-rule shadow-xs`), centrée dans la zone de droite d'un `min-h-screen`.
+ * plus, filet `border-rule` seul : l'ombre a été retirée au #657, et la capture d'élément
+ * découpe la boîte de bordure, donc une ombre extérieure n'y figurerait de toute façon pas),
+ * centrée dans la zone de droite d'un `min-h-screen`.
  * On capture cette carte — elle porte le titre, la description
  * et le formulaire, c'est-à-dire l'écran ; le `LanguageSelector` (positionné `absolute` dans
  * un coin) et l'`AppFooter` en sont exclus, et c'est voulu : ils ne sont pas l'écran
