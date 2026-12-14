@@ -165,6 +165,8 @@ export type FullCalendarEvent = {
     // #absorb (BR-EVE-015) — version optimiste propagée au view-model pour la threader
     // dans le PATCH d'édition (409 déterministe). Le formulaire la renvoie telle quelle.
     version?: number | null
+    // #819 — posé par `currentWeekEvents` sur la ligne d'une durée en cours de « Cette semaine ».
+    ongoing?: boolean
     // #678 — date de création (LocalDateTime serveur, sans fuseau) pour l'en-tête d'édition.
     createdAt?: string | null
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { eventSpan, formatEventSpan } from './eventSpan'
+import { eventSpan, formatEventSpan, formatSpan, visibleWindowSpan } from './eventSpan'
 
 /**
  * #664 — Plage de la sous-frise produit (maquette `Produits.dc.html` : « {début} – {fin} »
@@ -80,5 +80,23 @@ describe('#664 — formatEventSpan : format court de la locale', () => {
 
   it('rien à tracer → null (le parent n’affiche alors aucune plage)', () => {
     expect(formatEventSpan([], 'fr', TODAY)).toBeNull()
+  })
+})
+
+describe('#824 — plage de la fenêtre visible de la frise', () => {
+  it('formatsVisibleWindowFromScrollAndZoom : trois mois visibles, pas l’étendue totale', () => {
+    // Frise commençant le 5 mars 2024, 4 px par jour. Le bord gauche de la piste visible
+    // est au 1er août (149 jours plus tard), sur 92 jours de large (août, septembre, octobre).
+    const window = {
+      rangeStart: new Date(2024, 2, 5),
+      startPx: 149 * 4,
+      widthPx: 92 * 4,
+      pxPerDay: 4,
+    }
+    const span = visibleWindowSpan(window)
+    expect(span).not.toBeNull()
+    expect(norm(formatSpan(span!, 'fr', TODAY))).toBe('1 août – 31 oct. 2024')
+    // L'étendue totale des événements, elle, commencerait le 5 mars.
+    expect(norm(formatSpan(span!, 'fr', TODAY))).not.toContain('5 mars')
   })
 })

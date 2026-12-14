@@ -48,8 +48,10 @@ function letterSpacing(rule: Rule): string | undefined {
 function baseAndGerman(root: Container, className: string) {
   const rules = rulesFor(root, className)
   // `.mt-drawer__k` a une seconde règle de base (flex-shrink) sans interlettrage.
+  // #813 groupe `.mt-drawer__k` avec l'alias `.mt-kv__k` : sélecteur groupé admis (décision de la personne, fusion du sprint 2).
   const base = rules.filter(
-    (r) => r.selector.trim() === `.${className}` && letterSpacing(r) !== undefined,
+    (r) =>
+      r.selectors.some((part) => part.trim() === `.${className}`) && letterSpacing(r) !== undefined,
   )
   const german = rules.filter(
     (r) => r.selector.includes('[lang="de"]') || r.selector.includes(':lang(de)'),
@@ -64,6 +66,10 @@ describe('#822 — espacement des lettres détendu en allemand', () => {
     expect(letterSpacing(base[0])).toBe('.06em')
     expect(german, 'aucune règle allemande pour `.mt-drawer__k`').toHaveLength(1)
     expect(letterSpacing(german[0])).toBe('.02em')
+    // Alias neutre de la fiche produit (#813) : même interlettrage détendu.
+    const kv = baseAndGerman(await compile(), 'mt-kv__k')
+    expect(kv.german, 'aucune règle allemande pour `.mt-kv__k`').toHaveLength(1)
+    expect(letterSpacing(kv.german[0])).toBe('.02em')
   })
 
   it('les badges passent de .06em à .02em en allemand, défaut inchangé', async () => {

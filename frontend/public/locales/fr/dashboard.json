@@ -19,9 +19,10 @@
   "week": {
     "title": "Cette semaine",
     "count": "{count, plural, one {# événement} other {# événements}}",
-    "label": "Agenda de la semaine courante",
-    "empty": "Rien cette semaine : ajoute un événement pour le suivre ici",
-    "emptyCta": "Ajouter un événement"
+    "label": "Agenda des 7 prochains jours",
+    "empty": "Rien dans les 7 prochains jours : ajoute un événement pour le suivre ici",
+    "emptyCta": "Ajouter un événement",
+    "ongoing": "en cours"
   },
   "mobile": {
     "menu": "Ouvrir le menu",
@@ -138,7 +139,10 @@
     },
     "live": {
       "zoom": "Niveau de zoom :",
-      "selected": "Événement sélectionné :"
+      "selected": "Événement sélectionné :",
+      "nothingToFit": "Aucun événement affiché : rien à recadrer.",
+      "maxZoom": "Zoom maximal atteint.",
+      "minZoom": "Zoom minimal atteint."
     },
     "recurrence": {
       "week": "récurrent chaque semaine",

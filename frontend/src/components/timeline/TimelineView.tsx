@@ -42,6 +42,7 @@ import {
   continuousZoomReducer,
   cursorDayFromScroll,
   daysBetween,
+  DESKTOP_RANGE_PAD_DAYS,
   displayedEventDayExtent,
   formatHoursPerPx,
   indexEventsByResource,
@@ -56,8 +57,11 @@ import {
   zoomLevelForScale,
   type PositionedEvent,
   type RulerTick,
+  type DateSpan,
+  visibleWindowSpan,
 } from './zoom'
 import { useTimelineViewport } from './useTimelineViewport'
+import { useVisibleSpanAnnouncer } from './useVisibleSpanAnnouncer'
 import {
   LANE_VIRTUALIZATION_MIN_ROWS,
   UNBOUNDED_BAND,
@@ -698,6 +702,13 @@ export interface TimelineViewProps {
    * variantes MOBILES ne la reçoivent pas (`TimelineResponsive` la retient).
    */
   layout?: 'embedded' | 'screen'
+  /** #824 — période visible à l'écran (zoom et défilement compris), annoncée au parent. */
+  onVisibleRangeChange?: (range: DateSpan) => void
+  /**
+   * #806 — marge de l'étendue, en jours de part et d'autre des events. Défaut : celle du
+   * recadrage (`DESKTOP_RANGE_PAD_DAYS`). La fiche produit passe `DEFAULT_RANGE_PAD_DAYS`.
+   */
+  rangePadDays?: number
 }
 
 export const TimelineView: React.FC<TimelineViewProps> = ({
@@ -707,6 +718,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   today,
   onEditEvent,
   layout = 'embedded',
+  onVisibleRangeChange,
+  rangePadDays = DESKTOP_RANGE_PAD_DAYS,
 }) => {
   const isScreen = layout === 'screen'
   const t = useTranslations()
@@ -763,7 +776,10 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
   const dayWidth = zoom.pxPerDay
 
-  const { rangeStart, totalDays } = useMemo(() => computeRange(events, now), [events, now])
+  const { rangeStart, totalDays } = useMemo(
+    () => computeRange(events, now, rangePadDays),
+    [events, now, rangePadDays],
+  )
 
   // #392 — `trackWidth` = étendue TEMPORELLE en px (repère piste) ; `railWidth`
   // = largeur réellement défilable, gouttière d'en-tête comprise (repère rail).
@@ -1256,6 +1272,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
   // Fenêtre visible (fraction) pour la minimap : dérivée du scroll + largeur.
   const [viewportRatio, setViewportRatio] = useState(1)
+  // #824 — défilement et largeur BRUTS : `viewportStart` / `viewportRatio` sont bornés pour la minimap.
+  const [scrollPx, setScrollPx] = useState(0)
+  const [clientPx, setClientPx] = useState(0)
 
   /* ==========================================================================
    * #449 — ANCRE TEMPORELLE DU DÉFILEMENT
@@ -1317,6 +1336,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     recordScrollAnchor()
     setViewportStart(Math.max(0, (el.scrollLeft - LANE_TRACK_OFFSET_PX) / trackWidth))
     setViewportRatio(Math.min(1, el.clientWidth / trackWidth))
+    setScrollPx(el.scrollLeft)
+    setClientPx(el.clientWidth)
   }, [trackWidth, recordScrollAnchor])
 
   // #69 — La synchronisation de la minimap déclenchait un `setState` (donc un
@@ -1343,6 +1364,22 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   useEffect(() => {
     syncViewportFromScroll()
   }, [syncViewportFromScroll, dayWidth, totalDays])
+
+  // #824 — annonce la période visible au parent, une fois la frise mesurée. Premier jour visible =
+  // `scrollLeft` (repère « ancre » ci-dessus : l'en-tête fixe couvre les premiers pixels du rail).
+  // Largeur visible = `clientWidth` moins la gouttière. Les deux sont bornés à l'étendue de la piste.
+  const announceVisibleSpan = useVisibleSpanAnnouncer(onVisibleRangeChange)
+  useEffect(() => {
+    const startPx = Math.min(Math.max(0, scrollPx), trackWidth)
+    const span = visibleWindowSpan({
+      rangeStart,
+      startPx,
+      widthPx: Math.min(clientPx - LANE_TRACK_OFFSET_PX, trackWidth),
+      pxPerDay: dayWidth,
+    })
+    if (!span) return
+    announceVisibleSpan(span)
+  }, [announceVisibleSpan, scrollPx, clientPx, rangeStart, trackWidth, dayWidth])
 
   // Applique offsetDays (raccourcis [ ] / T) au scroll horizontal.
   const lastOffsetRef = useRef(0)
@@ -1502,7 +1539,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   const pendingFitRef = useRef(false)
   const fitToEvents = useCallback(() => {
     const el = scrollRef.current
-    if (!el) return
+    if (!el) return false
     const displayed: string[] = []
     for (const [category, resList] of visibleGroups) {
       const categoryCollapsed = collapsed[category] ?? false
@@ -1519,9 +1556,10 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       extent ? trailingLabelReservePx(indexedEvents, displayed, extent.endDay) : 0,
     )
     const fit = computeFit(extent, el.clientWidth - LANE_TRACK_OFFSET_PX, margins)
-    if (!fit) return
+    if (!fit) return false
     pendingFitRef.current = true
     dispatch({ type: 'FIT', pxPerDay: fit.pxPerDay, offsetDays: fit.offsetDays })
+    return true
   }, [visibleGroups, collapsed, collapsedResources, indexedEvents])
 
   /**
@@ -1677,15 +1715,32 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   }, [])
 
   /**
-   * #672 — Vrai dès qu'un dialogue (maison ou Radix) est monté HORS de la frise,
+   * #672, #729 — Vrai dès qu'un dialogue, menu ou liste (maison ou Radix) est monté HORS de la frise,
    * c.-à-d. superposé à elle. Lu à la frappe et non mémorisé : ces couches
    * apparaissent sans re-rendre `TimelineView`, un état dérivé serait périmé.
    */
   const isOverlayLayerOpen = useCallback((): boolean => {
     const root = rootRef.current
-    const layers = document.querySelectorAll('[role="dialog"], [role="alertdialog"]')
+    const layers = document.querySelectorAll(
+      '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]',
+    )
     return Array.from(layers).some((layer) => !root || !root.contains(layer))
   }, [])
+
+  // #81 — Région `aria-live="polite"` (sr-only) : annonce le niveau de zoom à
+  // chaque changement + l'event à l'ouverture du drawer. On garde UNE seule
+  // string ; la dernière écriture gagne (annonce la plus récente).
+  // #807 — `liveSeq` change à chaque pression sans effet : le nœud du message est
+  // re-créé (clé), sinon un lecteur d'écran ne relit pas un texte identique.
+  const [liveMessage, setLiveMessage] = useState('')
+  const [liveSeq, setLiveSeq] = useState(0)
+  const announceNoop = useCallback(
+    (key: string) => {
+      setLiveMessage(t(key))
+      setLiveSeq((n) => n + 1)
+    },
+    [t],
+  )
 
   // Raccourcis clavier globaux (T/[/]/+/-/F/Échap/?). Ignore quand un champ a le
   // focus (saisie utilisateur) ou qu'une couche modale recouvre la frise. Échap
@@ -1716,6 +1771,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         target &&
         (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
       if (e.key === 'Escape') {
+        // #729 — une liste Radix se démonte sans délai : absente du DOM, elle échappe à la
+        // garde ci-dessus. Son Échap, déjà consommé en capture, ne ferme rien d'autre.
+        if (e.defaultPrevented) return
         // #592 — le panneau superposé de la sidebar (< 1024 px) passe en premier :
         // c'est l'élément ouvert le plus récent, et le focus revient à son bouton.
         if (sidebarPanelOpen) closeSidebarPanel()
@@ -1738,17 +1796,20 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         case ']':
           dispatch({ type: 'NEXT_PERIOD' })
           break
+        // #807 — une touche sans effet l'annonce (mêmes bornes que les boutons de zoom).
         case '+':
         case '=':
-          dispatch({ type: 'ZOOM_IN' })
+          if (dayWidthRef.current >= MAX_PX_PER_DAY) announceNoop('dashboard.timeline.live.maxZoom')
+          else dispatch({ type: 'ZOOM_IN' })
           break
         case '-':
-          dispatch({ type: 'ZOOM_OUT' })
+          if (dayWidthRef.current <= MIN_PX_PER_DAY) announceNoop('dashboard.timeline.live.minZoom')
+          else dispatch({ type: 'ZOOM_OUT' })
           break
         // #597 — `F` RECADRE (maquette) ; le plein écran n'a plus que son bouton.
         case 'f':
         case 'F':
-          fitToEvents()
+          if (!fitToEvents()) announceNoop('dashboard.timeline.live.nothingToFit')
           break
         default:
           break
@@ -1756,17 +1817,20 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [selected, goToToday, fitToEvents, sidebarPanelOpen, closeSidebarPanel, isOverlayLayerOpen])
+  }, [
+    selected,
+    goToToday,
+    fitToEvents,
+    sidebarPanelOpen,
+    closeSidebarPanel,
+    isOverlayLayerOpen,
+    announceNoop,
+  ])
 
   // #593 — lecture « 1 px = X h » (deux chiffres significatifs, format de la langue).
   const levelLabel = t('dashboard.timeline.zoom.scale', {
     hours: formatHoursPerPx(dayWidth, locale),
   })
-
-  // #81 — Région `aria-live="polite"` (sr-only) : annonce le niveau de zoom à
-  // chaque changement + l'event à l'ouverture du drawer. On garde UNE seule
-  // string ; la dernière écriture gagne (annonce la plus récente).
-  const [liveMessage, setLiveMessage] = useState('')
 
   // Annonce le zoom quand il CHANGE (ignore le rendu initial + les double-invokes
   // StrictMode : on mémorise la dernière échelle annoncée, on ne parle que sur une
@@ -1928,7 +1992,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       <p id="timeline-region-desc" className="sr-only">
         {t('dashboard.timeline.region.description')}
       </p>
-      {/* Région d'annonces vocales (zoom / sélection). polite = non intrusif. */}
+      {/* Région d'annonces vocales (zoom / sélection / touches sans effet). polite = non intrusif. */}
       <div
         className="sr-only"
         role="status"
@@ -1936,7 +2000,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         aria-atomic="true"
         data-testid="timeline-live-region"
       >
-        {liveMessage}
+        <span key={liveSeq}>{liveMessage}</span>
       </div>
       {/* #592 — Sidebar de l'écran Timeline. AVANT la barre d'outils dans le DOM :
           c'est l'ordre visuel ≥ 1024 px (colonne gauche). < 1024 px elle devient

@@ -240,6 +240,32 @@ export function scrollLeftForCursorDay(
   return cursorDay * pxPerDay - cursorX + gutterPx
 }
 
+/** #824 — Période entre deux jours (bornes incluses). */
+export type DateSpan = { from: Date; to: Date }
+
+/**
+ * #824 — Période réellement visible d'une frise. `startPx` : décalage, depuis `rangeStart`, du
+ * premier pixel de piste visible (à droite de la gouttière) ; `widthPx` : largeur visible hors
+ * gouttière. `null` tant que l'échelle ou la largeur n'est pas positive (frise pas mesurée).
+ */
+export function visibleWindowSpan(w: {
+  rangeStart: Date
+  startPx: number
+  widthPx: number
+  pxPerDay: number
+}): DateSpan | null {
+  if (w.pxPerDay <= 0 || w.widthPx <= 0) return null
+  return {
+    from: addDays(w.rangeStart, Math.floor(w.startPx / w.pxPerDay)),
+    to: addDays(w.rangeStart, Math.ceil((w.startPx + w.widthPx) / w.pxPerDay) - 1),
+  }
+}
+
+/** #824 — Deux périodes qui tombent sur les mêmes jours (`addDays` rend des minuits locaux). */
+export function isSameSpan(a: DateSpan, b: DateSpan): boolean {
+  return a.from.getTime() === b.from.getTime() && a.to.getTime() === b.to.getTime()
+}
+
 const hoursFormatters = new Map<string, Intl.NumberFormat>()
 
 /** #593 — Heures par pixel (24 / pxPerDay), deux chiffres significatifs, au format de `locale`. */
@@ -313,6 +339,21 @@ export function isWeekend(d: Date): boolean {
   return day === 0 || day === 6
 }
 
+/** Marge de l'étendue de la frise, en jours de part et d'autre des events (téléphone, fiche produit). */
+export const DEFAULT_RANGE_PAD_DAYS = 30
+
+/**
+ * Marge de l'étendue de la frise ORDINATEUR PRINCIPALE, en jours de part et d'autre des events (#806).
+ * Valeur retenue : 130 jours. Le recadrage (touche F) réserve à droite au plus
+ * PIN_LABEL_OFFSET_PX (11, décalage du libellé) + LABEL_MAX_WIDTH_PX (240, largeur maximale)
+ * + FIT_EDGE_AIR_PX (35, air) = 286 px. À l'échelle la plus large du recadrage
+ * (FIT_MIN_PX_PER_DAY = 2,2 px/jour) il faut donc 286 / 2,2 = 130 jours de marge de queue,
+ * sinon le navigateur rabat le défilement et le recadrage ne centre plus.
+ * La marge est la même à gauche : l'étendue reste symétrique autour des events.
+ * Téléphone et fiche produit gardent `DEFAULT_RANGE_PAD_DAYS` (30 jours).
+ */
+export const DESKTOP_RANGE_PAD_DAYS = 130
+
 /**
  * Étendue totale de la frise à partir des events : du premier au dernier, avec
  * une marge (padDays) de part et d'autre. Si aucun event, fenêtre par défaut
@@ -321,7 +362,7 @@ export function isWeekend(d: Date): boolean {
 export function computeRange(
   events: Pick<FullCalendarEvent, 'start' | 'end'>[],
   today: Date,
-  padDays = 30,
+  padDays = DEFAULT_RANGE_PAD_DAYS,
 ): { rangeStart: Date; rangeEnd: Date; totalDays: number } {
   let min = Infinity
   let max = -Infinity

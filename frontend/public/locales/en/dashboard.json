@@ -19,9 +19,10 @@
   "week": {
     "title": "This week",
     "count": "{count, plural, one {# event} other {# events}}",
-    "label": "Current week agenda",
-    "empty": "Nothing this week: add an event to follow it here",
-    "emptyCta": "Add an event"
+    "label": "Next 7 days agenda",
+    "empty": "Nothing in the next 7 days: add an event to follow it here",
+    "emptyCta": "Add an event",
+    "ongoing": "ongoing"
   },
   "mobile": {
     "menu": "Open menu",
@@ -138,7 +139,10 @@
     },
     "live": {
       "zoom": "Zoom level:",
-      "selected": "Selected event:"
+      "selected": "Selected event:",
+      "nothingToFit": "No events displayed: nothing to fit.",
+      "maxZoom": "Maximum zoom reached.",
+      "minZoom": "Minimum zoom reached."
     },
     "recurrence": {
       "week": "recurring weekly",

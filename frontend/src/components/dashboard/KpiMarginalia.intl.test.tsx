@@ -172,7 +172,7 @@ describe('#72 — Intl.NumberFormat sur les 4 locales', () => {
 })
 
 describe('#640 — « … événements cette semaine » égale la liste « Cette semaine »', () => {
-  const NOW = new Date(2026, 6, 15, 9, 0, 0) // mer. 15 juil. 2026 — semaine du 13 au 19
+  const NOW = new Date(2026, 6, 15, 9, 0, 0) // mer. 15 juil. 2026 — fenêtre glissante du 15 au 21
   const evt = (id: string, start: string, recurring = false): FullCalendarEvent => ({
     id,
     title: `Event ${id}`,
@@ -215,8 +215,8 @@ describe('#640 — « … événements cette semaine » égale la liste « Cette
     )
     expect(errors).toEqual([])
     const rows = screen.getAllByTestId(/^dashboard-week-agenda-row-/)
-    expect(rows).toHaveLength(3)
+    expect(rows).toHaveLength(4)
     expect(text('dashboard-kpi-week')).toBe(String(rows.length))
-    expect(text('dashboard-kpi-recurring')).toBe('1')
+    expect(text('dashboard-kpi-recurring')).toBe('2')
   })
 })

@@ -10,6 +10,7 @@ import { LANE_TRACK_OFFSET_PX, TimelineView } from './TimelineView'
 import {
   computeRange,
   DAY_WIDTH_PX,
+  DESKTOP_RANGE_PAD_DAYS,
   formatHoursPerPx,
   MAX_PX_PER_DAY,
   MIN_PX_PER_DAY,
@@ -122,8 +123,8 @@ function zebraByCategory(container: HTMLElement, altClass: string) {
 }
 
 describe('#595 TimelineView — série récurrente : ↻, fantômes et connecteur', () => {
-  // e1 : durée mensuelle bornée au 10 sept. ; étendue = 10 juin → 19 août (fin max + 30 j).
-  // Fantômes attendus : 10 août seulement (10 sept. est HORS étendue, jamais étirée).
+  // e1 : durée mensuelle bornée au 10 sept. ; la marge ordinateur de 130 jours (#806) allonge
+  // la frise : deux occurrences à venir, 10 août et 10 sept. (aucune autre).
   const SERIES: FullCalendarEvent[] = [
     {
       ...EVENTS[0],
@@ -150,7 +151,10 @@ describe('#595 TimelineView — série récurrente : ↻, fantômes et connecteu
     const { container } = renderSeries()
     expect(screen.getAllByTestId('timeline-event')).toHaveLength(2)
     const ghosts = container.querySelectorAll('[data-recurrence-mark="ghost"]')
-    expect([...ghosts].map((g) => g.getAttribute('data-occurrence-date'))).toEqual(['2026-08-10'])
+    expect([...ghosts].map((g) => g.getAttribute('data-occurrence-date'))).toEqual([
+      '2026-08-10',
+      '2026-09-10',
+    ])
     const connectors = container.querySelectorAll('[data-recurrence-mark="connector"]')
     expect(connectors).toHaveLength(1)
     for (const mark of [...ghosts, ...connectors]) {
@@ -688,9 +692,9 @@ describe('TimelineView', () => {
       // On éloigne d'abord la vue (] → offset 30 → scrollLeft 360).
       fireEvent.keyDown(window, { key: ']' })
       await waitFor(() => expect(scroll.scrollLeft).toBe(360))
-      // T = GO_TO_TODAY : offset = jours(rangeStart→today) = 35 → scrollLeft = 35 × 12 = 420.
+      // T = GO_TO_TODAY : offset = jours(rangeStart→today) = 135 (marge 130 j) → scrollLeft = 135 × 12 = 1620.
       await user.keyboard('t')
-      await waitFor(() => expect(scroll.scrollLeft).toBe(420))
+      await waitFor(() => expect(scroll.scrollLeft).toBe(1620))
     })
   })
 
@@ -1192,8 +1196,8 @@ describe('TimelineView', () => {
       fireEvent.keyDown(window, { key: ']' })
       await waitFor(() => expect(scroll.scrollLeft).toBe(360))
       await user.click(screen.getByTestId('timeline-today-button'))
-      // Même valeur que le test « raccourci T » (#228) : 35 jours × 12 px.
-      await waitFor(() => expect(scroll.scrollLeft).toBe(420))
+      // Même valeur que le test « raccourci T » (#228) : 135 jours × 12 px.
+      await waitFor(() => expect(scroll.scrollLeft).toBe(1620))
     })
 
     it('« Nouvel événement » appelle UNE fois l’ouverture du shell, et annonce un dialog', async () => {
@@ -1353,7 +1357,7 @@ describe('TimelineView', () => {
  * (étendue en jours × px par jour + gouttière) : c'est la taille réellement peinte.
  */
 describe('#593 TimelineView — zoom continu', () => {
-  const TOTAL_DAYS = computeRange(EVENTS, new Date(2026, 6, 15)).totalDays
+  const TOTAL_DAYS = computeRange(EVENTS, new Date(2026, 6, 15), DESKTOP_RANGE_PAD_DAYS).totalDays
 
   function pxPerDay(): number {
     const rail = screen.getByTestId('timeline-scroll').firstElementChild as HTMLElement
