@@ -59,14 +59,21 @@ describe('AuthSplitLayout', () => {
     expect(within(panel).getByTestId('auth-quote-attribution')).toHaveTextContent(quote.attribution)
   })
 
-  it('form card keeps border and light shadow', () => {
+  it('form card has no elevation shadow', () => {
     renderLayout()
 
-    const card = screen.queryByTestId('auth-form-card')
-    expect(card).not.toBeNull()
-    expect(card).toHaveClass('border', 'border-rule', 'shadow-xs')
-    expect(card?.className).not.toMatch(
-      /(^|\s)(shadow-(sm|md|lg|xl|2xl|\[.*?\])|drop-shadow(-\S+)?)(\s|$)/,
-    )
+    const card = screen.getByTestId('auth-form-card')
+    // Liste fermée des formes d'ombre Tailwind, avec ou sans variante (dark:, hover:...).
+    const shadowClasses = card.className
+      .split(/\s+/)
+      .filter((token) => /^(\S+:)*(shadow|drop-shadow|inset-shadow)(-\S+)?$/.test(token))
+    expect(shadowClasses).toEqual([])
+  })
+
+  it('form card keeps its 1px hairline border', () => {
+    renderLayout()
+
+    const card = screen.getByTestId('auth-form-card')
+    expect(card).toHaveClass('border', 'border-rule')
   })
 })
