@@ -253,4 +253,78 @@ test.describe('#491 — hint de plafond de récurrence (parcours réel)', () => 
       `la série bornée à ${shortEnd} doit tenir en quelques occurrences mensuelles`,
     ).toBeLessThan(10)
   })
+
+  /**
+   * #679 — même défaut couvert pour une unité autre que MONTH : une série
+   * HEBDOMADAIRE sans date de fin est tronquée à 5 ans (sondé : 261 occurrences,
+   * `capped:true`), le hint français DOIT s'afficher.
+   */
+  test('le hint apparaît pour une série hebdomadaire sans date de fin (unité WEEK)', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000)
+    await neutralizeDevToolingPointerEvents(page)
+
+    const probes: PreviewProbe[] = []
+    page.on('response', async (res) => {
+      if (!res.url().includes('/api/events/recurrence-preview')) return
+      const probe: PreviewProbe = { status: res.status() }
+      try {
+        const body = (await res.json()) as { count?: number; capped?: boolean }
+        probe.count = body.count
+        probe.capped = body.capped
+      } catch {
+        // Corps non-JSON : le statut suffit, l'assertion sur `capped` échouera avec le détail.
+      }
+      probes.push(probe)
+    })
+
+    await ensureAuthenticated(page)
+
+    const userId = await getUserId(page)
+    const cat = await seedCategory(page, unique('679 Weekly Hint Cat'))
+    const product = await seedProduct(page, {
+      userId,
+      name: unique('679 Weekly Hint Prod'),
+      categoryId: cat.id,
+    })
+
+    await page.goto(`/fr/products/${product.id}`, {
+      waitUntil: 'domcontentloaded',
+      timeout: FIRST_NAV_BUDGET,
+    })
+    await expect(page.getByTestId('product-detail-view')).toBeVisible({ timeout: FIRST_NAV_BUDGET })
+    await page.getByTestId('timeline-event').first().click({ timeout: CLICK_BUDGET })
+    await page.getByTestId('event-drawer-edit').click({ timeout: CLICK_BUDGET })
+
+    await expect(page.getByTestId('timeline-edit-dialog')).toBeVisible({ timeout: CLICK_BUDGET })
+    await expect(page.getByTestId('event-form')).toBeVisible()
+
+    const hint = page.getByTestId('event-form-recurrence-capped-hint')
+    await expect(hint).toHaveCount(0)
+
+    await page.getByTestId('event-form-recurring-toggle').click()
+    await expect(page.getByTestId('event-form-recurrence-end-date')).toBeVisible({
+      timeout: CLICK_BUDGET,
+    })
+    await page.getByTestId('event-form-recurrence-trigger').click({ timeout: CLICK_BUDGET })
+    await page.getByTestId('recurrence-unit-option-WEEK').click({ timeout: CLICK_BUDGET })
+
+    await expect(
+      hint,
+      'une série hebdomadaire SANS date de fin est tronquée à 5 ans : le hint DOIT s’afficher',
+    ).toBeVisible({ timeout: CLICK_BUDGET })
+    await expect(hint).toContainText(/5\s*ans qui suivent la date de début/)
+    await expect(hint).not.toContainText(/4\s*000/)
+
+    await expect
+      .poll(() => probes.filter((p) => p.status === 200 && p.capped === true).length, {
+        message:
+          'POST /api/events/recurrence-preview doit avoir rendu 200 {capped:true} pour WEEK. ' +
+          'Sondes : ' +
+          JSON.stringify(probes),
+        timeout: 10_000,
+      })
+      .toBeGreaterThan(0)
+  })
 })
