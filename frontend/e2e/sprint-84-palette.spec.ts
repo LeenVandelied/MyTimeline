@@ -175,9 +175,10 @@ test.describe('#666 — palette dans le tiroir produit', () => {
     await expect(page.getByTestId('product-drawer-form')).toBeHidden()
 
     const stored = await readStoredProduct(page, userId, product.id)
-    expect(stored.color?.toUpperCase(), 'la couleur enregistrée n’est pas la pastille cliquée').toBe(
-      CHOSEN,
-    )
+    expect(
+      stored.color?.toUpperCase(),
+      'la couleur enregistrée n’est pas la pastille cliquée',
+    ).toBe(CHOSEN)
   })
 
   test('produit à couleur hors palette : mode Personnalisé actif, aucune pastille cochée', async ({
