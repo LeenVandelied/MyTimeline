@@ -96,21 +96,21 @@ async function stubProducts(page: Page): Promise<void> {
 }
 
 /** Ouvre le tableau de bord sur le listing stubbé, une fois les données rendues. */
-async function openDashboard(page: Page): Promise<void> {
+async function openDashboard(page: Page, loadingTestId: string): Promise<void> {
   await neutralizeDevToolingPointerEvents(page)
   await stubProducts(page)
   await page.goto('/fr/dashboard', { waitUntil: 'domcontentloaded', timeout: FIRST_NAV_BUDGET })
   await expect(page.getByTestId('dashboard')).toBeVisible({ timeout: FIRST_NAV_BUDGET })
-  await expect(page.getByTestId('dashboard-loading')).toHaveCount(0, { timeout: 30_000 })
+  await expect(page.getByTestId(loadingTestId)).toHaveCount(0, { timeout: 30_000 })
 }
 
 async function openPortrait(page: Page): Promise<void> {
-  await openDashboard(page)
+  await openDashboard(page, 'dashboard-loading-portrait')
   await expect(page.getByTestId('dashboard-mobile-portrait')).toBeVisible()
 }
 
 async function openLandscape(page: Page): Promise<void> {
-  await openDashboard(page)
+  await openDashboard(page, 'dashboard-loading-landscape')
   await expect(page.getByTestId('dashboard-landscape')).toBeVisible()
 }
 

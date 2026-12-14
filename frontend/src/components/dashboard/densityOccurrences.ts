@@ -16,7 +16,9 @@ import { civilDaysBetween } from './kpis'
  *    une occurrence commencée avant la fenêtre et encore en cours ;
  *  - un événement n'apparaît qu'une fois par jour.
  * Fin de durée INCLUSE, comme `isOngoing` et le compteur « sous 14 jours » (`dueSoon`) : le
- * ruban s'aligne sur le compteur pour ne pas le contredire. La frise
+ * ruban s'aligne sur le compteur pour ne pas le contredire. Exception : pour une série sans
+ * fin de plus de 5 ans, le ruban suit la prochaine échéance (horizon glissant) et non le
+ * compteur du mois (écart assumé, #715). La frise
  * (`timeline/recurrence-marks.ts`) traite cette fin comme EXCLUE : l'écart est volontaire.
  * Fonction pure, `today` injecté.
  */

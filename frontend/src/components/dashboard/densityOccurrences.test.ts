@@ -190,4 +190,18 @@ describe('projectDensityEvents', () => {
       expect(counts[idx], `${e.id} jour ${idx}`).toBeGreaterThanOrEqual(1)
     }
   })
+
+  it('marks the occurrences of an unbounded series started more than five years ago', () => {
+    // Jeudi 28 nov. 2019 : sept ans avant la fenêtre, 365 semaines pile avant le jeudi 26 nov. 2026.
+    // Période de trois mois (90 jours) : les jeudis 26 nov. 2026 → 18 févr. 2027, soit 13 jours.
+    const days = 90
+    const events = [evt('vieille', '2019-11-28', { unit: 'WEEK' })]
+    const counts = buildDensityBuckets(
+      projectDensityEvents(events, TODAY, days),
+      TODAY,
+      TODAY,
+      days,
+    ).map((b) => b.count)
+    expect(markedDays(counts)).toEqual([0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84])
+  })
 })

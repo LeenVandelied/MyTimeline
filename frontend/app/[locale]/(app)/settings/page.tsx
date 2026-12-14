@@ -42,7 +42,7 @@ export default function SettingsPage() {
   const isMobile = useMediaQuery(`(max-width: ${BREAKPOINT_MD_PX - 1}px)`)
 
   return (
-    <div className="bg-bg text-ink flex min-h-screen flex-col">
+    <div className="bg-bg text-ink flex flex-1 flex-col">
       <div className="flex-grow px-4 py-6 md:px-6 md:py-8" data-testid="settings-page">
         <div className="mx-auto w-full max-w-5xl">
           {/* Titre de page aligné sur le panneau : plus de bandeau `border-b`

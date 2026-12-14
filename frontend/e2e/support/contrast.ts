@@ -235,9 +235,8 @@ export async function readTextRendering(
       // ancêtre dont le fond est un `background-image` a un `backgroundColor`
       // TRANSPARENT : il n'était ni empilé, ni compté comme borne opaque — la
       // remontée continuait et le fond mesuré était FAUX, sans aucun signal.
-      // Ce n'est pas théorique : `styles/landing.css` porte un
-      // `linear-gradient(to right, var(--color-ink), var(--color-accent))` sur
-      // `.gradient-text` et un halo flouté derrière le héros.
+      // Ce n'est pas théorique : `styles/landing.css` porte un halo flouté
+      // en dégradé derrière le héros.
       // On lève, comme pour une couleur non analysable (cf. `toRgba`) : un
       // harnais de contraste doit échouer bruyamment plutôt que mesurer faux.
       // Limite assumée : les dégradés portés par un PSEUDO-élément couvrant ne

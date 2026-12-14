@@ -132,8 +132,10 @@ import {
  * `.mt-nav-label` (DS `i18n.css` §2bis) + `text-2xs` (13px, token le plus proche :
  * l'échelle n'a pas de 12px). Classe dédiée et non `.mt-eyebrow`, dont la couleur
  * hors layer battrait l'encre de la pilule active. Périmètre : les 3 liens de
- * `NAV_ITEMS` ; le lien « Réglages » du pied n'est pas un lien de la `<nav>` et
- * garde son sentence case (point non tranché par la maquette recopiée).
+ * `NAV_ITEMS`, et le lien « Réglages » du pied (hors `<nav>`), alignement
+ * décidé au plan du sprint du 2026-12-12 (#663), la maquette `App.dc.html` n'étant
+ * pas versionnée. La comparaison visuelle (clair et sombre, fr et de) reste une
+ * vérification manuelle avant livraison.
  *
  * Overlay du bouton = `NewEventDrawer` (drawer 452px du handoff §6, #300 —
  * remplace le Dialog minimal placeholder de #210).
@@ -207,11 +209,12 @@ export function AppShell({ children }: AppShellProps) {
 
   // Anti-flash anonyme : tant que la session se restaure (`loading`) ou qu'aucun
   // `user` n'est présent (anonyme, avant la redirection déclenchée par la garde),
-  // on rend un spinner plein écran — jamais la chrome authentifiée.
+  // on rend un spinner plein écran (`flex-1` dans la colonne du corps, #741) — jamais la
+  // chrome authentifiée.
   if (loading || !user) {
     return (
       <div
-        className="bg-bg flex h-screen items-center justify-center"
+        className="bg-bg flex flex-1 items-center justify-center"
         data-testid="app-shell-loading"
       >
         <div
@@ -225,10 +228,12 @@ export function AppShell({ children }: AppShellProps) {
   }
 
   return (
-    <div className="bg-bg text-ink flex min-h-screen" data-testid="app-shell">
-      {/* -------- Sidebar persistante : 64px icon-only (md..lg), 248px (>= lg) -------- */}
+    <div className="bg-bg text-ink flex flex-1" data-testid="app-shell">
+      {/* -------- Sidebar persistante : 64px icon-only (md..lg), 248px (>= lg) --------
+          #741 — Hauteur étirée à celle de la rangée, bornée à la fenêtre (`max-h-screen`)
+          et collante : un `h-screen` fixe débordait de la bannière sous la rangée. */}
       <aside
-        className="bg-surface border-rule w-sidebar-collapsed lg:w-sidebar sticky top-0 hidden h-screen shrink-0 flex-col border-r md:flex"
+        className="bg-surface border-rule w-sidebar-collapsed lg:w-sidebar sticky top-0 hidden max-h-screen shrink-0 flex-col border-r md:flex"
         data-testid="shell-sidebar"
       >
         {/* Logo / marque — l'icône seule tient le rôle de marque en replié. */}
@@ -311,7 +316,7 @@ export function AppShell({ children }: AppShellProps) {
             className="text-ink-muted hover:bg-surface-2 flex h-11 items-center justify-center gap-3 rounded-md px-0 text-sm transition-colors lg:justify-start lg:px-3"
           >
             <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="hidden lg:inline">{t('settings')}</span>
+            <span className="mt-nav-label text-2xs hidden lg:inline">{t('settings')}</span>
           </Link>
 
           <div className="flex flex-col items-center gap-2 px-0 pt-1 lg:flex-row lg:gap-3 lg:px-1">
@@ -350,11 +355,11 @@ export function AppShell({ children }: AppShellProps) {
           par le shell plutôt qu'écran par écran : un seul point de vérité, calé sur
           la géométrie du FAB par tokens — hauteur `--space-13` + offset `--space-6`
           + encoche `env(safe-area-inset-bottom)` + respiration `--space-4`. Le
-          document défile au niveau fenêtre (`min-h-screen`, `<main>` sans
-          `overflow`, frise mobile en `overflow-y:hidden`) : le padding allonge donc
-          bien la page défilable. ≥ 768 px : aucun padding, desktop inchangé. */}
+          document défile au niveau fenêtre (`flex-1` dans la colonne du corps, `<main>`
+          colonne flex sans `overflow`, frise mobile en `overflow-y:hidden`) : le padding
+          allonge donc bien la page défilable. ≥ 768 px : aucun padding, desktop inchangé. */}
       <main
-        className="min-w-0 flex-1 max-md:pb-[calc(var(--space-13)+var(--space-6)+var(--space-4)+env(safe-area-inset-bottom))]"
+        className="flex min-w-0 flex-1 flex-col max-md:pb-[calc(var(--space-13)+var(--space-6)+var(--space-4)+env(safe-area-inset-bottom))]"
         data-testid="shell-main"
       >
         {/* #602 — les écrans enveloppés peuvent ouvrir LE drawer du shell. */}

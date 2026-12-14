@@ -133,4 +133,12 @@ describe('RegisterPage', () => {
     expect(within(zone as HTMLElement).getByTestId('register-form')).toBeInTheDocument()
     expect(within(panel as HTMLElement).queryByTestId('register-form')).toBeNull()
   })
+
+  // #742 — le coin langue et thème est le bloc partagé, pas un conteneur recopié.
+  it('affiche le coin langue et thème partagé', () => {
+    render(<RegisterPage params={params} />)
+
+    const corner = screen.getByTestId('auth-corner-controls')
+    expect(within(corner).getByTestId('auth-theme-toggle')).toBeInTheDocument()
+  })
 })

@@ -15,13 +15,18 @@ interface CtaSectionProps {
  * qui produisait un `<button>` dans un `<a>` (HTML invalide, double tabulation).
  *
  * Sprint 48 — critère d'acceptation n°8 de #56 (« la page est responsive mobile »).
- * Le variant Button impose `whitespace-nowrap` et `h-9` : combiné à `px-10 py-6
- * text-lg`, le libellé forçait une largeur de 465 px, soit plus que les 375 px du
- * viewport mobile — la PAGE entière gagnait un scroll horizontal. `whitespace-normal`
- * laisse le libellé se replier ; `h-auto` évite que la 2ᵉ ligne soit rognée par la
- * hauteur fixe du variant. Défaut PRÉEXISTANT au sprint (mêmes classes dans le
- * monolithe `HomePage` d'origine), pas une régression du passage à `asChild` — ce
- * bouton n'est pas un flex item et n'a donc jamais souffert de la troncature du hero.
+ * Le variant Button impose `whitespace-nowrap` et `h-9` : le libellé forçait une
+ * largeur de 465 px, soit plus que les 375 px du viewport mobile, et la PAGE entière
+ * gagnait un scroll horizontal. Le repli du libellé et la hauteur libre sont
+ * désormais portés par l'utilitaire `cta-lg`.
+ *
+ * #801 — le bouton reprend le gabarit large du système de design (`cta-lg` : 46 px
+ * mini, texte 14 px, marges 12 et 22 px), comme les deux boutons du bloc principal
+ * (HeroSection). L'ancienne taille (texte 27 px, marges 40 et 24 px) venait du
+ * monolithe `HomePage`, sans décision de design. `cta-lg` ne déclare aucune couleur :
+ * les classes de couleur restent ici. Le rayon est celui du variant, comme au hero.
+ * `min-w-min` du hero n'est pas repris : ce bouton n'est pas un élément flex (son parent
+ * est un bloc centré), le filet de largeur est `[overflow-wrap:anywhere]` (#799).
  *
  * Contraste du titre : le `<h2>` ne portait AUCUNE classe de couleur et héritait donc
  * de `text-ink` sur le fond `bg-accent` → **2.41:1 mesuré au navigateur**, sous le seuil
@@ -34,13 +39,17 @@ interface CtaSectionProps {
  * donc imbattable par une utilitaire) : 1.08, mesuré 29,16 px à 27 px et 37,8 px à
  * 35 px, IDENTIQUE avant et après le retrait de l'utilitaire inerte qu'il portait.
  * Ne s'applique qu'aux titres : le `<p>` en dessous n'est pas couvert par cette règle.
+ * #802 — le `<p>` porte donc son propre `leading-normal` (1,5), valeur retenue par
+ * alignement sur le sous-titre du bloc principal (HeroSection). Sans lui, l'interligne
+ * hérité à partir de `md` était 1,5556 (mesuré). Sous `md` il n'y avait pas d'écart :
+ * 1,5 hérité, mesuré à 375 px.
  *
  * #799 (WCAG 1.4.4) — `[overflow-wrap:anywhere]` sur le bouton. Il est `inline-flex` :
  * sa largeur est bornée par la taille min-content de son texte, que le `break-words`
- * hérité de `HomePage` ne réduit PAS. À texte ×2, « gratuitement » (54 px) + `px-10`
- * donnait un bouton de 389 px pour 343 utiles à 375 px. `anywhere` abaisse la
+ * hérité de `HomePage` ne réduit PAS. À texte ×2, « gratuitement » (54 px) + les marges
+ * d'alors donnaient un bouton de 389 px pour 343 utiles à 375 px. `anywhere` abaisse la
  * min-content : le bouton reprend la largeur disponible et ne coupe le mot qu'en
- * dernier recours. Au texte nominal le bouton tient déjà : largeur inchangée.
+ * dernier recours.
  */
 export function CtaSection({ locale }: CtaSectionProps) {
   const t = useTranslations()
@@ -51,12 +60,12 @@ export function CtaSection({ locale }: CtaSectionProps) {
         <h2 className="text-accent-ink mb-6 text-lg font-bold md:text-xl">
           {t('common.landing.cta.title')}
         </h2>
-        <p className="text-accent-ink text-md mx-auto mb-10 max-w-3xl md:text-lg">
+        <p className="text-accent-ink text-md mx-auto mb-10 max-w-3xl leading-normal md:text-lg">
           {t('common.landing.cta.subtitle')}
         </p>
         <Button
           asChild
-          className="bg-primary text-primary-ink hover:bg-primary-hover h-auto rounded-lg px-10 py-6 text-lg [overflow-wrap:anywhere] whitespace-normal transition-all"
+          className="bg-primary text-primary-ink hover:bg-primary-hover cta-lg [overflow-wrap:anywhere] transition-all"
         >
           <Link href={`/${locale}/register`} data-testid="landing-final-cta-register">
             {t('common.landing.cta.button')}

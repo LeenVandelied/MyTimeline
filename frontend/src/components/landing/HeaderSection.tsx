@@ -194,7 +194,7 @@ export function HeaderSection({ locale }: HeaderSectionProps) {
             `whitespace-nowrap` à TOUTES les largeurs. Ni `md:text-3xl` ni
             `md:whitespace-normal` : le wordmark ne se coupe plus jamais.
             Justification chiffrée dans le bloc JSDoc du composant. */}
-            <div className="text-accent text-md font-bold whitespace-nowrap sm:text-lg">
+            <div className="text-ink text-md font-bold whitespace-nowrap sm:text-lg">
               Ma Timeline
             </div>
           </div>
@@ -371,6 +371,17 @@ export function HeaderSection({ locale }: HeaderSectionProps) {
             #381 — CE BLOC RESTE EXACT pour les paliers concernés : le correctif de
             #381 ne touche que >= `sm` (640 px), à 320 px le logo était et reste à
             `text-md` (21 px, boîte 122 px). */}
+            {/* #801 — ÉCART VOULU avec `cta-lg` (gabarit large du bloc principal et du
+            bandeau final) : ce bouton reste compact. 44 px de haut sous 1024 px (cible
+            tactile), 36 px au-dessus, marges réduites sous 360 px pour tenir dans 320 px
+            en allemand (13 px de marge). Le gabarit large le ferait déborder.
+            Les gabarits compacts du DS ne conviennent pas non plus (`ds/components/core.css`) :
+            `.mt-btn--sm` (marges 12 px, texte 12 px) et `.mt-btn--md` (16 px, 13 px) laissent
+            une hauteur de contenu de 26 et 33 px (interligne 1, bordure 1 px), sous la cible
+            tactile de 44 px, et leurs marges dépassent les 8 px de `max-xs:px-2` : en allemand
+            à 320 px, `sm` retire 8 px aux 13 px de marge (reste 5 px) et `md` davantage. Ils
+            supposent aussi la base `.mt-btn` (hors layer), qui écraserait les couleurs de
+            ce bouton. Verrouillé par `HeaderSection.test.tsx`. */}
             <Button
               asChild
               className="bg-accent hover:bg-accent-hover text-accent-ink max-xs:px-2 max-xs:text-xs h-11 transition-all lg:h-9"

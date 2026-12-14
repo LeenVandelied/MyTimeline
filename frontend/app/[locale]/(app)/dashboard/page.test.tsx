@@ -26,8 +26,13 @@ vi.mock('next-intl', () => ({
   useLocale: () => 'fr',
 }))
 
+// Objet muable (lu à l’appel du mock) : un test peut simuler la session inconnue.
+const authState: { user: { id: string; username: string } | null; loading: boolean } = {
+  user: { id: 'u1', username: 'alice' },
+  loading: false,
+}
 vi.mock('@/hooks/useAuthGuard', () => ({
-  useAuthGuard: () => ({ user: { id: 'u1', username: 'alice' }, loading: false }),
+  useAuthGuard: () => authState,
 }))
 
 vi.mock('@/hooks/useAuth', () => ({
@@ -99,6 +104,8 @@ vi.mock('@/components/ui/footer-app', () => ({
 }))
 
 beforeEach(() => {
+  authState.user = { id: 'u1', username: 'alice' }
+  authState.loading = false
   media.mobile = false
   media.landscape = false
   dashboardState.data = emptyData
@@ -151,5 +158,18 @@ describe.each(BRANCHES)('Dashboard #624 — branche $name', ({ mobile, landscape
     dashboardState.data = { ...emptyData, products: [oneProduct] }
     render(<Dashboard />)
     expect(screen.getByTestId('agenda-stub')).toHaveAttribute('data-can-create-event', 'true')
+  })
+})
+
+describe('Dashboard #823 — session inconnue', () => {
+  it('rendersNothingWhileUserUnknownAndNoDedicatedLoadingScreen', () => {
+    authState.user = null
+    authState.loading = true
+    const { container } = render(<Dashboard />)
+    // Le shell garde la session : la page n'a pas d'écran de chargement propre.
+    expect(screen.queryByTestId('dashboard-loading')).not.toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('dashboard')).not.toBeInTheDocument()
+    expect(container).toBeEmptyDOMElement()
   })
 })

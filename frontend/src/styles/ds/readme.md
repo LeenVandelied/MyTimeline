@@ -130,6 +130,8 @@ shadowed feature cards. The new system rejects all of that.
   of the "AI slop" look the brief rejects) for anything outside the custom set.
 - **Brand glyph:** a custom calendar frame holding two event bars (accent + faint),
   i.e. the product in one mark — `Icon name="logo"` / `guidelines/brand-wordmark.card.html`.
+  The product wordmark is set in ink, never in accent; only the brand glyph carries the accent
+  (see `docs/adr/ADR-011`).
 - **Emoji / unicode as icons:** not used. The only "glyphs" allowed in product copy
   are the recurrence mark `↻` and timeline arrows, set in mono.
 - **No PNG icon assets** were carried over (the codebase's marketing SVGs are from

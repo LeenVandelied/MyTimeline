@@ -198,6 +198,33 @@ test.describe('#575 — libellés de nav en mono capitales (DEC-S84-002)', () =>
       const linkColor = await active.evaluate((el) => getComputedStyle(el).color)
       expect((await typo(active.locator('span').first())).color).toBe(linkColor)
     })
+
+    // #663 — le lien Réglages du pied suit le style des liens de la nav.
+    test(`sidebar : le lien Réglages en pied est en mono capitales, 13px, sans troncature · ${locale}`, async ({
+      page,
+    }) => {
+      await openDashboard(page, locale)
+      const sidebar = page.getByTestId('shell-sidebar')
+      const mono = await typo(
+        page.getByTestId('dashboard-density-ribbon').locator('span.font-mono').first(),
+      )
+      const sb = await sidebar.boundingBox()
+
+      // Le lien porte une icône SVG, pas un span : son premier span est le libellé.
+      const label = page.getByTestId('shell-sidebar-settings-link').locator('span').first()
+      await expect(label).toBeVisible()
+      const l = await typo(label)
+      const where = `réglages · ${locale}`
+      expect(l.textTransform, where).toBe('uppercase')
+      expect(l.fontFamily, where).toBe(mono.fontFamily)
+      expect(l.fontSize, `${where} : text-2xs`).toBe(13)
+      expect(l.letterSpacing, where).toBeCloseTo(locale === 'de' ? 0.26 : 0.78, 2)
+      expect(l.scrollWidth, `${where} : libellé tronqué`).toBeLessThanOrEqual(l.clientWidth + 1)
+      const lb = await label.boundingBox()
+      expect(lb!.x + lb!.width, `${where} : sort de la sidebar`).toBeLessThanOrEqual(
+        sb!.x + sb!.width,
+      )
+    })
   }
 })
 

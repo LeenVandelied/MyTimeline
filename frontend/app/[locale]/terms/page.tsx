@@ -37,7 +37,7 @@ export default async function TermsOfService({ params }: { params: Promise<{ loc
   const tCommon = await getTranslations({ locale, namespace: 'common' })
 
   return (
-    <div className="bg-bg text-ink min-h-screen">
+    <div className="bg-bg text-ink flex-1">
       <div className="container mx-auto px-4 py-8">
         <div className="mb-6 flex flex-wrap items-center gap-y-2">
           <Link href={`/${locale}`} passHref>
@@ -56,7 +56,7 @@ export default async function TermsOfService({ params }: { params: Promise<{ loc
                 fr +107 @320 · +52 @375 · +13 @414 | es +116 / +61 / +22 | en aucun.
               Les `<h2>` de section portent `break-words` pour la même raison : « Artikel 8 –
               Änderung der Nutzungsbedingungen » débordait sa boîte de 133 px @320. */}
-          <h1 className="gradient-text w-full min-w-0 text-xl font-bold break-words hyphens-auto sm:w-auto md:text-2xl lg:text-3xl">
+          <h1 className="w-full min-w-0 text-xl font-bold break-words hyphens-auto sm:w-auto md:text-2xl lg:text-3xl">
             {t('terms.title')}
           </h1>
         </div>

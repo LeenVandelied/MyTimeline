@@ -82,6 +82,8 @@ export interface RecurrenceSeries {
  * Dernier début d'occurrence ADMISSIBLE, INCLUSIF — même règle que le backend
  * (`while (!current.isAfter(effectiveEnd))`) : une occurrence qui tombe PILE sur
  * `recurrenceEndDate` fait partie de la série (BR-EVE-012 tolère `end == start`).
+ * Exception : `next-occurrence` (prochaine échéance et bande de densité) utilise un
+ * horizon glissant depuis #715 pour une série sans fin.
  */
 export function seriesHorizon(series: RecurrenceSeries): Date {
   return series.endDate ?? addMonths(series.start, 12 * MAX_UNBOUNDED_EXPANSION_YEARS)
