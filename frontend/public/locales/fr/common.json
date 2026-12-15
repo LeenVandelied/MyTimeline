@@ -155,15 +155,6 @@
     "light": "Clair",
     "dark": "Sombre"
   },
-  "time": {
-    "year": "an",
-    "years": "ans",
-    "month": "mois",
-    "months": "mois",
-    "day": "jour",
-    "days": "jours",
-    "expired": "Expiré"
-  },
   "landing": {
     "navigation": {
       "howItWorks": "Comment ça marche",

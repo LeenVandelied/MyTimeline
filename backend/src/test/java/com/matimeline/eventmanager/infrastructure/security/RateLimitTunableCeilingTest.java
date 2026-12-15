@@ -6,9 +6,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.context.PropertyPlaceholderAutoConfiguration;
 import org.springframework.boot.convert.ApplicationConversionService;
@@ -134,7 +137,7 @@ class RateLimitTunableCeilingTest {
      *       {@code APP_RATE_LIMIT_LOGIN_PER_MINUTE} → {@code app.rate-limit.login-per-minute}, et
      *       isolement des variables réellement exportées sur le poste.</li>
      * </ul>
-     * Les deux cas « valeur blanche » ci-dessous sont COMPLÉMENTAIRES, pas redondants : ils posent la
+     * Les deux cas « valeur blanche » ci-dessous (paramétrés sur les créneaux connexion, inscription et réinitialisation, #690) sont COMPLÉMENTAIRES, pas redondants : ils posent la
      * même valeur {@code ""} par deux sources différentes. {@code withPropertyValues} injecte
      * {@code app.rate-limit.login-per-minute=} comme une propriété de configuration (équivalent d'une
      * ligne blanche dans un {@code application-*.properties}) ; le paramètre {@code env} passe par
@@ -156,56 +159,75 @@ class RateLimitTunableCeilingTest {
                 .withBean(RateLimitingFilter.class);
     }
 
-    @Test
-    @DisplayName("#685 — propriété blanche (app.rate-limit.login-per-minute=) → défaut, via le vrai binding")
-    void blankProperty_bindsToNull_appliesDefault() {
+    /** Un créneau réglable : même forme pour la connexion, l'inscription et la réinitialisation. */
+    private record Slot(String name, String propertyKey, String envVar, String path, int defaultCeiling) {
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
+    static Stream<Slot> slots() {
+        return Stream.of(
+                new Slot("login", "app.rate-limit.login-per-minute", "APP_RATE_LIMIT_LOGIN_PER_MINUTE",
+                        "/api/auth/login", RateLimitingFilter.DEFAULT_LOGIN_PER_MINUTE),
+                new Slot("register", "app.rate-limit.register-per-minute", "APP_RATE_LIMIT_REGISTER_PER_MINUTE",
+                        "/api/auth/register", RateLimitingFilter.DEFAULT_REGISTER_PER_MINUTE),
+                new Slot("reset-password", "app.rate-limit.reset-password-per-minute",
+                        "APP_RATE_LIMIT_RESET_PASSWORD_PER_MINUTE",
+                        "/api/auth/reset-password", RateLimitingFilter.DEFAULT_RESET_PASSWORD_PER_MINUTE));
+    }
+
+    @ParameterizedTest(name = "#685 — propriété blanche → défaut, via le vrai binding : {0}")
+    @MethodSource("slots")
+    void blankProperty_bindsToNull_appliesDefault(Slot slot) {
         bindingRunner(Map.of())
-                .withPropertyValues("app.rate-limit.login-per-minute=")
+                .withPropertyValues(slot.propertyKey() + "=")
                 .run(context -> {
                     assertThat(context).hasNotFailed();
-                    assertThat(acceptedBeforeThrottle(context.getBean(RateLimitingFilter.class), "/api/auth/login", 50))
+                    assertThat(acceptedBeforeThrottle(context.getBean(RateLimitingFilter.class), slot.path(), 50))
                             .as("\"\" must be converted to null by the @Value Integer binding, so the default applies")
-                            .isEqualTo(RateLimitingFilter.DEFAULT_LOGIN_PER_MINUTE);
+                            .isEqualTo(slot.defaultCeiling());
                 });
     }
 
-    @Test
-    @DisplayName("#685 — variable d'env blanche (APP_RATE_LIMIT_LOGIN_PER_MINUTE=) → défaut, via le vrai binding")
-    void blankEnvironmentVariable_bindsToNull_appliesDefault() {
-        bindingRunner(Map.of("APP_RATE_LIMIT_LOGIN_PER_MINUTE", ""))
+    @ParameterizedTest(name = "#685 — variable d'env blanche → défaut, via le vrai binding : {0}")
+    @MethodSource("slots")
+    void blankEnvironmentVariable_bindsToNull_appliesDefault(Slot slot) {
+        bindingRunner(Map.of(slot.envVar(), ""))
                 .run(context -> {
                     assertThat(context).hasNotFailed();
-                    assertThat(acceptedBeforeThrottle(context.getBean(RateLimitingFilter.class), "/api/auth/login", 50))
+                    assertThat(acceptedBeforeThrottle(context.getBean(RateLimitingFilter.class), slot.path(), 50))
                             .as("a blank env var must bind to null, so the default applies")
-                            .isEqualTo(RateLimitingFilter.DEFAULT_LOGIN_PER_MINUTE);
+                            .isEqualTo(slot.defaultCeiling());
                 });
     }
 
-    @Test
-    @DisplayName("#685 contre-épreuve — propriété absente → défaut (le placeholder #{null} est bien celui lu)")
-    void absentProperty_bindsToNull_appliesDefault() {
+    @ParameterizedTest(name = "#685 contre-épreuve — propriété absente → défaut (le placeholder par défaut est bien celui lu) : {0}")
+    @MethodSource("slots")
+    void absentProperty_bindsToNull_appliesDefault(Slot slot) {
         bindingRunner(Map.of()).run(context -> {
             assertThat(context).hasNotFailed();
-            assertThat(acceptedBeforeThrottle(context.getBean(RateLimitingFilter.class), "/api/auth/login", 50))
-                    .isEqualTo(RateLimitingFilter.DEFAULT_LOGIN_PER_MINUTE);
+            assertThat(acceptedBeforeThrottle(context.getBean(RateLimitingFilter.class), slot.path(), 50))
+                    .isEqualTo(slot.defaultCeiling());
         });
     }
 
-    @Test
-    @DisplayName("#685 contre-épreuve — valeur posée (7) → appliquée : le binding lit bien cette propriété")
-    void numericProperty_isBoundAndApplied() {
-        bindingRunner(Map.of("APP_RATE_LIMIT_LOGIN_PER_MINUTE", "7")).run(context -> {
+    @ParameterizedTest(name = "#685 contre-épreuve — valeur posée (7) → appliquée : le binding lit bien cette propriété : {0}")
+    @MethodSource("slots")
+    void numericProperty_isBoundAndApplied(Slot slot) {
+        bindingRunner(Map.of(slot.envVar(), "7")).run(context -> {
             assertThat(context).hasNotFailed();
-            assertThat(acceptedBeforeThrottle(context.getBean(RateLimitingFilter.class), "/api/auth/login", 50))
+            assertThat(acceptedBeforeThrottle(context.getBean(RateLimitingFilter.class), slot.path(), 50))
                     .isEqualTo(7);
         });
     }
 
-    @Test
-    @DisplayName("#685 contre-épreuve — valeur non numérique → création du filtre refusée par la conversion")
-    void nonNumericProperty_failsTheBinding() {
+    @ParameterizedTest(name = "#685 contre-épreuve — valeur non numérique → création du filtre refusée par la conversion : {0}")
+    @MethodSource("slots")
+    void nonNumericProperty_failsTheBinding(Slot slot) {
         bindingRunner(Map.of())
-                .withPropertyValues("app.rate-limit.login-per-minute=abc")
+                .withPropertyValues(slot.propertyKey() + "=abc")
                 .run(context -> {
                     assertThat(context).hasFailed();
                     assertThat(context).getFailure()

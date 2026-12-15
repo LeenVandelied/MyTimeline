@@ -117,6 +117,17 @@ describe('buildEventAriaLabel', () => {
   })
 })
 
+describe('#659 date range announced in the current locale', () => {
+  // Événement du 10 au 14 juillet 2026, format de date moyen de chaque langue.
+  it.each([
+    ['en', 'Jul 10, 2026 – Jul 14, 2026'],
+    ['es', '10 jul 2026 – 14 jul 2026'],
+    ['de', '10.07.2026 – 14.07.2026'],
+  ])('announces the date range in the current locale for en, es and de · %s', (locale, range) => {
+    expect(buildEventAriaLabel(evt(), locale, t)).toContain(`, ${range}, `)
+  })
+})
+
 describe('eventLabelReadableInside (garde-fou contraste, point 6)', () => {
   it('fond foncé → encre claire lisible dedans (true)', () => {
     expect(eventLabelReadableInside('#0B0C0E')).toBe(true)
