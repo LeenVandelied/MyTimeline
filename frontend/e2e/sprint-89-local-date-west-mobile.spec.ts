@@ -110,7 +110,7 @@ async function openMobileDashboard(page: Page, civil: string): Promise<void> {
   await ensureAuthenticated(page)
   await page.goto('/fr/dashboard', { waitUntil: 'domcontentloaded' })
   await expect(page.getByTestId('dashboard-mobile-portrait')).toBeVisible()
-  await expect(page.getByTestId('dashboard-loading')).toHaveCount(0)
+  await expect(page.getByTestId('dashboard-loading-portrait')).toHaveCount(0) // #823 : squelette portrait, l'ancien écran de chargement est retiré
   await assertWestTimezoneIsActive(page, civil)
 }
 
