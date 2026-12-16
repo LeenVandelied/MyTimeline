@@ -2,16 +2,16 @@
 pack: category
 kind: domain
 name: Catégorie
-generated_at: 2026-11-24T17:40:00
+generated_at: 2026-12-16T11:30:00+01:00
 generator: synth/1
-base_sha256: 1c3ba2b2ab8afb147eeb50d3153249366347f1d356cbb29094938375a527098e
-facts_in_base: 142
-facts_in_pool: 170
-facts_cited: 37
+base_sha256: b6154d8520b20279251a75b5320b23ff61bfdabdf40663e58b36152c1db9d57a
+facts_in_base: 144
+facts_in_pool: 168
+facts_cited: 54
 sections: category.sections.json
 details: [category.details.md]
 lang: fr
-curated_at: 2026-11-25T15:00:00
+curated_at: 2026-12-16T10:00:00Z
 curation: category.curation.json
 ---
 ## 1. Quand activer {#activate}
@@ -26,67 +26,69 @@ Ce pack s'active quand la demande ou le code touche l'un de ces éléments.
 
 | Terme | Sens dans ce projet | Faits |
 |---|---|---|
-| system | Booléen exposé par la projection HTTP de la catégorie, que le modèle de domaine ne porte pas parmi ses champs (id, name, color, description, ownerId). Voir `backend:src/main/java/com/matimeline/eventmanager/application/dtos/CategoryResponse.java:30-45`. | [#c900077dbf944eb3-1] [#054a3aaf703706f1-1] |
-| ownerId | Propriétaire de la catégorie, présent dans le modèle de domaine mais jamais exposé dans la réponse HTTP. | [#054a3aaf703706f1-1] [#c900077dbf944eb3-1] |
-| owner | Relation LAZY vers l'utilisateur, jointe sur owner_id, et nullable en base. Voir `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/CategoryEntity.java:28-30`. | [#9f17359f6dd43cea-1] |
+| productCount et archivedProductCount | Deux compteurs optionnels distincts exposés par la réponse de catégorie, l'un pour les produits et l'autre pour les produits archivés, voir `backend:src/main/java/com/matimeline/eventmanager/application/dtos/CategoryResponse.java:32-45`. | [#c900077dbf944eb3-1] |
+| system | Booléen exposé par la réponse de catégorie en plus des champs descriptifs, absent du modèle domaine qui ne porte que id, name, color, description et ownerId, voir `backend:src/main/java/com/matimeline/eventmanager/domain/models/Category.java:5-12`. | [#c900077dbf944eb3-1] [#054a3aaf703706f1-1] |
+| owner | Propriétaire d'une catégorie, relation LAZY vers l'utilisateur par la colonne owner_id, qui peut être nulle, voir `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/CategoryEntity.java:28-30`. | [#9f17359f6dd43cea-1] [#054a3aaf703706f1-1] |
 
 ## 3. Règles {#rules}
 
-### Création et renommage
-- La création d'une catégorie est refusée avec CategoryNameConflictException si le propriétaire en possède déjà une du même nom exact, le contrôle portant sur le couple propriétaire et nom. `backend:src/main/java/com/matimeline/eventmanager/application/services/CategoryServiceImpl.java:41-43` [#342e2f7788a4475a-2] [#ac68e69d979093aa-1]
-- Lors d'un renommage, le contrôle de conflit n'a lieu que si le nouveau nom diffère de l'actuel, sinon la catégorie est sauvegardée sans recherche. `backend:src/main/java/com/matimeline/eventmanager/application/services/CategoryServiceImpl.java:63-71` [#cdf300d7c27817be-1] [#1bdbbb2b2b4b24fe-2]
-- La mise à jour d'une catégorie inconnue lève CategoryNotFoundException. [#583475e7062a5eb3-1]
-- Un PATCH avec un nom vide renvoie 400 sans appeler updateCategory. [#integrations/e87412abb703d86b-1]
-### Suppression et réassignation
-- Si des produits référencent la catégorie et qu'aucune cible n'est fournie, la suppression est refusée par CategoryInUseException qui porte le nombre de produits, sans rien réassigner ni supprimer. `backend:src/main/java/com/matimeline/eventmanager/application/services/CategoryServiceImpl.java:125-130` [#00f0d055b04edef3-1] [#ec943046dcf5e0f7-3]
-- La cible doit exister (sinon CategoryNotFoundException), puis les produits sont réassignés en bulk et la catégorie supprimée dans la même transaction. `backend:src/main/java/com/matimeline/eventmanager/application/services/CategoryServiceImpl.java:142-148` [#fbc822d2b906665b-1]
-### Projection et compteurs
-- Une catégorie est dite système quand son ownerId est null, et les compteurs restent null dans la projection sans comptage. `backend:src/main/java/com/matimeline/eventmanager/application/dtos/CategoryResponse.java:47-57` [#aed0f568191a3034-1]
-- Avec compteurs, une valeur absente est remplacée par CategoryProductCounts.EMPTY, et le total est la somme des actifs et des archivés. `backend:src/main/java/com/matimeline/eventmanager/application/dtos/CategoryResponse.java:60-69` [#ebeca9da61b1c1c7-1] [#b5c50c99e560704c-1]
-### Vérifié dans le code
-- Un update d'id inconnu lève CategoryNotFoundException dans CategoryServiceImpl.updateCategory avant CategoryRepositoryJpaImpl.save, donc aucune création implicite [#583475e7062a5eb3-1] `backend:src/main/java/com/matimeline/eventmanager/application/services/CategoryServiceImpl.java:58-61`.
+### Suppression
+- Supprimer une catégorie absente lève CategoryNotFoundException. [#3e67bbffd9fd5f2d-1]
+- Si des produits référencent la catégorie et qu'aucune cible de réassignation n'est fournie, la suppression lève CategoryInUseException avec le nombre de produits. [#00f0d055b04edef3-1]
+- Une cible identique à la catégorie supprimée est refusée par CategoryReassignTargetInvalidException, et une cible inexistante par CategoryNotFoundException. [#3e67bbffd9fd5f2d-3] [#fbc822d2b906665b-1]
+### Création et mise à jour
+- Un nom déjà utilisé par une catégorie du même propriétaire est refusé à la création par CategoryNameConflictException. [#342e2f7788a4475a-2]
+- À la mise à jour, l'unicité du nom n'est vérifiée que si le nom change, avec la même exception en cas de conflit. [#cdf300d7c27817be-1]
+- Un PATCH avec un nom vide renvoie 400 avant tout appel à updateCategory. [#67d7538d6cd2b940-1]
+### Réponse et client
+- Les compteurs de produits sont absents du JSON quand ils valent null, et system vaut vrai quand ownerId est nul. [#9f4a8b97996679e0-1] [#aed0f568191a3034-1]
+- Côté frontend, les statuts 403, 404 et 409 sont attendus et ne sont pas journalisés. [#4b3c68c8626b6d1c-1] [#6ce801a7564c560f-1]
 
 ## 4. Structure {#structure}
 
 #### backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryController.java
 | Symbole | Énoncé | Lignes | Fait |
 |---|---|---|---|
-| CategoryController.createCategory | Expose POST /api/categories avec un CategoryRequest validé, crée la catégorie pour l'appelant et répond 201 avec un CategoryResponse. | L47-57 | [#5d4de9737b8d7fe4-1] |
-| CategoryController.getAllCategories | Expose GET /api/categories, qui liste les catégories de l'appelant et les catégories système, avec leurs compteurs de produits, et répond 401 sans appelant. | L59-80 | [#0170a42b57affd2f-1] |
-| CategoryController.getCategoryById | Expose GET /api/categories/{id}, qui répond 404 si la catégorie n'est ni possédée par l'appelant ni système. | L82-96 | [#d1b77c1fd8b164d0-1] |
-| CategoryController.deleteCategory | Expose DELETE /api/categories/{id} avec reassignToCategoryId optionnel, et répond 204 après suppression. | L121-155 | [#c3f8c255fa64dbd4-2] |
-#### frontend:services/categoryService.ts
+| CategoryController.createCategory | POST /api/categories valide le corps CategoryRequest, renvoie 401 sans utilisateur courant, puis 201 avec la catégorie créée pour le caller. | L48 | [#5d4de9737b8d7fe4-1] |
+| CategoryController.getAllCategories | GET /api/categories renvoie les catégories du caller et les catégories système, avec les compteurs produits du caller, et 401 sans utilisateur courant. | L60 | [#0170a42b57affd2f-1] |
+| CategoryController.getCategoryById | GET /api/categories/{id} renvoie 404 si la catégorie n'est ni possédée par le caller ni système, sans distinguer l'absence d'un autre propriétaire. | L83 | [#d1b77c1fd8b164d0-1] |
+| CategoryController.updateCategory | PATCH /api/categories/{id} renvoie 404 si la catégorie est absente, 403 si elle n'est pas possédée par le caller, sinon met à jour et renvoie 200. | L100 | [#ffff8cb1f53c34f1-1] |
+| CategoryController.updateCategory | Le endpoint PATCH /api/categories/{id} reçoit un corps CategoryUpdateRequest validé par @Valid. | L101 | [#83c53fe617a152b8-1] |
+| CategoryController.deleteCategory | DELETE /api/categories/{id} accepte un reassignToCategoryId optionnel, renvoie 404 ou 403 selon l'existence et l'ownership, puis délègue au service et renvoie 204. | L123 | [#c3f8c255fa64dbd4-2] |
+#### backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/CategoryEntity.java
 | Symbole | Énoncé | Lignes | Fait |
 |---|---|---|---|
-| createCategory | createCategory envoie POST /categories avec les données et les options, valide la réponse avec categorySchema.parse, et propage l'erreur axios pour l'affichage inline. | L59-71 | [#d4a7bea8ee8ef950-1] |
-| updateCategory | updateCategory envoie PATCH sur /categories/{id} avec les données partielles et les options, puis valide la réponse avec categorySchema.parse. | L80-92 | [#5324d5474548a79d-1] |
-| deleteCategory | deleteCategory envoie DELETE sur /categories/{id} via apiClient, en fusionnant les options reçues, et propage l'erreur après journalisation éventuelle. | L104-118 | [#4e18165a1bd821ee-1] |
+| CategoryEntity | CategoryEntity est mappée sur la table categories, avec une clé id UUID générée en mode AUTO. | L12-13 | [#70949eb0610b171b-1] |
+| CategoryEntity.owner | owner est une relation ManyToOne LAZY vers UserEntity, jointe par la colonne owner_id et nullable. | L28-30 | [#9f17359f6dd43cea-1] |
 
 ## 5. Endpoints et écrans {#surface}
 
-- Le point d'entrée HTTP est `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryController.java:47-51`, chaque route résolvant l'appelant et répondant 401 s'il est absent [#integrations/3cbc6ad692a65eaa-1] [#6fc50f0b113733e6-1], et le client front est `frontend:services/categoryService.ts:59-71` [#d4a7bea8ee8ef950-1].
-- La lecture et la modification n'appliquent pas la même règle d'appartenance, car la lecture accepte les catégories système via `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryController.java:167-169` [#45903f846bdb1978-1], alors que la modification exige que l'owner soit l'appelant [#integrations/8e9c429e14d99314-1].
-- Les compteurs de produits viennent d'une requête dédiée scopée au caller, qui n'est pas reconstruite à partir d'un comptage par catégorie [#0f363444e8ef529b-1].
-- Côté front, la création propage l'erreur axios pour un affichage inline et valide la réponse par schéma, comme la mise à jour PATCH partielle [#d4a7bea8ee8ef950-1] [#5324d5474548a79d-1].
+- Les endpoints des catégories sont dans `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryController.java:48-169` [#5d4de9737b8d7fe4-1], et le client front est `frontend:services/categoryService.ts:80-118` [#5324d5474548a79d-1].
+- Sur une catégorie d'un autre propriétaire, GET par id répond 404 sans distinguer l'absence [#d1b77c1fd8b164d0-1], alors que PATCH et DELETE répondent 403 après un 404 pour l'absence [#ffff8cb1f53c34f1-1] [#c3f8c255fa64dbd4-2].
+- La lecture et l'écriture n'utilisent pas la même règle d'appartenance. Une catégorie système (ownerId nul) est visible en lecture `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryController.java:169` [#45903f846bdb1978-1], mais n'est jamais possédée `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryController.java:160` [#fcf1b8c6dbffd7fb-1].
+- DELETE accepte un reassignToCategoryId optionnel, dont la cible doit exister (404) et appartenir au caller (403) `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryController.java:146` [#c3f8c255fa64dbd4-1]. Une cible d'un autre utilisateur est refusée sans suppression [#1bcba06ae8e16148-1].
+- GET /api/categories renvoie les catégories du caller et les catégories système, mais les compteurs produits ne portent que sur le caller [#0170a42b57affd2f-1] [#0f363444e8ef529b-1].
+- Le filtre propriétaire ou système de la liste est une JPQL (owner.id égal au caller ou owner nul) dans `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/CategoryRepositoryJpaImpl.java:79-84` [#1dd00a56a635f954-1].
+- Sans utilisateur résolu depuis le JWT, POST, GET et PATCH répondent 401, et PATCH n'appelle pas le service [#ffff8cb1f53c34f1-2] [#5d4de9737b8d7fe4-1] [#integrations/6fc689174ba67f7f-1].
+- Côté front, deleteCategory relance l'erreur pour un affichage inline, et updateCategory valide la réponse PATCH avec categorySchema [#4e18165a1bd821ee-1] [#5324d5474548a79d-1].
 
 ## 6. Fichiers critiques {#files}
 
-Fichiers du pool au poids le plus élevé (12 sur 20), le poids étant la somme des scores de spécificité de leurs faits. Liste complète : annexe.
+Fichiers du pool au poids le plus élevé (11 sur 20), le poids étant la somme des scores de spécificité de leurs faits. Liste complète : annexe.
 
 | Fichier | Faits | Sortes dominantes |
 |---|---|---|
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryController.java` | 19 | role_check 9, endpoint 4, business_rule 3 |
-| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryControllerTest.java` | 38 | test_case 23, role_check 6, convention 4 |
-| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/CategoryDeleteReassignIntegrationTest.java` | 28 | test_case 14, business_rule 5, convention 4 |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/CategoryRepositoryJpaImpl.java` | 12 | convention 4, persistence_query 4, suspicious 3 |
-| `backend:src/main/java/com/matimeline/eventmanager/application/services/CategoryServiceImpl.java` | 10 | business_rule 7, service_method 3 |
-| `frontend:services/categoryService.ts` | 12 | convention 3, endpoint 3, other 3 |
-| `backend:src/test/java/com/matimeline/eventmanager/application/services/CategoryServiceImplTest.java` | 19 | test_case 12, business_rule 4, other 2 |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/CategoryEntity.java` | 7 | convention 4, entity 3 |
-| `backend:src/main/java/com/matimeline/eventmanager/application/dtos/CategoryResponse.java` | 5 | business_rule 2, convention 1, entity 1 |
-| `backend:src/main/java/com/matimeline/eventmanager/application/dtos/CategoryRequest.java` | 3 | convention 2, validation 1 |
-| `backend:src/main/java/com/matimeline/eventmanager/application/dtos/CategoryUpdateRequest.java` | 2 | business_rule 1, validation 1 |
-| `backend:src/main/java/com/matimeline/eventmanager/application/mappers/CategoryMapper.java` | 3 | convention 3 |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/CategoryDeleteReassignIntegrationTest.java` | 34 | test_case 14, convention 8, business_rule 5 |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryControllerTest.java` | 31 | test_case 12, convention 9, role_check 7 |
+| `frontend:services/categoryService.ts` | 18 | business_rule 6, other 5, convention 4 |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryController.java` | 12 | endpoint 6, role_check 5, other 1 |
+| `backend:src/main/java/com/matimeline/eventmanager/application/services/CategoryServiceImpl.java` | 11 | validation 4, business_rule 3, service_method 3 |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/CategoryRepositoryJpaImpl.java` | 9 | persistence_query 5, business_rule 2, suspicious 2 |
+| `backend:src/test/java/com/matimeline/eventmanager/application/services/CategoryServiceImplTest.java` | 13 | test_case 9, convention 2, business_rule 1 |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/CategoryEntity.java` | 8 | convention 3, entity 3, config 1 |
+| `backend:src/main/java/com/matimeline/eventmanager/application/dtos/CategoryResponse.java` | 4 | business_rule 3, entity 1 |
+| `backend:src/main/java/com/matimeline/eventmanager/application/dtos/CategoryRequest.java` | 4 | validation 2, convention 1, other 1 |
+| `backend:src/main/java/com/matimeline/eventmanager/application/dtos/CategoryUpdateRequest.java` | 3 | convention 1, other 1, validation 1 |
 
 ## 7. Relations avec d'autres packs {#relations}
 
@@ -94,14 +96,18 @@ Packs liés par des faits repris, des faits équivalents écartés à la dédupl
 
 | Pack | Faits repris | Faits équivalents | Catalogue |
 |---|---|---|---|
-| integrations | 25 | 14 |  |
-| backend-core | 10 | 2 |  |
+| backend-core | 26 | 9 |  |
+| integrations | 8 | 12 |  |
 
 ## 8. Tests attendus {#tests}
 
-- Les tests fixent qu'avec une cible, les produits actifs et archivés migrent avant la suppression, qu'un produit archivé reste archivé, et qu'une erreur de deleteById après réassignation remonte. [#3840d7f06f853e2d-2] [#c8aa8d37f01818e5-2] [#6e7fcbb795f82f39-1] [#8b47d0a54f642844-1]
-- Côté API, un DELETE utilisé sans cible renvoie 409 avec le nombre de produits, et une cible égale à la catégorie renvoie 409 avec un message dédié. [#a24d15a2d893c519-2] [#a24d15a2d893c519-4]
-- Les compteurs séparent produits actifs et archivés, valent 0 si la catégorie est absente de la map, et ne comptent que les produits de l'appelant sur une catégorie système partagée, contrairement à countByCategoryId. [#86005ad7688e238a-4] [integrations/fe41b39f745c9020-1] [integrations/d290b87af4c36960-1] [#e90c8521a757ba43-1]
+- Les tests fixent que supprimer une catégorie référencée sans cible lève CategoryInUseException, même si seuls des produits archivés existent, et qu'une catégorie sans produit part directement. [#ec943046dcf5e0f7-3] [#3840d7f06f853e2d-3] [#3840d7f06f853e2d-6]
+- Une cible identique ou inconnue lève une exception sans réassignation ni suppression, et un échec de deleteById après réassignation remonte. [#ec943046dcf5e0f7-6] [#ec943046dcf5e0f7-7] [#8b47d0a54f642844-1]
+- Le HTTP fixe 409 avec les codes category_name_conflict (POST, PATCH), category_in_use et category_reassign_target_invalid. [#9252a8285be20136-1] [#8d066dfb3af1b31e-1] [#b26d369484166c17-1] [#5e7fff071a3605de-1]
+- Supprimer ou viser la catégorie d'un autre utilisateur donne 403 et laisse les produits intacts. [#a52bdcc0a2a77422-2] [#4e9c2c9989a16187-1]
+- Les compteurs séparent actifs et archivés, ne comptent que l'appelant, et diffèrent de countByCategoryId. [#be3e33c788251a86-1] [#c0176a0ba45031d2-1] [#e90c8521a757ba43-1]
+- Le POST ne renvoie ni compteurs ni ownerId. [#2c1f8c2b2134e263-5] [#2c1f8c2b2134e263-2]
+- Selon la javadoc, les tests de requêtes natives tournent sur un vrai Postgres. [#backend-core/aa63956a78dbc69f-1]
 
 ## 9. Questions ouvertes {#questions}
 
@@ -109,12 +115,13 @@ Aucun fait de la base ne relève de cette section.
 
 ## 10. Alertes {#alerts}
 
-- Pour la catégorie d'un autre utilisateur, les tests attendent 404 sur le GET et 403 sur PATCH et DELETE. Unifier les codes d'un côté casse les tests de l'autre, donc conserver cet écart ou modifier les deux ensemble [#8ecde30c288f4e1a-2] [#4709057d35de99a0-1] `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryControllerTest.java:265-335`.
+- Selon la javadoc des tests, le service ne revérifie pas la propriété et ne s'appuie que sur existsById, et updateCategoryForProducts est un UPDATE natif sans filtre utilisateur [#83c43e85f89e84c4-1] [#8d725fd4b0fd47c6-1]. Les tests ne prouvent le 403 que via le contrôleur [#a52bdcc0a2a77422-2] [#4e9c2c9989a16187-1]. Tout nouvel appelant du service ou du repository doit refaire le contrôle de propriété de la catégorie et de la cible.
+- Le test de suppression en échec annonce un rollback de la réassignation, mais il utilise des mocks et ne contrôle que la propagation de l'exception . L'atomicité décrite par la javadoc est vérifiée seulement sur le cas nominal ⇒ Ne pas s'y fier pour modifier la transaction et ajouter un test d'intégration [#bb9ca85f967ae0d7-1] [#8a4c5a3dda6c60e1-1] [#3840d7f06f853e2d-2]
 
 ## 11. Couverture {#coverage}
 
 - Fichiers du pack : 20 ; avec au moins un fait en base : 20 ; sans fait après remise en file : 0.
-- Faits en base : 142, repris d'autres packs : +51, hors périmètre : -0, doublons écartés à la déduplication : -23, soit 170 dans le pool.
-- Faits du pool venus d'un autre pack : 35 (par pack : section Relations).
-- Destination des 170 faits du pool : Lexique 5 ; Règles 19 ; Endpoints et écrans 30 ; Tests attendus 49 ; Alertes / Questions ouvertes 14 ; annexe seule 35 ; écartés (sorte `other` ou inconnue) 18.
-- Base : sha256 1c3ba2b2ab8a…, générée le 2026-11-24.
+- Faits en base : 144, repris d'autres packs : +55, hors périmètre : -0, doublons écartés à la déduplication : -31, soit 168 dans le pool.
+- Faits du pool venus d'un autre pack : 34 (par pack : section Relations).
+- Destination des 168 faits du pool : Lexique 5 ; Règles 22 ; Endpoints et écrans 29 ; Tests attendus 35 ; Alertes / Questions ouvertes 16 ; annexe seule 33 ; écartés (sorte `other` ou inconnue) 28.
+- Base : sha256 b6154d8520b2…, générée le 2026-12-12.

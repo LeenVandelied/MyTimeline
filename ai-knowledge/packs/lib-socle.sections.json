@@ -3,14 +3,14 @@
  "schema": 1,
  "kind": "technical",
  "lang": "fr",
- "generated_at": "2026-11-20T11:40:00Z",
- "base_sha256": "51fb2e6bfa16bb4e07619e258dac3fd72cbf3cdee823bf2040649385181edbe8",
- "pack_bytes": 5388,
- "pack_budget_bytes": 26000,
+ "generated_at": "2026-12-16T10:00:00Z",
+ "base_sha256": "d51ecfdda8d3191ad349557abbd4c65f1fb46fdd4519f31908f91eb6e30f8007",
+ "pack_bytes": 7070,
+ "pack_budget_bytes": 26195,
  "details": [
   {
    "file": "lib-socle.details.md",
-   "bytes": 7699
+   "bytes": 17908
   }
  ],
  "sections": [
@@ -31,7 +31,8 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false
+   "never_truncate": false,
+   "copied": false
   },
   {
    "id": "lexicon",
@@ -57,7 +58,8 @@
     "rejected": 0,
     "unreviewed": 0
    },
-   "never_truncate": false
+   "never_truncate": false,
+   "copied": true
   },
   {
    "id": "rules",
@@ -65,9 +67,9 @@
    "title": "Conventions",
    "heading": "## 3. Conventions {#rules}",
    "line_start": 28,
-   "line_end": 42,
-   "bytes": 1365,
-   "budget_bytes": 2500,
+   "line_end": 44,
+   "bytes": 2014,
+   "budget_bytes": 2695,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
@@ -76,41 +78,44 @@
     "business_rule",
     "validation"
    ],
-   "facts_available": 28,
+   "facts_available": 77,
    "facts_cited": [
-    "895ff383e6631fc3-1",
+    "c15910a05fbb8442-2",
+    "a885d0517ded9fc5-1",
+    "c15910a05fbb8442-1",
+    "d8f1105597b0de72-1",
+    "3eadc1c5b7d5068e-2",
+    "09f8451dd4bdb777-1",
+    "09f8451dd4bdb777-2",
     "895ff383e6631fc3-2",
-    "2a34364f86c74c56-2",
-    "d0987d79ff55258e-1",
     "aaf0e11be7d28585-1",
-    "f70072c348f08622-1",
-    "2db98241f4b8dec7-1",
-    "2db98241f4b8dec7-2",
-    "2db98241f4b8dec7-3",
-    "1266f33ac81e3c53-1",
+    "3ae61d7618d3b90f-3",
+    "d351b648f047d432-2",
+    "1934d64907d44fd3-3",
+    "0c6fe9b29afdd77d-2",
+    "0c6fe9b29afdd77d-4",
+    "b1b6765edb64cbcb-2",
     "21cc456704d9af76-1",
-    "21cc456704d9af76-2",
-    "ce8c3a1a7449d1bc-1",
-    "8188c0e1b7257ac6-1",
-    "aa57a64210636b95-1"
+    "41f7c040c9ac6456-1"
    ],
    "lots": 1,
    "merged": false,
    "review": {
-    "lines": 16,
+    "lines": 17,
     "kept": 16,
-    "rejected": 0,
-    "unreviewed": 4
+    "rejected": 1,
+    "unreviewed": 3
    },
-   "never_truncate": false
+   "never_truncate": false,
+   "copied": false
   },
   {
    "id": "structure",
    "order": 4,
    "title": "Structure",
    "heading": "## 4. Structure {#structure}",
-   "line_start": 43,
-   "line_end": 46,
+   "line_start": 45,
+   "line_end": 48,
    "bytes": 82,
    "budget_bytes": 2000,
    "cut_lines": 0,
@@ -127,15 +132,16 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false
+   "never_truncate": false,
+   "copied": false
   },
   {
    "id": "surface",
    "order": 5,
    "title": "Points d'entrée du socle",
    "heading": "## 5. Points d'entrée du socle {#surface}",
-   "line_start": 47,
-   "line_end": 50,
+   "line_start": 49,
+   "line_end": 52,
    "bytes": 96,
    "budget_bytes": 4000,
    "cut_lines": 0,
@@ -161,16 +167,17 @@
     "rejected": 0,
     "unreviewed": 0
    },
-   "never_truncate": false
+   "never_truncate": false,
+   "copied": true
   },
   {
    "id": "files",
    "order": 6,
    "title": "Fichiers critiques",
    "heading": "## 6. Fichiers critiques {#files}",
-   "line_start": 51,
-   "line_end": 62,
-   "bytes": 526,
+   "line_start": 53,
+   "line_end": 71,
+   "bytes": 975,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "script",
@@ -180,16 +187,17 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false
+   "never_truncate": false,
+   "copied": false
   },
   {
    "id": "relations",
    "order": 7,
    "title": "Relations avec d'autres packs",
    "heading": "## 7. Relations avec d'autres packs {#relations}",
-   "line_start": 63,
-   "line_end": 66,
-   "bytes": 101,
+   "line_start": 72,
+   "line_end": 75,
+   "bytes": 102,
    "budget_bytes": 1500,
    "cut_lines": 0,
    "writer": "script",
@@ -199,86 +207,71 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false
+   "never_truncate": false,
+   "copied": false
   },
   {
    "id": "tests",
    "order": 8,
    "title": "Tests attendus",
    "heading": "## 8. Tests attendus {#tests}",
-   "line_start": 67,
-   "line_end": 75,
-   "bytes": 1242,
+   "line_start": 76,
+   "line_end": 86,
+   "bytes": 1773,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
     "test_case"
    ],
-   "facts_available": 10,
+   "facts_available": 27,
    "facts_cited": [
+    "7673edca9e150c26-1",
+    "7673edca9e150c26-2",
+    "521b79f22cb60f96-1",
+    "86e2289b6df161f5-1",
+    "d4e1569651b7e1ae-1",
+    "01111761730bce36-1",
+    "a483849d2d05c805-1",
     "c429da0225301742-1",
-    "da6866c072413b20-1",
-    "040888a3827fac97-1",
-    "4cdda9b88709fe89-1",
-    "45194a71080a88ef-1",
-    "f261d758b4932945-1",
-    "040888a3827fac97-2"
+    "c010975d18f725ea-1",
+    "040888a3827fac97-2",
+    "40155ae94dbc1ddf-1",
+    "9faf21655ccde2b1-1",
+    "a632eb27d20422d3-1",
+    "f261d758b4932945-1"
    ],
    "lots": 1,
    "merged": false,
    "review": {
-    "lines": 7,
-    "kept": 6,
-    "rejected": 1,
+    "lines": 9,
+    "kept": 9,
+    "rejected": 0,
     "unreviewed": 0
    },
-   "never_truncate": false
+   "never_truncate": false,
+   "copied": false
   },
   {
    "id": "questions",
    "order": 9,
    "title": "Questions ouvertes",
    "heading": "## 9. Questions ouvertes {#questions}",
-   "line_start": 76,
-   "line_end": 79,
-   "bytes": 91,
+   "line_start": 87,
+   "line_end": 90,
+   "bytes": 593,
    "budget_bytes": 1500,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
     "suspicious"
    ],
-   "facts_available": 3,
-   "facts_cited": [],
-   "lots": 1,
-   "merged": false,
-   "review": {
-    "lines": 0,
-    "kept": 0,
-    "rejected": 0,
-    "unreviewed": 0
-   },
-   "never_truncate": false
-  },
-  {
-   "id": "alerts",
-   "order": 10,
-   "title": "Alertes",
-   "heading": "## 10. Alertes {#alerts}",
-   "line_start": 80,
-   "line_end": 83,
-   "bytes": 534,
-   "budget_bytes": 4000,
-   "cut_lines": 0,
-   "writer": "agent",
-   "kinds": [
-    "suspicious"
-   ],
-   "facts_available": 3,
+   "facts_available": 4,
    "facts_cited": [
-    "af507d03675aeccb-1",
-    "d79dd29c383eb6eb-1"
+    "88e5120111ec13a8-1",
+    "4c926900f5fd0c44-1",
+    "d351b648f047d432-2",
+    "3ae61d7618d3b90f-3"
    ],
    "lots": 1,
    "merged": false,
@@ -288,16 +281,44 @@
     "rejected": 0,
     "unreviewed": 0
    },
-   "never_truncate": true
+   "never_truncate": false,
+   "copied": false
+  },
+  {
+   "id": "alerts",
+   "order": 10,
+   "title": "Alertes",
+   "heading": "## 10. Alertes {#alerts}",
+   "line_start": 91,
+   "line_end": 94,
+   "bytes": 78,
+   "budget_bytes": 4000,
+   "cut_lines": 0,
+   "writer": "agent",
+   "kinds": [
+    "suspicious"
+   ],
+   "facts_available": 4,
+   "facts_cited": [],
+   "lots": 1,
+   "merged": false,
+   "review": {
+    "lines": 0,
+    "kept": 0,
+    "rejected": 0,
+    "unreviewed": 0
+   },
+   "never_truncate": true,
+   "copied": false
   },
   {
    "id": "coverage",
    "order": 11,
    "title": "Couverture",
    "heading": "## 11. Couverture {#coverage}",
-   "line_start": 84,
-   "line_end": 91,
-   "bytes": 707,
+   "line_start": 95,
+   "line_end": 102,
+   "bytes": 710,
    "budget_bytes": 1500,
    "cut_lines": 0,
    "writer": "script",
@@ -307,20 +328,36 @@
    "lots": 0,
    "merged": false,
    "review": null,
-   "never_truncate": false
+   "never_truncate": false,
+   "copied": false
   }
  ],
  "dedup": {
-  "base": 42,
+  "base": 110,
   "taken_in": 0,
   "out_of_scope": 0,
-  "pool_before": 42,
-  "pool_after": 42,
-  "related_pairs": 0
+  "pool_before": 110,
+  "pool_after": 108,
+  "related_pairs": 2
  },
  "lint": {
   "ok": true,
   "errors": 0,
   "warnings": 0
+ },
+ "refresh": {
+  "mode": "only-changed",
+  "at": "2026-12-16T10:00:00Z",
+  "rewritten": [
+   "rules",
+   "tests",
+   "questions",
+   "alerts"
+  ],
+  "patched": [],
+  "copied": [
+   "lexicon",
+   "surface"
+  ]
  }
 }
