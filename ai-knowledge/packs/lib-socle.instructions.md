@@ -2,16 +2,16 @@
 pack: lib-socle
 kind: technical
 name: Socle d'interface (frontend)
-generated_at: 2026-11-20T11:40:00Z
+generated_at: 2026-12-16T10:00:00Z
 generator: synth/1
-base_sha256: 51fb2e6bfa16bb4e07619e258dac3fd72cbf3cdee823bf2040649385181edbe8
-facts_in_base: 42
-facts_in_pool: 42
-facts_cited: 24
+base_sha256: d51ecfdda8d3191ad349557abbd4c65f1fb46fdd4519f31908f91eb6e30f8007
+facts_in_base: 110
+facts_in_pool: 108
+facts_cited: 33
 sections: lib-socle.sections.json
 details: [lib-socle.details.md]
 lang: fr
-curated_at: 2026-11-25T15:00:00
+curated_at: 2026-12-16T10:00:00Z
 curation: lib-socle.curation.json
 ---
 ## 1. Quand activer {#activate}
@@ -28,17 +28,19 @@ Aucun fait de la base ne relève de cette section.
 ## 3. Conventions {#rules}
 
 ### Invariants
-- Selon la javadoc, on n'écrit pas new Date sur une date civile backend, on passe par les helpers de `frontend:lib/date-iso.ts:62-94`. [#895ff383e6631fc3-1] [#895ff383e6631fc3-2]
-### Dates
-- Une date sans heure se sérialise en YYYY-MM-DD local et se lit en format strict, les deux renvoient null si la valeur est invalide. [#2a34364f86c74c56-2] [#d0987d79ff55258e-1]
-- Un horodatage backend naïf reçoit le suffixe Z sauf s'il porte déjà un offset. [#aaf0e11be7d28585-1]
-- Un instant complet sort en ISO UTC, ou null si la Date est invalide. [#f70072c348f08622-1]
-### Couleurs
-- Le plancher de contraste renvoie la couleur d'origine non normalisée si un hex est invalide ou déjà conforme, sinon il balaie 256 pas. [#2db98241f4b8dec7-1] [#2db98241f4b8dec7-2] [#2db98241f4b8dec7-3]
-- Une marge de 0.05 s'ajoute à la cible WCAG de 3:1 pour les traits en couleur utilisateur. [#1266f33ac81e3c53-1]
-- L'encre de texte retombe sur var(--color-ink) si le hex est invalide, et l'égalité de ratio retient la couleur sombre. [#21cc456704d9af76-1] [#21cc456704d9af76-2]
-### Query keys et classes
-- Les clés TanStack Query sont centralisées par domaine dans `frontend:lib/query-keys.ts:19-22`, en tuples as const, avec l'objet de paramètres en dernier. [#ce8c3a1a7449d1bc-1] [#8188c0e1b7257ac6-1] [#aa57a64210636b95-1]
+- Selon le commentaire de `frontend:lib/breakpoints.ts:11-12`, un palier modifié se reporte dans le thème Tailwind et dans ce module, un test les compare. [#c15910a05fbb8442-2] [#a885d0517ded9fc5-1]
+- Selon le commentaire de `frontend:lib/breakpoints.ts:4-6`, ce module n'importe rien via `@/` et n'a aucun effet de bord, car Tailwind le charge hors de Next. [#c15910a05fbb8442-1]
+- Les surfaces et la palette d'événements copient les tokens CSS et un test relit les fichiers de tokens pour les verrouiller (`frontend:lib/color.ts:152-164`, `frontend:lib/event-palette.ts:52-65`). [#d8f1105597b0de72-1] [#3eadc1c5b7d5068e-2]
+- Selon le commentaire de `frontend:lib/safe-error.ts:4-6`, l'objet erreur brut n'est jamais journalisé (il porte le corps de requête et l'en-tête Authorization), on passe par safeErrorMessage. [#09f8451dd4bdb777-1] [#09f8451dd4bdb777-2]
+### Dates et récurrence
+- Une date civile backend se lit par parseLocalDate et non new Date, un horodatage sans offset par parseServerDateTime qui ajoute Z. [#895ff383e6631fc3-2] [#aaf0e11be7d28585-1]
+- Une série sans date de fin a pour borne par défaut un nombre d'années fixé par MAX_UNBOUNDED_EXPANSION_YEARS (`frontend:lib/recurrence.ts:89`). [#3ae61d7618d3b90f-3]
+- Une date de fin illisible fait traiter la série comme sans fin, et une date de départ illisible donne un tableau vide. [#d351b648f047d432-2] [#1934d64907d44fd3-3]
+- isPastEvent reçoit la date du jour en paramètre et rend false pour une date illisible. [#0c6fe9b29afdd77d-2] [#0c6fe9b29afdd77d-4]
+- Selon le commentaire de `frontend:lib/date-iso.dst-midnight.test.ts:15-16`, un fichier de test force un seul fuseau. [#b1b6765edb64cbcb-2]
+### Couleurs et clés
+- L'encre d'un fond se choisit par contraste WCAG, avec repli sur la variable de thème si la couleur est absente ou invalide. [#21cc456704d9af76-1]
+- Les cibles tactiles mobiles se posent en max-md: chez le consommateur, pas dans Button. [#41f7c040c9ac6456-1]
 
 ## 4. Structure {#structure}
 
@@ -50,42 +52,51 @@ Aucun fait de la base ne relève de cette section.
 
 ## 6. Fichiers critiques {#files}
 
-Fichiers du pool au poids le plus élevé (5 sur 10), le poids étant la somme des scores de spécificité de leurs faits. Liste complète : annexe.
+Fichiers du pool au poids le plus élevé (12 sur 23), le poids étant la somme des scores de spécificité de leurs faits. Liste complète : annexe.
 
 | Fichier | Faits | Sortes dominantes |
 |---|---|---|
-| `frontend:lib/color.ts` | 10 | convention 9, suspicious 1 |
-| `frontend:lib/date-iso.ts` | 8 | convention 8 |
-| `frontend:lib/event-palette.ts` | 5 | convention 5 |
-| `frontend:lib/query-keys.ts` | 5 | convention 5 |
-| `frontend:lib/touchTarget.ts` | 3 | convention 2, suspicious 1 |
+| `frontend:lib/next-occurrence.ts` | 22 | convention 21, suspicious 1 |
+| `frontend:lib/isPastEvent.ts` | 9 | convention 9 |
+| `frontend:lib/breakpoints.ts` | 8 | convention 6, config 2 |
+| `frontend:lib/query-keys.ts` | 6 | convention 6 |
+| `frontend:lib/schemas/export.ts` | 6 | convention 6 |
+| `frontend:lib/date-iso.dst-midnight.test.ts` | 11 | test_case 9, convention 2 |
+| `frontend:lib/recurrence.ts` | 4 | convention 3, suspicious 1 |
+| `frontend:lib/category-suggestions.ts` | 4 | convention 4 |
+| `frontend:lib/color.ts` | 4 | convention 4 |
+| `frontend:lib/date-iso.ts` | 4 | convention 4 |
+| `frontend:lib/next-occurrence.test.ts` | 5 | test_case 4, suspicious 1 |
+| `frontend:lib/event-palette.ts` | 3 | convention 3 |
 
 ## 7. Relations avec d'autres packs {#relations}
 
-- Faits du pool par pack d'origine : lib-socle 42
+- Faits du pool par pack d'origine : lib-socle 108
 
 ## 8. Tests attendus {#tests}
 
-- Le test d'accès au stockage simule un localStorage inaccessible en espionnant Storage.prototype.getItem pour lever une DOMException [#c429da0225301742-1] `frontend:lib/density.test.ts:60`.
-- Selon le commentaire du test, le beforeEach pose une valeur résiduelle sur l'attribut de densité pour qu'un résultat attendu ne soit pas confondu avec elle [#da6866c072413b20-1] `frontend:lib/density.test.ts:29-30`.
-- Les tests d'éphéméride construisent les dates par composantes locales pour rester indépendants du fuseau de la machine [#040888a3827fac97-1] `frontend:lib/ephemeris.test.ts:40`.
-- Les tests fixent que les alias de réglages sont strictement égaux à la constante source de cible tactile [#4cdda9b88709fe89-1] `frontend:lib/touchTarget.test.ts:17-18`.
-- Un test fixe qu'aucune classe de dimension du bouton tactile n'est non préfixée max-md, hormis relative, en découpant la chaîne sur les espaces [#45194a71080a88ef-1] `frontend:lib/touchTarget.test.ts:22-27`.
-- Les cas répétitifs se déclinent avec it.each (options de densité, tuples locale et valeur attendue), avec des noms de tests en français [#f261d758b4932945-1] [#040888a3827fac97-2] `frontend:lib/density.test.ts:39-43`.
+- Les tests fixent que le fuseau du process est forcé dans beforeAll puis restauré dans afterAll, la variable étant supprimée si elle était absente, dans `frontend:lib/date-iso.dst-midnight.test.ts:25-33`. [#7673edca9e150c26-1] [#7673edca9e150c26-2]
+- Un test de garde prouve d'abord que le fuseau forcé saute minuit le jour du changement d'heure, sinon le test passerait à vide, dans `frontend:lib/date-iso.dst-midnight.test.ts:92-96`. [#521b79f22cb60f96-1]
+- Un test de prochaine occurrence vérifie la précondition de fuseau (décalage positif) avant l'assertion de date, dans `frontend:lib/next-occurrence.test.ts:136-137`. [#86e2289b6df161f5-1]
+- Les composants et hooks affichant une date reçoivent une date du jour figée (prop now ou fixedNow), dans `frontend:lib/date-iso.local-date.test.tsx:147-152`. [#d4e1569651b7e1ae-1] [#01111761730bce36-1]
+- Le script d'initialisation de densité est testé sous sa forme de chaîne brute exécutée par new Function, et un localStorage inaccessible est simulé par un espion sur Storage.prototype.getItem. [#a483849d2d05c805-1] [#c429da0225301742-1]
+- Les tests des cibles tactiles fixent que les alias sont égaux à la source et qu'aucune classe de dimensionnement n'échappe au préfixe max-md, dans `frontend:lib/touchTarget.test.ts:15-46`. [#c010975d18f725ea-1]
+- Les libellés d'éphéméride sont comparés en entier pour les locales fr, en, es et de, dans `frontend:lib/ephemeris.test.ts:39-61`. [#040888a3827fac97-2]
+- Un nouveau test suit les usages du dossier: imports explicites depuis vitest sans globals, describe préfixé du ticket entre dièse, it.each avec noms en français. [#40155ae94dbc1ddf-1] [#9faf21655ccde2b1-1] [#a632eb27d20422d3-1] [#f261d758b4932945-1]
 
 ## 9. Questions ouvertes {#questions}
 
-Aucun fait de la base ne relève de cette section.
+- L'écart entre l'horizon de la prochaine échéance et la borne de la série est-il voulu tel quel, jusqu'à un ticket de suite ? Selon la JSDoc de `frontend:lib/next-occurrence.ts:77`, l'écart est assumé [#88e5120111ec13a8-1], et selon celle de `frontend:lib/recurrence.ts:85` next-occurrence utilise un horizon glissant depuis #715 [#4c926900f5fd0c44-1], mais les faits de code montrent seulement qu'une fin illisible vaut série sans fin [#d351b648f047d432-2] et que la borne par défaut de seriesHorizon dépend du début [#3ae61d7618d3b90f-3].
 
 ## 10. Alertes {#alerts}
 
-- Selon le commentaire de `frontend:lib/touchTarget.ts:36-38`, un ancêtre en overflow hidden ou auto passant à moins de 6 px de la boîte rognerait la zone tactile, qui est un pseudo-élément de 44 px centré sur la rangée dense [#af507d03675aeccb-1] [#d79dd29c383eb6eb-1]. Avant d'utiliser cette classe dans un conteneur à défilement ou à rognage, vérifier la distance à la boîte, sinon la cible tactile est tronquée sur mobile (le commentaire est partiel, sa limite exacte n'est pas établie).
+Aucun fait de la base ne relève de cette section.
 
 ## 11. Couverture {#coverage}
 
-- Fichiers du pack : 35 ; avec au moins un fait en base : 10 ; sans fait après remise en file : 0.
-- Faits en base : 42, repris d'autres packs : +0, hors périmètre : -0, doublons écartés à la déduplication : -0, soit 42 dans le pool.
+- Fichiers du pack : 42 ; avec au moins un fait en base : 23 ; sans fait après remise en file : 0.
+- Faits en base : 110, repris d'autres packs : +0, hors périmètre : -0, doublons écartés à la déduplication : -2, soit 108 dans le pool.
 - Faits du pool venus d'un autre pack : 0 (par pack : section Relations).
-- Destination des 42 faits du pool : Conventions 28 ; Tests attendus 10 ; Alertes / Questions ouvertes 3 ; annexe seule 1 ; écartés (sorte `other` ou inconnue) 0.
-- Passe technique : scope 35 fichiers, lus 10 (28 %), non lus 25 : ce pack décrit le socle sur un échantillon, pas sur tout son scope.
-- Base : sha256 51fb2e6bfa16…, générée le 2026-11-20.
+- Destination des 108 faits du pool : Conventions 77 ; Tests attendus 27 ; Alertes / Questions ouvertes 4 ; annexe seule 0 ; écartés (sorte `other` ou inconnue) 0.
+- Passe technique : scope 42 fichiers, lus 23 (54 %), non lus 19 : ce pack décrit le socle sur un échantillon, pas sur tout son scope.
+- Base : sha256 d51ecfdda8d3…, générée le 2026-12-16.

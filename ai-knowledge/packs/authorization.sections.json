@@ -3,14 +3,14 @@
  "schema": 1,
  "kind": "transversal",
  "lang": "fr",
- "generated_at": "2026-11-25T17:05:00",
- "base_sha256": "83952796cbdcf46f65dbaa52cb542a8895aa99ef5c476877c41a6e91d5194fe0",
- "pack_bytes": 8204,
- "pack_budget_bytes": 27315,
+ "generated_at": "2026-12-16T10:00:00Z",
+ "base_sha256": "d4a21fa07196436b1f6a9e03a74ab1c8838f7adb41388c6f5efed191e393b3e5",
+ "pack_bytes": 8933,
+ "pack_budget_bytes": 26265,
  "details": [
   {
    "file": "authorization.details.md",
-   "bytes": 41895
+   "bytes": 29354
   }
  ],
  "sections": [
@@ -68,10 +68,10 @@
    "title": "Règles du motif",
    "heading": "## 3. Règles du motif {#rules}",
    "line_start": 28,
-   "line_end": 41,
-   "bytes": 1687,
-   "budget_bytes": 3815,
-   "cut_lines": 0,
+   "line_end": 49,
+   "bytes": 2697,
+   "budget_bytes": 2765,
+   "cut_lines": 1,
    "writer": "agent",
    "kinds": [
     "business_rule",
@@ -83,30 +83,43 @@
     "convention",
     "config"
    ],
-   "facts_available": 109,
+   "facts_available": 79,
    "facts_cited": [
-    "d3efb86687b6fde7-1",
-    "23ecabbb7b430cab-1",
+    "105846cf9aaec1b8-1",
+    "64bec9020ef6d204-2",
+    "c6230b4b8d33fca0-1",
+    "2acb131f0ebd7c9c-1",
+    "de3d42ef1df5bea7-1",
+    "8848356f2c8c0732-1",
+    "da5705e3190095f0-1",
+    "cb1af19c9f283162-1",
+    "fef399d03b004ac4-1",
     "fef399d03b004ac4-3",
+    "7592b341eaabca2a-1",
     "e18907b3ce64ed01-1",
-    "ad28b56cd87034dc-3",
-    "ad28b56cd87034dc-7",
-    "ad28b56cd87034dc-4",
-    "ad28b56cd87034dc-5",
-    "8c0ce53d79d11153-2",
-    "7ec7fee86ff9e720-1",
+    "1d5bb827d7e881fd-1",
+    "40d48297b0756461-1",
+    "23ecabbb7b430cab-1",
+    "74bb72cbd9e8ffdd-1",
+    "01f8eb0ca04f50da-1",
+    "9807c0fff40d65d4-2",
+    "0f5088adcf6210ee-1",
+    "6f4fd7175cc688af-2",
+    "ca82dcefc6247794-1",
+    "ca82dcefc6247794-2",
     "7a92a5b41b351244-1",
-    "7a92a5b41b351244-2",
-    "1d61137988d01278-1",
-    "4c6f499e43b70a14-1",
-    "105846cf9aaec1b8-1"
+    "session/8c65c6d6ba12890e-1",
+    "006c110809de4e75-1",
+    "backend-core/d4b7e95551c98baf-1",
+    "ad28b56cd87034dc-3",
+    "session/4484e84ec6ec2278-1"
    ],
    "lots": 1,
    "merged": false,
    "review": {
     "lines": 22,
-    "kept": 16,
-    "rejected": 6,
+    "kept": 20,
+    "rejected": 2,
     "unreviewed": 5
    },
    "never_truncate": false,
@@ -117,9 +130,9 @@
    "order": 4,
    "title": "Structure",
    "heading": "## 4. Structure {#structure}",
-   "line_start": 42,
-   "line_end": 59,
-   "bytes": 1547,
+   "line_start": 50,
+   "line_end": 64,
+   "bytes": 1089,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "script",
@@ -130,14 +143,11 @@
     "entity",
     "store_action"
    ],
-   "facts_available": 6,
+   "facts_available": 3,
    "facts_cited": [
-    "3cadf6fc90bdd39e-1",
     "899c7ea5383e6ca6-2",
-    "10ab0800c4c3ca76-1",
-    "10ab0800c4c3ca76-2",
-    "6bf025d08b434efd-1",
-    "98b2cdbd7d200daa-1"
+    "0f5088adcf6210ee-1",
+    "6bf025d08b434efd-1"
    ],
    "lots": 0,
    "merged": false,
@@ -150,9 +160,9 @@
    "order": 5,
    "title": "Mise en œuvre par domaine",
    "heading": "## 5. Mise en œuvre par domaine {#surface}",
-   "line_start": 60,
-   "line_end": 68,
-   "bytes": 831,
+   "line_start": 65,
+   "line_end": 69,
+   "bytes": 365,
    "budget_bytes": 4000,
    "cut_lines": 0,
    "writer": "agent",
@@ -163,21 +173,17 @@
     "persistence_query",
     "service_method"
    ],
-   "facts_available": 5,
+   "facts_available": 1,
    "facts_cited": [
-    "98b2cdbd7d200daa-1",
-    "6bf025d08b434efd-1",
-    "10ab0800c4c3ca76-1",
-    "10ab0800c4c3ca76-2",
-    "57e7bd46761b02fc-1"
+    "6bf025d08b434efd-1"
    ],
    "lots": 1,
    "merged": false,
    "review": {
-    "lines": 7,
-    "kept": 6,
+    "lines": 3,
+    "kept": 2,
     "rejected": 1,
-    "unreviewed": 2
+    "unreviewed": 1
    },
    "never_truncate": false,
    "copied": true
@@ -187,9 +193,9 @@
    "order": 6,
    "title": "Fichiers critiques",
    "heading": "## 6. Fichiers critiques {#files}",
-   "line_start": 69,
-   "line_end": 86,
-   "bytes": 1914,
+   "line_start": 70,
+   "line_end": 88,
+   "bytes": 1987,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "script",
@@ -207,9 +213,9 @@
    "order": 7,
    "title": "Relations avec d'autres packs",
    "heading": "## 7. Relations avec d'autres packs {#relations}",
-   "line_start": 87,
-   "line_end": 100,
-   "bytes": 465,
+   "line_start": 89,
+   "line_end": 102,
+   "bytes": 458,
    "budget_bytes": 1500,
    "cut_lines": 0,
    "writer": "script",
@@ -227,35 +233,48 @@
    "order": 8,
    "title": "Tests attendus",
    "heading": "## 8. Tests attendus {#tests}",
-   "line_start": 101,
-   "line_end": 104,
-   "bytes": 83,
+   "line_start": 103,
+   "line_end": 107,
+   "bytes": 654,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
     "test_case"
    ],
-   "facts_available": 74,
-   "facts_cited": [],
-   "lots": 1,
+   "facts_available": 72,
+   "facts_cited": [
+    "95a2497249efa77a-1",
+    "560b05f67a1a2e3e-1",
+    "16fc4e410e3f8f48-1",
+    "6f069449c511560e-1",
+    "6f069449c511560e-2"
+   ],
+   "lots": 0,
    "merged": false,
    "review": {
-    "lines": 8,
-    "kept": 4,
-    "rejected": 4,
+    "lines": 9,
+    "kept": 7,
+    "rejected": 2,
     "unreviewed": 0
    },
    "never_truncate": false,
-   "copied": true
+   "copied": false,
+   "mode": "lines",
+   "lines_kept": 3,
+   "lines_replaced": 0,
+   "lines_added": 1,
+   "lines_removed": 0,
+   "patch_failed": false,
+   "rejected_patch": []
   },
   {
    "id": "questions",
    "order": 9,
    "title": "Questions ouvertes",
    "heading": "## 9. Questions ouvertes {#questions}",
-   "line_start": 105,
-   "line_end": 108,
+   "line_start": 108,
+   "line_end": 111,
    "bytes": 91,
    "budget_bytes": 1500,
    "cut_lines": 0,
@@ -263,9 +282,9 @@
    "kinds": [
     "suspicious"
    ],
-   "facts_available": 8,
+   "facts_available": 7,
    "facts_cited": [],
-   "lots": 1,
+   "lots": 0,
    "merged": false,
    "review": {
     "lines": 2,
@@ -274,15 +293,22 @@
     "unreviewed": 0
    },
    "never_truncate": false,
-   "copied": false
+   "copied": false,
+   "mode": "lines",
+   "lines_kept": 0,
+   "lines_replaced": 0,
+   "lines_added": 0,
+   "lines_removed": 0,
+   "patch_failed": false,
+   "rejected_patch": []
   },
   {
    "id": "alerts",
    "order": 10,
    "title": "Alertes",
    "heading": "## 10. Alertes {#alerts}",
-   "line_start": 109,
-   "line_end": 112,
+   "line_start": 112,
+   "line_end": 115,
    "bytes": 78,
    "budget_bytes": 4000,
    "cut_lines": 0,
@@ -290,27 +316,34 @@
    "kinds": [
     "suspicious"
    ],
-   "facts_available": 8,
+   "facts_available": 7,
    "facts_cited": [],
-   "lots": 1,
+   "lots": 0,
    "merged": false,
    "review": {
-    "lines": 3,
-    "kept": 1,
-    "rejected": 2,
+    "lines": 1,
+    "kept": 0,
+    "rejected": 1,
     "unreviewed": 0
    },
    "never_truncate": true,
-   "copied": false
+   "copied": false,
+   "mode": "lines",
+   "lines_kept": 0,
+   "lines_replaced": 0,
+   "lines_added": 0,
+   "lines_removed": 0,
+   "patch_failed": false,
+   "rejected_patch": []
   },
   {
    "id": "coverage",
    "order": 11,
    "title": "Couverture",
    "heading": "## 11. Couverture {#coverage}",
-   "line_start": 113,
-   "line_end": 120,
-   "bytes": 667,
+   "line_start": 116,
+   "line_end": 123,
+   "bytes": 666,
    "budget_bytes": 1500,
    "cut_lines": 0,
    "writer": "script",
@@ -325,31 +358,31 @@
   }
  ],
  "dedup": {
-  "base": 362,
+  "base": 278,
   "taken_in": 0,
-  "out_of_scope": 120,
-  "pool_before": 242,
-  "pool_after": 241,
-  "related_pairs": 105
+  "out_of_scope": 101,
+  "pool_before": 177,
+  "pool_after": 176,
+  "related_pairs": 66
  },
  "lint": {
-  "ok": false,
-  "errors": 1,
+  "ok": true,
+  "errors": 0,
   "warnings": 0
  },
  "refresh": {
   "mode": "only-changed",
-  "at": "2026-11-25T17:05:00",
-  "rewritten": [
+  "at": "2026-12-16T10:00:00Z",
+  "rewritten": [],
+  "patched": [
+   "tests",
    "questions",
    "alerts"
   ],
-  "patched": [],
   "copied": [
    "lexicon",
    "rules",
-   "surface",
-   "tests"
+   "surface"
   ]
  }
 }

@@ -1,20 +1,20 @@
 {
  "pack": "frontend-app",
  "schema": 1,
- "curated_at": "2026-11-25T15:00:00",
+ "curated_at": "2026-12-16T10:00:00Z",
  "curator": "curate/1",
- "base_sha256": "ad9937b97d60ecec667f209978fcd6eb87e8aec92df4275b4f5fe40f0cb1b7c3",
- "pack_sha256_before": "d1b14ca0fc21bdd7895d3e9ae9df3c293239c650ac1430fb896f2efa6986ca50",
- "pack_sha256_after": "a982d8972a6f69e1e793b238a56141c2b349211cb8e53b655ac3e82d3d11de2f",
- "criteria_sha256": "ab7790cd5eeee6662e4839ed473485849ec7230c69cee20910a09fbe76ae6957",
+ "base_sha256": "1ff00fbcb0b7ad073f1376ead501c5b5ed28aac3c3afa59bea20c78bcee32b19",
+ "pack_sha256_before": "2ad71b08015a760356fb99f2e60e1e61a0b3b5b459fc9cb736ff9d38460083fa",
+ "pack_sha256_after": "3867d62792904699f389da0b46082ddce5603fb7ae298a0a7895d0ce7744c604",
+ "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
   "refute": "sonnet"
  },
- "base_fingerprint": "f7a937d1bb5fbfcc372ad2f2b13cdc1840e3ef26e3e85b9712d7fc5f4de5a619",
+ "base_fingerprint": "2b114a483d60f62aa6fa832a857585b73438d480b5799c38ab7316fb67bcb37e",
  "bytes": {
-  "before": 7387,
-  "after": 7387,
+  "before": 8845,
+  "after": 8667,
   "by_section": {
    "activate": {
     "before": 140,
@@ -25,8 +25,8 @@
     "after": 78
    },
    "rules": {
-    "before": 1960,
-    "after": 1960
+    "before": 2255,
+    "after": 2266
    },
    "structure": {
     "before": 82,
@@ -37,28 +37,28 @@
     "after": 96
    },
    "files": {
-    "before": 1089,
-    "after": 1089
+    "before": 1175,
+    "after": 1175
    },
    "relations": {
-    "before": 104,
-    "after": 104
+    "before": 105,
+    "after": 105
    },
    "tests": {
-    "before": 1913,
-    "after": 1913
+    "before": 1551,
+    "after": 1367
    },
    "questions": {
-    "before": 328,
-    "after": 328
+    "before": 419,
+    "after": 419
    },
    "alerts": {
-    "before": 483,
-    "after": 483
+    "before": 1818,
+    "after": 1818
    },
    "coverage": {
-    "before": 707,
-    "after": 707
+    "before": 711,
+    "after": 711
    }
   }
  },
@@ -67,138 +67,79 @@
    "id": "frontend-app:rules:1",
    "section": "rules",
    "rank": 1,
-   "text": "- Les écrans qui remplacent le layout racine (404, erreur globale) n'ont pas de providers, donc leurs messages sont inlinés par locale sans useTranslations. [#35eb2e637ab761d4-1] [#da27a7b668cd53e5-1]",
-   "fact_text": "Les écrans qui remplacent le layout racine (404, erreur globale) n'ont pas de providers, donc leurs messages sont inlinés par locale sans useTranslations",
+   "text": "- Une page de route reçoit params typé Promise et le déballe avec use(params) pour lire la locale [#f4a196fc94aea5ef-4] [#799f6e4da3288542-1] [#c495f9f9d21e13f0-2].",
+   "fact_text": "Une page de route reçoit params typé Promise et le déballe avec use(params) pour lire la locale",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "frontend-app/35eb2e637ab761d4-1",
-    "frontend-app/da27a7b668cd53e5-1"
+    "frontend-app/f4a196fc94aea5ef-4",
+    "frontend-app/799f6e4da3288542-1",
+    "frontend-app/c495f9f9d21e13f0-2"
    ],
    "files": [
-    "frontend-app:global-error.tsx",
-    "frontend-app:global-not-found-screen.tsx"
+    "frontend-app:[locale]/login/page.tsx",
+    "frontend-app:[locale]/forgot-password/page.tsx",
+    "frontend-app:[locale]/reset-password/page.tsx"
    ],
    "ranges": [
     [
-     "frontend-app:global-error.tsx",
-     66,
-     66,
-     "433719eaa8c70a900e1f00b589995b67194f98d6635b76c8a7127baa4b77dfad"
+     "frontend-app:[locale]/login/page.tsx",
+     27,
+     27,
+     "7d547c3b270933752f7e3447e79f399ce9494390f67f29f8335acf0ebca446c6"
     ],
     [
-     "frontend-app:global-not-found-screen.tsx",
-     93,
-     93,
-     "b33720b463d66d17687087c8d58e619d13ea53b007d9e0644a946da44e6bc6c8"
+     "frontend-app:[locale]/forgot-password/page.tsx",
+     32,
+     32,
+     "3bccca586ef4eb5620c0e228d7736743c2b0d8fa966545405c2fb0d0f2ad849a"
+    ],
+    [
+     "frontend-app:[locale]/reset-password/page.tsx",
+     172,
+     172,
+     "4487bd5ab94b3c529df170e80b9fc86242c5306e4c206f2b6d1b2be9d38b85da"
     ]
    ],
-   "code_sha256": "55b407e9fa526e11df6e0f1e5ec9df52d99028d97dd7c4b5728409540b48d3b2",
-   "verdict": "admit",
-   "reason": "admitted",
+   "code_sha256": "e4371e82e3c5944d45fad58bc8f93422c955a833fbfec39189cb70de56cb70d1",
+   "verdict": "annex",
+   "reason": "deducible",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
-     "covered": false,
+     "covered": true,
      "overlap": {
-      "identifiers": 0.0,
-      "values": 0.0,
-      "terms": 0.1,
+      "identifiers": null,
+      "values": null,
+      "terms": 0.556,
       "n": {
-       "identifiers": 1,
-       "values": 1,
-       "terms": 10
+       "identifiers": 0,
+       "values": 0,
+       "terms": 9
       }
      },
-     "restatement": "L'extrait ne montre que deux déclarations de constantes MESSAGES. Dans global-error.tsx, MESSAGES est un Record<string, GlobalErrorMessages> indexé par chaîne, alors que dans global-not-found-screen.tsx il est un Record<Locale, NotFoundMessages> limité aux locales connues. Le comportement réel (valeurs, repli) n'est pas visible.",
-     "confidence": "medium",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "restatement": "`LoginPage` est un export par défaut qui reçoit `params` sous forme de `Promise<{ locale: string }>`. Les pages forgot-password et reset-password extraient `locale` avec `use(params)`.",
+     "confidence": "high"
     },
-    "rediscover": {
-     "found": true,
-     "cost": 7,
-     "within_budget": false,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/global-error.tsx",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": 0.0,
-      "terms": 0.8,
-      "n": {
-       "identifiers": 1,
-       "values": 1,
-       "terms": 10
-      }
-     },
-     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
+    "rediscover": null,
     "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "global-error.tsx (L33-34) et global-not-found-screen.tsx (L26, L93) rendent leur propre html hors NextIntlClientProvider et inlinent MESSAGES. Les autres fichiers du périmètre qui appellent useTranslations sont sous app/[locale]/layout.tsx, donc ne remplacent pas le layout racine.",
-      "global-error.tsx (L33-34, L66) et global-not-found-screen.tsx (L93) rendent leur propre html hors providers et inlinent MESSAGES par locale. Les useTranslations restants sont dans des pages sous [locale]/layout, pas dans des écrans qui remplacent le layout racine.",
-      "global-error.tsx (MESSAGES l.66) et global-not-found-screen.tsx (MESSAGES l.93) rendent leur propre html hors providers et inlinent les messages. Le Grep sur useTranslations dans app/ ne montre aucun autre écran de ce type qui l'utilise."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "useTranslations|globals\\.css|fontUiStyle|global-not-found dans frontend/app",
-         "found": "useTranslations n'apparaît que dans des pages sous [locale] et dans [locale]/error.tsx, jamais dans global-error.tsx ni global-not-found-screen.tsx (seulement en commentaire)."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "useTranslations|getTranslations dans frontend/app",
-         "found": "Utilisé seulement dans [locale]/layout, pages et error.tsx de [locale] ; les mentions dans global-error et global-not-found-screen sont des commentaires. Pas de contre-exemple."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "useTranslations|globals\\.css|fontUiStyle|--font-ui dans frontend/app",
-         "found": "useTranslations n'apparaît que dans les pages et layouts sous [locale]. global-error et global-not-found-screen l'excluent explicitement dans leurs commentaires."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La réponse dit que la page reçoit params en Promise et que use(params) sert à lire la locale, avec deux exemples concrets.",
+     "demote": "deducible"
     }
    },
    "contrary": null,
    "check": "scope",
    "general": "pattern_pack",
    "placed": {
-    "pack_line": 30,
-    "annex_table": null
+    "pack_line": null,
+    "annex_table": {
+     "part": "frontend-app.details.md",
+     "row": 1
+    }
    },
    "uses": 0
   },
@@ -206,78 +147,176 @@
    "id": "frontend-app:rules:2",
    "section": "rules",
    "rank": 2,
-   "text": "- Les libellés de l'écran 404 copient à la main les clés notFound de errors.json et doivent être resynchronisés à chaque changement de traduction. [#da27a7b668cd53e5-1]",
-   "fact_text": "Les libellés de l'écran 404 copient à la main les clés notFound de errors.json et doivent être resynchronisés à chaque changement de traduction",
+   "text": "- Une page protégée prend user dans useAuthGuard avant ses hooks de données, puis rend null si user est absent, sans UI de chargement propre [#1370ba4bb014b3f4-4] [#e518bdffdde4a66d-1].",
+   "fact_text": "Une page protégée prend user dans useAuthGuard avant ses hooks de données, puis rend null si user est absent, sans UI de chargement propre",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "frontend-app/da27a7b668cd53e5-1"
+    "frontend-app/1370ba4bb014b3f4-4",
+    "frontend-app/e518bdffdde4a66d-1"
    ],
    "files": [
-    "frontend-app:global-not-found-screen.tsx"
+    "frontend-app:[locale]/(app)/timeline/page.tsx",
+    "frontend-app:[locale]/(app)/products/page.tsx"
    ],
    "ranges": [
     [
-     "frontend-app:global-not-found-screen.tsx",
-     93,
-     93,
-     "b33720b463d66d17687087c8d58e619d13ea53b007d9e0644a946da44e6bc6c8"
+     "frontend-app:[locale]/(app)/timeline/page.tsx",
+     53,
+     53,
+     "c8e0e2757d06b1444716ae85230f699b68ddd8b9b8d735c610b68d470d81ab7b"
+    ],
+    [
+     "frontend-app:[locale]/(app)/products/page.tsx",
+     74,
+     74,
+     "667cf7cbbaee6973c5c6dedf878654f7ee02d1c29645b1b2fae07ab35c008dca"
     ]
    ],
-   "code_sha256": "b33720b463d66d17687087c8d58e619d13ea53b007d9e0644a946da44e6bc6c8",
+   "code_sha256": "7e22096fa86947e9ad22f6535b2c98791a223fea7b7c22df9a14f759625eeb3c",
    "verdict": "admit",
-   "reason": "rediscovered",
+   "reason": "restricted",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.0,
-      "values": 0.0,
-      "terms": 0.0,
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.273,
       "n": {
-       "identifiers": 2,
-       "values": 1,
-       "terms": 8
+       "identifiers": 1,
+       "values": 0,
+       "terms": 11
       }
      },
-     "restatement": "Le fichier global-not-found-screen.tsx déclare la constante MESSAGES typée Record<Locale, NotFoundMessages>, ce qui impose une entrée de messages pour chaque locale. L'extrait ne montre que la déclaration, pas les valeurs des messages.",
-     "confidence": "medium",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "restatement": "`TimelinePage` récupère `user` via `useAuthGuard()`. `ProductsPage` retourne `null` lorsque `user` est absent (`if (!user) return null`).",
+     "confidence": "high"
     },
     "rediscover": {
      "found": true,
-     "cost": 4,
-     "within_budget": true,
+     "cost": 7,
+     "within_budget": false,
      "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/global-not-found-screen.tsx",
-     "file_ok": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/dashboard/page.tsx",
+     "file_ok": false,
      "overlap": {
       "identifiers": 1.0,
-      "values": 1.0,
-      "terms": 0.625,
+      "values": null,
+      "terms": 0.545,
       "n": {
-       "identifiers": 2,
-       "values": 1,
-       "terms": 8
+       "identifiers": 1,
+       "values": 0,
+       "terms": 11
       }
      },
-     "job": "frontend-app:rediscover:frontend-app_global-error.tsx:2",
-     "rank_in_lot": 1,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
+     "answer": "La page dashboard appelle const { user } = useAuthGuard() à la ligne 76, puis rend null si !user à la ligne 112. Le même schéma apparaît dans products/page.tsx (lignes 34 et 74) et timeline/page.tsx. Je n'ai pas vérifié l'ordre exact par rapport aux hooks de données."
     },
     "comment": [],
-    "refute": null
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "La règle est trop générale : settings/page.tsx n'appelle pas useAuthGuard et ne rend pas null (garde locale supprimée au profit de AppShell, L22-24). Ce n'est pas une réfutation du constat pour les pages concernées.",
+      "Contre-exemples lus : products/[productId]/page.tsx n'utilise pas useAuthGuard mais useAuth avec un useEffect, et settings/page.tsx n'a pas de garde locale (AppShell la porte). La règle est donc une généralité fausse. Au doute je ne réfute pas la ligne, mais elle doit être restreinte.",
+      "La règle est trop générale : certaines pages protégées n'utilisent pas useAuthGuard."
+     ],
+     "evidence": [
+      "",
+      "const { user, loading } = useAuth()",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": "counterexample",
+      "votes": 3,
+      "supporters": 3,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "useAuthGuard|return null dans frontend/app",
+         "found": "présent dans dashboard, products, timeline, [productId] (null seulement). Absent de settings/page.tsx"
+        },
+        {
+         "tool": "Read",
+         "target": "settings/page.tsx",
+         "found": "commentaire L22-24 : garde locale supprimée, AppShell porte useAuthGuard"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "useAuthGuard\\(|if \\(!user\\) dans app/**/*.tsx",
+         "found": "présent dans dashboard, products, timeline ; absent de productId (useAuth) et settings"
+        },
+        {
+         "tool": "Grep",
+         "target": "useAuth|user dans settings/page.tsx",
+         "found": "seulement un commentaire disant que la garde locale est supprimée"
+        },
+        {
+         "tool": "Read",
+         "target": "products/[productId]/page.tsx",
+         "found": "useAuth + useEffect de redirection, puis if (!user) return null"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "useAuthGuard|return null dans frontend/app",
+         "found": "dashboard, products et timeline utilisent useAuthGuard et rendent null ; settings n'a aucune garde ; productId utilise useAuth"
+        },
+        {
+         "tool": "Read",
+         "target": "products/[productId]/page.tsx",
+         "found": "useAuth + useEffect de redirection, puis if (!user) return null"
+        },
+        {
+         "tool": "Read",
+         "target": "settings/page.tsx",
+         "found": "garde locale supprimée, AppShell porte useAuthGuard"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0,
+      "evidence": [
+       {
+        "file": "frontend-app:[locale]/(app)/settings/page.tsx",
+        "line_start": 22,
+        "line_end": 24,
+        "evidence": "la garde d'auth LOCALE a été SUPPRIMÉE : `AppShell` porte `useAuthGuard`",
+        "evidence_check": "exact"
+       }
+      ],
+      "restated": "Les pages dashboard, products et timeline prennent user dans useAuthGuard puis rendent null si user est absent, alors que la page settings s'appuie sur la garde d'AppShell."
+     }
+    }
    },
    "contrary": null,
    "check": "scope",
-   "general": "words:chaque,a chaque",
-   "kept_for": "rediscovered",
+   "general": "pattern_pack",
+   "counter_examples": [
+    {
+     "file": "frontend-app:[locale]/(app)/settings/page.tsx",
+     "line_start": 22,
+     "line_end": 24,
+     "evidence": "la garde d'auth LOCALE a été SUPPRIMÉE : `AppShell` porte `useAuthGuard`",
+     "evidence_check": "exact"
+    }
+   ],
+   "restated": "Les pages dashboard, products et timeline prennent user dans useAuthGuard puis rendent null si user est absent, alors que la page settings s'appuie sur la garde d'AppShell.",
    "placed": {
-    "pack_line": 31,
+    "pack_line": 30,
     "annex_table": null
    },
    "uses": 0
@@ -286,32 +325,33 @@
    "id": "frontend-app:rules:3",
    "section": "rules",
    "rank": 3,
-   "text": "- L'erreur globale lit la locale dans le premier segment du chemin, puis retombe sur DEFAULT_LOCALE, et sur le jeu fr si la locale n'a pas d'entrée. [#eb3039b22898acac-1] [#a9a3bfc89eae1e73-4]",
-   "fact_text": "L'erreur globale lit la locale dans le premier segment du chemin, puis retombe sur DEFAULT_LOCALE, et sur le jeu fr si la locale n'a pas d'entrée",
+   "text": "- Les seuils média viennent de lib/breakpoints, et le seuil mobile vaut BREAKPOINT_MD_PX moins 1 [#19fd9e3b3606b1c1-1] [#2ab9af86d9b9970b-1].",
+   "fact_text": "Les seuils média viennent de lib/breakpoints, et le seuil mobile vaut BREAKPOINT_MD_PX moins 1",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "frontend-app/eb3039b22898acac-1",
-    "frontend-app/a9a3bfc89eae1e73-4"
+    "frontend-app/19fd9e3b3606b1c1-1",
+    "frontend-app/2ab9af86d9b9970b-1"
    ],
    "files": [
-    "frontend-app:global-error.tsx"
+    "frontend-app:[locale]/(app)/dashboard/page.tsx",
+    "frontend-app:[locale]/(app)/settings/page.tsx"
    ],
    "ranges": [
     [
-     "frontend-app:global-error.tsx",
-     100,
-     101,
-     "474cc92f1246c3176ace4531be62a196e4a5514c96ba4d4d728b4c72383f79dc"
+     "frontend-app:[locale]/(app)/dashboard/page.tsx",
+     13,
+     13,
+     "4503b7f6fd7a94d2198935d95577c638bc04df892b01d031ec77a92a3a720545"
     ],
     [
-     "frontend-app:global-error.tsx",
-     112,
-     112,
-     "5112e3936337ef7f656e4bd05cb3fc9c868cc99dc62b88bcf76ec089c62c05e4"
+     "frontend-app:[locale]/(app)/settings/page.tsx",
+     42,
+     42,
+     "d9367c5df3d166d0bba953faf6ba45e8aaf268f991f971de12b81931c01e8fcb"
     ]
    ],
-   "code_sha256": "8d0fdf53970a273b693c8305ce6767914a0f380bf413518eb85d88f99366f871",
+   "code_sha256": "60e94bf40b734ceeddda671324486593019a6cb9cd56ea46bd97edbce34d4a38",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -321,39 +361,36 @@
      "covered": false,
      "overlap": {
       "identifiers": 1.0,
-      "values": null,
-      "terms": 0.375,
+      "values": 1.0,
+      "terms": 0.333,
       "n": {
        "identifiers": 1,
-       "values": 0,
-       "terms": 8
+       "values": 1,
+       "terms": 6
       }
      },
-     "restatement": "GlobalError.resolveLocale lit le premier segment de window.location.pathname et le renvoie s'il passe isSupportedLocale, sinon renvoie DEFAULT_LOCALE. GlobalError utilise ensuite MESSAGES[locale] avec repli sur MESSAGES.fr si la clé est absente (opérateur ??).",
-     "confidence": "high",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "restatement": "La page dashboard importe `BREAKPOINT_MD_PX` et `DASHBOARD_LANDSCAPE_QUERY` depuis `@/lib/breakpoints`. La page settings calcule `isMobile` avec `useMediaQuery` sur `(max-width: BREAKPOINT_MD_PX - 1 px)`, soit un seuil strictement inférieur au breakpoint md.",
+     "confidence": "high"
     },
     "rediscover": {
      "found": true,
-     "cost": 3,
+     "cost": 6,
      "within_budget": true,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/global-error.tsx",
-     "file_ok": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/breakpoints.ts",
+     "file_ok": false,
      "overlap": {
       "identifiers": 1.0,
-      "values": null,
-      "terms": 0.25,
+      "values": 1.0,
+      "terms": 0.5,
       "n": {
        "identifiers": 1,
-       "values": 0,
-       "terms": 8
+       "values": 1,
+       "terms": 6
       }
      },
-     "job": "frontend-app:rediscover:frontend-app_global-error.tsx:2",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
+     "answer": "Les seuils viennent de frontend/src/lib/breakpoints.ts (BREAKPOINT_MD_PX = 768). Le seuil mobile de page.tsx est useMediaQuery(`(max-width: ${BREAKPOINT_MD_PX - 1}px)`), soit 767 px."
     },
     "comment": [],
     "refute": {
@@ -361,9 +398,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "global-error.tsx L100-101 lit window.location.pathname.split('/')[1], retombe sur DEFAULT_LOCALE, et L112 `MESSAGES[locale] ?? MESSAGES.fr` retombe sur fr.",
-      "resolveLocale (global-error.tsx L98-102) lit le premier segment du chemin, retombe sur DEFAULT_LOCALE, et L112 utilise MESSAGES.fr si la locale n'a pas d'entrée.",
-      "global-error.tsx resolveLocale l.100-101 lit le premier segment du chemin et retombe sur DEFAULT_LOCALE. L.112 applique MESSAGES[locale] ?? MESSAGES.fr. La ligne décrit fidèlement le code."
+      "dashboard/page.tsx et settings/page.tsx utilisent BREAKPOINT_MD_PX - 1 ; aucun seuil max-width ou min-width en dur trouvé dans app hors tests.",
+      "Seules deux pages utilisent useMediaQuery avec (max-width: ${BREAKPOINT_MD_PX - 1}px) ou la constante de lib/breakpoints ; aucun seuil en dur.",
+      "Les seuils viennent de lib/breakpoints : dashboard/page.tsx:80 et settings/page.tsx:42 utilisent BREAKPOINT_MD_PX - 1 ; aucun max-width/min-width/matchMedia en dur dans app hors un commentaire."
      ],
      "evidence": [
       "",
@@ -382,39 +419,37 @@
       "searches": [
        [
         {
-         "tool": "Read",
-         "target": "frontend/app/global-error.tsx",
-         "found": "resolveLocale() et repli MESSAGES.fr confirmés."
+         "tool": "Grep",
+         "target": "max-width|min-width|useMediaQuery|matchMedia dans app hors tests",
+         "found": "Seuls dashboard et settings écrivent la requête, avec BREAKPOINT_MD_PX - 1."
         }
        ],
        [
         {
-         "tool": "Read",
-         "target": "global-error.tsx",
-         "found": "Les trois comportements sont confirmés aux L100-101 et L112."
+         "tool": "Grep",
+         "target": "max-width|min-width|matchMedia|useMediaQuery( dans app hors tests",
+         "found": "dashboard/page.tsx L80 et settings/page.tsx L42 utilisent BREAKPOINT_MD_PX - 1 ; L83 DASHBOARD_LANDSCAPE_QUERY ; global-not-found-screen mentionne matchMedia en commentaire seulement"
         }
        ],
        [
         {
-         "tool": "Read",
-         "target": "frontend/app/global-error.tsx",
-         "found": "resolveLocale par segment d'URL, repli DEFAULT_LOCALE, puis ?? MESSAGES.fr."
+         "tool": "Grep",
+         "target": "max-width|min-width|matchMedia|useMediaQuery\\( dans app hors tests",
+         "found": "Deux useMediaQuery avec BREAKPOINT_MD_PX - 1, un avec DASHBOARD_LANDSCAPE_QUERY ; rien en dur."
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     }
     }
    },
    "contrary": null,
    "check": "scope",
    "general": "pattern_pack",
    "placed": {
-    "pack_line": 32,
+    "pack_line": 31,
     "annex_table": null
    },
    "uses": 0
@@ -423,128 +458,88 @@
    "id": "frontend-app:rules:4",
    "section": "rules",
    "rank": 4,
-   "text": "- Un écran de premier niveau importe lui-même globals.css et les variables de police, car aucun layout ne les monte. [#a9a3bfc89eae1e73-1]",
-   "fact_text": "Un écran de premier niveau importe lui-même globals.css et les variables de police, car aucun layout ne les monte",
+   "text": "- Le layout racine est transparent, sans html ni body, et la page racine redirige côté serveur vers /fr [#3da9c19469b4af1b-1] [#40791f61e3c318fa-1].",
+   "fact_text": "Le layout racine est transparent, sans html ni body, et la page racine redirige côté serveur vers /fr",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "frontend-app/a9a3bfc89eae1e73-1"
+    "frontend-app/3da9c19469b4af1b-1",
+    "frontend-app/40791f61e3c318fa-1"
    ],
    "files": [
-    "frontend-app:global-error.tsx"
+    "frontend-app:layout.tsx",
+    "frontend-app:page.tsx"
    ],
    "ranges": [
     [
-     "frontend-app:global-error.tsx",
-     3,
-     3,
-     "328506f76605d6542faf06428ae90b0ca4721c4c1b284136b43a14322ea07bba"
+     "frontend-app:layout.tsx",
+     33,
+     35,
+     "b7d37a210bcb7efda19452f1bbcc8ae3d1559158cabbe2b7113ea84caa26d515"
+    ],
+    [
+     "frontend-app:page.tsx",
+     6,
+     8,
+     "1c35bc45c9f37eb87f0b1ff12ac9b6c3893a247ee59da65eb83b08eb89356123"
     ]
    ],
-   "code_sha256": "328506f76605d6542faf06428ae90b0ca4721c4c1b284136b43a14322ea07bba",
+   "code_sha256": "c24fa152f390c423b52377202ba485ced60aa24a0e967b1f96ca379181ba24b2",
    "verdict": "admit",
-   "reason": "admitted",
+   "reason": "rediscovered",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 1.0,
+      "identifiers": null,
       "values": null,
-      "terms": 0.125,
+      "terms": 0.444,
       "n": {
-       "identifiers": 1,
+       "identifiers": 0,
        "values": 0,
-       "terms": 8
+       "terms": 9
       }
      },
-     "restatement": "Le composant GlobalError importe la feuille de style globale via import '../src/styles/globals.css'. L'extrait ne montre que cette ligne d'import, sans logique de rendu.",
-     "confidence": "high",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "restatement": "RootLayout renvoie directement children, sans balise html ni body, donc il n'ajoute aucun wrapper. RootPage appelle redirect('/fr') et redirige systématiquement la racine vers la locale fr.",
+     "confidence": "high"
     },
     "rediscover": {
      "found": true,
-     "cost": 3,
+     "cost": 6,
      "within_budget": true,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/global-error.tsx",
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/layout.tsx",
      "file_ok": true,
      "overlap": {
-      "identifiers": 1.0,
+      "identifiers": null,
       "values": null,
-      "terms": 0.375,
+      "terms": 0.889,
       "n": {
-       "identifiers": 1,
+       "identifiers": 0,
        "values": 0,
-       "terms": 8
+       "terms": 9
       }
      },
-     "job": "frontend-app:rediscover:frontend-app_global-error.tsx:2",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "job": "frontend-app:rediscover:frontend-app_global-not-found.test.tsx:2",
+     "answer": "Le layout racine app/layout.tsx est transparent : il retourne seulement ses children, sans balise html ni body (le html et le body sont dans app/[locale]/layout.tsx). La page racine app/page.tsx appelle redirect('/fr') de next/navigation, donc la redirection est côté serveur.",
+     "rank_in_lot": 2
     },
     "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "global-error.tsx et global-not-found-screen.tsx importent tous deux '../src/styles/globals.css' (L3) et fontVariables depuis ./fonts, sans layout au-dessus. Aucun contre-exemple dans le périmètre.",
-      "global-error.tsx et global-not-found-screen.tsx importent tous deux globals.css (L3) et fontVariables depuis ./fonts, sans layout au-dessus. Aucun contre-exemple parmi les écrans qui remplacent le layout racine.",
-      "global-error.tsx l.3 et global-not-found-screen.tsx l.3 importent globals.css. Les deux importent aussi fontVariables depuis ./fonts. Aucun contre-exemple parmi les écrans qui remplacent le layout racine."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "globals\\.css dans frontend/app",
-         "found": "Importé par global-error, global-not-found-screen et [locale]/layout.tsx. Pas d'écran de premier niveau sans import."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "globals.css|fontVariables dans frontend/app",
-         "found": "Importés dans les deux écrans de premier niveau et dans [locale]/layout.tsx (le layout qui monte html)."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "globals\\.css dans frontend/app",
-         "found": "Importé par [locale]/layout.tsx, global-error.tsx et global-not-found-screen.tsx. Ce sont les seuls écrans de premier niveau qui rendent leur propre html."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Les trois éléments se retrouvent : layout racine transparent sans html ni body, et redirection serveur de la page racine vers /fr via redirect de next/navigation.",
+     "demote": "rediscovered"
     }
    },
    "contrary": null,
    "check": "scope",
-   "general": "words:aucun",
+   "general": "pattern_pack",
+   "kept_for": "rediscovered",
    "placed": {
-    "pack_line": 33,
+    "pack_line": 32,
     "annex_table": null
    },
    "uses": 0
@@ -553,46 +548,88 @@
    "id": "frontend-app:rules:5",
    "section": "rules",
    "rank": 5,
-   "text": "- Selon la javadoc, global-not-found exige experimental.globalNotFound à true dans next.config.mjs. [#0b1e57bd9a31e944-1]",
-   "fact_text": "Selon la javadoc, global-not-found exige experimental.globalNotFound à true dans next.config.mjs",
+   "text": "- Un fallback de segment est un export default nommé dans un fichier use client, lit le namespace de sa route et rend LoadingSkeleton [#de7e2f0ed7095ba3-3] [#de7e2f0ed7095ba3-5] [#de7e2f0ed7095ba3-2].",
+   "fact_text": "Un fallback de segment est un export default nommé dans un fichier use client, lit le namespace de sa route et rend LoadingSkeleton",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "frontend-app/0b1e57bd9a31e944-1"
+    "frontend-app/de7e2f0ed7095ba3-3",
+    "frontend-app/de7e2f0ed7095ba3-5",
+    "frontend-app/de7e2f0ed7095ba3-2"
    ],
    "files": [
-    "frontend-app:global-not-found.tsx"
+    "frontend-app:[locale]/(app)/products/loading.tsx"
    ],
    "ranges": [
     [
-     "frontend-app:global-not-found.tsx",
-     20,
-     20,
-     "593f10319e27e666976292b48de86b0c1e6d9ab47331d25bb1e63c409f6899a1"
+     "frontend-app:[locale]/(app)/products/loading.tsx",
+     23,
+     23,
+     "4f7b9eef6af034ac1661de54937fbee3e24f0be2e2e6f88f2c1c381cc3f78158"
+    ],
+    [
+     "frontend-app:[locale]/(app)/products/loading.tsx",
+     24,
+     24,
+     "a87ca829dd5a3318bd6415fd7d427ae38d0c3a6424132785a921bb9dc2a5fca6"
+    ],
+    [
+     "frontend-app:[locale]/(app)/products/loading.tsx",
+     51,
+     51,
+     "07cc5ad5ef00638b610880e053a4cce347ae11f8c7dbf6a4818572849ef993c1"
     ]
    ],
-   "code_sha256": "593f10319e27e666976292b48de86b0c1e6d9ab47331d25bb1e63c409f6899a1",
+   "code_sha256": "652e5d25c01422d98141a2e3bebe3e9bd7711e5d4de4905d2660f89ad03d86ba",
    "verdict": "admit",
-   "reason": "admitted",
+   "reason": "restricted",
    "final": true,
    "measures": {
     "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [
-     {
-      "id": "frontend-app/0b1e57bd9a31e944-1",
-      "verdict": "unverifiable"
-     }
-    ],
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.1,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 10
+      }
+     },
+     "restatement": "`ProductsLoading` est un export par défaut de fonction qui appelle `useTranslations('products')` et affiche le libellé `t('list.loading')`.",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 3,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/dashboard/loading.tsx",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.9,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 10
+      }
+     },
+     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
+     "answer": "Le fallback dashboard est un export default nommé DashboardLoading dans un fichier 'use client'. Il lit le namespace 'common' (pas celui de sa route) et rend un squelette LoadingSkeleton de type list avec 5 lignes."
+    },
+    "comment": [],
     "refute": {
      "votes": 3,
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Le commentaire L20 de global-not-found.tsx dit bien experimental.globalNotFound: true, et next.config.mjs L58 contient globalNotFound: true, donc la ligne est fidèle.",
-      "next.config.mjs lines 57-59 set experimental.globalNotFound: true, consistent with the javadoc at global-not-found.tsx L20.",
-      "La ligne est fidèle au commentaire de global-not-found.tsx L20, et next.config.mjs L58 définit bien globalNotFound: true, donc aucun contre-exemple."
+      "Les cinq loading.tsx commencent par 'use client', exportent par défaut une fonction nommée, appellent useTranslations et rendent LoadingSkeleton.",
+      "Les cinq loading.tsx sont use client, export default nommé, rendent LoadingSkeleton, mais dashboard lit le namespace 'common' et timeline 'shell.timeline', pas toujours un namespace de route.",
+      "Les 5 loading.tsx commencent par 'use client', ont un export default nommé, appellent useTranslations (namespaces common, products, settings, shell.timeline) et rendent LoadingSkeleton. Dashboard lit 'common' et pas son propre namespace, mais le namespace reste celui de sa route faute de namespace dashboard connu."
      ],
      "evidence": [
       "",
@@ -604,49 +641,72 @@
      "searched": true,
      "search": {
       "check": "scope",
-      "outcome": null,
+      "outcome": "counterexample",
       "votes": 3,
-      "supporters": 0,
-      "budget": 6,
+      "supporters": 1,
+      "budget": 30,
       "searches": [
        [
         {
-         "tool": "Grep",
-         "target": "globalNotFound dans frontend (hors node_modules)",
-         "found": "next.config.mjs:58 globalNotFound: true ; commentaire dans global-not-found.tsx L20 ; mention dans e2e/document-lang.spec.ts"
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "globalNotFound in frontend",
-         "found": "next.config.mjs:58 sets globalNotFound: true; also the javadoc and an e2e spec"
+         "tool": "Glob",
+         "target": "**/loading.tsx dans app",
+         "found": "5 fichiers."
         },
         {
-         "tool": "Read",
-         "target": "frontend/next.config.mjs L50-65",
-         "found": "experimental block with globalNotFound: true"
+         "tool": "Grep",
+         "target": "use client|export default|useTranslations|LoadingSkeleton dans loading.tsx",
+         "found": "Les cinq fichiers ont les quatre éléments (namespaces products, settings, shell.timeline, common)."
+        }
+       ],
+       [
+        {
+         "tool": "Glob",
+         "target": "**/loading.tsx",
+         "found": "5 fichiers"
+        },
+        {
+         "tool": "Grep",
+         "target": "use client|LoadingSkeleton|useTranslations( dans loading.tsx",
+         "found": "tous use client + LoadingSkeleton ; namespaces products, products, settings, shell.timeline, common"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "globalNotFound dans frontend (hors node_modules)",
-         "found": "next.config.mjs L58 contient globalNotFound: true. Le commentaire de global-not-found.tsx L20 et celui de e2e/document-lang.spec.ts L65 le mentionnent aussi."
+         "target": "use client|export default|useTranslations|LoadingSkeleton dans loading.tsx",
+         "found": "5 fichiers conformes ; dashboard lit useTranslations('common')."
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
-      "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+      "unproven": 0,
+      "evidence": [
+       {
+        "file": "frontend-app:[locale]/(app)/dashboard/loading.tsx",
+        "line_start": 123,
+        "line_end": 123,
+        "evidence": "const t = useTranslations('common')",
+        "evidence_check": "exact"
+       }
+      ],
+      "restated": "Un fallback de segment est un export default nommé dans un fichier use client et rend LoadingSkeleton, avec un label tiré d'un namespace de traduction (celui de sa route, sauf le dashboard qui lit common)."
+     }
     }
    },
    "contrary": null,
    "check": "scope",
    "general": "pattern_pack",
+   "counter_examples": [
+    {
+     "file": "frontend-app:[locale]/(app)/dashboard/loading.tsx",
+     "line_start": 123,
+     "line_end": 123,
+     "evidence": "const t = useTranslations('common')",
+     "evidence_check": "exact"
+    }
+   ],
+   "restated": "Un fallback de segment est un export default nommé dans un fichier use client et rend LoadingSkeleton, avec un label tiré d'un namespace de traduction (celui de sa route, sauf le dashboard qui lit common).",
    "placed": {
     "pack_line": 34,
     "annex_table": null
@@ -657,421 +717,8 @@
    "id": "frontend-app:rules:6",
    "section": "rules",
    "rank": 6,
-   "text": "- Selon le commentaire du fichier, un document hors layout racine utilise une balise a et non Link. [#5ea3a89d38aab0d1-1]",
-   "fact_text": "Selon le commentaire du fichier, un document hors layout racine utilise une balise a et non Link",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "frontend-app/5ea3a89d38aab0d1-1"
-   ],
-   "files": [
-    "frontend-app:global-not-found-screen.tsx"
-   ],
-   "ranges": [
-    [
-     "frontend-app:global-not-found-screen.tsx",
-     159,
-     159,
-     "113f128490fd1873811f70be7f8273afbe52db808bacd21f91cf70d6cb8f6781"
-    ]
-   ],
-   "code_sha256": "113f128490fd1873811f70be7f8273afbe52db808bacd21f91cf70d6cb8f6781",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [
-     {
-      "id": "frontend-app/5ea3a89d38aab0d1-1",
-      "verdict": "confirmed"
-     }
-    ],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "Le commentaire L159-160 de global-not-found-screen.tsx dit `<a>` et non `<Link>`, et le code rend bien un `<a href>` (L162). global-error.tsx fait de même (L142). La ligne est formulée « selon le commentaire ».",
-      "Le commentaire L159-160 de global-not-found-screen.tsx dit bien a et non Link, et le code utilise une balise a (L162) ; global-error.tsx fait de même (L142). La ligne est formulée « selon le commentaire », donc fidèle.",
-      "La ligne est formulée selon le commentaire du fichier. Le commentaire l.159-160 de global-not-found-screen.tsx dit bien a et non Link, et le code utilise a aux l.162."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "next/link dans frontend/app",
-         "found": "Les deux documents hors layout racine n'importent pas Link."
-        }
-       ],
-       [
-        {
-         "tool": "Read",
-         "target": "global-not-found-screen.tsx et global-error.tsx",
-         "found": "Les deux écrans utilisent une balise a avec href=/${locale}, sans Link."
-        }
-       ],
-       [
-        {
-         "tool": "Read",
-         "target": "frontend/app/global-not-found-screen.tsx",
-         "found": "Balise a avec href locale, commentaire expliquant l'absence de Link."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "placed": {
-    "pack_line": 35,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "frontend-app:rules:7",
-   "section": "rules",
-   "rank": 7,
-   "text": "- Les formulaires combinent react-hook-form et zodResolver sur un schéma createXSchema(t) de lib/schemas/auth. [#161671a13789cc97-2] [#f4a196fc94aea5ef-4]",
-   "fact_text": "Les formulaires combinent react-hook-form et zodResolver sur un schéma createXSchema(t) de lib/schemas/auth",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "frontend-app/161671a13789cc97-2",
-    "frontend-app/f4a196fc94aea5ef-4"
-   ],
-   "files": [
-    "frontend-app:[locale]/forgot-password/page.tsx",
-    "frontend-app:[locale]/login/page.tsx"
-   ],
-   "ranges": [
-    [
-     "frontend-app:[locale]/forgot-password/page.tsx",
-     34,
-     37,
-     "9dfb35764d7475c32755bcccb3e0f829959b9450635e7fa1349cfe958b5cd2fd"
-    ],
-    [
-     "frontend-app:[locale]/login/page.tsx",
-     36,
-     36,
-     "1262695d293be739d5ac81623bb0740ea973bbe10600a9a2014662a69bd6944d"
-    ]
-   ],
-   "code_sha256": "88c5c37730a33eec38483192a2e857b1d2a4a11969208444907c21e1399536a0",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.429,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 7
-      }
-     },
-     "restatement": "ForgotPasswordPage initialise react-hook-form avec le resolver zodResolver(createForgotPasswordSchema(t)) et email vide par défaut. LoginPage utilise de même zodResolver(createLoginSchema(t)) comme resolver.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 9,
-     "within_budget": false,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/login/page.tsx",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.857,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 7
-      }
-     },
-     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "Les quatre pages avec formulaire (login, register, reset-password, forgot-password) combinent zodResolver et une fabrique createXSchema(t) importée de lib/schemas/auth.",
-      "Login, register, forgot-password et reset-password combinent tous zodResolver et un createXSchema(t). Aucun contre-exemple dans la portée.",
-      "Les 4 pages à formulaire (login, register, forgot-password, reset-password) combinent useForm et zodResolver avec une fabrique createXSchema(t) importée de @/lib/schemas/auth. Aucun contre-exemple dans la portée."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "zodResolver|create\\w+Schema dans frontend/app",
-         "found": "4 pages, toutes avec un schéma de lib/schemas/auth"
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "zodResolver|useTranslations\\( dans frontend/app",
-         "found": "4 pages d'authentification utilisent zodResolver(createXSchema(t)) avec t = useTranslations()"
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "zodResolver|useForm|useTranslations dans frontend/app",
-         "found": "4 pages auth avec zodResolver(createXSchema(t))"
-        },
-        {
-         "tool": "Grep",
-         "target": "schemas/auth",
-         "found": "les 4 pages importent depuis '@/lib/schemas/auth'"
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "placed": {
-    "pack_line": 37,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "frontend-app:rules:8",
-   "section": "rules",
-   "rank": 8,
-   "text": "- Une connexion en erreur 401 est distinguée des autres erreurs, qui reçoivent un message générique. [#4169eeab8b96e08e-1]",
-   "fact_text": "Une connexion en erreur 401 est distinguée des autres erreurs, qui reçoivent un message générique",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "frontend-app/4169eeab8b96e08e-1"
-   ],
-   "files": [
-    "frontend-app:[locale]/login/page.tsx"
-   ],
-   "ranges": [
-    [
-     "frontend-app:[locale]/login/page.tsx",
-     53,
-     59,
-     "3477b910f58d26bef7de7c2a2e7962a77d0a685beae6aca895ecc6a2a8581437"
-    ]
-   ],
-   "code_sha256": "3477b910f58d26bef7de7c2a2e7962a77d0a685beae6aca895ecc6a2a8581437",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": null,
-      "values": 1.0,
-      "terms": 0.333,
-      "n": {
-       "identifiers": 0,
-       "values": 1,
-       "terms": 6
-      }
-     },
-     "restatement": "Dans le catch de LoginPage.onSubmit, une erreur axios avec response.status égal à 401 affiche le message common.login.errors.invalidCredentials. Toute autre erreur affiche common.login.errors.generic via setServerError.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 9,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/login/page.tsx",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": null,
-      "values": 1.0,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 0,
-       "values": 1,
-       "terms": 6
-      }
-     },
-     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "rank_in_lot": 4,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 38,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "frontend-app:rules:9",
-   "section": "rules",
-   "rank": 9,
-   "text": "- Les liens internes sont préfixés par la locale, et la page de connexion redirige vers le tableau de bord dès que user existe. [#161671a13789cc97-11] [#02a2468c5b5164c5-1]",
-   "fact_text": "Les liens internes sont préfixés par la locale, et la page de connexion redirige vers le tableau de bord dès que user existe",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "frontend-app/161671a13789cc97-11",
-    "frontend-app/02a2468c5b5164c5-1"
-   ],
-   "files": [
-    "frontend-app:[locale]/forgot-password/page.tsx",
-    "frontend-app:[locale]/login/page.tsx"
-   ],
-   "ranges": [
-    [
-     "frontend-app:[locale]/forgot-password/page.tsx",
-     158,
-     158,
-     "0c011342693481709a99c96caa6f746a8510974f9addc62e8d77036672221e51"
-    ],
-    [
-     "frontend-app:[locale]/login/page.tsx",
-     44,
-     46,
-     "6f8d96e4390f261de0cf5181a2eb027d141d18a1250fc6a965fe5c564dc964d1"
-    ]
-   ],
-   "code_sha256": "ed145cc6d8e2416205e753a004ade5d29efb940d437bfd7eb194071b80c30fc5",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.455,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 11
-      }
-     },
-     "restatement": "Le lien de ForgotPasswordPage renvoie vers /${locale}/login. Dans LoginPage, si un user existe, le composant appelle router.replace vers /${locale}/dashboard, donc un utilisateur déjà connecté est redirigé sans voir le formulaire.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 9,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/login/page.tsx",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.545,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 11
-      }
-     },
-     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "rank_in_lot": 5,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 39,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "frontend-app:rules:10",
-   "section": "rules",
-   "rank": 10,
-   "text": "- Selon la javadoc, chaque segment enfant à vue différente a son propre loading.tsx, le fallback du parent l'enveloppant sinon. [#de7e2f0ed7095ba3-1]",
-   "fact_text": "Selon la javadoc, chaque segment enfant à vue différente a son propre loading.tsx, le fallback du parent l'enveloppant sinon",
+   "text": "- Selon la javadoc, un loading.tsx enveloppe aussi ses segments enfants, donc un enfant au fallback différent déclare le sien [#de7e2f0ed7095ba3-1].",
+   "fact_text": "Selon la javadoc, un loading.tsx enveloppe aussi ses segments enfants, donc un enfant au fallback différent déclare le sien",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -1083,12 +730,12 @@
    "ranges": [
     [
      "frontend-app:[locale]/(app)/products/loading.tsx",
-     16,
-     21,
-     "7de8fda9e0fcd18bdf4a1bc6d9174fb285be11239153f5a07ed539af6ff04bc4"
+     20,
+     20,
+     "8e96c4092bab60341dbe84e41bd23564378523780732750d8863e47d300207a8"
     ]
    ],
-   "code_sha256": "7de8fda9e0fcd18bdf4a1bc6d9174fb285be11239153f5a07ed539af6ff04bc4",
+   "code_sha256": "8e96c4092bab60341dbe84e41bd23564378523780732750d8863e47d300207a8",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -1107,9 +754,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "La ligne est attribuée à la javadoc (products/loading.tsx L20-21) et cinq loading.tsx existent (dashboard, products, products/[productId], settings, timeline), sans contre-exemple.",
-      "La ligne est attribuée à la javadoc de products/loading.tsx L20-21. Les cinq segments (dashboard, products, [productId], settings, timeline) ont chacun un loading.tsx, sans contre-exemple.",
-      "La ligne est attribuée à la javadoc de products/loading.tsx L20-21, qui l'affirme. Les 5 segments de (app) (dashboard, products, [productId], settings, timeline) ont chacun un loading.tsx."
+      "La ligne est attribuée à la javadoc (products/loading.tsx L20 mentionne [productId]/loading.tsx) et un loading.tsx existe bien pour l'enfant. Pas de réfutation.",
+      "La javadoc de products/loading.tsx (L20) dit que [productId]/loading.tsx existe pour que ce fallback ne soit pas hérité ; ce fichier existe bien. La ligne est attribuée à la javadoc.",
+      "products/loading.tsx:20-21 dit que [productId]/loading.tsx existe pour que ce fallback ne soit pas hérité, car un loading.tsx enveloppe aussi les segments enfants ; [productId]/loading.tsx:10-11 le redit. La ligne est attribuée à la javadoc."
      ],
      "evidence": [
       "",
@@ -1129,73 +776,507 @@
        [
         {
          "tool": "Glob",
-         "target": "frontend/app/**/loading.tsx",
-         "found": "5 fichiers loading.tsx, dont products/[productId]"
+         "target": "**/loading.tsx dans app",
+         "found": "products/[productId]/loading.tsx existe avec son propre fallback."
         }
        ],
        [
         {
          "tool": "Glob",
-         "target": "**/loading.tsx dans frontend/app",
-         "found": "5 loading.tsx : dashboard, products, products/[productId], settings, timeline"
+         "target": "**/loading.tsx",
+         "found": "products/[productId]/loading.tsx existe, avec son propre fallback"
         }
        ],
        [
         {
-         "tool": "Glob",
-         "target": "**/loading.tsx dans frontend/app",
-         "found": "5 loading.tsx, un par segment de (app), y compris products/[productId]"
+         "tool": "Grep",
+         "target": "enveloppe dans loading.tsx",
+         "found": "Commentaires confirmés dans products/loading.tsx et [productId]/loading.tsx."
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     }
     }
    },
    "contrary": null,
    "check": "scope",
-   "general": "words:chaque",
+   "general": "pattern_pack",
    "placed": {
-    "pack_line": 41,
+    "pack_line": 35,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "frontend-app:rules:11",
+   "id": "frontend-app:rules:7",
    "section": "rules",
-   "rank": 11,
-   "text": "- Les fallbacks réutilisent LoadingSkeleton avec un label traduit et un testId propre au segment. [#de7e2f0ed7095ba3-3] [#9935ac2669628575-1]",
-   "fact_text": "Les fallbacks réutilisent LoadingSkeleton avec un label traduit et un testId propre au segment",
+   "rank": 7,
+   "text": "- Le fallback reprend l'enveloppe et les classes de la page, et ses éléments décoratifs sont aria-hidden, pour éviter un décalage [#de7e2f0ed7095ba3-6] [#6c6a5005a986a168-2] [#f6fc1f69dbd3ffb6-3].",
+   "fact_text": "Le fallback reprend l'enveloppe et les classes de la page, et ses éléments décoratifs sont aria-hidden, pour éviter un décalage",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "frontend-app/de7e2f0ed7095ba3-3",
-    "frontend-app/9935ac2669628575-1"
+    "frontend-app/de7e2f0ed7095ba3-6",
+    "frontend-app/6c6a5005a986a168-2",
+    "frontend-app/f6fc1f69dbd3ffb6-3"
    ],
    "files": [
     "frontend-app:[locale]/(app)/products/loading.tsx",
-    "frontend-app:[locale]/(app)/timeline/loading.tsx"
+    "frontend-app:[locale]/(app)/timeline/loading.tsx",
+    "frontend-app:[locale]/(app)/settings/loading.tsx"
    ],
    "ranges": [
     [
      "frontend-app:[locale]/(app)/products/loading.tsx",
-     5,
-     5,
-     "8e5dd188dcc59dc39b527d1227c1a468e6ff4cbc03c8e61a5cf7bd8c3d70ec06"
+     28,
+     28,
+     "578e34a1b4ded51e6900697e1d8b56e04f7765d2f8b458b046b9a571bb76ae4b"
     ],
     [
      "frontend-app:[locale]/(app)/timeline/loading.tsx",
-     41,
-     47,
-     "424a9cf6b5fd1e4d9f1a72c8de5d2f78c705f0982026ec4119a57995731b1e80"
+     34,
+     34,
+     "18c566aefde9206d10c198e032d68e1925327163c5b49b45509e667e7b87fdea"
+    ],
+    [
+     "frontend-app:[locale]/(app)/settings/loading.tsx",
+     36,
+     36,
+     "48d1623c0b3e2a4162b5e1873efaced860248160482a5489810ce50d4c73a47c"
     ]
    ],
-   "code_sha256": "3712ec20366cda4ed9c48c60323ec65ffd2ca523b09d0c1e8689e041ca97764c",
+   "code_sha256": "f1881ea19ad93919371ec8614c789b3797e6920daf68c899c302c2c87f363157",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.273,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "restatement": "Les loaders de segment portent des classes de mise en page : le conteneur products est limité à `max-w-7xl` avec padding responsive, l'eyebrow timeline est un `span` `mt-eyebrow` traduit par `t('eyebrow')`, et le placeholder du bouton retour settings est `h-11 w-11 shrink-0 lg:hidden`.",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 3,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/dashboard/loading.tsx",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.636,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
+     "answer": "Le fallback reprend l'enveloppe de la page (mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8) et ses blocs décoratifs portent aria-hidden. La règle est décrite dans le commentaire d'en-tête, lignes 14 à 38."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "products/loading.tsx (L27-45) et timeline/loading.tsx (L30-36) reprennent l'enveloppe de la page et mettent aria-hidden sur les éléments décoratifs. Aucun contre-exemple trouvé.",
+      "Les cinq loading.tsx de (app) contiennent des aria-hidden et reprennent les classes de page (ex. products/loading.tsx L28 max-w-7xl) ; aucun contre-exemple net.",
+      "Les loading.tsx lus reprennent l'enveloppe (max-w-7xl) et utilisent aria-hidden (products, dashboard, settings, timeline) ; aucun contre-exemple net."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "aria-hidden dans **/loading.tsx de frontend/app",
+         "found": "présent dans les 5 loading.tsx de (app)"
+        },
+        {
+         "tool": "Read",
+         "target": "products/loading.tsx",
+         "found": "enveloppe max-w-7xl identique à la page, décor en aria-hidden"
+        },
+        {
+         "tool": "Read",
+         "target": "timeline/loading.tsx",
+         "found": "enveloppe de la page reprise, icône en aria-hidden"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "aria-hidden dans **/loading.tsx de (app)",
+         "found": "présent dans les 5 fichiers loading"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "aria-hidden dans frontend/app",
+         "found": "présent dans les loading.tsx de dashboard, products, productId, settings, timeline"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 36,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:rules:8",
+   "section": "rules",
+   "rank": 8,
+   "text": "- Le label accessible vient d'une clé de traduction, jamais d'un texte en dur [#60e83af7fd4c9b52-3].",
+   "fact_text": "Le label accessible vient d'une clé de traduction, jamais d'un texte en dur",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/60e83af7fd4c9b52-3"
+   ],
+   "files": [
+    "frontend-app:[locale]/(app)/dashboard/loading.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:[locale]/(app)/dashboard/loading.tsx",
+     177,
+     177,
+     "8487c47558deb4bb968451f1a87ae82e70b2c2a8b358864cf107ccdf2629d212"
+    ]
+   ],
+   "code_sha256": "8487c47558deb4bb968451f1a87ae82e70b2c2a8b358864cf107ccdf2629d212",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.2,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "restatement": "Dans `DashboardLoading`, le libellé du spinner est fourni par `t('spinner.loading')`, donc la traduction est lue dans le namespace `spinner`.",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 3,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/dashboard/loading.tsx",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.8,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
+     "answer": "Le libellé accessible du fallback dashboard vient de t('spinner.loading'), avec useTranslations('common'), passé à LoadingSkeleton via label. Il n'y a pas de texte en dur dans ce fichier.",
+     "rank_in_lot": 2
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "Tous les label=/aria-label= trouvés hors tests passent par t(...) ou par un dictionnaire de messages (global-error m.incidentRef), aucun texte en dur.",
+      "Tous les loading.tsx passent label={t(...)} (ex. dashboard loading.tsx L177), aucun aria-label ni label en dur hors tests.",
+      "Tous les loading.tsx passent label={t(...)} (dashboard:177, products:51, settings:55, timeline:44, [productId]:32) ; aucun label ou aria-label en dur trouvé dans app hors tests."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "aria-label=|label= dans app hors tests",
+         "found": "Toutes les occurrences utilisent t('...'), sauf global-error qui lit m.incidentRef (messages), pas un littéral."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "label= dans loading.tsx",
+         "found": "toutes les occurrences utilisent t(...)"
+        },
+        {
+         "tool": "Grep",
+         "target": "aria-label=\"...\" ou label=\"lettre en dur dans app hors tests",
+         "found": "aucune occurrence"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "aria-label|label= dans app/**/loading.tsx",
+         "found": "Tous via t(...)."
+        },
+        {
+         "tool": "Grep",
+         "target": "(aria-label|label)=(\"|{?') hors tests dans app",
+         "found": "Aucune occurrence."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    },
+    "equivalence": {
+     "equivalent": false,
+     "reason": "La ligne pose une règle générale (jamais de texte en dur pour le label accessible), la réponse ne décrit qu'un cas précis et ne dit pas que la règle vaut partout.",
+     "demote": "rediscovered"
+    }
+   },
+   "notes": [
+    "not_equivalent"
+   ],
+   "contrary": null,
+   "check": "scope",
+   "general": "words:jamais",
+   "placed": {
+    "pack_line": 37,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:rules:9",
+   "section": "rules",
+   "rank": 9,
+   "text": "- Les schémas Zod viennent de lib/schemas/auth sous forme de fabrique createXxxSchema(t), passée à zodResolver [#c752a9a31125d21e-1] [#222d09049eab3376-1] [#608c8c1c9eab8f9d-1].",
+   "fact_text": "Les schémas Zod viennent de lib/schemas/auth sous forme de fabrique createXxxSchema(t), passée à zodResolver",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/c752a9a31125d21e-1",
+    "frontend-app/222d09049eab3376-1",
+    "frontend-app/608c8c1c9eab8f9d-1"
+   ],
+   "files": [
+    "frontend-app:[locale]/forgot-password/page.tsx",
+    "frontend-app:[locale]/reset-password/page.tsx",
+    "frontend-app:[locale]/register/page.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:[locale]/forgot-password/page.tsx",
+     20,
+     20,
+     "3478ef2f12c79c444e4814336d53f8e189ed1e7ce13267432a332164cfeee749"
+    ],
+    [
+     "frontend-app:[locale]/reset-password/page.tsx",
+     22,
+     22,
+     "a9e325b4c484d950ed216da6f785e9cabe4bcf635a76784f4a86a02b2c155be8"
+    ],
+    [
+     "frontend-app:[locale]/register/page.tsx",
+     38,
+     47,
+     "a67adde269e957f5af21d7c99c7fe751bf73cc7480ecb0fbf8da2fd3e2ee623d"
+    ]
+   ],
+   "code_sha256": "a21497fc71c7aba8989ec7429686ff1183405360e8d93b67b99ce232251d14c2",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.333,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 6
+      }
+     },
+     "restatement": "Les pages forgot-password et reset-password importent leurs schémas Zod (`createForgotPasswordSchema`, `createResetPasswordFormSchema`) depuis `@/lib/schemas/auth`. `RegisterPage` construit son resolver avec `zodResolver(createRegisterFormSchema(t))` et des valeurs par défaut vides pour email, name, username, password et confirmPassword.",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 10,
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/schemas/auth.ts",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.667,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 6
+      }
+     },
+     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
+     "answer": "Les schémas auth sont dans frontend/src/lib/schemas/auth.ts sous forme de fabriques createLoginSchema(t: Translate), createRegisterFormSchema(t), createForgotPasswordSchema(t) et createResetPasswordFormSchema(t). La page login les passe à zodResolver(createLoginSchema(t)) dans useForm."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "forgot-password, login, register et reset-password appellent zodResolver(createXxxSchema(t)) avec des fabriques importées de '@/lib/schemas/auth'. Aucun contre-exemple.",
+      "Les quatre pages d'auth (login, register, forgot-password, reset-password) passent createXxxSchema(t) à zodResolver.",
+      "Login, register, forgot-password et reset-password passent createXxxSchema(t) à zodResolver depuis lib/schemas/auth."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "zodResolver\\(|create\\w+Schema dans frontend/app",
+         "found": "4 pages d'auth, toutes sur le même motif"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "zodResolver\\( dans app/**/*.tsx",
+         "found": "quatre occurrences, toutes avec createXxx(t)"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "zodResolver|create\\w+Schema",
+         "found": "4 pages d'auth, toutes conformes"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 39,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:rules:10",
+   "section": "rules",
+   "rank": 10,
+   "text": "- Les pages d'auth appellent useTranslations() sans namespace avec des clés complètes [#f4a196fc94aea5ef-1] [#56dfc456ee1b1204-2].",
+   "fact_text": "Les pages d'auth appellent useTranslations() sans namespace avec des clés complètes",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/f4a196fc94aea5ef-1",
+    "frontend-app/56dfc456ee1b1204-2"
+   ],
+   "files": [
+    "frontend-app:[locale]/login/page.tsx",
+    "frontend-app:[locale]/register/page.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:[locale]/login/page.tsx",
+     28,
+     28,
+     "d1d853730f0f7abfbc0c7eebff7db83daf8718e869258aff55544b7672ea90c1"
+    ],
+    [
+     "frontend-app:[locale]/register/page.tsx",
+     30,
+     30,
+     "be20c7089f33d46c66ab4d8a83afa7723004e83d62af7f1692f07d33ac875842"
+    ]
+   ],
+   "code_sha256": "b16095b32a0fc125d6f88e022775d9cefd1e880261b16a5e461ba0063181a897",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -1208,37 +1289,34 @@
       "values": null,
       "terms": 0.167,
       "n": {
-       "identifiers": 2,
+       "identifiers": 1,
        "values": 0,
        "terms": 6
       }
      },
-     "restatement": "products/loading.tsx importe LoadingSkeleton depuis @/components/shared/LoadingSkeleton. Le squelette de timeline/loading.tsx est rendu avec variant=\"timeline\", rows=6, label=t('loading'), className=\"min-w-0 flex-1\" et testId=\"timeline-loading-skeleton\".",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "restatement": "`LoginPage` appelle `useTranslations()` sans namespace. `RegisterPage` appelle `useRouter()` pour la navigation.",
+     "confidence": "high"
     },
     "rediscover": {
      "found": true,
-     "cost": 5,
+     "cost": 9,
      "within_budget": true,
      "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/dashboard/loading.tsx",
-     "file_ok": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/login/page.tsx",
+     "file_ok": true,
      "overlap": {
       "identifiers": 1.0,
       "values": null,
       "terms": 1.0,
       "n": {
-       "identifiers": 2,
+       "identifiers": 1,
        "values": 0,
        "terms": 6
       }
      },
      "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "answer": "Les pages d'auth appellent useTranslations() sans namespace : login/page.tsx ligne 28, register/page.tsx ligne 29, reset-password/page.tsx ligne 34, forgot-password/page.tsx ligne 27. Je n'ai pas vérifié que les clés sont complètes.",
+     "rank_in_lot": 3
     },
     "comment": [],
     "refute": {
@@ -1246,9 +1324,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Les 5 loading.tsx utilisent LoadingSkeleton avec label={t(...)} et un testId propre (timeline-loading-skeleton, settings-loading-skeleton, products-loading-skeleton, dashboard-loading-skeleton, product-detail-loading-skeleton).",
-      "Les 5 loading.tsx utilisent LoadingSkeleton avec label={t(...)} traduit et un testId propre (dashboard-, timeline-, products-, settings-, product-detail-loading-skeleton).",
-      "Les 5 loading.tsx utilisent LoadingSkeleton avec label traduit par t(...) et un testId propre (dashboard-loading-skeleton, timeline-loading-skeleton, settings-loading-skeleton, products-loading-skeleton, product-detail-loading-skeleton)."
+      "login, register, forgot-password et reset-password appellent useTranslations() sans namespace. Les autres namespaces se trouvent dans les pages (app), pas dans l'auth.",
+      "Les pages d'auth (login, register, forgot-password, reset-password) appellent useTranslations() sans namespace ; les namespaces ne se trouvent que dans les pages hors auth.",
+      "Les 4 pages d'auth appellent useTranslations() sans namespace ; les useTranslations('ns') sont dans les pages (app) hors auth."
      ],
      "evidence": [
       "",
@@ -1268,46 +1346,176 @@
        [
         {
          "tool": "Grep",
-         "target": "LoadingSkeleton dans frontend/app",
-         "found": "présent dans les 5 loading.tsx"
-        },
-        {
-         "tool": "Grep",
-         "target": "label=|testId=|useTranslations dans loading.tsx",
-         "found": "label traduit et testId distinct partout"
+         "target": "useTranslations\\( dans frontend/app",
+         "found": "les 4 pages d'auth sans argument, les pages (app) avec namespace"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "LoadingSkeleton dans **/loading.tsx",
-         "found": "présent dans les 5 fichiers"
-        },
-        {
-         "tool": "Grep",
-         "target": "label=|testId= dans **/loading.tsx",
-         "found": "label traduit et testId distinct dans chacun"
+         "target": "useTranslations\\( dans app/**/*.tsx",
+         "found": "login, register, forgot-password et reset-password sans namespace ; les namespaces sont dans (app)"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "LoadingSkeleton dans frontend/app",
-         "found": "présent dans les 5 loading.tsx"
-        },
-        {
-         "tool": "Grep",
-         "target": "label=|testId= dans loading.tsx et page.tsx",
-         "found": "chaque fallback a label=t(...) et un testId distinct"
+         "target": "useTranslations\\(",
+         "found": "login, register, forgot-password, reset-password sans namespace"
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
+     }
+    },
+    "equivalence": {
+     "equivalent": false,
+     "reason": "La ligne affirme que les clés sont complètes, la réponse dit explicitement ne pas avoir vérifié ce point, donc l'affirmation manque.",
+     "demote": "rediscovered"
+    }
+   },
+   "notes": [
+    "not_equivalent"
+   ],
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 40,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:rules:11",
+   "section": "rules",
+   "rank": 11,
+   "text": "- global-error importe globals.css, inline ses messages et lit la locale dans le pathname faute de provider next-intl [#a9a3bfc89eae1e73-1] [#35eb2e637ab761d4-1] [#eb3039b22898acac-1].",
+   "fact_text": "global-error importe globals.css, inline ses messages et lit la locale dans le pathname faute de provider next-intl",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/a9a3bfc89eae1e73-1",
+    "frontend-app/35eb2e637ab761d4-1",
+    "frontend-app/eb3039b22898acac-1"
+   ],
+   "files": [
+    "frontend-app:global-error.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:global-error.tsx",
+     1,
+     3,
+     "b524091b5afda60ba8d9052e606cf02e741420f3b4c93329b2e83acbab8d8597"
+    ],
+    [
+     "frontend-app:global-error.tsx",
+     66,
+     96,
+     "f2328ce57b8ecf10e583eba2ae48b54df0cfd201b2af11ea20e32fae16aaa29c"
+    ],
+    [
+     "frontend-app:global-error.tsx",
+     98,
+     102,
+     "b4288f253f2ddfa4d1bcd670d8517ab17e250372b82c732ce31f6e10c75d32e6"
+    ]
+   ],
+   "code_sha256": "2a3672ed2bafc72d8249eef0283e87acc55928d3cea360cb98aafd732ca0ad3c",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.273,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 11
+      }
      },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "restatement": "Ce bloc de global-error.tsx est un composant client ('use client') qui importe globals.css. Il contient un dictionnaire MESSAGES avec title, description, retry, backHome et incidentRef pour fr, en, es et de. La fonction resolveLocale prend le premier segment du pathname si la locale est supportée, sinon elle retombe sur DEFAULT_LOCALE, et renvoie DEFAULT_LOCALE côté serveur (window indéfini).",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 5,
+     "within_budget": true,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/global-error.tsx",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.455,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
+     "answer": "global-error.tsx importe StateScreen et DEFAULT_LOCALE depuis @/i18n/locales, et n'utilise pas useTranslations. Ses messages sont inlinés dans MESSAGES pour fr, en, es et de. La locale est lue dans window.location.pathname (segment 1) via resolveLocale, avec repli sur DEFAULT_LOCALE côté serveur."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "global-error.tsx importe bien globals.css (L3), inline MESSAGES (L66-96) et resolveLocale lit window.location.pathname (L98-102) ; la ligne ne généralise pas, aucun contre-exemple.",
+      "global-error.tsx l.3 importe globals.css, MESSAGES (l.66-96) inline les 4 locales, resolveLocale (l.98-102) lit window.location.pathname. Aucun contre-exemple dans app/.",
+      "global-error.tsx importe '../src/styles/globals.css' (l.3), inline MESSAGES pour fr/en/es/de (l.66-96) et resolveLocale lit window.location.pathname.split('/')[1] (l.98-102) ; aucun contre-exemple dans les fichiers global-*."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 12,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "globals\\.css|fetch\\(|apiClient dans frontend/app",
+         "found": "globals.css importé dans global-error, global-not-found-screen et [locale]/layout ; cohérent avec la ligne, qui ne porte que sur global-error."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "apiClient|authService|globals.css|NextIntlClientProvider dans frontend/app",
+         "found": "global-error.tsx importe bien globals.css et est hors NextIntlClientProvider ; seul le layout [locale] monte le provider."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "window\\.location\\.pathname|useTranslations dans app/global-*.tsx",
+         "found": "global-error.tsx et global-not-found-screen.tsx lisent la locale dans le pathname, aucun n'utilise useTranslations (seulement cité en commentaire)."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
     }
    },
    "contrary": null,
@@ -1323,86 +1531,268 @@
    "id": "frontend-app:rules:12",
    "section": "rules",
    "rank": 12,
-   "text": "- Le crash boundary choisit la branche forbidden ou crash, qui fixe le namespace de traduction et le testId. [#4ac83ca054b2de57-3] [#61b77c57cf76feed-1]",
-   "fact_text": "Le crash boundary choisit la branche forbidden ou crash, qui fixe le namespace de traduction et le testId",
+   "text": "- Selon la javadoc, global-not-found utilise fetch direct et non apiClient [#34d67ae242ff007c-1].",
+   "fact_text": "Selon la javadoc, global-not-found utilise fetch direct et non apiClient",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "frontend-app/4ac83ca054b2de57-3",
-    "frontend-app/61b77c57cf76feed-1"
+    "frontend-app/34d67ae242ff007c-1"
    ],
    "files": [
-    "frontend-app:[locale]/error.tsx"
+    "frontend-app:global-not-found-screen.tsx"
    ],
    "ranges": [
     [
-     "frontend-app:[locale]/error.tsx",
-     44,
-     45,
-     "4973d975455bd164795e94453092732f8e32275eae8f9e31a5d1c05a5ab46fc0"
-    ],
-    [
-     "frontend-app:[locale]/error.tsx",
-     54,
-     86,
-     "cabc13aae308306c57fb3c4041e022af18b8f9c03a691adf8715dd6c66a1e40e"
+     "frontend-app:global-not-found-screen.tsx",
+     146,
+     150,
+     "c1600d5e2e1c607d19ace177e1a8dbe9507caf166ad101369efe864f8d766689"
     ]
    ],
-   "code_sha256": "2d86ba561e6b54790cb28b6a3f4ab8ad53c0f40034c00db601b2efcb2b89e10b",
+   "code_sha256": "c1600d5e2e1c607d19ace177e1a8dbe9507caf166ad101369efe864f8d766689",
    "verdict": "admit",
-   "reason": "rediscovered",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": null,
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "frontend-app/34d67ae242ff007c-1",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "La ligne dit « selon la javadoc » et le code confirme : useSessionProbe appelle fetch(sessionProbeUrl()) (L166) sans apiClient ; seul fetch trouvé dans app/.",
+      "La ligne est attribuée à la javadoc, et global-not-found-screen.tsx l.146-150 dit bien fetch direct sans apiClient. Le code l.166 appelle fetch(sessionProbeUrl()) sans apiClient.",
+      "La ligne est attribuée à la javadoc, qui dit bien fetch direct ni apiClient ni authService (global-not-found-screen.tsx l.146-150) ; le code useSessionProbe appelle bien fetch (l.166) et n'importe pas apiClient."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 12,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "fetch\\( et apiClient dans frontend/app",
+         "found": "Seul fetch direct dans global-not-found-screen.tsx L166 ; apiClient cité uniquement en commentaires."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "apiClient|authService dans frontend/app",
+         "found": "Dans global-not-found-screen.tsx, apiClient n'apparaît que dans des commentaires. Seul le test l'importe."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "apiClient|authService dans app/global-*.tsx",
+         "found": "Seulement des commentaires dans global-not-found-screen.tsx ; apiClient n'est importé que dans le fichier de test."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 43,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:rules:13",
+   "section": "rules",
+   "rank": 13,
+   "text": "- Le test est à côté du fichier de route, porte le numéro de ticket dans describe et neutralise globals.css par vi.mock [#a7f76a8696d9e042-1] [#0e29d30115ce01cb-1] [#e4e73302877cbf54-1].",
+   "fact_text": "Le test est à côté du fichier de route, porte le numéro de ticket dans describe et neutralise globals.css par vi.mock",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/a7f76a8696d9e042-1",
+    "frontend-app/0e29d30115ce01cb-1",
+    "frontend-app/e4e73302877cbf54-1"
+   ],
+   "files": [
+    "frontend-app:[locale]/(app)/dashboard/loading.test.tsx",
+    "frontend-app:global-error.test.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:[locale]/(app)/dashboard/loading.test.tsx",
+     18,
+     18,
+     "de03d5375124825284e13a06cb54f645f29b75a81dae0825dda970a95170500d"
+    ],
+    [
+     "frontend-app:[locale]/(app)/dashboard/loading.test.tsx",
+     29,
+     29,
+     "b1bba814c33bc85b4362c5cac16716fa2c5f4a3907adf35a18d686246d01458e"
+    ],
+    [
+     "frontend-app:global-error.test.tsx",
+     11,
+     11,
+     "d924bcd4b4101a279d03a86bb15442ab0163fcc92c665d513762e5e5920c481b"
+    ]
+   ],
+   "code_sha256": "b3cc62777177b63fb8b2a3c9d12acd0e56f4c2773084fcd6e7ca4f1aca052caa",
+   "verdict": "admit",
+   "reason": "restricted",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.0,
+      "identifiers": 0.5,
       "values": null,
-      "terms": 0.5,
+      "terms": 0.111,
       "n": {
-       "identifiers": 1,
+       "identifiers": 2,
        "values": 0,
-       "terms": 8
+       "terms": 9
       }
      },
-     "restatement": "LocaleError choisit le namespace de traduction errors.forbidden si isForbiddenError(error) est vrai, sinon errors.crash. Il rend un StateScreen avec le test id forbidden-screen et le code 403 pour un accès interdit, sinon error-screen et le code 500. Le bouton error-retry (appelant reset) n'apparaît que hors cas interdit. Le lien error-home-link pointe vers /${locale}, et IncidentReference reçoit error.digest.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "restatement": "Le test de `loading.test.tsx` importe `DashboardLoading` depuis `./loading` et le décrit sous le libellé « DashboardLoading (#698) ». Le test `global-error.test.tsx` mocke l'import `../src/styles/globals.css` par un objet vide. L'extrait ne montre que ces déclarations, sans assertion.",
+     "confidence": "medium"
     },
     "rediscover": {
      "found": true,
-     "cost": 8,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/error.tsx",
+     "cost": 12,
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/dashboard/loading.test.tsx",
      "file_ok": true,
      "overlap": {
-      "identifiers": 1.0,
+      "identifiers": 0.0,
       "values": null,
-      "terms": 1.0,
+      "terms": 0.889,
       "n": {
-       "identifiers": 1,
+       "identifiers": 2,
        "values": 0,
-       "terms": 8
+       "terms": 9
       }
      },
      "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "rank_in_lot": 3,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "answer": "Le test de la route dashboard est à côté de son fichier (dashboard/loading.test.tsx) et porte le ticket dans le describe (« DashboardLoading (#698) »). La partie « neutralise par » n'est pas confirmée : le test mocke next-intl et importe les vrais seuils de @/lib/breakpoints, mais je n'ai pas trouvé de neutralisation précise dans ce que j'ai lu."
     },
     "comment": [],
-    "refute": null
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "Vrai pour les tests de loading.tsx (describe avec numéro de ticket) et global-error, mais la généralité est fausse sur d'autres tests de route.",
+      "Le motif décrit les tests de loading et global-*, mais login/register/privacy page.test.tsx n'ont pas de ticket dans describe (ex. describe('LoginPage')) et seuls global-error/global-not-found mockent globals.css.",
+      "Vrai pour les tests de loading (describe avec #698, #629), mais généralisé aux 45 fichiers : login/page.test.tsx:46 a describe('LoginPage') sans ticket, et le mock globals.css n'existe que dans global-error.test.tsx:11 et global-not-found.test.tsx:12."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": "counterexample",
+      "votes": 3,
+      "supporters": 3,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "^describe\\(|globals\\.css dans app/**/*.test.tsx",
+         "found": "Plusieurs describe sans ticket (LoginPage, RegisterPage, ForgotPasswordPage, LocaleError, etc.). vi.mock de globals.css seulement dans global-error et global-not-found."
+        }
+       ],
+       [
+        {
+         "tool": "Glob",
+         "target": "**/*.test.tsx dans frontend/app",
+         "found": "19 fichiers de test, à côté des routes"
+        },
+        {
+         "tool": "Grep",
+         "target": "^describe\\(|globals\\.css dans les tests",
+         "found": "describe avec ticket (#698, #629, #719, #811, #823, #828) pour beaucoup, sans ticket pour LoginPage, RegisterPage, GlobalError, etc. ; vi.mock globals.css seulement dans global-error et global-not-fou"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "^describe\\(|globals\\.css dans app/**/*.test.tsx",
+         "found": "Plusieurs describe sans numéro de ticket (LoginPage, RegisterPage, ForgotPasswordPage, LocaleError, TermsOfService) ; vi.mock globals.css seulement dans 2 tests globaux."
+        },
+        {
+         "tool": "Glob",
+         "target": "app/**/*.test.tsx",
+         "found": "19 tests, tous à côté de leur route."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0,
+      "evidence": [
+       {
+        "file": "frontend-app:[locale]/login/page.test.tsx",
+        "line_start": 46,
+        "line_end": 46,
+        "evidence": "describe('LoginPage'",
+        "evidence_check": "exact"
+       }
+      ],
+      "restated_rejected": [
+       "éléments absents de l'original : loading.tsx"
+      ],
+      "restated": "Les tests des fichiers loading, à côté de leur route, portent un numéro de ticket dans describe, et les tests des fichiers global-error et global-not-found neutralisent globals.css par vi.mock."
+     }
+    }
    },
    "contrary": null,
    "check": "scope",
    "general": "pattern_pack",
-   "kept_for": "rediscovered",
+   "counter_examples": [
+    {
+     "file": "frontend-app:[locale]/login/page.test.tsx",
+     "line_start": 46,
+     "line_end": 46,
+     "evidence": "describe('LoginPage'",
+     "evidence_check": "exact"
+    }
+   ],
+   "restated": "Les tests des fichiers loading, à côté de leur route, portent un numéro de ticket dans describe, et les tests des fichiers global-error et global-not-found neutralisent globals.css par vi.mock.",
    "placed": {
-    "pack_line": 43,
+    "pack_line": 45,
     "annex_table": null
    },
    "uses": 0
@@ -1411,334 +1801,41 @@
    "id": "frontend-app:tests:1",
    "section": "tests",
    "rank": 1,
-   "text": "- Les tests de fallback de chargement mockent next-intl avec vi.mock, useTranslations renvoyant namespace.clé, et les assertions portent donc sur les clés (`frontend-app:[locale]/(app)/dashboard/loading.test.tsx:11-13`). [#d679d18eecb2b3a9-1]",
-   "fact_text": "Les tests de fallback de chargement mockent next-intl avec vi.mock, useTranslations renvoyant namespace.clé, et les assertions portent donc sur les clés (loading.test.tsx)",
+   "text": "- Les tests mockent next-intl par vi.mock, useTranslations renvoie namespace.clé (ou la clé seule), donc on asserte des clés. [#d679d18eecb2b3a9-1] [#98b1a65dc3f3bcba-2] [#32ebd2b5525d9f4f-2]",
+   "fact_text": "Les tests mockent next-intl par vi.mock, useTranslations renvoie namespace.clé (ou la clé seule), donc on asserte des clés",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "frontend-app/d679d18eecb2b3a9-1"
-   ],
-   "files": [
-    "frontend-app:[locale]/(app)/dashboard/loading.test.tsx"
-   ],
-   "ranges": [
-    [
-     "frontend-app:[locale]/(app)/dashboard/loading.test.tsx",
-     11,
-     13,
-     "f322d08ab8e7f85e9f2a095511c84edc4dfd2a7f86fc21619c6b3d79b5603353"
-    ]
-   ],
-   "code_sha256": "f322d08ab8e7f85e9f2a095511c84edc4dfd2a7f86fc21619c6b3d79b5603353",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.333,
-      "values": null,
-      "terms": 0.455,
-      "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 11
-      }
-     },
-     "restatement": "Le test mocke next-intl : useTranslations(namespace) renvoie une fonction qui retourne la chaîne `${namespace}.${key}`, donc les textes affichés sont les clés de traduction elles-mêmes.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 4,
-     "within_budget": true,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/dashboard/loading.test.tsx",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.333,
-      "values": null,
-      "terms": 0.727,
-      "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 11
-      }
-     },
-     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "loading.test.tsx L11-13 mocke next-intl avec useTranslations renvoyant `${namespace}.${key}` ; products/loading.test.tsx fait de même.",
-      "loading.test.tsx L11-13 mocke next-intl et useTranslations renvoie `${namespace}.${key}`.",
-      "loading.test.tsx L11-13 : vi.mock('next-intl') avec useTranslations renvoyant `${namespace}.${key}`, conforme."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": 78,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "frontend-app:tests:2",
-   "section": "tests",
-   "rank": 2,
-   "text": "- Les tests fixent qu'un fallback expose une seule région role status, et que le squelette produits porte role status via son testId avec des items loading-skeleton-item comptés. [#d0b6197e7ba40a12-2] [#98b1a65dc3f3bcba-1]",
-   "fact_text": "Les tests fixent qu'un fallback expose une seule région role status, et que le squelette produits porte role status via son testId avec des items loading-skeleton-item comptés",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "frontend-app/d0b6197e7ba40a12-2",
-    "frontend-app/98b1a65dc3f3bcba-1"
+    "frontend-app/d679d18eecb2b3a9-1",
+    "frontend-app/98b1a65dc3f3bcba-2",
+    "frontend-app/32ebd2b5525d9f4f-2"
    ],
    "files": [
     "frontend-app:[locale]/(app)/dashboard/loading.test.tsx",
-    "frontend-app:[locale]/(app)/products/loading.test.tsx"
+    "frontend-app:[locale]/(app)/products/loading.test.tsx",
+    "frontend-app:[locale]/register/page.test.tsx"
    ],
    "ranges": [
     [
      "frontend-app:[locale]/(app)/dashboard/loading.test.tsx",
-     47,
-     48,
-     "141846ea781ff2631d1f8775969a0b927d1a6a7574724f92a15057390ef6c88b"
+     26,
+     26,
+     "05c5cfa556159a1f5b2af3da31bd074235094aeb7f6004295f00113ff97bbdb5"
     ],
     [
      "frontend-app:[locale]/(app)/products/loading.test.tsx",
-     15,
-     18,
-     "e7403432577b71e3997d9006c86e7bb4a68d0c6079d5bc13b5b1df919c50e6fd"
-    ]
-   ],
-   "code_sha256": "8e3cab217d0ecc6ac15dd80c5883e5c7b41c718a11429b22344f088f2800792b",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": null,
-      "terms": 0.429,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 14
-      }
-     },
-     "restatement": "Le test de DashboardLoading attend exactement un élément de rôle status. Le test de ProductsLoading attend que la racine ait role=\"status\", n'ait pas d'attribut aria-busy, affiche le texte products.list.loading et contienne 6 éléments de test id loading-skeleton-item.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 11,
-     "within_budget": false,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/products/loading.tsx",
-     "file_ok": false,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.714,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 14
-      }
-     },
-     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "dashboard L47-48 attend une seule région status ; products L14-18 prend products-loading-skeleton, role status, 6 loading-skeleton-item.",
-      "dashboard L47-48 attend un seul role status. products/loading.test.tsx L14-18 récupère le conteneur par testId, vérifie role=status et compte 6 loading-skeleton-item.",
-      "dashboard L47-48 attend une seule région status ; products L15-18 vérifie role=status sur la racine et 6 loading-skeleton-item. Le détail du testId n'est pas contredit."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": 79,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "frontend-app:tests:3",
-   "section": "tests",
-   "rank": 3,
-   "text": "- Les tests fixent la structure par les classes Tailwind du conteneur dashboard (toHaveClass en boucle) et par la hauteur inline var(--lane-height) de chaque lane de la timeline. [#d0b6197e7ba40a12-3] [#711e6b2b55e3971f-1]",
-   "fact_text": "Les tests fixent la structure par les classes Tailwind du conteneur dashboard (toHaveClass en boucle) et par la hauteur inline var(--lane-height) de chaque lane de la timeline",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "frontend-app/d0b6197e7ba40a12-3",
-    "frontend-app/711e6b2b55e3971f-1"
-   ],
-   "files": [
-    "frontend-app:[locale]/(app)/dashboard/loading.test.tsx",
-    "frontend-app:[locale]/(app)/timeline/loading.test.tsx"
-   ],
-   "ranges": [
-    [
-     "frontend-app:[locale]/(app)/dashboard/loading.test.tsx",
-     19,
-     20,
-     "1d571c65761d666573b66814ffb32fa62f13ccd2ae45ba90f69bfc80dc6725e3"
+     6,
+     9,
+     "575e7e1ad6f6334b8573c72a647c09d169b0f33fd1ccd2c475bdbeef3990eacb"
     ],
     [
-     "frontend-app:[locale]/(app)/timeline/loading.test.tsx",
-     25,
-     25,
-     "c9c9430f962a6f0c7502b9f30cb6737da2dcf23d8a2fa6c1c776a40d5844a352"
+     "frontend-app:[locale]/register/page.test.tsx",
+     21,
+     24,
+     "05c85fb3aaf678f44ac76a900371701e8187db5dab8232521f8482a2e99fb0bc"
     ]
    ],
-   "code_sha256": "245617b2d04e3d734ef461d0f93193109a1d8f91ff46bcb6bf93d533c17dc448",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": null,
-      "terms": 0.308,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 13
-      }
-     },
-     "restatement": "Le test de DashboardLoading vérifie que le layout porte les sept classes CSS attendues (max-w-7xl, mx-auto, w-full, px-4, py-6, sm:px-6, lg:px-8). Le test de TimelineLoading vérifie que chaque lane a un style.height égal à 'var(--lane-height)'.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 4,
-     "within_budget": true,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/dashboard/loading.test.tsx",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": null,
-      "terms": 0.692,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 13
-      }
-     },
-     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "dashboard L19-20 boucle toHaveClass sur les classes Tailwind ; timeline L25 vérifie lane.style.height égal à var(--lane-height).",
-      "dashboard L19-20 boucle toHaveClass sur les classes du conteneur. timeline L25 vérifie lane.style.height égal à var(--lane-height).",
-      "dashboard L19-20 boucle toHaveClass sur les classes Tailwind ; timeline L25 vérifie style.height égal à var(--lane-height)."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": 80,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "frontend-app:tests:4",
-   "section": "tests",
-   "rank": 4,
-   "text": "- Les tests fixent l'absence de testId d'un autre fallback, celui de la liste produits dans le détail produit, et celle de l'ancien testId timeline-loading (DEC-S56-003). [#65cd834a45a106b5-2] [#711e6b2b55e3971f-2]",
-   "fact_text": "Les tests fixent l'absence de testId d'un autre fallback, celui de la liste produits dans le détail produit, et celle de l'ancien testId timeline-loading (DEC-S56-003)",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "frontend-app/65cd834a45a106b5-2",
-    "frontend-app/711e6b2b55e3971f-2"
-   ],
-   "files": [
-    "frontend-app:[locale]/(app)/products/[productId]/loading.test.tsx",
-    "frontend-app:[locale]/(app)/timeline/loading.test.tsx"
-   ],
-   "ranges": [
-    [
-     "frontend-app:[locale]/(app)/products/[productId]/loading.test.tsx",
-     24,
-     24,
-     "49242a0c9de8f5433578ab3f5b0d5297e9531bcd4609b4bd9d395cd666af10aa"
-    ],
-    [
-     "frontend-app:[locale]/(app)/timeline/loading.test.tsx",
-     36,
-     37,
-     "80b5b412a6ae40cbbbb9ecc5bdab7427d42c33aa79d201c3331da713d8136d39"
-    ]
-   ],
-   "code_sha256": "82d091698e4a9a546a25447f9539cdca8fc7b14390df329f5288d50f94bd81bf",
+   "code_sha256": "54c86e01b8cb9aa73633ebf4cdc110c025002061cb293fdf783a1504775bff4c",
    "verdict": "admit",
    "reason": "rediscovered",
    "final": true,
@@ -1747,60 +1844,138 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.0,
-      "values": 0.0,
-      "terms": 0.3,
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.375,
       "n": {
-       "identifiers": 3,
-       "values": 1,
-       "terms": 10
+       "identifiers": 2,
+       "values": 0,
+       "terms": 8
       }
      },
-     "restatement": "Le test de ProductDetailLoading vérifie que le test id products-loading-skeleton n'est pas présent. Le test de TimelineLoading vérifie que les test id timeline-data-loading et timeline-loading sont absents.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "restatement": "Les mocks de `next-intl` renvoient `namespace.key` pour `useTranslations` dans les tests de `DashboardLoading` et `ProductsLoading` (commentaire #629 : structure seulement, jsdom ne met pas en page). Le test de `RegisterPage` mocke `useTranslations` en renvoyant la clé brute et `useLocale` en renvoyant `'fr'`.",
+     "confidence": "high"
     },
     "rediscover": {
      "found": true,
-     "cost": 12,
+     "cost": 1,
      "within_budget": true,
      "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/products/[productId]/loading.test.tsx",
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/dashboard/loading.test.tsx",
      "file_ok": true,
      "overlap": {
       "identifiers": 1.0,
-      "values": 1.0,
-      "terms": 0.7,
+      "values": null,
+      "terms": 0.625,
       "n": {
-       "identifiers": 3,
-       "values": 1,
-       "terms": 10
+       "identifiers": 2,
+       "values": 0,
+       "terms": 8
       }
      },
      "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "rank_in_lot": 6,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "answer": "Le mock est vi.mock('next-intl') avec useTranslations: (namespace) => (key) => `${namespace}.${key}`, donc le rendu donne namespace.clé. Les tests de login/page.test.tsx utilisent aussi un mock où useTranslations() renvoie la clé seule.",
+     "rank_in_lot": 1
     },
     "comment": [],
-    "refute": null
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La réponse décrit le mock vi.mock de next-intl, le rendu namespace.clé ou clé seule, ce qui implique que les tests assertent des clés, sans le dire mot pour mot.",
+     "demote": "rediscovered"
+    }
    },
    "contrary": null,
    "kept_for": "rediscovered",
    "placed": {
-    "pack_line": 81,
+    "pack_line": 80,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "frontend-app:tests:5",
+   "id": "frontend-app:tests:2",
    "section": "tests",
-   "rank": 5,
-   "text": "- Pour html et body, les tests de global-error et global-not-found utilisent renderToStaticMarkup puis toMatch, car RTL fusionne ces balises singletons avec le document. [#51e2ed2e25cd54bd-1] [#970d54c5ca43caab-1]",
-   "fact_text": "Pour html et body, les tests de global-error et global-not-found utilisent renderToStaticMarkup puis toMatch, car RTL fusionne ces balises singletons avec le document",
+   "rank": 2,
+   "text": "- Les pages légales mockent next-intl/server et le test attend la page serveur avant render, avec params en Promise. [#fc2e5b3a95286f4d-1] [#fc2e5b3a95286f4d-2] [#6eaec6b7e09c7332-2]",
+   "fact_text": "Les pages légales mockent next-intl/server et le test attend la page serveur avant render, avec params en Promise",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/fc2e5b3a95286f4d-1",
+    "frontend-app/fc2e5b3a95286f4d-2",
+    "frontend-app/6eaec6b7e09c7332-2"
+   ],
+   "files": [
+    "frontend-app:[locale]/privacy/page.test.tsx",
+    "frontend-app:[locale]/terms/page.test.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:[locale]/privacy/page.test.tsx",
+     11,
+     11,
+     "e15f51c92a84a8ac6d8103cc420ceab2b5e390e20d72e2157f0bed4d4ce75515"
+    ],
+    [
+     "frontend-app:[locale]/privacy/page.test.tsx",
+     20,
+     20,
+     "d7440a21c1aac136985d6a2f9d4b0edb5fc50eec9d1addf0fdd93a7140afd696"
+    ],
+    [
+     "frontend-app:[locale]/terms/page.test.tsx",
+     20,
+     20,
+     "2a2ca31c9d25321b4c8cd0967124a4caf9f4183f2a701347d9b1c0fef438f75a"
+    ]
+   ],
+   "code_sha256": "197e39fbcc3a85d993d4620b301e3dde2d7a9a22a092867362d5078b137f78cc",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.615,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 13
+      }
+     },
+     "restatement": "Les tests de `privacy` et `terms` mockent `next-intl/server`, puis rendent `await PrivacyPolicy` et `await TermsOfService` avec `params` valant `Promise.resolve({ locale: 'fr' })`. Ce sont des composants serveur asynchrones.",
+     "confidence": "high"
+    },
+    "rediscover": null,
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Mock de next-intl/server, await de la page serveur avant le rendu et params en Promise se retrouvent tous, avec les pages privacy et terms.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "frontend-app.details.md",
+     "row": 2
+    }
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:tests:3",
+   "section": "tests",
+   "rank": 3,
+   "text": "- Les pages globales passent par renderToStaticMarkup avec une regex exigeant html et body. [#51e2ed2e25cd54bd-1] [#970d54c5ca43caab-1]",
+   "fact_text": "Les pages globales passent par renderToStaticMarkup avec une regex exigeant html et body",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -1820,8 +1995,8 @@
     ],
     [
      "frontend-app:global-not-found.test.tsx",
-     62,
-     62,
+     65,
+     65,
      "440ca35bea5c4705f1d3cc1109c39d27dc33aac089bb3b6d7d3db4a8bf32f16c"
     ]
    ],
@@ -1834,251 +2009,92 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.333,
+      "identifiers": 1.0,
       "values": null,
-      "terms": 0.364,
+      "terms": 0.429,
       "n": {
-       "identifiers": 3,
+       "identifiers": 1,
        "values": 0,
-       "terms": 11
+       "terms": 7
       }
      },
-     "restatement": "Le test de GlobalError vérifie via renderToStaticMarkup que le rendu est un document html contenant un body. Le test de GlobalNotFound fait la même vérification de rendu statique, mais l'assertion est coupée dans l'extrait, donc son contenu attendu ne peut pas être établi.",
-     "confidence": "medium",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "restatement": "Le test de `GlobalError` vérifie via `renderToStaticMarkup` que le rendu commence par `<html>` et contient `<body>` puis se termine par `</body></html>`. Le test de `GlobalNotFound` applique une regex sur `renderToStaticMarkup(<GlobalNotFound />)`, mais la regex est coupée dans l'extrait et son contenu n'est pas visible.",
+     "confidence": "medium"
     },
     "rediscover": {
      "found": true,
-     "cost": 3,
-     "within_budget": true,
+     "cost": 9,
+     "within_budget": false,
      "covered": false,
      "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/global-error.test.tsx",
      "file_ok": true,
      "overlap": {
-      "identifiers": 0.333,
+      "identifiers": 0.0,
       "values": null,
-      "terms": 0.727,
+      "terms": 0.429,
       "n": {
-       "identifiers": 3,
+       "identifiers": 1,
        "values": 0,
-       "terms": 11
+       "terms": 7
       }
      },
      "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "answer": "Le test global-error vérifie le HTML rendu avec la regex /^<html[^>]*>[\\s\\S]*<body[^>]*>[\\s\\S]*<\\/body><\\/html>$/. global-not-found.test.tsx utilise la même regex."
     },
     "comment": [],
     "refute": {
-     "votes": 3,
+     "votes": 1,
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "global-error L49-51 et global-not-found L62-63 utilisent renderToStaticMarkup + toMatch ; les commentaires L35-38 donnent la fusion des singletons React 19 avec le document.",
-      "Les deux tests utilisent renderToStaticMarkup puis toMatch (global-error L49, global-not-found L62). Les commentaires L25-30 et L35-38 donnent le motif de la fusion des singletons par React 19.",
-      "global-error L49-51 et global-not-found L62 utilisent renderToStaticMarkup puis toMatch sur html/body ; le commentaire L35-38 explique la fusion des singletons par React 19."
+      "global-error.test L49-50 et global-not-found.test L65-66 utilisent renderToStaticMarkup avec la regex ^<html...<body...</body></html>$."
      ],
      "evidence": [
-      "",
-      "",
       ""
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "escalated": false
     }
    },
    "contrary": null,
    "placed": {
-    "pack_line": 82,
+    "pack_line": 81,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "frontend-app:tests:6",
+   "id": "frontend-app:tests:4",
    "section": "tests",
-   "rank": 6,
-   "text": "- Les tests de composants important globals.css le mockent par un module vide avec vi.mock, pour éviter le parsing du CSS compilé par jsdom (`frontend-app:global-error.test.tsx:11`). [#e4e73302877cbf54-1]",
-   "fact_text": "Les tests de composants important globals.css le mockent par un module vide avec vi.mock, pour éviter le parsing du CSS compilé par jsdom (global-error.test.tsx)",
+   "rank": 4,
+   "text": "- Les libellés inlinés sont comparés aux errors.json de chaque locale par it.each, pour détecter la dérive. [#7635e3cab4ddf4b5-2] [#970d54c5ca43caab-5]",
+   "fact_text": "Les libellés inlinés sont comparés aux errors.json de chaque locale par it.each, pour détecter la dérive",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "frontend-app/e4e73302877cbf54-1"
+    "frontend-app/7635e3cab4ddf4b5-2",
+    "frontend-app/970d54c5ca43caab-5"
    ],
    "files": [
-    "frontend-app:global-error.test.tsx"
+    "frontend-app:global-error.test.tsx",
+    "frontend-app:global-not-found.test.tsx"
    ],
    "ranges": [
     [
      "frontend-app:global-error.test.tsx",
-     11,
-     11,
-     "d924bcd4b4101a279d03a86bb15442ab0163fcc92c665d513762e5e5920c481b"
-    ]
-   ],
-   "code_sha256": "d924bcd4b4101a279d03a86bb15442ab0163fcc92c665d513762e5e5920c481b",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.3,
-      "n": {
-       "identifiers": 4,
-       "values": 0,
-       "terms": 10
-      }
-     },
-     "restatement": "Le test mocke le module ../src/styles/globals.css avec un objet vide, ce qui neutralise l'import CSS dans l'environnement de test.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 3,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/global-error.test.tsx",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.75,
-      "values": null,
-      "terms": 0.6,
-      "n": {
-       "identifiers": 4,
-       "values": 0,
-       "terms": 10
-      }
-     },
-     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "rank_in_lot": 1,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 83,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "frontend-app:tests:7",
-   "section": "tests",
-   "rank": 7,
-   "text": "- Les tests de global-error retirent l'attribut lang de document.documentElement avant chaque test et restaurent l'espion console.error en afterEach. [#426933f23e56d1e4-1]",
-   "fact_text": "Les tests de global-error retirent l'attribut lang de document.documentElement avant chaque test et restaurent l'espion console.error en afterEach",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "frontend-app/426933f23e56d1e4-1"
-   ],
-   "files": [
-    "frontend-app:global-error.test.tsx"
-   ],
-   "ranges": [
+     113,
+     123,
+     "edc611f2b769486750575e3ccbabbcb592d4f27befd98d9a06064523545c810e"
+    ],
     [
-     "frontend-app:global-error.test.tsx",
-     36,
-     36,
-     "3416d207859a6473e3bc52634e2ba68c0e1324b657b3e16f4944c55aee8fd467"
+     "frontend-app:global-not-found.test.tsx",
+     284,
+     290,
+     "a7ca31170685f62bea24ff35bba0da732cb11fe490889307c6c6cf0135659df5"
     ]
    ],
-   "code_sha256": "3416d207859a6473e3bc52634e2ba68c0e1324b657b3e16f4944c55aee8fd467",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.333,
-      "values": null,
-      "terms": 0.444,
-      "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 9
-      }
-     },
-     "restatement": "Le beforeEach du test de GlobalError supprime l'attribut lang de document.documentElement, pour que chaque test parte d'un état sans langue définie.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 3,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/global-error.test.tsx",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.667,
-      "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 9
-      }
-     },
-     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "rank_in_lot": 2,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 84,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "frontend-app:tests:8",
-   "section": "tests",
-   "rank": 8,
-   "text": "- Les tests de parité comparent, par locale avec it.each, les messages inlinés aux fichiers public/locales/<locale>/errors.json, qu'un changement de libellé doit donc suivre. [#7635e3cab4ddf4b5-2]",
-   "fact_text": "Les tests de parité comparent, par locale avec it.each, les messages inlinés aux fichiers public/locales/<locale>/errors.json, qu'un changement de libellé doit donc suivre",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "frontend-app/7635e3cab4ddf4b5-2"
-   ],
-   "files": [
-    "frontend-app:global-error.test.tsx"
-   ],
-   "ranges": [
-    [
-     "frontend-app:global-error.test.tsx",
-     114,
-     114,
-     "52e060bff53b313e37e4361946d44748387d6177f79093d3c5a9e011c6b65ebc"
-    ]
-   ],
-   "code_sha256": "52e060bff53b313e37e4361946d44748387d6177f79093d3c5a9e011c6b65ebc",
+   "code_sha256": "4fa3bfd359f83e732c7aabd3636c24368c73ed35a6c3de90a38660f190588c93",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -2089,59 +2105,351 @@
      "overlap": {
       "identifiers": 0.5,
       "values": null,
-      "terms": 0.25,
+      "terms": 0.167,
       "n": {
        "identifiers": 2,
        "values": 0,
-       "terms": 12
+       "terms": 6
       }
      },
-     "restatement": "Le test paramétré it.each couvre la locale 'fr' avec la valeur frErrors.crash.incidentRef attendue. Les autres cas de la table sont hors extrait, donc leur contenu n'est pas visible.",
-     "confidence": "medium",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "restatement": "Un test paramétré (it.each) couvre fr, en, es et de. Pour chaque locale, il pousse l'URL /{locale}/anything, rend GlobalError avec une Error de digest 'abc123', puis vérifie que le texte du test id global-error-incident-ref vaut crash.incidentRef de la locale suivi de ' abc123'.",
+     "confidence": "high"
     },
     "rediscover": {
      "found": true,
-     "cost": 3,
+     "cost": 19,
      "within_budget": true,
-     "covered": false,
+     "covered": true,
      "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/global-error.test.tsx",
      "file_ok": true,
      "overlap": {
-      "identifiers": 0.5,
+      "identifiers": 1.0,
       "values": null,
-      "terms": 0.833,
+      "terms": 0.667,
       "n": {
        "identifiers": 2,
        "values": 0,
-       "terms": 12
+       "terms": 6
       }
      },
      "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "answer": "Le test global-error compare les incidentRef inlinés pour fr, en, es et de à public/locales/<locale>/errors.json, clé crash.incidentRef, avec it.each. La comparaison porte sur ce seul libellé, pas sur tous les libellés inlinés.",
+     "rank_in_lot": 5,
+     "guard": [
+      "negation_added"
+     ]
     },
     "comment": [],
     "refute": {
-     "votes": 3,
+     "votes": 1,
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "global-error.test.tsx L113-123 : it.each par locale compare incidentRef inliné à errors.json crash.incidentRef.",
-      "Les it.each par locale comparent incidentRef (global-error L113-123) et notFound.* (global-not-found L119-135) aux errors.json de chaque locale.",
-      "global-error.test.tsx L113-123 : it.each par locale comparant incidentRef inliné à errors.json crash.incidentRef, avec commentaire L111-112. Le périmètre est un libellé précis, mais la formulation générale n'est pas fausse."
+      "it.each sur fr/en/es/de comparant à errors.json (global-error L113-123, global-not-found L284-290)."
      ],
      "evidence": [
-      "",
-      "",
       ""
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "escalated": false
+    }
+   },
+   "notes": [
+    "meaning_guard"
+   ],
+   "contrary": null,
+   "placed": {
+    "pack_line": 82,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:tests:5",
+   "section": "tests",
+   "rank": 5,
+   "text": "- La sonde de global-not-found est testée sans réseau (fetch stubbé, adaptateur Axios remplacé puis restauré), et une erreur réseau n'émet aucun toast. [#fa73fe807687d3ad-1] [#fa73fe807687d3ad-2] [#d533936f68bec9ce-1] [#970d54c5ca43caab-6]",
+   "fact_text": "La sonde de global-not-found est testée sans réseau (fetch stubbé, adaptateur Axios remplacé puis restauré), et une erreur réseau n'émet aucun toast",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/fa73fe807687d3ad-1",
+    "frontend-app/fa73fe807687d3ad-2",
+    "frontend-app/d533936f68bec9ce-1",
+    "frontend-app/970d54c5ca43caab-6"
+   ],
+   "files": [
+    "frontend-app:global-not-found.test.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:global-not-found.test.tsx",
+     191,
+     193,
+     "7e88e4877b4211f599cae39a4b862df8b4100d4cd38b40ab9fad845a54e788bb"
+    ],
+    [
+     "frontend-app:global-not-found.test.tsx",
+     207,
+     207,
+     "2464fb8ddc1b511ace6e600571104ad8fe4e8a898a37f7a6ecbf515091b4eb40"
+    ],
+    [
+     "frontend-app:global-not-found.test.tsx",
+     239,
+     243,
+     "7b66513fc407e824dc9b06b5adef3645a2f9c3620cca556824c165e22e800215"
+    ],
+    [
+     "frontend-app:global-not-found.test.tsx",
+     315,
+     318,
+     "1f32f0b7c6de36bda8ab48552f2ce243e2903f279eebb3e51fd31d86f6629f36"
+    ]
+   ],
+   "code_sha256": "26a179b44d2e4ecfcda86087ae0c293be4592e421918d1f7f285b393598ebc6a",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.429,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 14
+      }
+     },
+     "restatement": "Ce bloc montre deux stubs de test. simulateProbe remplace fetch par un vi.fn asynchrone et remplace l'adaptateur apiClient.defaults.adapter par une fonction recevant une InternalAxiosRequestConfig. L'afterEach restaure l'adaptateur d'origine, appelle vi.unstubAllGlobals() et restaure le spy toastErrorSpy. Le dernier bloc attend, pour la page /fr/nope, qu'aucun toast d'erreur ne soit affiché, qu'aucun role alert ne soit présent et que le pathname reste /fr/nope, donc sans redirection.",
+     "confidence": "medium"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 4,
+     "within_budget": true,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/global-not-found.test.tsx",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.429,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 14
+      }
+     },
+     "job": "frontend-app:rediscover:frontend-app_global-not-found.test.tsx:2",
+     "answer": "Le test stubbe le fetch global avec vi.stubGlobal('fetch', ...) et remplace apiClient.defaults.adapter par un adaptateur fictif, restaurés dans afterEach (adapter remis à originalAdapter, vi.unstubAllGlobals). Dans le cas 'network-error', fetch lève un TypeError et l'adaptateur lève un AxiosError 'ERR_NETWORK'. Le test vérifie ensuite que toast.error n'a pas été appelé, qu'aucun role alert n'est présent et que le pathname reste /fr/nope."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 1,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "fetch stubbé via vi.stubGlobal, adaptateur Axios remplacé (L207) et restauré dans afterEach (L240) ; test network-error vérifie toastErrorSpy non appelé (L316)."
+     ],
+     "evidence": [
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": false
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": 83,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:tests:6",
+   "section": "tests",
+   "rank": 6,
+   "text": "- Les fallbacks de chargement attendent une seule région status, et les anciens testId de chargement timeline doivent être absents. [#d0b6197e7ba40a12-2] [#711e6b2b55e3971f-2]",
+   "fact_text": "Les fallbacks de chargement attendent une seule région status, et les anciens testId de chargement timeline doivent être absents",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/d0b6197e7ba40a12-2",
+    "frontend-app/711e6b2b55e3971f-2"
+   ],
+   "files": [
+    "frontend-app:[locale]/(app)/dashboard/loading.test.tsx",
+    "frontend-app:[locale]/(app)/timeline/loading.test.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:[locale]/(app)/dashboard/loading.test.tsx",
+     62,
+     62,
+     "128dbdc3f4ad2207f28ff2634174fc03c74dc3eb598ae2dee523d890d0f9cc66"
+    ],
+    [
+     "frontend-app:[locale]/(app)/timeline/loading.test.tsx",
+     34,
+     38,
+     "be545b997a89aa552f9fd48db855f850bebd1ff3a0d743f3dfe3448c5c459541"
+    ]
+   ],
+   "code_sha256": "4a7cab37d73b011acd34c7fd8b97fab8861a88a508686c8a3e737cb5872c6d15",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.25,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 8
+      }
+     },
+     "restatement": "Le test de `DashboardLoading` attend exactement un élément `statuses`. Le test de `TimelineLoading` vérifie que le rendu ne contient ni le testid `timeline-data-loading` ni l'ancien `timeline-loading` (DEC-S56-003).",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 12,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/dashboard/loading.test.tsx",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.5,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 8
+      }
+     },
+     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
+     "answer": "Le test dashboard vérifie qu'il n'existe qu'une seule région role=status (data-testid dashboard-loading-skeleton) et que le libellé common.spinner.loading est en sr-only. Le test timeline/loading.test.tsx vérifie que ni timeline-data-loading ni l'ancien timeline-loading ne sont présents (DEC-S56-003).",
+     "rank_in_lot": 4,
+     "guard": [
+      "negation_added"
+     ]
+    },
+    "comment": [],
+    "refute": {
+     "votes": 1,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "dashboard loading.test L62 toHaveLength(1) sur les statuts, timeline loading.test L36-37 vérifie l'absence de timeline-data-loading et timeline-loading."
+     ],
+     "evidence": [
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": false
+    }
+   },
+   "notes": [
+    "meaning_guard"
+   ],
+   "contrary": null,
+   "placed": {
+    "pack_line": 84,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:tests:7",
+   "section": "tests",
+   "rank": 7,
+   "text": "- Les tests vérifient la structure et non la géométrie, car jsdom ne mesure rien. [#bdb2f28c8bff0c1c-1]",
+   "fact_text": "Les tests vérifient la structure et non la géométrie, car jsdom ne mesure rien",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/bdb2f28c8bff0c1c-1"
+   ],
+   "files": [
+    "frontend-app:[locale]/(app)/settings/loading.test.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:[locale]/(app)/settings/loading.test.tsx",
+     31,
+     38,
+     "cc2ca2cb05ac7d71a8b0049c78fc0d03a867f01a157cfa7824067bb3a81886c4"
+    ]
+   ],
+   "code_sha256": "cc2ca2cb05ac7d71a8b0049c78fc0d03a867f01a157cfa7824067bb3a81886c4",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.333,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 6
+      }
+     },
+     "restatement": "Le test de `SettingsLoading` vérifie que le slot `settings-back-placeholder` porte `h-11`, `w-11` et `lg:hidden`, ne porte pas `h-9`, et possède `aria-hidden=\"true\"`. Il fixe la taille réelle du retour à 44 px, la géométrie étant mesurée en E2E.",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 12,
+     "within_budget": false,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/[locale]/(app)/dashboard/loading.test.tsx",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.5,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 6
+      }
+     },
+     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
+     "answer": "Le test dit explicitement qu'il vérifie la structure seulement, car jsdom ne calcule aucun layout. La largeur réelle est mesurée au navigateur par e2e/sprint-106-product-detail.spec.ts."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 1,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "settings/loading.test L32-33 : commentaire 'Structure seulement (jsdom ne met pas en page)', assertions sur classes seulement."
+     ],
+     "evidence": [
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": false
     }
    },
    "contrary": null,
@@ -2152,11 +2460,113 @@
    "uses": 0
   },
   {
+   "id": "frontend-app:tests:8",
+   "section": "tests",
+   "rank": 8,
+   "text": "- Les pages d'authentification vérifient l'absence de classes de tokens interdites et les zones par data-testid avec within. [#5df4adccc1101e69-1] [#723eb26f3eb70ce8-2] [#24f684d744010750-1]",
+   "fact_text": "Les pages d'authentification vérifient l'absence de classes de tokens interdites et les zones par data-testid avec within",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/5df4adccc1101e69-1",
+    "frontend-app/723eb26f3eb70ce8-2",
+    "frontend-app/24f684d744010750-1"
+   ],
+   "files": [
+    "frontend-app:[locale]/forgot-password/page.test.tsx",
+    "frontend-app:[locale]/register/page.test.tsx",
+    "frontend-app:[locale]/login/page.test.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:[locale]/forgot-password/page.test.tsx",
+     81,
+     81,
+     "477f68f731b2532d3899809f6b47394f9258b0edfe1b57f8ccb160912e45ccb9"
+    ],
+    [
+     "frontend-app:[locale]/register/page.test.tsx",
+     109,
+     123,
+     "12f5c6437f9390625cf84d2bc05878131607b79ae5daaef0a67638a23b1a2d6a"
+    ],
+    [
+     "frontend-app:[locale]/login/page.test.tsx",
+     118,
+     118,
+     "64cbe091c6d8bcfa849472a9730c2323551bfee643eff2dc18ea71ddf0816590"
+    ]
+   ],
+   "code_sha256": "33b15b7ee58245ddc21b5d2e45319b568585b22b21fc15e6ae3ecb116d95c66a",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.182,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "restatement": "Le test de `ForgotPasswordPage` exige l'absence de tout élément `.text-ink-faint`. Le test de `RegisterPage` exige les tokens `bg-bg text-ink`, `bg-surface`, et `bg-surface-2 border-rule-emphasis` (bordure fonctionnelle WCAG 1.4.11), l'absence de `border-rule-strong` et de `text-ink-faint`, et un bouton submit `bg-accent text-accent-ink`.",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": false,
+     "cost": 22,
+     "within_budget": false,
+     "covered": false,
+     "file": "",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.0,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "job": "frontend-app:rediscover:frontend-app_locale_app_dashboard_loading.test.tsx:1",
+     "answer": ""
+    },
+    "comment": [],
+    "refute": {
+     "votes": 1,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "register/forgot-password vérifient l'absence de .text-ink-faint et .border-rule-strong ; login interroge auth-form-zone par testid (within non visible dans l'extrait, mais pas de contre-preuve)."
+     ],
+     "evidence": [
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": false
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": 86,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
    "id": "frontend-app:tests:9",
    "section": "tests",
    "rank": 9,
-   "text": "- Les tests dépendant de la date fixent l'horloge avec vi.useFakeTimers limité à Date puis vi.setSystemTime, et restaurent les vrais timers en afterEach. [#ed6723b14e16397e-1]",
-   "fact_text": "Les tests dépendant de la date fixent l'horloge avec vi.useFakeTimers limité à Date puis vi.setSystemTime, et restaurent les vrais timers en afterEach",
+   "text": "- Un test dépendant de la date fige seulement Date avec useFakeTimers et restaure les vrais timers. [#ed6723b14e16397e-1]",
+   "fact_text": "Un test dépendant de la date fige seulement Date avec useFakeTimers et restaure les vrais timers",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -2168,12 +2578,12 @@
    "ranges": [
     [
      "frontend-app:global-not-found.test.tsx",
-     46,
-     47,
-     "5f1192c59add29da5c59743afed143dd436f98a6db9d32991638227fc6f92c14"
+     49,
+     49,
+     "3e6e9d4bcd0b93bcb9ac1eb7c50ec0a23020120b3ec5eed4d497bfb9033db481"
     ]
    ],
-   "code_sha256": "5f1192c59add29da5c59743afed143dd436f98a6db9d32991638227fc6f92c14",
+   "code_sha256": "3e6e9d4bcd0b93bcb9ac1eb7c50ec0a23020120b3ec5eed4d497bfb9033db481",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -2182,65 +2592,64 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.333,
+      "identifiers": 1.0,
       "values": null,
-      "terms": 0.333,
+      "terms": 0.429,
       "n": {
-       "identifiers": 3,
+       "identifiers": 1,
        "values": 0,
-       "terms": 9
+       "terms": 7
       }
      },
-     "restatement": "Le beforeEach de GlobalNotFound.test ne simule que l'objet Date avec vi.useFakeTimers({ toFake: ['Date'] }) puis fixe l'heure système au 24 septembre 2026 à 09:00 heure locale (new Date(2026, 8, 24, 9, 0)), ce qui rend les tests déterministes pour le code qui lit la date. Les autres timers ne sont pas simulés.",
-     "confidence": "high",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "restatement": "Dans beforeEach du test GlobalNotFound, vi.useFakeTimers est appelé avec toFake limité à ['Date']. Seul Date est simulé, alors que setTimeout et les autres timers restent réels. L'extrait ne montre pas la suite du test.",
+     "confidence": "medium"
     },
     "rediscover": {
      "found": true,
-     "cost": 2,
+     "cost": 4,
      "within_budget": true,
      "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/components/products/ProductSparkline.test.tsx",
-     "file_ok": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/app/global-not-found.test.tsx",
+     "file_ok": true,
      "overlap": {
       "identifiers": 1.0,
       "values": null,
-      "terms": 0.778,
+      "terms": 0.571,
       "n": {
-       "identifiers": 3,
+       "identifiers": 1,
        "values": 0,
-       "terms": 9
+       "terms": 7
       }
      },
-     "job": "frontend-app:rediscover:frontend-app_global-error.tsx:2",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "job": "frontend-app:rediscover:frontend-app_global-not-found.test.tsx:2",
+     "answer": "Le beforeEach appelle vi.useFakeTimers({ toFake: ['Date'] }) puis vi.setSystemTime(new Date(2026, 8, 24, 9, 0)), donc seul Date est figé (jeudi 24 septembre 2026). L'afterEach appelle vi.useRealTimers() pour restaurer les vrais timers.",
+     "rank_in_lot": 1,
+     "guard": [
+      "condition:seulement"
+     ]
     },
     "comment": [],
     "refute": {
-     "votes": 3,
+     "votes": 1,
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "global-not-found.test.tsx L46-47 useFakeTimers toFake Date + setSystemTime ; afterEach L51 useRealTimers.",
-      "global-not-found beforeEach L46-47 appelle useFakeTimers({toFake:['Date']}) puis setSystemTime. afterEach L51 appelle useRealTimers.",
-      "global-not-found.test.tsx L46-47 fixe useFakeTimers({toFake:['Date']}) et setSystemTime ; L51 afterEach appelle vi.useRealTimers()."
+      "beforeEach L49 useFakeTimers({ toFake: ['Date'] }), afterEach L54 useRealTimers."
      ],
      "evidence": [
-      "",
-      "",
       ""
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "escalated": false
     }
    },
+   "notes": [
+    "meaning_guard"
+   ],
    "contrary": null,
    "placed": {
-    "pack_line": 86,
+    "pack_line": 87,
     "annex_table": null
    },
    "uses": 0
@@ -2249,25 +2658,32 @@
    "id": "frontend-app:questions:1",
    "section": "questions",
    "rank": 1,
-   "text": "- Faut-il aligner les pages d'authentification sur les fallbacks pour l'usage de useTranslations ? La page de connexion l'appelle sans namespace avec des clés complètes, alors que les fallbacks passent un namespace, voir `frontend-app:[locale]/login/page.tsx:28`. [#f4a196fc94aea5ef-1]",
-   "fact_text": "Faut-il aligner les pages d'authentification sur les fallbacks pour l'usage de useTranslations ? La page de connexion l'appelle sans namespace avec des clés complètes, alors que les fallbacks passent un namespace, voir page.tsx",
+   "text": "- Le titre de la page 404 non matchée doit-il rester non localisé ? Selon la javadoc de metadata, il reprend le titre d'avant #413 et ne doit pas être amélioré sans re-mesurer le décompte du prérendu, et le code exporte metadata depuis un Server Component parent sans autre précision. [#5152fca597b37a27-1] [#46f33cf1a8b53c3e-1] `frontend-app:global-not-found.tsx:49-63`",
+   "fact_text": "Le titre de la page 404 non matchée doit-il rester non localisé ? Selon la javadoc de metadata, il reprend le titre d'avant #413 et ne doit pas être amélioré sans re-mesurer le décompte du prérendu, et le code exporte metadata depuis un Server Component parent sans autre précision. global-not-found.tsx",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "frontend-app/f4a196fc94aea5ef-1"
+    "frontend-app/5152fca597b37a27-1",
+    "frontend-app/46f33cf1a8b53c3e-1"
    ],
    "files": [
-    "frontend-app:[locale]/login/page.tsx"
+    "frontend-app:global-not-found.tsx"
    ],
    "ranges": [
     [
-     "frontend-app:[locale]/login/page.tsx",
-     28,
-     28,
-     "d1d853730f0f7abfbc0c7eebff7db83daf8718e869258aff55544b7672ea90c1"
+     "frontend-app:global-not-found.tsx",
+     49,
+     55,
+     "1b6601e2584e27d88585374d36225386f1b1434f3eac611a764ea09fbf73bf15"
+    ],
+    [
+     "frontend-app:global-not-found.tsx",
+     57,
+     63,
+     "d54eb9e6bdf4cf179539473ee0f1f30876672684f83213edb0e036c96bbba85c"
     ]
    ],
-   "code_sha256": "d1d853730f0f7abfbc0c7eebff7db83daf8718e869258aff55544b7672ea90c1",
+   "code_sha256": "c1d60c2564368b2c7bd0d8cd792a1620628d197b881d3fded341736c3c558d2e",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -2275,15 +2691,20 @@
     "fidelity": null,
     "deduce": null,
     "rediscover": null,
-    "comment": [],
+    "comment": [
+     {
+      "id": "frontend-app/5152fca597b37a27-1",
+      "verdict": "confirmed"
+     }
+    ],
     "refute": {
      "votes": 3,
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Le code constate la différence (login L28 useTranslations() sans namespace, fallbacks avec namespace) mais ne dit pas s'il faut aligner, c'est une décision de conception.",
-      "Le code constate la divergence. Les pages d'authentification appellent useTranslations() sans namespace (login L28), les loading.tsx passent un namespace. Le code ne tranche pas s'il faut aligner, c'est un choix de conception.",
-      "Le code constate l'écart mais ne tranche pas la question de conception. Login, register, forgot-password, reset-password et dashboard appellent useTranslations() sans namespace, les autres pages et fallbacks passent un namespace."
+      "Le code exporte metadata = { title: 'Ma Timeline' } (global-not-found.tsx L57-60) et ne localise pas le titre, mais le choix de le laisser ainsi reste une décision de produit appuyée sur un commentaire. Rien ne tranche qu'il doive le rester. Les pages privacy et terms ont un generateMetadata localisé, mais elles sont sous [locale], ce qui ne répond pas pour la 404 globale.",
+      "Le code ne tranche pas le « doit-il ». `metadata.title` vaut 'Ma Timeline' (global-not-found.tsx L57-60), un test (global-not-found.test.tsx L149) et un e2e (document-lang.spec.ts L89) figent la valeur, mais la contrainte « ne pas améliorer sans re-mesurer » ne vient que du commentaire L49-55.",
+      "Le code exporte `metadata` avec un titre statique 'Ma Timeline' (global-not-found.tsx L57-60) depuis un Server Component, sans localisation. Le code ne tranche pas si ce choix doit rester, seul le commentaire L49-55 le dit."
      ],
      "evidence": [
       "",
@@ -2298,27 +2719,27 @@
       "outcome": null,
       "votes": 3,
       "supporters": 0,
-      "budget": 30,
+      "budget": 12,
       "searches": [
        [
         {
          "tool": "Grep",
-         "target": "useTranslations dans loading.tsx",
-         "found": "tous les fallbacks passent un namespace (shell.timeline, settings, products, common)"
+         "target": "generateMetadata|Ma Timeline dans frontend/app",
+         "found": "Le titre statique 'Ma Timeline' est dans global-not-found.tsx L58 et app/layout.tsx L29. Un test (global-not-found.test.tsx L149) fige ce titre. generateMetadata n'existe que dans privacy et terms, so"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "useTranslations\\( dans frontend/app",
-         "found": "auth sans namespace, loading et pages (app) avec namespace, dashboard/page.tsx sans namespace"
+         "target": "Ma Timeline|globalNotFound (frontend)",
+         "found": "global-not-found.tsx L58 `title: 'Ma Timeline'`, test global-not-found.test.tsx L149, e2e document-lang.spec.ts L89, flag experimental.globalNotFound dans next.config.mjs L75. Aucun code ne montre que"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "useTranslations dans frontend/app",
-         "found": "pages auth et dashboard/page.tsx sans namespace, loading.tsx et pages (app) avec namespace"
+         "target": "globalNotFound|generateMetadata|export const metadata dans frontend/app",
+         "found": "Seul global-not-found.tsx et layout.tsx exportent metadata statique ; generateMetadata n'existe que sur privacy et terms, hors /_not-found."
         }
        ]
       ],
@@ -2327,13 +2748,13 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-14T12:00:00+01:00"
     }
    },
    "contrary": null,
    "check": "answer",
    "placed": {
-    "pack_line": 90,
+    "pack_line": 91,
     "annex_table": null
    },
    "uses": 0
@@ -2342,9 +2763,9 @@
    "id": "frontend-app:alerts:1",
    "section": "alerts",
    "rank": 1,
-   "text": "- GlobalError et GlobalNotFoundScreen réécrivent en ligne le style de --font-ui au lieu d'importer fontUiStyle, alors que le commentaire de fonts.ts présente cette dérivation comme source unique, donc une modification dans fonts.ts n'atteint pas ces deux écrans : répercuter le changement dans `frontend-app:global-error.tsx:123` et `frontend-app:global-not-found-screen.tsx:144`, ou importer fontUiStyle. [#27d6940a021f46a6-1] [#4a72ffec01bdd565-1]",
-   "fact_text": "GlobalError et GlobalNotFoundScreen réécrivent en ligne le style de --font-ui au lieu d'importer fontUiStyle, alors que le commentaire de fonts.ts présente cette dérivation comme source unique, donc une modification dans fonts.ts n'atteint pas ces deux écrans : répercuter le changement dans global-error.tsx et global-not-found-screen.tsx, ou importer fontUiStyle",
-   "consigne": null,
+   "text": "- Les pages global-error et global-not-found-screen posent la variable --font-ui en littéral inline sur la balise html, alors que fonts.ts exporte fontUiStyle comme source unique. Un changement de la police d'interface doit donc être répété à deux endroits, sinon ces écrans divergent du reste ⇒ modifier fonts.ts ne suffit pas, importer fontUiStyle ou mettre les deux littéraux à jour. `frontend-app:global-error.tsx:120-124` `frontend-app:global-not-found-screen.tsx:192-196` [#27d6940a021f46a6-1] [#4a72ffec01bdd565-1]",
+   "fact_text": "Les pages global-error et global-not-found-screen posent la variable --font-ui en littéral inline sur la balise html, alors que fonts.ts exporte fontUiStyle comme source unique. Un changement de la police d'interface doit donc être répété à deux endroits, sinon ces écrans divergent du reste",
+   "consigne": "modifier fonts.ts ne suffit pas, importer fontUiStyle ou mettre les deux littéraux à jour. global-error.tsx global-not-found-screen.tsx",
    "consigne_dropped": false,
    "cites": [
     "frontend-app/27d6940a021f46a6-1",
@@ -2357,23 +2778,29 @@
    "ranges": [
     [
      "frontend-app:global-error.tsx",
-     123,
-     123,
-     "23d3f2f01b9715fa3a7231fe64c3711c4eb843db61cc0fb3c1e574eea47400db"
+     120,
+     124,
+     "d0754530ebee72a2ca05656fa49dd4a6de6be2dd2a0ecdb0587be8e28705ac5c"
     ],
     [
      "frontend-app:global-not-found-screen.tsx",
-     144,
-     144,
-     "ba825f769a92a229754cd4bc57bbc00a6b50edb91be04afcef048651d738fc57"
+     192,
+     196,
+     "934dd23b1e7ef3595f9f23a10b929ecf5194d6821f616e45661a1cf4fdd9ee1a"
     ]
    ],
-   "code_sha256": "bea73fdbb8c8902262d2a0a932e94582146b6182f7f4aeb1ae2364749af8b848",
+   "code_sha256": "e23475370c0d1f22047eb5d754cc30d253fb3a9c8e7e52fbf6e3844ac4560800",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
    "measures": {
-    "fidelity": null,
+    "fidelity": {
+     "fact_supported": true,
+     "consigne_supported": true,
+     "reason": "Les deux faits confirment le littéral inline --font-ui sur la balise html de global-error et global-not-found-screen, et le commentaire de fonts.ts présentant fontUiStyle comme source unique ; la consigne d'importer fontUiStyle figure dans le fait décrivant l'écart.",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
+    },
     "deduce": null,
     "rediscover": null,
     "comment": [],
@@ -2382,9 +2809,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Les deux écrans écrivent en ligne `'--font-ui': 'var(--font-display)'` (global-error.tsx L123, global-not-found-screen.tsx L144), alors que [locale]/layout.tsx L73 utilise fontUiStyle. Une modification de fonts.ts n'atteint donc pas ces deux écrans.",
-      "Les L123 et L144 réécrivent bien '--font-ui': 'var(--font-display)' au lieu d'importer fontUiStyle, alors que [locale]/layout.tsx L73 l'importe. Seul un test vérifie les exports de fonts.ts, pas ces deux écrans.",
-      "Le style --font-ui est écrit en ligne aux l.123 (global-error.tsx) et l.144 (global-not-found-screen.tsx). Seul [locale]/layout.tsx importe fontUiStyle. Rien ne garantit la synchronisation avec fonts.ts."
+      "fonts.ts L65 exporte fontUiStyle, utilisé par [locale]/layout.tsx L73, alors que global-error.tsx L123 et global-not-found-screen.tsx L195 répètent le littéral. Aucun garde-fou lu ne couvre ces deux fichiers.",
+      "global-error.tsx:123 et global-not-found-screen.tsx:195 posent '--font-ui': 'var(--font-display)' en littéral. storybook-font-shell.test.ts ne garde que app/[locale]/layout.tsx et .storybook/preview.ts (CONSUMERS, lignes 56-59), donc ces deux écrans ne sont pas couverts.",
+      "global-error.tsx:123 et global-not-found-screen.tsx:195 écrivent le littéral inline alors que fonts.ts:65 exporte fontUiStyle ; le test storybook-font-shell ne couvre que d'autres consommateurs, pas ces deux fichiers."
      ],
      "evidence": [
       "",
@@ -2404,22 +2831,32 @@
        [
         {
          "tool": "Grep",
-         "target": "fontUiStyle dans frontend/app",
-         "found": "Défini dans fonts.ts L65 et utilisé seulement par [locale]/layout.tsx, pas par les deux écrans globaux."
+         "target": "fontUiStyle|--font-ui dans frontend",
+         "found": "fonts.ts exporte fontUiStyle, layout l'importe, les deux écrans globaux ont le littéral inline ; le test storybook-font-shell ne vise que Storybook"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "fontUiStyle|FONT_UI_VALUE|FONT_UI_VARIABLE dans frontend",
-         "found": "Consommé par [locale]/layout.tsx et .storybook/preview.ts. Le test storybook-font-shell.test.ts vérifie la source de fonts.ts et le shell Storybook, pas global-error ni global-not-found-screen."
+         "target": "fontUiStyle|--font-ui dans frontend",
+         "found": "fontUiStyle n'est importé que par app/[locale]/layout.tsx. Les deux écrans d'erreur ont le littéral en dur."
+        },
+        {
+         "tool": "Read",
+         "target": "frontend/src/styles/__tests__/storybook-font-shell.test.ts",
+         "found": "La garde de parité ne couvre que layout.tsx et preview.ts, pas global-error ni global-not-found-screen."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "fontUiStyle|--font-ui dans frontend/app",
-         "found": "fontUiStyle défini dans fonts.ts l.65 et utilisé seulement dans [locale]/layout.tsx l.73. Les deux écrans globaux dupliquent la valeur littérale."
+         "target": "fontUiStyle|--font-ui dans frontend",
+         "found": "fontUiStyle utilisé par [locale]/layout.tsx:73 ; littéraux dans global-error.tsx:123 et global-not-found-screen.tsx:195."
+        },
+        {
+         "tool": "Read",
+         "target": "src/styles/__tests__/storybook-font-shell.test.ts L60-110",
+         "found": "Garde la parité pour CONSUMERS (app layout, Storybook), pas ces deux écrans."
         }
        ]
       ],
@@ -2428,13 +2865,472 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "reused_from": "2026-12-14T12:00:00+01:00"
     }
    },
    "contrary": null,
    "check": "guards",
    "placed": {
-    "pack_line": 94,
+    "pack_line": 95,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:alerts:2",
+   "section": "alerts",
+   "rank": 2,
+   "text": "- Selon la javadoc, les messages 404 de global-not-found-screen sont une copie typée de notFound.* de errors.json, sans lien automatique. Modifier errors.json ne change pas cet écran : reporter à la main chaque changement de texte dans `frontend-app:global-not-found-screen.tsx:91-95`. [#da27a7b668cd53e5-1]",
+   "fact_text": "Selon la javadoc, les messages 404 de global-not-found-screen sont une copie typée de notFound.* de errors.json, sans lien automatique",
+   "consigne": "Modifier errors.json ne change pas cet écran : reporter à la main chaque changement de texte dans global-not-found-screen.tsx",
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/da27a7b668cd53e5-1"
+   ],
+   "files": [
+    "frontend-app:global-not-found-screen.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:global-not-found-screen.tsx",
+     91,
+     95,
+     "24be682bb2ddea646b739a9b4c94c10368dcbc560018bdf8282ffc3b929bbc81"
+    ]
+   ],
+   "code_sha256": "24be682bb2ddea646b739a9b4c94c10368dcbc560018bdf8282ffc3b929bbc81",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": {
+     "fact_supported": true,
+     "consigne_supported": true,
+     "reason": "La convention indique que MESSAGES est une copie typée de notFound.* de errors.json, à resynchroniser à la main, ce qui porte à la fois le constat et la consigne de report manuel.",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
+    },
+    "deduce": null,
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "frontend-app/da27a7b668cd53e5-1",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "La javadoc L91-94 dit copie conforme de errors.json notFound.*, à resynchroniser à la main. MESSAGES est typé (NotFoundMessages) mais aucun lien automatique. Contrairement à global-error.test.tsx, qui compare incidentRef à errors.json, aucun test comparable n'a été vu pour ces messages.",
+      "MESSAGES (lignes 91-95) est une copie inlinée de errors.json notFound.*, avec la mention « À resynchroniser ». Un test de parité existe (global-not-found.test.tsx:123-127). Il détecte une divergence mais ne l'empêche pas, et ne propage rien automatiquement. La consigne de report manuel reste exacte.",
+      "MESSAGES (l.91-95) est bien une copie à resynchroniser à la main. Mais global-not-found.test.tsx compare ces libellés à errors.json notFound.* et échoue en cas de divergence."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "supported",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "guards",
+      "outcome": "guarded",
+      "votes": 3,
+      "supporters": 1,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Read",
+         "target": "global-not-found-screen.tsx L91-132",
+         "found": "MESSAGES inlinés, commentaire de resynchronisation manuelle"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "notFound dans app/global-not-found*.test.tsx",
+         "found": "Le test compare les libellés inlinés à errors.json notFound.* pour 4 locales. C'est une détection en test, pas un lien automatique."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "errors.json|notFound. dans *.test.tsx de app",
+         "found": "global-not-found.test.tsx l.121-127 compare MESSAGES aux 4 errors.json."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0,
+      "evidence": [
+       {
+        "file": "frontend-app:global-not-found.test.tsx",
+        "line_start": 121,
+        "line_end": 127,
+        "evidence": "libellés identiques à errors.json → notFound.*",
+        "evidence_check": "exact",
+        "kind": "other",
+        "effect": "Un test échoue si les messages inlinés divergent de errors.json notFound.*, la resynchronisation reste manuelle mais la divergence est détectée."
+       }
+      ],
+      "rule_proposal": {
+       "text": "Après modification de notFound.* dans errors.json, reporter les textes dans MESSAGES de global-not-found-screen.tsx, le test global-not-found.test.tsx signale tout écart.",
+       "file": "frontend-app:global-not-found.test.tsx",
+       "line_start": 121,
+       "line_end": 127,
+       "evidence": "libellés identiques à errors.json → notFound.*"
+      }
+     },
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
+    },
+    "confirm": {
+     "confirmed": false,
+     "guard": -1,
+     "reason": "L'alerte dit qu'aucun lien automatique n'existe entre les MESSAGES inlinés et errors.json notFound.*. Le test détecte une divergence sur les clés qu'il compare (eyebrow, title, description, backHome, week), mais la copie reste manuelle. Rien dans le context ne montre que toutes les clés notFound.* s",
+     "guards_sent": 1,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
+    }
+   },
+   "notes": [
+    "guard_unconfirmed"
+   ],
+   "contrary": null,
+   "check": "guards",
+   "placed": {
+    "pack_line": 96,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:alerts:3",
+   "section": "alerts",
+   "rank": 3,
+   "text": "- Selon le commentaire, le conteneur racine de register doit garder la classe relative, sans quoi le bloc absolu des contrôles de thème et de langue s'ancre à l'origine du document. Le code pose bien ce bloc en absolute top-4 right-4, donc ne pas retirer relative en nettoyant les classes : `frontend-app:[locale]/register/page.tsx:66-89`. [#56dfc456ee1b1204-3] [#260c2e7a812bc537-1]",
+   "fact_text": "Selon le commentaire, le conteneur racine de register doit garder la classe relative, sans quoi le bloc absolu des contrôles de thème et de langue s'ancre à l'origine du document. Le code pose bien ce bloc en absolute top-4 right-4, donc ne pas retirer relative en nettoyant les classes : page.tsx",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/56dfc456ee1b1204-3",
+    "frontend-app/260c2e7a812bc537-1"
+   ],
+   "files": [
+    "frontend-app:[locale]/register/page.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:[locale]/register/page.tsx",
+     66,
+     89,
+     "1f6cacdcbc0c659b57839227f0e544d04b38d3449227031d556750f842cb98e2"
+    ],
+    [
+     "frontend-app:[locale]/register/page.tsx",
+     75,
+     75,
+     "ea708d2dd6905bb0ced0611502908c8a8600ca400fe2f1addf6d29efb1a01e4f"
+    ]
+   ],
+   "code_sha256": "1a92e898c2dd9d1506055ae70754a137d176bc3d656994db1b7c83f143214b40",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": null,
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "frontend-app/260c2e7a812bc537-1",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "Le conteneur racine de register porte bien relative (L65) et le commentaire L66 le justifie. Rien dans le code ne garantit le maintien de la classe.",
+      "La ligne dit « selon le commentaire », donc elle n'est pas réfutable. Le bloc absolute top-4 right-4 est bien présent dans AuthCornerControls. Aucun code ne fait respecter l'invariant : seul un test vérifie les classes du composant.",
+      "La ligne est fidèle : register/page.tsx pose relative sur la racine (l.65) et AuthCornerControls est en absolute top-4 right-4 (l.28). Aucun garde-fou n'impose relative."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "guards",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Read",
+         "target": "register/page.tsx L55-75",
+         "found": "classe relative sur le conteneur racine, commentaire d'ancrage"
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "register/page.tsx",
+         "found": "racine en relative et commentaire #656"
+        },
+        {
+         "tool": "Grep",
+         "target": "absolute|relative dans frontend/src/components/auth",
+         "found": "AuthCornerControls en absolute top-4 right-4 (L28), commentaire L13, test de classes seulement"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "absolute dans AuthCornerControls.tsx",
+         "found": "className=\"absolute top-4 right-4 flex items-center gap-1\" l.28"
+        },
+        {
+         "tool": "Read",
+         "target": "register/page.tsx",
+         "found": "racine avec classe relative l.65"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "guards",
+   "placed": {
+    "pack_line": 97,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:alerts:4",
+   "section": "alerts",
+   "rank": 4,
+   "text": "- Selon le commentaire, global-not-found-screen utilise des balises a et non des Link, car ce document remplace le layout racine et une navigation client repartirait d'un arbre sans providers. Ne pas remplacer ces liens par Link : `frontend-app:global-not-found-screen.tsx:210-216`. [#5ea3a89d38aab0d1-1]",
+   "fact_text": "Selon le commentaire, global-not-found-screen utilise des balises a et non des Link, car ce document remplace le layout racine et une navigation client repartirait d'un arbre sans providers",
+   "consigne": "Ne pas remplacer ces liens par Link : global-not-found-screen.tsx",
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/5ea3a89d38aab0d1-1"
+   ],
+   "files": [
+    "frontend-app:global-not-found-screen.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:global-not-found-screen.tsx",
+     210,
+     216,
+     "37ec834eb4903054b34796279ba0b6327c32e74d65a2f225a9d51a9381b8dd67"
+    ]
+   ],
+   "code_sha256": "37ec834eb4903054b34796279ba0b6327c32e74d65a2f225a9d51a9381b8dd67",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": {
+     "fact_supported": true,
+     "consigne_supported": true,
+     "reason": "Le commentaire cité justifie l'usage de balises a plutôt que Link par le remplacement du layout racine et l'absence de providers, ce qui soutient l'interdiction de remplacer ces liens.",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
+    },
+    "deduce": null,
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "frontend-app/5ea3a89d38aab0d1-1",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "Le commentaire L210-211 explique le choix de <a> plutôt que <Link>, et le code L214 utilise bien <a href=...>.",
+      "global-not-found-screen.tsx:210-216 utilise <a> avec un commentaire expliquant pourquoi pas <Link>. La ligne est attribuée au commentaire. Aucun code ne force ce choix.",
+      "Commentaire l.210-211 et balise <a> l.214 conformes à la ligne. Aucun garde-fou automatique cherché ni trouvé qui empêche un remplacement par Link."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "supported",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "guards",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Read",
+         "target": "global-not-found-screen.tsx L184-226",
+         "found": "balise <a> avec href, aucun import de Link"
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "frontend/app/global-not-found-screen.tsx",
+         "found": "Balise <a> en ligne 214, aucun import de next/link. Le choix repose sur le commentaire seul."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "global-not-found-screen.tsx L205-225",
+         "found": "<a href> utilisé, commentaire explicite, pas de Link importé."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     },
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
+    }
+   },
+   "contrary": null,
+   "check": "guards",
+   "placed": {
+    "pack_line": 98,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "frontend-app:alerts:5",
+   "section": "alerts",
+   "rank": 5,
+   "text": "- Selon la javadoc, error.tsx du segment [locale] doit rester un composant client avec les props error et reset imposées par Next. Ne pas en faire un composant serveur ni changer ces props : `frontend-app:[locale]/error.tsx:16-42`. [#4ac83ca054b2de57-6]",
+   "fact_text": "Selon la javadoc, error.tsx du segment [locale] doit rester un composant client avec les props error et reset imposées par Next",
+   "consigne": "Ne pas en faire un composant serveur ni changer ces props : error.tsx",
+   "consigne_dropped": false,
+   "cites": [
+    "frontend-app/4ac83ca054b2de57-6"
+   ],
+   "files": [
+    "frontend-app:[locale]/error.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend-app:[locale]/error.tsx",
+     16,
+     42,
+     "05c6ef3c4093659fa024a0f7e9e71f641f93f3d736a127fa745ed15dde2e65f8"
+    ]
+   ],
+   "code_sha256": "05c6ef3c4093659fa024a0f7e9e71f641f93f3d736a127fa745ed15dde2e65f8",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": {
+     "fact_supported": true,
+     "consigne_supported": true,
+     "reason": "La javadoc citée impose que le crash boundary [locale] soit un composant client avec les props error et reset, ce qui couvre le constat et l'interdiction de le transformer en composant serveur ou de changer ces props.",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
+    },
+    "deduce": null,
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "frontend-app/4ac83ca054b2de57-6",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "error.tsx commence par 'use client' (l.1) et LocaleError prend { error, reset } (l.36-42), conforme à la javadoc. Aucun autre code ne le garantit, Next l'impose.",
+      "La ligne rapporte la javadoc de LocaleError (error.tsx L16-42), qui exige 'use client' et les props { error, reset }. La signature L36-42 les porte bien. La consigne redit cette contrainte de Next.",
+      "error.tsx L1 pose 'use client' et LocaleError (L36-42) prend { error, reset } comme la javadoc le dit."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "supported",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "guards",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Read",
+         "target": "frontend/app/[locale]/error.tsx",
+         "found": "'use client' en l.1, props error et reset typées l.36-42"
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "refute-84c872ccd4fb.excerpt.txt",
+         "found": "Javadoc L16-35 et signature LocaleError({ error, reset }) L36-42, cohérentes avec la ligne."
+        },
+        {
+         "tool": "Grep",
+         "target": "use\\(params\\)|await params dans frontend/app",
+         "found": "Aucun appelant ni garde-fou lié à error.tsx. La contrainte vient du framework."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "frontend/app/[locale]/error.tsx L1-15",
+         "found": "'use client' en première ligne"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 1
+     },
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
+    }
+   },
+   "contrary": null,
+   "check": "guards",
+   "placed": {
+    "pack_line": 99,
     "annex_table": null
    },
    "uses": 0
@@ -2442,104 +3338,203 @@
  ],
  "comment_facts": [
   {
-   "id": "frontend-app/0b1e57bd9a31e944-1",
+   "id": "frontend-app/de7e2f0ed7095ba3-1",
    "verdict": "unverifiable",
-   "code_says": "",
+   "code_says": "Le fichier products/loading.tsx rend un fallback Suspense (LoadingSkeleton variant list) pour le segment /products. Il ne contient aucune logique de segments enfants et ne référence pas [productId]/loading.tsx.",
    "code_line_start": 0,
    "code_line_end": 0,
    "code_evidence": "",
    "evidence_check": null,
    "code_file": "",
    "invalid": false,
-   "cache_digest": "a958638e6e8d0540a9ec3593a8d575baf0eb8255eb553d5bf260f823e6b03d47",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
-   "cited_by": [
-    "frontend-app:rules:5"
-   ],
-   "structure_rows_removed": []
-  },
-  {
-   "id": "frontend-app/5ea3a89d38aab0d1-1",
-   "verdict": "confirmed",
-   "code_says": "Le bouton de retour à l'accueil est une balise `<a>` native avec `href` vers `/${locale}`, et le fichier n'importe pas `Link` de next/link (imports lignes 1 à 10). Le commentaire est donc respecté.",
-   "code_line_start": 162,
-   "code_line_end": 168,
-   "code_evidence": "className={stateActionPrimary}",
-   "evidence_check": null,
-   "code_file": "frontend-app:global-not-found-screen.tsx",
-   "invalid": false,
-   "cache_digest": "bb9c37e0181cdf19028e7d592051fce05aa6a34e1aadf08ca2d4ebacb78fb69b",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
+   "cache_digest": "fdf44d580bfa11e835e410447143d18f4304978ccd7b32db161e2b24eb499997",
    "cited_by": [
     "frontend-app:rules:6"
    ],
    "structure_rows_removed": []
   },
   {
-   "id": "frontend-app/de7e2f0ed7095ba3-1",
-   "verdict": "unverifiable",
-   "code_says": "Le fichier rend un squelette de liste avec en-tête titre et sous-titre, onglets inertes en aria-hidden, barre de recherche et tri, puis LoadingSkeleton variant list avec rows 6. Il ne contient aucune logique de découpage par segment.",
-   "code_line_start": 0,
-   "code_line_end": 0,
-   "code_evidence": "",
+   "id": "frontend-app/34d67ae242ff007c-1",
+   "verdict": "confirmed",
+   "code_says": "useSessionProbe appelle fetch directement sur sessionProbeUrl() avec credentials 'include' et un signal d'annulation. Le fichier n'importe ni apiClient ni authService.",
+   "code_line_start": 166,
+   "code_line_end": 166,
+   "code_evidence": "fetch(sessionProbeUrl(), { credentials: 'include', signal: controller.signal })",
    "evidence_check": null,
-   "code_file": "",
+   "code_file": "frontend-app:global-not-found-screen.tsx",
    "invalid": false,
-   "cache_digest": "65c0d274bafb2985314f6fa6dd6686bd1c934a02d68f65cdbe3f5c72ab7cca28",
+   "cache_digest": "caad3fa93de7c5d30573004e30b0680c2ec05638e08950e7b419d66495e4b781",
    "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
+   "reused_from": "2026-12-14T12:00:00+01:00",
    "cited_by": [
-    "frontend-app:rules:10"
+    "frontend-app:rules:12"
+   ],
+   "structure_rows_removed": []
+  },
+  {
+   "id": "frontend-app/5152fca597b37a27-1",
+   "verdict": "confirmed",
+   "code_says": "La metadata exportée est un littéral statique : title 'Ma Timeline' et une description fixe, sans params, sans locale ni appel à headers() ou generateMetadata(). Le titre n'est donc pas localisé, comme le dit le commentaire.",
+   "code_line_start": 57,
+   "code_line_end": 60,
+   "code_evidence": "  title: 'Ma Timeline',",
+   "evidence_check": null,
+   "code_file": "frontend-app:global-not-found.tsx",
+   "invalid": false,
+   "cache_digest": "6722654d08a043ff4f1e6239a0153b7021a6a35c4c0402cbcaff04bebdf0683b",
+   "reused": true,
+   "reused_from": "2026-12-14T12:00:00+01:00",
+   "cited_by": [
+    "frontend-app:questions:1"
+   ],
+   "structure_rows_removed": []
+  },
+  {
+   "id": "frontend-app/da27a7b668cd53e5-1",
+   "verdict": "confirmed",
+   "code_says": "MESSAGES est déclaré comme Record<Locale, NotFoundMessages> et contient les entrées fr, en, es et de, inlinées dans le fichier. La synchronisation manuelle avec errors.json n'est pas vérifiable depuis ce code, car ce JSON n'a pas été lu.",
+   "code_line_start": 95,
+   "code_line_end": 95,
+   "code_evidence": "const MESSAGES: Record<Locale, NotFoundMessages> = {",
+   "evidence_check": null,
+   "code_file": "frontend-app:global-not-found-screen.tsx",
+   "invalid": false,
+   "cache_digest": "bdf80f6c62a1d7d24cfd3e96f03d9596f410bd3c0681cefc173db7fdb1bb85f3",
+   "reused": true,
+   "reused_from": "2026-12-14T12:00:00+01:00",
+   "cited_by": [
+    "frontend-app:alerts:2"
+   ],
+   "structure_rows_removed": []
+  },
+  {
+   "id": "frontend-app/260c2e7a812bc537-1",
+   "verdict": "confirmed",
+   "code_says": "Le conteneur racine de RegisterPage porte la classe relative (bg-bg text-ink relative flex flex-1 flex-col), et AuthCornerControls est rendu à l'intérieur. Le commentaire est en réalité aux lignes 66 et non 75 (la ligne 75 est className de la balise form).",
+   "code_line_start": 65,
+   "code_line_end": 65,
+   "code_evidence": "<div className=\"bg-bg text-ink relative flex flex-1 flex-col\">",
+   "evidence_check": null,
+   "code_file": "frontend-app:[locale]/register/page.tsx",
+   "invalid": false,
+   "cache_digest": "2ae313068b96bf640c259e780a7cdb80c346edebf6df1d5f7432369a043a8c80",
+   "cited_by": [
+    "frontend-app:alerts:3"
+   ],
+   "structure_rows_removed": []
+  },
+  {
+   "id": "frontend-app/5ea3a89d38aab0d1-1",
+   "verdict": "confirmed",
+   "code_says": "Les liens de GlobalNotFoundScreen sont des balises a natives avec href, et le fichier n'importe pas Link de next/link. Le lien cible le tableau de bord si signedIn est vrai, sinon la racine de locale.",
+   "code_line_start": 214,
+   "code_line_end": 220,
+   "code_evidence": "href={signedIn ? `/${locale}/dashboard` : `/${locale}`}",
+   "evidence_check": null,
+   "code_file": "frontend-app:global-not-found-screen.tsx",
+   "invalid": false,
+   "cache_digest": "a56ac39415c691eb41f3bee6569adb6b32bb93cf6dcbed0cbfa516ca13419e8f",
+   "reused": true,
+   "reused_from": "2026-12-14T12:00:00+01:00",
+   "cited_by": [
+    "frontend-app:alerts:4"
+   ],
+   "structure_rows_removed": []
+  },
+  {
+   "id": "frontend-app/4ac83ca054b2de57-6",
+   "verdict": "confirmed",
+   "code_says": "LocaleError est un composant client ('use client' ligne 1) qui reçoit error et reset. error sert à isForbiddenError, à useEffect (console.error) et à error.digest ; reset est branché sur le onClick du bouton error-retry (ligne 65) pour relancer le rendu.",
+   "code_line_start": 36,
+   "code_line_end": 65,
+   "code_evidence": "export default function LocaleError({",
+   "evidence_check": null,
+   "code_file": "frontend-app:[locale]/error.tsx",
+   "invalid": false,
+   "cache_digest": "249337ad698119306335b3657482d7f08d6bf8214f3d253e1a7424e2ce8ab4e5",
+   "reused": true,
+   "reused_from": "2026-12-14T12:00:00+01:00",
+   "cited_by": [
+    "frontend-app:alerts:5"
    ],
    "structure_rows_removed": []
   }
  ],
  "facts_validated": [
-  "frontend-app/35eb2e637ab761d4-1",
-  "frontend-app/da27a7b668cd53e5-1",
-  "frontend-app/eb3039b22898acac-1",
-  "frontend-app/a9a3bfc89eae1e73-4",
-  "frontend-app/a9a3bfc89eae1e73-1",
-  "frontend-app/0b1e57bd9a31e944-1",
-  "frontend-app/5ea3a89d38aab0d1-1",
-  "frontend-app/161671a13789cc97-2",
-  "frontend-app/f4a196fc94aea5ef-4",
-  "frontend-app/de7e2f0ed7095ba3-1",
+  "frontend-app/1370ba4bb014b3f4-4",
+  "frontend-app/e518bdffdde4a66d-1",
+  "frontend-app/19fd9e3b3606b1c1-1",
+  "frontend-app/2ab9af86d9b9970b-1",
   "frontend-app/de7e2f0ed7095ba3-3",
-  "frontend-app/9935ac2669628575-1",
-  "frontend-app/d679d18eecb2b3a9-1",
-  "frontend-app/d0b6197e7ba40a12-2",
-  "frontend-app/98b1a65dc3f3bcba-1",
-  "frontend-app/d0b6197e7ba40a12-3",
-  "frontend-app/711e6b2b55e3971f-1",
+  "frontend-app/de7e2f0ed7095ba3-5",
+  "frontend-app/de7e2f0ed7095ba3-2",
+  "frontend-app/de7e2f0ed7095ba3-1",
+  "frontend-app/de7e2f0ed7095ba3-6",
+  "frontend-app/6c6a5005a986a168-2",
+  "frontend-app/f6fc1f69dbd3ffb6-3",
+  "frontend-app/60e83af7fd4c9b52-3",
+  "frontend-app/c752a9a31125d21e-1",
+  "frontend-app/222d09049eab3376-1",
+  "frontend-app/608c8c1c9eab8f9d-1",
+  "frontend-app/f4a196fc94aea5ef-1",
+  "frontend-app/56dfc456ee1b1204-2",
+  "frontend-app/a9a3bfc89eae1e73-1",
+  "frontend-app/35eb2e637ab761d4-1",
+  "frontend-app/eb3039b22898acac-1",
+  "frontend-app/34d67ae242ff007c-1",
+  "frontend-app/a7f76a8696d9e042-1",
+  "frontend-app/0e29d30115ce01cb-1",
+  "frontend-app/e4e73302877cbf54-1",
   "frontend-app/51e2ed2e25cd54bd-1",
   "frontend-app/970d54c5ca43caab-1",
   "frontend-app/7635e3cab4ddf4b5-2",
+  "frontend-app/970d54c5ca43caab-5",
+  "frontend-app/fa73fe807687d3ad-1",
+  "frontend-app/fa73fe807687d3ad-2",
+  "frontend-app/d533936f68bec9ce-1",
+  "frontend-app/970d54c5ca43caab-6",
+  "frontend-app/d0b6197e7ba40a12-2",
+  "frontend-app/711e6b2b55e3971f-2",
+  "frontend-app/bdb2f28c8bff0c1c-1",
+  "frontend-app/5df4adccc1101e69-1",
+  "frontend-app/723eb26f3eb70ce8-2",
+  "frontend-app/24f684d744010750-1",
   "frontend-app/ed6723b14e16397e-1",
-  "frontend-app/f4a196fc94aea5ef-1",
+  "frontend-app/5152fca597b37a27-1",
+  "frontend-app/46f33cf1a8b53c3e-1",
   "frontend-app/27d6940a021f46a6-1",
-  "frontend-app/4a72ffec01bdd565-1"
+  "frontend-app/4a72ffec01bdd565-1",
+  "frontend-app/da27a7b668cd53e5-1",
+  "frontend-app/56dfc456ee1b1204-3",
+  "frontend-app/260c2e7a812bc537-1",
+  "frontend-app/5ea3a89d38aab0d1-1",
+  "frontend-app/4ac83ca054b2de57-6"
  ],
  "counts": {
-  "units": 23,
-  "admit": 23,
-  "annex": 0,
+  "units": 28,
+  "admit": 26,
+  "annex": 2,
   "drop": 0,
   "hold": 0,
   "pending": 0,
+  "hold_new": 0,
+  "hold_carried": 0,
+  "guard_unconfirmed": 1,
+  "guard_kept": 3,
+  "equivalence_sent": 6,
+  "equivalence_confirmed": 4,
+  "equivalence_kept": 2,
   "consigne_before_unsupported": 0,
   "consigne_after_dropped": 0,
   "structure_rows_removed": 0,
   "framework": 0,
   "guarded_elsewhere": 0,
   "resolved": 0,
-  "restricted": 0,
+  "restricted": 3,
   "counterexample": 0,
   "promoted": 0,
   "kept_for": {
-   "rediscovered": 7
+   "rediscovered": 2
   },
   "pointers_removed": 0,
   "restored_alerts": 0,
@@ -2548,17 +3543,24 @@
  "answers": [],
  "budget_cut": [],
  "structure_rows_removed": [],
- "notes": [],
- "base_sha256_after": "ad9937b97d60ecec667f209978fcd6eb87e8aec92df4275b4f5fe40f0cb1b7c3",
+ "notes": [
+  "frontend-app:alerts:2 : consigne non retrouvée dans la ligne, ligne laissée telle quelle",
+  "frontend-app:alerts:4 : consigne non retrouvée dans la ligne, ligne laissée telle quelle",
+  "frontend-app:alerts:5 : consigne non retrouvée dans la ligne, ligne laissée telle quelle",
+  "frontend-app:rules:3 : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
+  "frontend-app:rules:6 : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
+  "frontend-app:rules:9 : unité annex dont la ligne n'est plus dans l'annexe, non reportée"
+ ],
+ "base_sha256_after": "c220486ff1d3963bb1310816ffdc5c6f43839032afda52cca67d96c606183c80",
  "bases_touched": {
   "frontend-app": {
-   "fingerprint": "f7a937d1bb5fbfcc372ad2f2b13cdc1840e3ef26e3e85b9712d7fc5f4de5a619",
-   "sha256_after": "ad9937b97d60ecec667f209978fcd6eb87e8aec92df4275b4f5fe40f0cb1b7c3"
+   "fingerprint": "2b114a483d60f62aa6fa832a857585b73438d480b5799c38ab7316fb67bcb37e",
+   "sha256_after": "c220486ff1d3963bb1310816ffdc5c6f43839032afda52cca67d96c606183c80"
   }
  },
  "lint": {
   "ok": true,
   "errors": 0,
-  "warnings": 0
+  "warnings": 2
  }
 }

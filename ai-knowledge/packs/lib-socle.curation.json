@@ -1,20 +1,20 @@
 {
  "pack": "lib-socle",
  "schema": 1,
- "curated_at": "2026-11-25T15:00:00",
+ "curated_at": "2026-12-16T10:00:00Z",
  "curator": "curate/1",
- "base_sha256": "fa7c3cbaaf35177c67667df6c0dd2d0e977e65d080ade8b5a532ff9f8c379aa8",
- "pack_sha256_before": "80199546ceb1f394b04e77f2d7f74e905217eff00963f8e09d3c09a769e626d2",
- "pack_sha256_after": "4e21568ac20336b29368e78af8ff7806409f2ec67b676d961688b3e2cc543489",
- "criteria_sha256": "ab7790cd5eeee6662e4839ed473485849ec7230c69cee20910a09fbe76ae6957",
+ "base_sha256": "d51ecfdda8d3191ad349557abbd4c65f1fb46fdd4519f31908f91eb6e30f8007",
+ "pack_sha256_before": "4b01f51f2b7481de178c12e551a02015b16dc76acc19739b1289602b7cfe0c3e",
+ "pack_sha256_after": "25cbc9e65000e53d802560e5711dce85c85457d603994e6498cd335319cfbd71",
+ "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
   "refute": "sonnet"
  },
- "base_fingerprint": "3aa1816a25007d9b21673b59a0f0f9eea64f1c5f26358518bcc34e55c033fdf3",
+ "base_fingerprint": "64cc212bc564f8dcdf984da82394ef98fb681b89a0c44ae035555968dd26c65b",
  "bytes": {
-  "before": 5388,
-  "after": 5388,
+  "before": 7441,
+  "after": 7070,
   "by_section": {
    "activate": {
     "before": 166,
@@ -25,8 +25,8 @@
     "after": 78
    },
    "rules": {
-    "before": 1365,
-    "after": 1365
+    "before": 2249,
+    "after": 2014
    },
    "structure": {
     "before": 82,
@@ -37,28 +37,28 @@
     "after": 96
    },
    "files": {
-    "before": 526,
-    "after": 526
+    "before": 975,
+    "after": 975
    },
    "relations": {
-    "before": 101,
-    "after": 101
+    "before": 102,
+    "after": 102
    },
    "tests": {
-    "before": 1242,
-    "after": 1242
+    "before": 1976,
+    "after": 1773
    },
    "questions": {
-    "before": 91,
-    "after": 91
+    "before": 593,
+    "after": 593
    },
    "alerts": {
-    "before": 534,
-    "after": 534
+    "before": 78,
+    "after": 78
    },
    "coverage": {
-    "before": 707,
-    "after": 707
+    "before": 710,
+    "after": 710
    }
   }
  },
@@ -67,32 +67,32 @@
    "id": "lib-socle:rules:1",
    "section": "rules",
    "rank": 1,
-   "text": "- Selon la javadoc, on n'écrit pas new Date sur une date civile backend, on passe par les helpers de `frontend:lib/date-iso.ts:62-94`. [#895ff383e6631fc3-1] [#895ff383e6631fc3-2]",
-   "fact_text": "Selon la javadoc, on n'écrit pas new Date sur une date civile backend, on passe par les helpers de date-iso.ts",
+   "text": "- Selon le commentaire de `frontend:lib/breakpoints.ts:11-12`, un palier modifié se reporte dans le thème Tailwind et dans ce module, un test les compare. [#c15910a05fbb8442-2] [#a885d0517ded9fc5-1]",
+   "fact_text": "Selon le commentaire de breakpoints.ts, un palier modifié se reporte dans le thème Tailwind et dans ce module, un test les compare",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "lib-socle/895ff383e6631fc3-1",
-    "lib-socle/895ff383e6631fc3-2"
+    "lib-socle/c15910a05fbb8442-2",
+    "lib-socle/a885d0517ded9fc5-1"
    ],
    "files": [
-    "frontend:lib/date-iso.ts"
+    "frontend:lib/breakpoints.ts"
    ],
    "ranges": [
     [
-     "frontend:lib/date-iso.ts",
-     62,
-     62,
-     "12e49aaf71c7379dcbd9cca26023f12ab5f0f18e7d6643acac9df2edb0c42507"
+     "frontend:lib/breakpoints.ts",
+     11,
+     12,
+     "fe67adaa48fdf070244ffbae789588c34dfddbec3c2a6c6de5df374ae37c8398"
     ],
     [
-     "frontend:lib/date-iso.ts",
-     94,
-     94,
-     "32433d8696ba58386e393d5bdb1a23a47b9c41619c2a2f37667068e46adbff68"
+     "frontend:lib/breakpoints.ts",
+     26,
+     27,
+     "a7b544133c3137c02d07b8673627298d30e432b386413c3a12e519156cae11fb"
     ]
    ],
-   "code_sha256": "1b23d331886b3376fc3179c62511ebef48c2625370baced632e27284db2b6699",
+   "code_sha256": "1fdab2e07334cbc1949c51d1f565e31663646ce7e26e5181054cd913db560699",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -103,43 +103,40 @@
      "overlap": {
       "identifiers": 0.0,
       "values": null,
-      "terms": 0.143,
+      "terms": 0.333,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 7
+       "terms": 9
       }
      },
-     "restatement": "Le commentaire de `parseLocalDate` interdit aux appelants d'écrire `new Date(event.startDate)`. Le code appelle `parseLocalIsoDate(value)` et, si cela échoue (`??`), construit un `new Date(NaN)` lorsque `value` correspond à `LOCAL_DATE`, sinon `new Date(value)`. Une date locale ISO invalide devient donc une `Date` invalide et non une date interprétée en UTC.",
+     "restatement": "La constante BREAKPOINT_SM_PX vaut 640 (px) et reprend le palier `sm` du thème (`--breakpoint-sm`). Le commentaire indique que son égalité avec le thème est vérifiée par `styles/__tests__/breakpoints.test.ts`, mais le code seul n'applique aucune contrainte.",
      "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "files_read_missing": true
     },
     "rediscover": {
      "found": true,
-     "cost": 6,
-     "within_budget": true,
+     "cost": 15,
+     "within_budget": false,
      "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/date-iso.ts",
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/breakpoints.ts",
      "file_ok": true,
      "overlap": {
       "identifiers": 0.0,
       "values": null,
-      "terms": 0.571,
+      "terms": 0.333,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 7
+       "terms": 9
       }
      },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "Les paliers sont des tokens `--breakpoint-*` du `@theme` de `styles/globals.css`, repris en constantes BREAKPOINT_SM_PX (640), BREAKPOINT_MD_PX (768) et BREAKPOINT_LG_PX (1024). Le commentaire dit que leur égalité avec le thème est vérifiée par `styles/__tests__/breakpoints.test.ts`, fichier que je n'ai pas ouvert."
     },
     "comment": [
      {
-      "id": "lib-socle/895ff383e6631fc3-1",
+      "id": "lib-socle/c15910a05fbb8442-2",
       "verdict": "unverifiable"
      }
     ],
@@ -148,9 +145,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "La javadoc de date-iso.ts L62 le dit. Les autres new Date de lib portent sur des instants ou des dates construites, pas sur une chaîne civile backend.",
-      "date-iso.ts L62 pose bien la règle. Les autres new Date de lib (ephemeris, next-occurrence, recurrence, legal-pages) portent sur des Date locales ou une constante, pas sur une date civile backend.",
-      "La javadoc de date-iso.ts L62 le dit. Les autres new Date de src/lib portent sur des Date locales, des constantes ou des instants, pas sur une date civile backend."
+      "breakpoints.ts L11-12 cite le test; styles/__tests__/breakpoints.test.ts existe. Ligne formulée « selon le commentaire », donc fidèle.",
+      "Le commentaire L11-12 de breakpoints.ts dit bien cela, et styles/__tests__/breakpoints.test.ts existe. La ligne est formulée « selon le commentaire ».",
+      "breakpoints.ts L11-12 affirme bien un test de comparaison ; le fichier styles/__tests__/breakpoints.test.ts existe. Ligne formulée « selon le commentaire »."
      ],
      "evidence": [
       "",
@@ -165,36 +162,34 @@
       "outcome": null,
       "votes": 3,
       "supporters": 0,
-      "budget": 24,
+      "budget": 30,
       "searches": [
        [
         {
-         "tool": "Grep",
-         "target": "new Date\\( dans frontend/src/lib",
-         "found": "Occurrences dans date-iso.ts (helpers), recurrence.ts, next-occurrence.ts, ephemeris.ts, legal-pages.ts. Aucune ne parse une date civile backend brute."
+         "tool": "Glob",
+         "target": "**/{breakpoints,color,event-palette}.test.ts*",
+         "found": "breakpoints.test.ts présent dans styles/__tests__"
+        }
+       ],
+       [
+        {
+         "tool": "Glob",
+         "target": "**/breakpoints.test.ts dans frontend/src",
+         "found": "styles/__tests__/breakpoints.test.ts existe"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "new Date\\( dans frontend/src/lib hors tests",
-         "found": "Seuls date-iso.ts (les helpers) et des usages sur Date locale ou constante (ephemeris, recurrence, next-occurrence, legal-pages). Pas de contre-exemple sur une date backend."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "new Date\\( dans frontend/src/lib hors tests",
-         "found": "Occurrences dans ephemeris, recurrence, next-occurrence et legal-pages. Elles construisent à partir de Date ou de constantes, aucune ne parse une date civile backend."
+         "target": "breakpoint|colors\\.css dans *.test.ts de frontend/src",
+         "found": "styles/__tests__/breakpoints.test.ts existe, ainsi que event-palette.test.ts et color.test.ts"
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     }
     }
    },
    "contrary": null,
@@ -210,875 +205,35 @@
    "id": "lib-socle:rules:2",
    "section": "rules",
    "rank": 2,
-   "text": "- Une date sans heure se sérialise en YYYY-MM-DD local et se lit en format strict, les deux renvoient null si la valeur est invalide. [#2a34364f86c74c56-2] [#d0987d79ff55258e-1]",
-   "fact_text": "Une date sans heure se sérialise en YYYY-MM-DD local et se lit en format strict, les deux renvoient null si la valeur est invalide",
+   "text": "- Selon le commentaire de `frontend:lib/breakpoints.ts:4-6`, ce module n'importe rien via `@/` et n'a aucun effet de bord, car Tailwind le charge hors de Next. [#c15910a05fbb8442-1]",
+   "fact_text": "Selon le commentaire de breakpoints.ts, ce module n'importe rien via `@/` et n'a aucun effet de bord, car Tailwind le charge hors de Next",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "lib-socle/2a34364f86c74c56-2",
-    "lib-socle/d0987d79ff55258e-1"
+    "lib-socle/c15910a05fbb8442-1"
    ],
    "files": [
-    "frontend:lib/date-iso.ts"
+    "frontend:lib/breakpoints.ts"
    ],
    "ranges": [
     [
-     "frontend:lib/date-iso.ts",
-     31,
-     36,
-     "36e47ec0490cd9322465b9e8b41bf159d591890a5f6b8e4b8910b00a8b5ffd2b"
-    ],
-    [
-     "frontend:lib/date-iso.ts",
-     73,
-     73,
-     "f158753aa7df5e9f89059e9b0fa61eef1111b33ac601fe3f0d28a86d5915955d"
+     "frontend:lib/breakpoints.ts",
+     4,
+     6,
+     "7d9af12e991c89c50b5e1735c9e7de1548c32d51fd2f00d006af015162b4a4e5"
     ]
    ],
-   "code_sha256": "2f12100c70e36ded4b6f1ca433d82043d0d5851648f73a7baa1d20e09d6b5b4d",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": null,
-      "terms": 0.455,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 11
-      }
-     },
-     "restatement": "`toLocalIsoDate` rend `null` si `date.getTime()` est `NaN`, sinon une chaîne `AAAA-MM-JJ` construite avec `getFullYear`, `getMonth() + 1` et `getDate` en heure locale, mois et jour paddés sur deux chiffres. `parseLocalIsoDate(value?: string | null): Date | null` n'est visible que par sa signature, sans corps.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 6,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/date-iso.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.545,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 11
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "rank_in_lot": 2,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 33,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "lib-socle:rules:3",
-   "section": "rules",
-   "rank": 3,
-   "text": "- Un horodatage backend naïf reçoit le suffixe Z sauf s'il porte déjà un offset. [#aaf0e11be7d28585-1]",
-   "fact_text": "Un horodatage backend naïf reçoit le suffixe Z sauf s'il porte déjà un offset",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/aaf0e11be7d28585-1"
-   ],
-   "files": [
-    "frontend:lib/date-iso.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/date-iso.ts",
-     128,
-     135,
-     "7562f66bf936898586075735c3b56fdc16a166bc89ded4dd27e4100a2e03da17"
-    ]
-   ],
-   "code_sha256": "7562f66bf936898586075735c3b56fdc16a166bc89ded4dd27e4100a2e03da17",
+   "code_sha256": "7d9af12e991c89c50b5e1735c9e7de1548c32d51fd2f00d006af015162b4a4e5",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
    "measures": {
     "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.429,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 7
-      }
-     },
-     "restatement": "`parseServerDateTime` ajoute le suffixe `Z` à un horodatage backend sans décalage (regex `HAS_OFFSET` : `Z` ou `±hh:mm` / `±hhmm` en fin de chaîne), puis appelle `new Date`. Le résultat peut être une `Date` invalide (`NaN`) que l'appelant doit gérer.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 6,
-     "within_budget": true,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/date-iso.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.286,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 7
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "parseServerDateTime (L128-135) ajoute Z sauf si HAS_OFFSET correspond.",
-      "parseServerDateTime (L128-135) ajoute Z sauf si HAS_OFFSET correspond. Aucun autre parseur d'horodatage concurrent dans lib.",
-      "parseServerDateTime (L128-135) ajoute Z sauf si HAS_OFFSET correspond. Aucun contre-exemple dans la portée."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 24,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "new Date\\( dans frontend/src/lib",
-         "found": "Aucun autre parseur d'horodatage naïf dans lib."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "new Date\\( dans frontend/src/lib",
-         "found": "Un seul endroit traite les horodatages backend naïfs, parseServerDateTime."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "new Date\\( dans frontend/src/lib",
-         "found": "Le seul parse d'horodatage naïf est dans parseServerDateTime."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "placed": {
-    "pack_line": 34,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "lib-socle:rules:4",
-   "section": "rules",
-   "rank": 4,
-   "text": "- Un instant complet sort en ISO UTC, ou null si la Date est invalide. [#f70072c348f08622-1]",
-   "fact_text": "Un instant complet sort en ISO UTC, ou null si la Date est invalide",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/f70072c348f08622-1"
-   ],
-   "files": [
-    "frontend:lib/date-iso.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/date-iso.ts",
-     98,
-     100,
-     "a1fcd0e0d367366cf669963ff257300756613dbb945699875979b0565c968457"
-    ]
-   ],
-   "code_sha256": "a1fcd0e0d367366cf669963ff257300756613dbb945699875979b0565c968457",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 6
-      }
-     },
-     "restatement": "`toIsoInstant` rend `null` si la `Date` est invalide (`getTime()` vaut `NaN`), sinon `date.toISOString()`, c'est-à-dire une chaîne UTC terminée par `Z`.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 6,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/date-iso.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 6
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "rank_in_lot": 3,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 35,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "lib-socle:rules:5",
-   "section": "rules",
-   "rank": 5,
-   "text": "- Le plancher de contraste renvoie la couleur d'origine non normalisée si un hex est invalide ou déjà conforme, sinon il balaie 256 pas. [#2db98241f4b8dec7-1] [#2db98241f4b8dec7-2] [#2db98241f4b8dec7-3]",
-   "fact_text": "Le plancher de contraste renvoie la couleur d'origine non normalisée si un hex est invalide ou déjà conforme, sinon il balaie 256 pas",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/2db98241f4b8dec7-1",
-    "lib-socle/2db98241f4b8dec7-2",
-    "lib-socle/2db98241f4b8dec7-3"
-   ],
-   "files": [
-    "frontend:lib/color.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/color.ts",
-     222,
-     222,
-     "3f76bd856f84c106b14a03eec330d9d1cc04118b571cc85f1c70cc4a5cf5d08f"
-    ],
-    [
-     "frontend:lib/color.ts",
-     227,
-     227,
-     "3bbd0d59d54b8d549bea4446d9f8d3761c9a3021776333bb97a5ecb9f4b6f649"
-    ],
-    [
-     "frontend:lib/color.ts",
-     229,
-     232,
-     "03d7c238f211504d949fa2b81bf9ca451757f2f8ae4fecbc722a8fec563a969c"
-    ]
-   ],
-   "code_sha256": "783d40305d372e3ef516b3310f6bec53d5794b4a0915d9f6649da243caea03d1",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": null,
-      "values": 0.0,
-      "terms": 0.111,
-      "n": {
-       "identifiers": 0,
-       "values": 1,
-       "terms": 9
-      }
-     },
-     "restatement": "La fonction `contrastFloor` rend `color` tel quel si l'un des trois hex (`color`, `background`, `ink`) ne passe pas `HEX_RE`, ou si `contrastRatio(color, background)` atteint déjà `target`. Sinon elle mélange `color` vers `ink` par pas `i / STEPS` et rend le premier candidat dont le contraste avec `background` atteint `target`. Le retour final après la boucle n'est pas dans l'extrait.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 6,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/color.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": null,
-      "values": 1.0,
-      "terms": 0.667,
-      "n": {
-       "identifiers": 0,
-       "values": 1,
-       "terms": 9
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "rank_in_lot": 4,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 37,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "lib-socle:rules:6",
-   "section": "rules",
-   "rank": 6,
-   "text": "- Une marge de 0.05 s'ajoute à la cible WCAG de 3:1 pour les traits en couleur utilisateur. [#1266f33ac81e3c53-1]",
-   "fact_text": "Une marge de 0.05 s'ajoute à la cible WCAG de 3:1 pour les traits en couleur utilisateur",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/1266f33ac81e3c53-1"
-   ],
-   "files": [
-    "frontend:lib/color.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/color.ts",
-     148,
-     148,
-     "a0c1c9a9c0a830b4d6c75d3c0c43fce2017aee8ac76b8e3bdb8e4373065e8171"
-    ]
-   ],
-   "code_sha256": "a0c1c9a9c0a830b4d6c75d3c0c43fce2017aee8ac76b8e3bdb8e4373065e8171",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": 0.5,
-      "terms": 0.0,
-      "n": {
-       "identifiers": 1,
-       "values": 2,
-       "terms": 6
-      }
-     },
-     "restatement": "La constante exportée `CONTRAST_FLOOR_MARGIN` vaut `0.05`. L'extrait ne montre pas comment elle est utilisée.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 3,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/color.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": 0.5,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 1,
-       "values": 2,
-       "terms": 6
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "rank_in_lot": 1,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 38,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "lib-socle:rules:7",
-   "section": "rules",
-   "rank": 7,
-   "text": "- L'encre de texte retombe sur var(--color-ink) si le hex est invalide, et l'égalité de ratio retient la couleur sombre. [#21cc456704d9af76-1] [#21cc456704d9af76-2]",
-   "fact_text": "L'encre de texte retombe sur var(--color-ink) si le hex est invalide, et l'égalité de ratio retient la couleur sombre",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/21cc456704d9af76-1",
-    "lib-socle/21cc456704d9af76-2"
-   ],
-   "files": [
-    "frontend:lib/color.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/color.ts",
-     61,
-     62,
-     "75e1d85cd54a508f1ae71e5cf3e82f44bf741114a77d0514f7f4a8f31e152287"
-    ],
-    [
-     "frontend:lib/color.ts",
-     65,
-     65,
-     "068d29fc8456dbb7f04110b9ff1b57618459779ecc63fab27328cf679291b725"
-    ]
-   ],
-   "code_sha256": "16c874279e81aecc8f0592e868d09d515de3dc42f13079d69e074cb5f45ba051",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.1,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 10
-      }
-     },
-     "restatement": "`contrastInk` rend la chaîne `'var(--color-ink)'` si l'argument est vide, `undefined`, `null` ou ne correspond pas à `HEX_RE`. Sinon il rend `INK_DARK` si `withDark >= withLight`, et `INK_LIGHT` dans le cas contraire. Le calcul de `withDark` et `withLight` (lignes 63-64) n'est pas dans l'extrait.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 6,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/color.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 10
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "rank_in_lot": 5,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 39,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "lib-socle:rules:8",
-   "section": "rules",
-   "rank": 8,
-   "text": "- Les clés TanStack Query sont centralisées par domaine dans `frontend:lib/query-keys.ts:19-22`, en tuples as const, avec l'objet de paramètres en dernier. [#ce8c3a1a7449d1bc-1] [#8188c0e1b7257ac6-1] [#aa57a64210636b95-1]",
-   "fact_text": "Les clés TanStack Query sont centralisées par domaine dans query-keys.ts, en tuples as const, avec l'objet de paramètres en dernier",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/ce8c3a1a7449d1bc-1",
-    "lib-socle/8188c0e1b7257ac6-1",
-    "lib-socle/aa57a64210636b95-1"
-   ],
-   "files": [
-    "frontend:lib/query-keys.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/query-keys.ts",
-     19,
-     22,
-     "dee80f59b8e13e48a6ca297a96b844e1655f19403cc869dd8162506c93e4494a"
-    ],
-    [
-     "frontend:lib/query-keys.ts",
-     28,
-     28,
-     "556bc02b727541bffb3ffaaded122043f3bd140afb2a52ff81b5d278ca83d7fb"
-    ],
-    [
-     "frontend:lib/query-keys.ts",
-     49,
-     49,
-     "3d2276ec38780d7acb96392f80eb0b108862da4beae9f098d2d20eb06be23e0b"
-    ]
-   ],
-   "code_sha256": "bc6ab05f2f699fbdf3c974674f6cdc0c39c0f1892be1f3a4254baf61cf812d06",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.333,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 9
-      }
-     },
-     "restatement": "L'objet `queryKeys` est une fabrique de clés TanStack Query : `products.all` vaut `['products']`, `products.detail(id)` vaut `['products', id]`, `products.withEvents(userId)` vaut `['products', { userId, withEvents: true }]`, et `events.recurrencePreview(params)` vaut `['events', 'recurrence-preview', params]`.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 12,
-     "within_budget": false,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/query-keys.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.778,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 9
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "query-keys.ts centralise les clés en tuples as const par domaine. Là où il y a un objet de paramètres (withEvents, archived, recurrencePreview), il est en dernier.",
-      "query-keys.ts est organisé par domaine, en tuples as const. L'objet de paramètres est en dernier (withEvents, archived, recurrencePreview). Aucun littéral queryKey: [ hors tests dans src.",
-      "query-keys.ts: tuples as const par domaine. Les paramètres objet sont en dernier (withEvents, archived, recurrencePreview). Les clés sans paramètre ou à identifiant simple (auth.me, sessions, export.job) ne contredisent pas la règle."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 24,
-      "searches": [
-       [
-        {
-         "tool": "Read",
-         "target": "frontend/src/lib/query-keys.ts",
-         "found": "Tous les tuples sont as const et l'objet de paramètres est en dernier."
-        },
-        {
-         "tool": "Grep",
-         "target": "queryKey: \\[ dans frontend/src",
-         "found": "Littéraux seulement dans des fichiers de test."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "(queryKey|QueryKey)\\s*[:=(]\\s*\\[ dans frontend/src hors tests",
-         "found": "Aucune correspondance, donc pas de clé en littéral."
-        },
-        {
-         "tool": "Read",
-         "target": "frontend/src/lib/query-keys.ts",
-         "found": "Tuples as const, params en dernier position."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "queryKey dans frontend/src/lib",
-         "found": "Occurrences uniquement dans query-keys.ts."
-        },
-        {
-         "tool": "Read",
-         "target": "frontend/src/lib/query-keys.ts",
-         "found": "Toutes les clés sont en as const et les objets de paramètres viennent en dernier."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "placed": {
-    "pack_line": 41,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "lib-socle:tests:1",
-   "section": "tests",
-   "rank": 1,
-   "text": "- Le test d'accès au stockage simule un localStorage inaccessible en espionnant Storage.prototype.getItem pour lever une DOMException [#c429da0225301742-1] `frontend:lib/density.test.ts:60`.",
-   "fact_text": "Le test d'accès au stockage simule un localStorage inaccessible en espionnant Storage.prototype.getItem pour lever une DOMException density.test.ts",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/c429da0225301742-1"
-   ],
-   "files": [
-    "frontend:lib/density.test.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/density.test.ts",
-     60,
-     60,
-     "0cd86e6b89167196d42fdc4d6a057eb6e8f02dcfb6a244f539c083ddc6163599"
-    ]
-   ],
-   "code_sha256": "0cd86e6b89167196d42fdc4d6a057eb6e8f02dcfb6a244f539c083ddc6163599",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.333,
-      "n": {
-       "identifiers": 4,
-       "values": 0,
-       "terms": 9
-      }
-     },
-     "restatement": "Le test espionne `Storage.prototype.getItem` avec `vi.spyOn` et remplace son comportement par `mockImplementation`. Le corps du mock n'est pas dans l'extrait, donc l'intention (probablement simuler une lecture de `localStorage` défaillante) est une inférence.",
-     "confidence": "medium",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 7,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/density.test.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.75,
-      "values": null,
-      "terms": 0.556,
-      "n": {
-       "identifiers": 4,
-       "values": 0,
-       "terms": 9
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "rank_in_lot": 6,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 69,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "lib-socle:tests:2",
-   "section": "tests",
-   "rank": 2,
-   "text": "- Selon le commentaire du test, le beforeEach pose une valeur résiduelle sur l'attribut de densité pour qu'un résultat attendu ne soit pas confondu avec elle [#da6866c072413b20-1] `frontend:lib/density.test.ts:29-30`.",
-   "fact_text": "Selon le commentaire du test, le beforeEach pose une valeur résiduelle sur l'attribut de densité pour qu'un résultat attendu ne soit pas confondu avec elle density.test.ts",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/da6866c072413b20-1"
-   ],
-   "files": [
-    "frontend:lib/density.test.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/density.test.ts",
-     29,
-     30,
-     "509de86802f150a1fff7f3a3f34885f381c2ed2c37d33d46493c0576e91cfca7"
-    ]
-   ],
-   "code_sha256": "509de86802f150a1fff7f3a3f34885f381c2ed2c37d33d46493c0576e91cfca7",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": null,
-      "terms": 0.9,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 10
-      }
-     },
-     "restatement": "Le test pose sur `document.documentElement` l'attribut `DENSITY_ATTRIBUTE` avec la valeur `'residuel'`, valeur résiduelle choisie pour ne pas pouvoir être confondue avec un résultat attendu (référence PIT-S120-001, selon le commentaire).",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 11,
-     "within_budget": false,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/density.test.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.6,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 10
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
+    "deduce": null,
+    "rediscover": null,
     "comment": [
      {
-      "id": "lib-socle/da6866c072413b20-1",
+      "id": "lib-socle/c15910a05fbb8442-1",
       "verdict": "confirmed"
      }
     ],
@@ -1087,9 +242,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Lignes 29-30 de density.test.ts : le commentaire et le setAttribute avec 'residuel' correspondent, et la ligne cite le commentaire.",
-      "Lignes 29-30 : le commentaire dit bien valeur résiduelle impossible à confondre, setAttribute(DENSITY_ATTRIBUTE, 'residuel'). La ligne est attribuée au commentaire.",
-      "Lignes 29-30 de density.test.ts : le commentaire dit bien valeur résiduelle impossible à confondre, posée via setAttribute(DENSITY_ATTRIBUTE, 'residuel'). La ligne s'appuie sur le commentaire."
+      "breakpoints.ts ne contient que des constantes, aucun import ni `@/` (Grep sans résultat).",
+      "breakpoints.ts ne contient aucun import (Grep vide) et seulement des constantes (L27-63). La ligne est attribuée au commentaire.",
+      "Le commentaire L4-6 dit cela ; de plus breakpoints.ts ne contient aucun import ni effet de bord, seulement des constantes."
      ],
      "evidence": [
       "",
@@ -1098,40 +253,984 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "^import|from '@/ dans breakpoints.ts",
+         "found": "aucun import"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "^import|from '@/ dans breakpoints.ts",
+         "found": "aucun import"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "^import |from '@/ dans breakpoints.ts",
+         "found": "aucun import"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
     }
    },
    "contrary": null,
+   "check": "scope",
+   "general": "words:aucun,n'importe",
    "placed": {
-    "pack_line": 70,
+    "pack_line": 32,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "lib-socle:tests:3",
-   "section": "tests",
+   "id": "lib-socle:rules:3",
+   "section": "rules",
    "rank": 3,
-   "text": "- Les tests d'éphéméride construisent les dates par composantes locales pour rester indépendants du fuseau de la machine [#040888a3827fac97-1] `frontend:lib/ephemeris.test.ts:40`.",
-   "fact_text": "Les tests d'éphéméride construisent les dates par composantes locales pour rester indépendants du fuseau de la machine ephemeris.test.ts",
+   "text": "- Les surfaces et la palette d'événements copient les tokens CSS et un test relit les fichiers de tokens pour les verrouiller (`frontend:lib/color.ts:152-164`, `frontend:lib/event-palette.ts:52-65`). [#d8f1105597b0de72-1] [#3eadc1c5b7d5068e-2]",
+   "fact_text": "Les surfaces et la palette d'événements copient les tokens CSS et un test relit les fichiers de tokens pour les verrouiller (color.ts, event-palette.ts)",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "lib-socle/040888a3827fac97-1"
+    "lib-socle/d8f1105597b0de72-1",
+    "lib-socle/3eadc1c5b7d5068e-2"
    ],
    "files": [
-    "frontend:lib/ephemeris.test.ts"
+    "frontend:lib/color.ts",
+    "frontend:lib/event-palette.ts"
    ],
    "ranges": [
     [
-     "frontend:lib/ephemeris.test.ts",
-     40,
-     40,
-     "80851a60b898f29f100e661476faaca0e26defad8edfd744d347fa49dc6e814a"
+     "frontend:lib/color.ts",
+     152,
+     164,
+     "54c704a25c055ba530ad8ad6cace361b6e930efd117f3a1b04b5f822a442fa95"
+    ],
+    [
+     "frontend:lib/event-palette.ts",
+     52,
+     65,
+     "bc29ee2023ca56666b5d6e0f8e80f9bb648456015dd083727143933146310d0a"
     ]
    ],
-   "code_sha256": "80851a60b898f29f100e661476faaca0e26defad8edfd744d347fa49dc6e814a",
+   "code_sha256": "2a3735af81aa549fc623e664f24bc281dfafd3562cdd318e7fa616f4b3c1d269",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.333,
+      "values": null,
+      "terms": 0.556,
+      "n": {
+       "identifiers": 3,
+       "values": 0,
+       "terms": 9
+      }
+     },
+     "restatement": "THEME_SURFACE (clair `#FFFFFF`, sombre `#131519`) et THEME_INK (clair `#16181D`, sombre `#ECEDEF`) sont des copies en dur des tokens CSS `--color-surface` et `--color-ink`. Le commentaire précise qu'un test relit `colors.css` pour verrouiller ces copies, sans que ce test figure dans l'extrait.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": false,
+     "cost": 23,
+     "within_budget": false,
+     "covered": false,
+     "file": "",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.0,
+      "n": {
+       "identifiers": 3,
+       "values": 0,
+       "terms": 9
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": ""
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "THEME_SURFACE (color.ts L161) et EVENT_PALETTE (event-palette.ts L52) copient des tokens, et color.test.ts et event-palette.test.ts référencent colors.css.",
+      "THEME_SURFACE (color.ts L161) copie les tokens, EVENT_PALETTE (event-palette.ts L52) est un miroir. color.test.ts et event-palette.test.ts référencent colors.css.",
+      "THEME_SURFACE (color.ts L161) et EVENT_PALETTE (event-palette.ts L52) sont des copies de tokens CSS ; les tests color.test.ts et event-palette.test.ts existent et référencent colors.css."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "colors\\.css dans *.test.ts",
+         "found": "event-palette.test.ts et color.test.ts"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "colors\\.css dans lib/*.test.ts*",
+         "found": "color.test.ts et event-palette.test.ts"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "colors\\.css dans *.test.ts",
+         "found": "color.test.ts et event-palette.test.ts"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 33,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:rules:4",
+   "section": "rules",
+   "rank": 4,
+   "text": "- Selon le commentaire de `frontend:lib/safe-error.ts:4-6`, l'objet erreur brut n'est jamais journalisé (il porte le corps de requête et l'en-tête Authorization), on passe par safeErrorMessage. [#09f8451dd4bdb777-1] [#09f8451dd4bdb777-2]",
+   "fact_text": "Selon le commentaire de safe-error.ts, l'objet erreur brut n'est jamais journalisé (il porte le corps de requête et l'en-tête Authorization), on passe par safeErrorMessage",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/09f8451dd4bdb777-1",
+    "lib-socle/09f8451dd4bdb777-2"
+   ],
+   "files": [
+    "frontend:lib/safe-error.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/safe-error.ts",
+     4,
+     6,
+     "bf471325e4b7740446e531fa0567d581eac987627a74c589213767c80556cdb3"
+    ],
+    [
+     "frontend:lib/safe-error.ts",
+     12,
+     23,
+     "7748a39ac6b31793f117baff6e0e003296d5b5a0b578cbe80f02d43b5d7f7aee"
+    ]
+   ],
+   "code_sha256": "4724989dc27cd56f0beadee96ec6727ff5ce39c1899612d6b52f25a6cc8bc0e3",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.455,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "restatement": "`safeErrorMessage` ne renvoie que du texte : il préfixe `[status]` si `error.response.status` existe, et n'utilise `error.message` que pour une instance d'`Error` (sinon `'unknown error'`). Le commentaire interdit de logger l'objet `error` brut, car `config.data` (mots de passe) et `config.headers` (jeton `Authorization`, cookies) fuiraient.",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 4,
+     "within_budget": true,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/safe-error.ts",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.727,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_recurrence.ts:2",
+     "answer": "Le commentaire de safeErrorMessage indique de ne jamais logger l'objet error brut (corps de requête, en-tête Authorization, cookies). On passe par la fonction safeErrorMessage(error), qui ne garde que le statut HTTP éventuel et le message court, au format [status] message."
+    },
+    "comment": [
+     {
+      "id": "lib-socle/09f8451dd4bdb777-1",
+      "verdict": "unverifiable"
+     }
+    ],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "La ligne est formulée « selon le commentaire », et le commentaire de safe-error.ts L4-6 dit bien NE JAMAIS logger l'objet error brut. Les console.warn trouvés dans lib (auth-jwks.ts, canonical-host.ts) ne sont pas des contre-exemples établis.",
+      "La ligne est attribuée au commentaire de safe-error.ts (L4-6), ce qu'il dit bien. Les console.warn de lib/ (auth-jwks, canonical-host) loguent des messages fixes, pas l'objet erreur brut.",
+      "La ligne est attribuée au commentaire de safe-error.ts (L4-6). Les console.warn de lib/ (auth-jwks, canonical-host) ne journalisent que des messages statiques, jamais un objet erreur brut."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 18,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "console\\.(error|warn|log)\\( dans frontend/src/lib",
+         "found": "Seulement 4 console.warn (auth-jwks.ts, canonical-host.ts), aucun ne journalise un objet erreur axios lu."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "console.(error|warn|log)( dans frontend/src/lib hors tests",
+         "found": "4 occurrences, auth-jwks.ts et canonical-host.ts"
+        },
+        {
+         "tool": "Grep",
+         "target": "console.warn dans auth-jwks.ts",
+         "found": "messages texte statiques, pas d'objet erreur"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "console\\.(error|warn|log)\\( dans frontend/src/lib",
+         "found": "Seulement 4 console.warn, dans auth-jwks.ts et canonical-host.ts."
+        },
+        {
+         "tool": "Grep",
+         "target": "console.warn( dans auth-jwks.ts",
+         "found": "Messages statiques de configuration, sans objet error."
+        },
+        {
+         "tool": "Grep",
+         "target": "console.warn( dans canonical-host.ts",
+         "found": "Messages statiques de configuration, sans objet error."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "words:jamais",
+   "placed": {
+    "pack_line": 34,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:rules:5",
+   "section": "rules",
+   "rank": 5,
+   "text": "- Une date civile backend se lit par parseLocalDate et non new Date, un horodatage sans offset par parseServerDateTime qui ajoute Z. [#895ff383e6631fc3-2] [#aaf0e11be7d28585-1]",
+   "fact_text": "Une date civile backend se lit par parseLocalDate et non new Date, un horodatage sans offset par parseServerDateTime qui ajoute Z",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/895ff383e6631fc3-2",
+    "lib-socle/aaf0e11be7d28585-1"
+   ],
+   "files": [
+    "frontend:lib/date-iso.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/date-iso.ts",
+     93,
+     95,
+     "32e6c45eec788e2ce83472bbc48208df92de0a9d9231b0a522d9958e81412380"
+    ],
+    [
+     "frontend:lib/date-iso.ts",
+     134,
+     136,
+     "81d5793631901d3a2941e07fcf5f84c47ff2c0ff3d6e879b95d50ddeff2940db"
+    ]
+   ],
+   "code_sha256": "548f85b1b504a567af5883b9fb5c414bb554897671f21670c07ff59caf567b9b",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.333,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 6
+      }
+     },
+     "restatement": "parseLocalDate renvoie parseLocalIsoDate(value) si elle répond, sinon un Date créé à partir de value, qui devient NaN si value correspond à LOCAL_DATE. parseServerDateTime utilise la chaîne telle quelle si elle contient un décalage (HAS_OFFSET), sinon ajoute un Z pour la traiter comme UTC.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 18,
+     "within_budget": false,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/date-iso.ts",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.833,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 6
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "`parseLocalDate` lit une date civile YYYY-MM-DD en local via `parseLocalIsoDate`. `parseServerDateTime` ajoute `Z` à un horodatage sans offset (`${iso}Z`) avant `new Date`, les chaînes déjà pourvues d'un offset étant passées telles quelles.",
+     "rank_in_lot": 1
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "parseLocalDate (date-iso.ts L93-95) et parseServerDateTime (L134-136, ajoute Z sans offset) sont fidèles. Les autres new Date de lib sont des cas d'horodatage ou de construction explicite (legal-pages UTC, ephemeris, recurrence), pas des lectures de date civile backend.",
+      "parseLocalDate (date-iso.ts L93-95) et parseServerDateTime (L134-136, ajoute Z sans offset) correspondent; aucun new Date sur une date backend brute dans src/lib hors helpers.",
+      "parseLocalDate (date-iso.ts L93-95) et parseServerDateTime (L134-136, ajoute Z sans offset) sont conformes. Aucun new Date(x.startDate) ni similaire hors tests dans frontend/src."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "new Date\\( dans frontend/src/lib hors tests",
+         "found": "Seuls des constructeurs explicites, des cas UTC documentés ou des commentaires. Aucune lecture directe de date civile backend."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "new Date\\( dans frontend/src/lib hors tests",
+         "found": "Occurrences seulement dans les helpers, constructions civiles locales, ephemeris et legal-pages (constante interne), pas de date backend lue par new Date."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "new Date\\((\\w+\\.)?(startDate|endDate|recurrenceEndDate|lastActivity|createdAt|expiresAt) dans frontend/src hors tests",
+         "found": "Aucun appel réel, seulement des commentaires et un new Date(y,m,d) local dans timeline/lib.ts"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 36,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:rules:6",
+   "section": "rules",
+   "rank": 6,
+   "text": "- Une série sans date de fin a pour borne par défaut un nombre d'années fixé par MAX_UNBOUNDED_EXPANSION_YEARS (`frontend:lib/recurrence.ts:89`). [#3ae61d7618d3b90f-3]",
+   "fact_text": "Une série sans date de fin a pour borne par défaut un nombre d'années fixé par MAX_UNBOUNDED_EXPANSION_YEARS (recurrence.ts)",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/3ae61d7618d3b90f-3"
+   ],
+   "files": [
+    "frontend:lib/recurrence.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/recurrence.ts",
+     89,
+     89,
+     "2d29151b6a537358ad1d8854cb2cf98ae54a55d96da57e38ca3fb308363ab50e"
+    ]
+   ],
+   "code_sha256": "2d29151b6a537358ad1d8854cb2cf98ae54a55d96da57e38ca3fb308363ab50e",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.286,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 7
+      }
+     },
+     "restatement": "Pour une série sans `endDate`, `seriesHorizon` fixe l'horizon de fin à `start` plus `12 * MAX_UNBOUNDED_EXPANSION_YEARS` mois. La valeur de la constante n'apparaît pas dans l'extrait.",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 9,
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/domain/models/RecurrenceExpansion.java",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.429,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 7
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_recurrence.ts:2",
+     "answer": "Une série sans date de fin est bornée par la constante MAX_UNBOUNDED_EXPANSION_YEARS, valeur 5 ans, déclarée dans l'enregistrement RecurrenceExpansion. La borne s'applique depuis la date de début via startDate.plusYears(...) dans RecurrenceExpansionServiceImpl. Le fichier est côté backend, hors du périmètre frontend demandé."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "recurrence.ts L89 renvoie series.endDate ?? addMonths(start, 12 * MAX_UNBOUNDED_EXPANSION_YEARS), la constante valant 5 (L68), seule occurrence dans le frontend.",
+      "recurrence.ts L89 utilise bien MAX_UNBOUNDED_EXPANSION_YEARS (=5, L68) comme borne par défaut quand endDate est absent ; aucun contre-exemple dans la portée.",
+      "recurrence.ts:68 définit MAX_UNBOUNDED_EXPANSION_YEARS = 5 et la ligne 89 l'utilise comme borne quand endDate est absente. Aucun contre-exemple trouvé."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 18,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "MAX_UNBOUNDED_EXPANSION_YEARS dans frontend/src",
+         "found": "Définition L68 (=5) et usage unique L89 dans recurrence.ts, aucun autre usage divergent."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "MAX_UNBOUNDED_EXPANSION_YEARS",
+         "found": "défini L68 à 5, utilisé L89 seulement"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "MAX_UNBOUNDED_EXPANSION_YEARS dans frontend/src",
+         "found": "Définition à recurrence.ts:68 et usage unique à la ligne 89 (seriesHorizon)."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 37,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:rules:7",
+   "section": "rules",
+   "rank": 7,
+   "text": "- Une date de fin illisible fait traiter la série comme sans fin, et une date de départ illisible donne un tableau vide. [#d351b648f047d432-2] [#1934d64907d44fd3-3]",
+   "fact_text": "Une date de fin illisible fait traiter la série comme sans fin, et une date de départ illisible donne un tableau vide",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/d351b648f047d432-2",
+    "lib-socle/1934d64907d44fd3-3"
+   ],
+   "files": [
+    "frontend:lib/next-occurrence.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/next-occurrence.ts",
+     82,
+     82,
+     "aa9aa31dafcd930a15e7083cfe7865aedeb1a2518b315f91c07e13788c834dc3"
+    ],
+    [
+     "frontend:lib/next-occurrence.ts",
+     122,
+     122,
+     "51edb47c3e1914187c4bced855fcbe8ccc2660b23dc9e42ae2ba571e3f0d1a2d"
+    ]
+   ],
+   "code_sha256": "01df2d418ebf8e8f84b968e753e87e35ac2b137f0fc5e99d4ec2a347a9908ca9",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.375,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 8
+      }
+     },
+     "restatement": "horizonOf fixe endDate à end si end n'est ni null ni NaN, sinon à null. occurrencesInRange renvoie un tableau vide dès que start a un temps NaN, donc une date de début invalide ne produit aucune occurrence.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 20,
+     "within_budget": false,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/next-occurrence.ts",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.75,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 8
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "Dans next-occurrence.ts, une date de fin illisible met `endDate` à null (ligne 82), ce qui correspond à une série sans fin. Une date de départ illisible fait rendre un tableau vide (ligne 122). Je n'ai pas lu le commentaire de règle en entier.",
+     "rank_in_lot": 3
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "horizonOf (next-occurrence.ts L82) traite une fin NaN comme null, donc série sans fin. occurrencesInRange (L122) rend [] si le départ est illisible.",
+      "horizonOf (L82) met endDate à null si illisible, donc série sans fin; occurrencesInRange (L122) rend [] si start est NaN.",
+      "horizonOf (L82) met endDate à null si la fin est illisible, donc série sans fin. occurrencesInRange (L122) rend [] si le début est illisible. Les autres lecteurs de recurrenceEndDate sont compatibles : isPastEvent rend false pour une borne invalide, donc jamais passée."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Read",
+         "target": "next-occurrence.ts L60-139",
+         "found": "Les deux comportements sont confirmés (L82 et L122)."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "frontend/src/lib/next-occurrence.ts L65-134",
+         "found": "Comportements confirmés pour horizonOf et occurrencesInRange."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "parseLocalDate(.*recurrenceEndDate) dans frontend/src",
+         "found": "Quatre lecteurs : zoom.ts, isPastEvent.ts, next-occurrence.ts. Aucun ne contredit la règle."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 38,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:rules:8",
+   "section": "rules",
+   "rank": 8,
+   "text": "- isPastEvent reçoit la date du jour en paramètre et rend false pour une date illisible. [#0c6fe9b29afdd77d-2] [#0c6fe9b29afdd77d-4]",
+   "fact_text": "isPastEvent reçoit la date du jour en paramètre et rend false pour une date illisible",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/0c6fe9b29afdd77d-2",
+    "lib-socle/0c6fe9b29afdd77d-4"
+   ],
+   "files": [
+    "frontend:lib/isPastEvent.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/isPastEvent.ts",
+     47,
+     47,
+     "d1bce95908c24609088b4a79bf45f29dc46b9ea8c6f57660c8faefac5f8031f2"
+    ],
+    [
+     "frontend:lib/isPastEvent.ts",
+     50,
+     51,
+     "c0eb9126200be24078f82287d9dcf51f6251676126ce93b6893dee63d63cb9b9"
+    ]
+   ],
+   "code_sha256": "ff695aa564812f1e4bb00aa32eaa1ea0b104e8bd4d2b1e52fdc5245c72e845f3",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.143,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 7
+      }
+     },
+     "restatement": "L'extrait ne montre que la signature de isPastEvent(event, today) et le calcul de end, qui vaut rawEnd s'il est valide, sinon start. Si end reste invalide, la fonction renvoie false. Le corps complet du calcul de « passé » n'est pas visible.",
+     "confidence": "medium",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 19,
+     "within_budget": false,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/isPastEvent.ts",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.714,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 7
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "`isPastEvent(event, today)` rend `false` si la date de début ou de fin est illisible (lignes 51 et 59). La comparaison se fait entre jours civils locaux.",
+     "rank_in_lot": 2
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "isPastEvent(event, today) prend la date du jour (L47) et rend false si la fin retombée sur le début reste invalide (L50-51). Une fin illisible seule retombe sur le début, ce qui reste cohérent avec la ligne.",
+      "isPastEvent(event, today) reçoit today et rend false si end invalide (L51). Nuance : start illisible avec endDate valide ne donne pas false, mais la ligne reste fidèle pour l'essentiel.",
+      "isPastEvent(event, today) reçoit today (L47). Si la fin et le début sont invalides, elle rend false (L50-51). La ligne est une reformulation fidèle."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "new Date\\( dans frontend/src/lib",
+         "found": "isPastEvent.ts utilise parseLocalDate et civilDay, sans contre-exemple."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "frontend/src/lib/isPastEvent.ts L40-77",
+         "found": "Signature avec today; garde isValid(end) renvoie false; branche récurrente renvoie aussi false si bound ou start invalide."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "frontend/src/lib/isPastEvent.ts",
+         "found": "Signature avec today, retour false si end invalide, et false si la borne de série est invalide."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 39,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:rules:9",
+   "section": "rules",
+   "rank": 9,
+   "text": "- Selon le commentaire de `frontend:lib/date-iso.dst-midnight.test.ts:15-16`, un fichier de test force un seul fuseau. [#b1b6765edb64cbcb-2]",
+   "fact_text": "Selon le commentaire de date-iso.dst-midnight.test.ts, un fichier de test force un seul fuseau",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/b1b6765edb64cbcb-2"
+   ],
+   "files": [
+    "frontend:lib/date-iso.dst-midnight.test.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/date-iso.dst-midnight.test.ts",
+     15,
+     16,
+     "2e511589daebb63fe915eb7902cd9ab129bea2d3aa9057e82e8c5d89571a0f73"
+    ]
+   ],
+   "code_sha256": "2e511589daebb63fe915eb7902cd9ab129bea2d3aa9057e82e8c5d89571a0f73",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": null,
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "lib-socle/b1b6765edb64cbcb-2",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "date-iso.dst-midnight.test.ts fixe un seul fuseau (DST_TZ) via process.env.TZ, et son commentaire explique le fichier à part.",
+      "date-iso.dst-midnight.test.ts fixe process.env.TZ à une seule zone (DST_TZ, L22-27), et le commentaire L15-16 explique que le fichier local-date force New York.",
+      "date-iso.dst-midnight.test.ts fixe process.env.TZ à une seule valeur (America/Sao_Paulo) ; le commentaire L15-16 explique que l'autre fichier force New York."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "TZ dans date-iso*.test.ts",
+         "found": "un seul fuseau forcé, America/Sao_Paulo"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "TZ|timezone|process.env dans date-iso*.test.ts",
+         "found": "DST_TZ unique posé dans dst-midnight.test.ts"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "TZ|timezone dans date-iso*.test.ts",
+         "found": "DST_TZ = 'America/Sao_Paulo' posé via process.env.TZ, un seul fuseau"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 40,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:rules:10",
+   "section": "rules",
+   "rank": 10,
+   "text": "- L'encre d'un fond se choisit par contraste WCAG, avec repli sur la variable de thème si la couleur est absente ou invalide. [#21cc456704d9af76-1]",
+   "fact_text": "L'encre d'un fond se choisit par contraste WCAG, avec repli sur la variable de thème si la couleur est absente ou invalide",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/21cc456704d9af76-1"
+   ],
+   "files": [
+    "frontend:lib/color.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/color.ts",
+     61,
+     66,
+     "d24717f4477b8d4b6ef32572b0bcbc2ea34ac0970ab3d7b143877164c21d1fe0"
+    ]
+   ],
+   "code_sha256": "d24717f4477b8d4b6ef32572b0bcbc2ea34ac0970ab3d7b143877164c21d1fe0",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -1149,93 +1248,19 @@
        "terms": 10
       }
      },
-     "restatement": "Le test construit `new Date(2026, 0, 1)` en heure locale, date commentée comme jeudi 1er janvier 2026, semaine ISO 1. Cette date sert de base aux assertions d'`ephemerisParts`.",
+     "restatement": "contrastInk renvoie `var(--color-ink)` si la couleur est absente ou ne respecte pas HEX_RE. Sinon elle compare le contraste de la couleur avec INK_DARK et INK_LIGHT, et renvoie INK_DARK quand withDark est supérieur ou égal à withLight, INK_LIGHT dans le cas contraire.",
      "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "files_read_missing": true
     },
     "rediscover": {
      "found": true,
-     "cost": 16,
+     "cost": 13,
      "within_budget": false,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/ephemeris.test.ts",
-     "file_ok": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/color.test.ts",
+     "file_ok": false,
      "overlap": {
-      "identifiers": 0.0,
-      "values": null,
-      "terms": 0.6,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 10
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "ephemeris.test.ts L40 : new Date(2026, 0, 1) est construit par composantes locales.",
-      "L.40 : new Date(2026, 0, 1) construit par composantes locales.",
-      "ephemeris.test.ts l.40 : new Date(2026, 0, 1) construit par composantes locales."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": 71,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "lib-socle:tests:4",
-   "section": "tests",
-   "rank": 4,
-   "text": "- Les tests fixent que les alias de réglages sont strictement égaux à la constante source de cible tactile [#4cdda9b88709fe89-1] `frontend:lib/touchTarget.test.ts:17-18`.",
-   "fact_text": "Les tests fixent que les alias de réglages sont strictement égaux à la constante source de cible tactile touchTarget.test.ts",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/4cdda9b88709fe89-1"
-   ],
-   "files": [
-    "frontend:lib/touchTarget.test.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/touchTarget.test.ts",
-     17,
-     18,
-     "2dbefc8236e6906d30b3ff4e7b38ae2ecd459f22cafa72caaf10fc3fa1e8701b"
-    ]
-   ],
-   "code_sha256": "2dbefc8236e6906d30b3ff4e7b38ae2ecd459f22cafa72caaf10fc3fa1e8701b",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.0,
+      "identifiers": 1.0,
       "values": null,
       "terms": 0.5,
       "n": {
@@ -1244,32 +1269,8 @@
        "terms": 10
       }
      },
-     "restatement": "Le test vérifie que `SETTINGS_TOUCH_BUTTON` est égal à `TOUCH_TARGET_BUTTON`, et que `SETTINGS_TOUCH_ICON_BUTTON` est égal à `TOUCH_TARGET_ICON_BUTTON`. Il garantit que les constantes de cible tactile des réglages restent alignées sur les constantes communes.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 9,
-     "within_budget": false,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/touchTarget.test.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.4,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 10
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "`contrastInk(hex)` choisit l'encre qui maximise le contraste WCAG (INK_DARK ou INK_LIGHT) et renvoie `'var(--color-ink)'` si hex est absent ou invalide. Lu dans les tests de `color.test.ts` (le module `color.ts` lui-même n'a pas été ouvert)."
     },
     "comment": [],
     "refute": {
@@ -1277,9 +1278,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "touchTarget.test.ts L17-18 : toBe vérifie l'égalité stricte entre les alias et les constantes sources.",
-      "L.17-18 : toBe (égalité stricte) entre alias SETTINGS_* et constantes TOUCH_TARGET_*.",
-      "touchTarget.test.ts l.17-18 : toBe entre alias SETTINGS_* et constantes TOUCH_TARGET_*, égalité stricte."
+      "contrastInk (color.ts L61-66) choisit l'encre au meilleur ratio et renvoie 'var(--color-ink)' si hex absent ou invalide.",
+      "contrastInk (color.ts L61-66) compare les ratios WCAG et rend var(--color-ink) si le hex est absent ou invalide.",
+      "contrastInk (color.ts L61-66) compare les ratios WCAG avec INK_DARK/INK_LIGHT et renvoie 'var(--color-ink)' si hex absent ou invalide."
      ],
      "evidence": [
       "",
@@ -1288,40 +1289,540 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Read",
+         "target": "frontend/src/lib/color.ts",
+         "found": "contrastInk conforme à la ligne"
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "frontend/src/lib/color.ts",
+         "found": "contrastInk avec repli var(--color-ink)"
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "frontend/src/lib/color.ts",
+         "found": "contrastInk avec repli var(--color-ink), conforme à la ligne"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
     }
    },
    "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
    "placed": {
-    "pack_line": 72,
+    "pack_line": 42,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "lib-socle:tests:5",
-   "section": "tests",
-   "rank": 5,
-   "text": "- Un test fixe qu'aucune classe de dimension du bouton tactile n'est non préfixée max-md, hormis relative, en découpant la chaîne sur les espaces [#45194a71080a88ef-1] `frontend:lib/touchTarget.test.ts:22-27`.",
-   "fact_text": "Un test fixe qu'aucune classe de dimension du bouton tactile n'est non préfixée max-md, hormis relative, en découpant la chaîne sur les espaces touchTarget.test.ts",
+   "id": "lib-socle:rules:11",
+   "section": "rules",
+   "rank": 11,
+   "text": "- paletteHex lève une erreur pour un rôle inconnu. [#1c1c91953c0de98b-1]",
+   "fact_text": "paletteHex lève une erreur pour un rôle inconnu",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "lib-socle/45194a71080a88ef-1"
+    "lib-socle/1c1c91953c0de98b-1"
    ],
    "files": [
-    "frontend:lib/touchTarget.test.ts"
+    "frontend:lib/event-palette.ts"
    ],
    "ranges": [
     [
-     "frontend:lib/touchTarget.test.ts",
-     22,
-     27,
-     "eade6fae24e7cfc2d0d00f4c21989e40c443296ea576ed2357a8535f20a38710"
+     "frontend:lib/event-palette.ts",
+     73,
+     77,
+     "e2c338f3d7dc70e98090cc6200f08f3c9fda90dcb6a1c75dcab22a1165ffb700"
     ]
    ],
-   "code_sha256": "eade6fae24e7cfc2d0d00f4c21989e40c443296ea576ed2357a8535f20a38710",
+   "code_sha256": "e2c338f3d7dc70e98090cc6200f08f3c9fda90dcb6a1c75dcab22a1165ffb700",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.75,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 4
+      }
+     },
+     "restatement": "paletteHex recherche le rôle dans EVENT_PALETTE et renvoie son hex. Si le rôle est inconnu, elle lève une Error avec le message « rôle de palette inconnu : » suivi du rôle.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": null,
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La ligne affirme que paletteHex lève une erreur pour un rôle inconnu. La réponse le dit aussi, avec le même sens, et ajoute le message d'erreur et la recherche dans EVENT_PALETTE, ce qui n'en change pas le sens.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "lib-socle.details.md",
+     "row": 1
+    }
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:rules:12",
+   "section": "rules",
+   "rank": 12,
+   "text": "- Les clés TanStack Query sont centralisées, en tuples as const, avec une clé all comme préfixe d'invalidation. [#ce8c3a1a7449d1bc-1] [#4951ffc6b247d6f7-1]",
+   "fact_text": "Les clés TanStack Query sont centralisées, en tuples as const, avec une clé all comme préfixe d'invalidation",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/ce8c3a1a7449d1bc-1",
+    "lib-socle/4951ffc6b247d6f7-1"
+   ],
+   "files": [
+    "frontend:lib/query-keys.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/query-keys.ts",
+     22,
+     22,
+     "e8b9e11213b4a6ac0032691eca6550c9e2d01b19430fc964f3e4fef8eea301ec"
+    ],
+    [
+     "frontend:lib/query-keys.ts",
+     40,
+     40,
+     "4b59340c8ebc5ffcd4019d8ca5521b29aced5de4fa9c3debf6916ab81ca844c0"
+    ]
+   ],
+   "code_sha256": "f58b55909c7fedc84b39f90dd0cfaaa7d6066ed982b5f9b6ebabd0d230ffda79",
+   "verdict": "drop",
+   "reason": "counterexample",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.429,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 7
+      }
+     },
+     "restatement": "Les clés de requête `queryKeys` sont des tuples constants (`as const`) : `queryKeys.detail(productId)` renvoie `['products', productId]` et `queryKeys.events.all` vaut `['events']`.",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 14,
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/query-keys.ts",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.571,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 7
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "`queryKeys` (lib/query-keys.ts) est un objet `as const` par domaine, avec `all: ['products']`, `['events']` et `['categories']` comme préfixes d'invalidation des clés de détail."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 1,
+     "refute_unproven": 0,
+     "reasons": [
+      "query-keys.ts centralise les clés en tuples as const. products, events, categories, sessions et export ont une clé all. auth n'a que me, écart mineur qui ne réfute pas. Aucun littéral queryKey hors tests.",
+      "Dans query-keys.ts, queryKeys.auth n'a que me (L58-60) et pas de clé all, alors que la ligne dit que chaque groupe a un all préfixe d'invalidation.",
+      "query-keys.ts centralise les clés en tuples as const. products, events, categories, sessions et export ont une clé all qui sert de préfixe (L21, L40, L55, L66, L73). auth n'a que me, mais la ligne ne dit pas que chaque domaine a all. Aucun littéral queryKey: [ hors du fichier."
+     ],
+     "evidence": [
+      "",
+      "  auth: {\n    me: ['auth', 'me'] as const,\n  },",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": "counterexample",
+      "votes": 3,
+      "supporters": 1,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "queryKey:\\s*\\[ dans frontend/src",
+         "found": "Uniquement dans des fichiers de test."
+        },
+        {
+         "tool": "Read",
+         "target": "frontend/src/lib/query-keys.ts",
+         "found": "Tous les tuples en as const. Clé all présente sauf pour auth."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "as const dans query-keys.ts",
+         "found": "products, events, categories, sessions, export ont all; auth n'a que me."
+        },
+        {
+         "tool": "Read",
+         "target": "frontend/src/lib/query-keys.ts L50-76",
+         "found": "auth sans all confirmé."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "frontend/src/lib/query-keys.ts",
+         "found": "Toutes les clés en as const, all présent dans la plupart des domaines, auth sans all."
+        },
+        {
+         "tool": "Grep",
+         "target": "queryKey:\\s*\\[ dans frontend/src hors tests",
+         "found": "Aucun littéral."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0,
+      "evidence": [
+       {
+        "file": "frontend:lib/query-keys.ts",
+        "line_start": 58,
+        "line_end": 60,
+        "evidence": "me: ['auth', 'me'] as const,",
+        "evidence_check": "exact"
+       }
+      ],
+      "restated_rejected": [
+       "éléments absents de l'original : queryKeys"
+      ]
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "counter_examples": [
+    {
+     "file": "frontend:lib/query-keys.ts",
+     "line_start": 58,
+     "line_end": 60,
+     "evidence": "me: ['auth', 'me'] as const,",
+     "evidence_check": "exact"
+    }
+   ],
+   "placed": {
+    "pack_line": null,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:rules:13",
+   "section": "rules",
+   "rank": 13,
+   "text": "- Les cibles tactiles mobiles se posent en max-md: chez le consommateur, pas dans Button. [#41f7c040c9ac6456-1]",
+   "fact_text": "Les cibles tactiles mobiles se posent en max-md: chez le consommateur, pas dans Button",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/41f7c040c9ac6456-1"
+   ],
+   "files": [
+    "frontend:lib/touchTarget.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/touchTarget.ts",
+     25,
+     28,
+     "3111068482c7c14ff98c0e845e5268f6e06d9f708c5b5f675455ae52d2f9dade"
+    ]
+   ],
+   "code_sha256": "3111068482c7c14ff98c0e845e5268f6e06d9f708c5b5f675455ae52d2f9dade",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.333,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 6
+      }
+     },
+     "restatement": "`TOUCH_TARGET_BUTTON` vaut `'max-md:h-11'` et `TOUCH_TARGET_ICON_BUTTON` vaut `'max-md:h-11 max-md:w-11'` : la cible tactile n'est dimensionnée que sous le breakpoint md, et la variante icône est carrée. Le fait que h-11 corresponde à 44 px est une connaissance Tailwind non visible dans l'extrait.",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 7,
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/touchTarget.ts",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.333,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 6
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_recurrence.ts:2",
+     "answer": "Le commentaire de touchTarget.ts explique que la primitive Button ne porte pas l'agrandissement, car il changerait les écrans denses (size=\"sm\"). L'agrandissement est posé en className par le consommateur, seulement sous 768 px via max-md:, avec TOUCH_TARGET_BUTTON = 'max-md:h-11'."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "touchTarget.ts exporte des classes max-md: à appliquer par le consommateur (TOUCH_TARGET_BUTTON = 'max-md:h-11'). La liste des fichiers contenant max-md: ne comprend pas ui/button.tsx, donc rien ne contredit la règle pour Button.",
+      "touchTarget.ts définit des constantes max-md: à appliquer par le consommateur ; aucun max-md: trouvé dans les fichiers button de components/ui.",
+      "Aucun max-md: dans components/ui/button.tsx. Les classes max-md:h-11 sont posées dans touchTarget.ts et chez les consommateurs ou composants (input, select, dialog). Ces composants ne sont pas Button."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 18,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "max-md: dans frontend/src (fichiers)",
+         "found": "14 fichiers (dialog, input, select, AppShell, touchTarget...), button.tsx absent."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "max-md: dans frontend/src/lib",
+         "found": "seulement touchTarget.ts et son test"
+        },
+        {
+         "tool": "Grep",
+         "target": "max-md: dans components/ui button*",
+         "found": "aucun résultat"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "max-md: dans frontend/src (fichiers)",
+         "found": "14 fichiers, button.tsx absent."
+        },
+        {
+         "tool": "Grep",
+         "target": "max-md: dans components/ui hors tests",
+         "found": "Présent dans dialog, input et select, absent de Button."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 43,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:tests:1",
+   "section": "tests",
+   "rank": 1,
+   "text": "- Les tests fixent que le fuseau du process est forcé dans beforeAll puis restauré dans afterAll, la variable étant supprimée si elle était absente, dans `frontend:lib/date-iso.dst-midnight.test.ts:25-33`. [#7673edca9e150c26-1] [#7673edca9e150c26-2]",
+   "fact_text": "Les tests fixent que le fuseau du process est forcé dans beforeAll puis restauré dans afterAll, la variable étant supprimée si elle était absente, dans date-iso.dst-midnight.test.ts",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/7673edca9e150c26-1",
+    "lib-socle/7673edca9e150c26-2"
+   ],
+   "files": [
+    "frontend:lib/date-iso.dst-midnight.test.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/date-iso.dst-midnight.test.ts",
+     25,
+     28,
+     "96707366d1c6468c7f5400130540c37a36f4098a93f24e3848c3712502eacb2f"
+    ],
+    [
+     "frontend:lib/date-iso.dst-midnight.test.ts",
+     29,
+     33,
+     "82a7f0ac128124e050b05596723993de2a359ba39308352d847e390ccb5c3cb3"
+    ]
+   ],
+   "code_sha256": "a48e780f407a8b8bd8869777d50ebe2da2ab678c4931f9047abf3c26b2ed137e",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.667,
+      "values": null,
+      "terms": 0.444,
+      "n": {
+       "identifiers": 3,
+       "values": 0,
+       "terms": 9
+      }
+     },
+     "restatement": "Le test fixe process.env.TZ à DST_TZ dans beforeAll, puis le restaure dans afterAll. Si la valeur précédente est undefined, la variable est supprimée avec delete, pour éviter d'écrire la chaîne \"undefined\".",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 3,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/components/__tests__/date-time-semantics.test.tsx",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 0.667,
+      "values": null,
+      "terms": 0.556,
+      "n": {
+       "identifiers": 3,
+       "values": 0,
+       "terms": 9
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "Dans date-time-semantics.test.tsx, `process.env.TZ` est forcé à 'Asia/Tokyo' dans `beforeAll`, puis restauré dans `afterAll`, où la variable est supprimée (`delete`) si elle était absente."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "previousTz capturé (L25), TZ forcé en beforeAll (L26-28), delete si undefined sinon restauration en afterAll (L29-33).",
+      "previousTz est mémorisé, TZ forcé dans beforeAll (L25-28), restauré dans afterAll avec delete si undefined (L29-33).",
+      "previousTz, beforeAll (L25-28) et afterAll avec delete si undefined (L29-33) correspondent."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": true
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": 78,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:tests:2",
+   "section": "tests",
+   "rank": 2,
+   "text": "- Un test de garde prouve d'abord que le fuseau forcé saute minuit le jour du changement d'heure, sinon le test passerait à vide, dans `frontend:lib/date-iso.dst-midnight.test.ts:92-96`. [#521b79f22cb60f96-1]",
+   "fact_text": "Un test de garde prouve d'abord que le fuseau forcé saute minuit le jour du changement d'heure, sinon le test passerait à vide, dans date-iso.dst-midnight.test.ts",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/521b79f22cb60f96-1"
+   ],
+   "files": [
+    "frontend:lib/date-iso.dst-midnight.test.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/date-iso.dst-midnight.test.ts",
+     92,
+     96,
+     "97851d14f0a8a03782e869ba51201ec402de169c48718d091560fe351d561683"
+    ]
+   ],
+   "code_sha256": "97851d14f0a8a03782e869ba51201ec402de169c48718d091560fe351d561683",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -1332,39 +1833,36 @@
      "overlap": {
       "identifiers": 0.0,
       "values": null,
-      "terms": 0.333,
+      "terms": 0.615,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 12
+       "terms": 13
       }
      },
-     "restatement": "Le test parcourt les trois constantes TOUCH_TARGET_BUTTON, TOUCH_TARGET_ICON_BUTTON et TOUCH_TARGET_HITBOX, découpe chacune sur les espaces, et attend qu'aucune classe ne soit sans préfixe `max-md:`, à l'exception de `relative` (ancre du pseudo-élément). Le filtre conserve donc les classes qui ne commencent pas par `max-md:` et ne valent pas `relative`, et l'assertion exige une liste vide.",
+     "restatement": "L'assertion vérifie que `new Date(2018, 10, 4, 0, 0, 0).getHours()` vaut 1 dans DST_TZ, c'est-à-dire que minuit saute bien ce jour-là. Sans cette garde, le test passerait à vide si les données de fuseaux de Node ne reflétaient pas ce saut.",
      "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "files_read_missing": true
     },
     "rediscover": {
      "found": true,
-     "cost": 9,
-     "within_budget": false,
+     "cost": 4,
+     "within_budget": true,
      "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/touchTarget.test.ts",
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/date-iso.dst-midnight.test.ts",
      "file_ok": true,
      "overlap": {
       "identifiers": 0.0,
       "values": null,
-      "terms": 0.25,
+      "terms": 0.538,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 12
+       "terms": 13
       }
      },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "Le test « prouve que le fuseau forcé n'a pas de minuit local ce jour-là » vérifie que America/Sao_Paulo saute minuit le 4 nov. 2018 (getHours() vaut 1). Ce n'est pas le premier test du fichier mais le dernier, contrairement à ce que l'énoncé suggère."
     },
     "comment": [],
     "refute": {
@@ -1372,9 +1870,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "touchTarget.test.ts L24-27 : split(' ') puis filtre qui exclut les classes max-md: et relative, avec attente d'un tableau vide. Cela correspond à la ligne.",
-      "L.22-27 : split(' ') puis filtre hors 'max-md:' et 'relative', attendu []. Le test couvre aussi TOUCH_TARGET_HITBOX, ce qui reste compatible avec la formulation.",
-      "touchTarget.test.ts l.22-27 : split(' ') puis filtre excluant max-md: et relative, attendu tableau vide."
+      "L92-96 : minuit local attendu à getHours()===1 avec message 'sinon le test passerait à vide'.",
+      "L92-96 vérifie que getHours() vaut 1 à minuit local, avec le message « sinon le test passerait à vide ».",
+      "L92-96 vérifie getHours()==1 à minuit avec message 'sinon le test passerait à vide'."
      ],
      "evidence": [
       "",
@@ -1383,48 +1881,137 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "escalated": true
     }
    },
    "contrary": null,
    "placed": {
-    "pack_line": 73,
+    "pack_line": 79,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "lib-socle:tests:6",
+   "id": "lib-socle:tests:3",
    "section": "tests",
-   "rank": 6,
-   "text": "- Les cas répétitifs se déclinent avec it.each (options de densité, tuples locale et valeur attendue), avec des noms de tests en français [#f261d758b4932945-1] [#040888a3827fac97-2] `frontend:lib/density.test.ts:39-43`.",
-   "fact_text": "Les cas répétitifs se déclinent avec it.each (options de densité, tuples locale et valeur attendue), avec des noms de tests en français density.test.ts",
+   "rank": 3,
+   "text": "- Un test de prochaine occurrence vérifie la précondition de fuseau (décalage positif) avant l'assertion de date, dans `frontend:lib/next-occurrence.test.ts:136-137`. [#86e2289b6df161f5-1]",
+   "fact_text": "Un test de prochaine occurrence vérifie la précondition de fuseau (décalage positif) avant l'assertion de date, dans next-occurrence.test.ts",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "lib-socle/f261d758b4932945-1",
-    "lib-socle/040888a3827fac97-2"
+    "lib-socle/86e2289b6df161f5-1"
    ],
    "files": [
-    "frontend:lib/density.test.ts",
-    "frontend:lib/ephemeris.test.ts"
+    "frontend:lib/next-occurrence.test.ts"
    ],
    "ranges": [
     [
-     "frontend:lib/density.test.ts",
-     39,
-     43,
-     "ede68a5e7374e8e2d335d89c13248561326a29d27bd82ae77e239547095e237c"
-    ],
-    [
-     "frontend:lib/ephemeris.test.ts",
-     42,
-     47,
-     "0b20f2ba29e126e20a1221c74d7ac44742b02fef10f4c41580a74d4ddf452ab8"
+     "frontend:lib/next-occurrence.test.ts",
+     136,
+     137,
+     "5f8700b2c5c5817cb27f040e0050fddd8328068561b5de12a5dd5cbd5145bbe7"
     ]
    ],
-   "code_sha256": "3677d40caf6cfdaa858f400aa3eb77de1d4f3cb577674d42cbbaf9dc1b1c46e2",
+   "code_sha256": "5f8700b2c5c5817cb27f040e0050fddd8328068561b5de12a5dd5cbd5145bbe7",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.7,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 10
+      }
+     },
+     "restatement": "Le test pose d'abord une précondition : le décalage horaire de `at(2026, 9, 15)` doit être strictement positif. Il vérifie ensuite qu'une série mensuelle démarrant le 2020-01-31 donne, à partir de now(), une prochaine occurrence au 2026-09-30, donc bornée au dernier jour du mois.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": false,
+     "cost": 23,
+     "within_budget": false,
+     "covered": false,
+     "file": "",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.0,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 10
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": ""
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "L136 vérifie getTimezoneOffset() > 0 avant l'assertion de date L137.",
+      "L136 vérifie getTimezoneOffset() > 0 avant l'assertion de date en L137.",
+      "L136 vérifie getTimezoneOffset() > 0 avant l'assertion de date L137."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": true
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": 80,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:tests:4",
+   "section": "tests",
+   "rank": 4,
+   "text": "- Les composants et hooks affichant une date reçoivent une date du jour figée (prop now ou fixedNow), dans `frontend:lib/date-iso.local-date.test.tsx:147-152`. [#d4e1569651b7e1ae-1] [#01111761730bce36-1]",
+   "fact_text": "Les composants et hooks affichant une date reçoivent une date du jour figée (prop now ou fixedNow), dans date-iso.local-date.test.tsx",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/d4e1569651b7e1ae-1",
+    "lib-socle/01111761730bce36-1"
+   ],
+   "files": [
+    "frontend:lib/date-iso.local-date.test.tsx"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/date-iso.local-date.test.tsx",
+     147,
+     152,
+     "bdba4b07f6e0a7f78b3217f3318386d2581738c4ad50c4160383f4ceb8e3aa8a"
+    ],
+    [
+     "frontend:lib/date-iso.local-date.test.tsx",
+     195,
+     196,
+     "265c0668daf5362677c5e8ff9341a24416d008f3a4daccf5bbc4757d00680de7"
+    ]
+   ],
+   "code_sha256": "6f3a165d9719bf242934e68bca82422d491d9ddc71da0dfa4d72fb924a34e52e",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -1435,39 +2022,36 @@
      "overlap": {
       "identifiers": 0.5,
       "values": null,
-      "terms": 0.182,
+      "terms": 0.25,
       "n": {
        "identifiers": 2,
        "values": 0,
-       "terms": 11
+       "terms": 8
       }
      },
-     "restatement": "Pour chaque option de `DENSITY_OPTIONS`, le test écrit l'option dans `localStorage` sous `DENSITY_STORAGE_KEY`, exécute `runInitScript()` puis vérifie que `currentDensity()` vaut cette option. Le même fichier d'extrait contient aussi un tableau `it.each` de `ephemerisParts` (`fr`, `en`, `es`, `de`) qui attend pour le 1er janvier 2026 le jour de semaine, le jour, le mois, l'année et `isoWeek: 1`.",
+     "restatement": "Le test rend WeekAgenda avec un événement daté du 2026-07-16 et attend un élément `time` dont l'attribut datetime vaut '2026-07-16' et dont le texte égale fmt.format(civil(2026, 7, 16)). Un second extrait montre un renderHook de useDashboardData('u1', fixedNow) avec une date figée.",
      "confidence": "high",
-     "files_read_missing": true,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "files_read_missing": true
     },
     "rediscover": {
-     "found": false,
-     "cost": 19,
+     "found": true,
+     "cost": 7,
      "within_budget": false,
-     "covered": true,
-     "file": "",
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/components/shared/EphemerisLeaf.test.tsx",
      "file_ok": false,
      "overlap": {
-      "identifiers": 1.0,
+      "identifiers": 0.0,
       "values": null,
-      "terms": 0.727,
+      "terms": 0.5,
       "n": {
        "identifiers": 2,
        "values": 0,
-       "terms": 11
+       "terms": 8
       }
      },
-     "job": "lib-socle:rediscover:frontend_lib_color.ts:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "Le test EphemerisLeaf.test.tsx fige la date avec `vi.setSystemTime`, et les composants du tableau de bord reçoivent une prop optionnelle `now?: Date` (par exemple WeekAgenda.tsx ligne 22)."
     },
     "comment": [],
     "refute": {
@@ -1475,9 +2059,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "it.each(DENSITY_OPTIONS) (density.test.ts L39) avec un nom en français, et it.each de tuples locale/attendu dans ephemeris.test.ts L42-47. Les noms du second sont '%s', ce qui est un raccourci acceptable.",
-      "it.each(DENSITY_OPTIONS) l.39 avec nom français, et it.each de tuples [locale, attendu] dans ephemeris l.42-47. Le nom '%s' de l'éphéméride n'est pas français, mais l'écart est mineur.",
-      "it.each(DENSITY_OPTIONS) avec nom français (l.39) et it.each de tuples [locale, attendu] dans ephemeris.test.ts (l.42-47) : fidèle."
+      "WeekAgenda reçoit now={now()} (L147) et useDashboardData reçoit fixedNow (L195-196).",
+      "WeekAgenda reçoit now={now()} (L147) et useDashboardData reçoit fixedNow (L195-196).",
+      "WeekAgenda reçoit now={now()} (L147) et useDashboardData reçoit fixedNow (L195-196)."
      ],
      "evidence": [
       "",
@@ -1486,47 +2070,546 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "escalated": true
     }
    },
    "contrary": null,
    "placed": {
-    "pack_line": 74,
+    "pack_line": 81,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "lib-socle:alerts:1",
-   "section": "alerts",
-   "rank": 1,
-   "text": "- Selon le commentaire de `frontend:lib/touchTarget.ts:36-38`, un ancêtre en overflow hidden ou auto passant à moins de 6 px de la boîte rognerait la zone tactile, qui est un pseudo-élément de 44 px centré sur la rangée dense [#af507d03675aeccb-1] [#d79dd29c383eb6eb-1]. Avant d'utiliser cette classe dans un conteneur à défilement ou à rognage, vérifier la distance à la boîte, sinon la cible tactile est tronquée sur mobile (le commentaire est partiel, sa limite exacte n'est pas établie).",
-   "fact_text": "Selon le commentaire de touchTarget.ts, un ancêtre en overflow hidden ou auto passant à moins de 6 px de la boîte rognerait la zone tactile, qui est un pseudo-élément de 44 px centré sur la rangée dense. Avant d'utiliser cette classe dans un conteneur à défilement ou à rognage, vérifier la distance à la boîte, sinon la cible tactile est tronquée sur mobile (le commentaire est partiel, sa limite exacte n'est pas établie)",
+   "id": "lib-socle:tests:5",
+   "section": "tests",
+   "rank": 5,
+   "text": "- Le script d'initialisation de densité est testé sous sa forme de chaîne brute exécutée par new Function, et un localStorage inaccessible est simulé par un espion sur Storage.prototype.getItem. [#a483849d2d05c805-1] [#c429da0225301742-1]",
+   "fact_text": "Le script d'initialisation de densité est testé sous sa forme de chaîne brute exécutée par new Function, et un localStorage inaccessible est simulé par un espion sur Storage.prototype.getItem",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "lib-socle/af507d03675aeccb-1",
-    "lib-socle/d79dd29c383eb6eb-1"
+    "lib-socle/a483849d2d05c805-1",
+    "lib-socle/c429da0225301742-1"
    ],
    "files": [
-    "frontend:lib/touchTarget.ts"
+    "frontend:lib/density.test.ts"
    ],
    "ranges": [
     [
-     "frontend:lib/touchTarget.ts",
-     36,
-     38,
-     "720c5364e0b570e165bbe4054ba74456fd75fb6ca97cdf83b16198e940ff295c"
+     "frontend:lib/density.test.ts",
+     18,
+     20,
+     "12874fe9e57c9f8c289d9944d82464c3e222ba27ab8e2e76fc6b3cb232a16692"
     ],
     [
-     "frontend:lib/touchTarget.ts",
-     40,
-     41,
-     "b9cd5271ca3c8d1b6c14b68f9d38bc0a79c740b4c040d7e55b23edf15859ac19"
+     "frontend:lib/density.test.ts",
+     60,
+     60,
+     "0cd86e6b89167196d42fdc4d6a057eb6e8f02dcfb6a244f539c083ddc6163599"
     ]
    ],
-   "code_sha256": "9b40cb7dfb2b7cdc7e5388610010d2eed8afaaaa7a76f0e5ef0653d818772e05",
+   "code_sha256": "c24a14088a503bcf5527321451f15fdecf22da66ca9c4e7aed5526c124473f6f",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.214,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 14
+      }
+     },
+     "restatement": "runInitScript exécute DENSITY_INIT_SCRIPT via `new Function`. Le bloc montre aussi un vi.spyOn sur Storage.prototype.getItem avec un mockImplementation, dont le corps est tronqué dans l'extrait, donc son comportement exact reste inconnu.",
+     "confidence": "medium",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 2,
+     "within_budget": true,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/density.test.ts",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.357,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 14
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "`density.test.ts` exécute `DENSITY_INIT_SCRIPT` via `new Function(DENSITY_INIT_SCRIPT)()`, et simule un localStorage inaccessible avec `vi.spyOn(Storage.prototype, 'getItem')` qui lève une DOMException."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "runInitScript exécute DENSITY_INIT_SCRIPT via new Function (L18-20) et vi.spyOn(Storage.prototype,'getItem') (L60).",
+      "runInitScript exécute new Function(DENSITY_INIT_SCRIPT) (L18-20) et un espion sur Storage.prototype.getItem simule l'échec (L60).",
+      "runInitScript utilise new Function(DENSITY_INIT_SCRIPT) (L18-20) et vi.spyOn(Storage.prototype,'getItem') (L60)."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": true
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": 82,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:tests:6",
+   "section": "tests",
+   "rank": 6,
+   "text": "- Le test de cohérence des locales lit les vrais fichiers JSON de public/locales et attend un tableau vide de clés manquantes, dans `frontend:lib/products-locales.test.ts:10-24`. [#723dbe2fa40352de-1]",
+   "fact_text": "Le test de cohérence des locales lit les vrais fichiers JSON de public/locales et attend un tableau vide de clés manquantes, dans products-locales.test.ts",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/723dbe2fa40352de-1"
+   ],
+   "files": [
+    "frontend:lib/products-locales.test.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/products-locales.test.ts",
+     10,
+     24,
+     "1690bfba00c00b7d19a968f8ec6b72db4153d66b7eb1f970c685648287bbf5a4"
+    ]
+   ],
+   "code_sha256": "1690bfba00c00b7d19a968f8ec6b72db4153d66b7eb1f970c685648287bbf5a4",
+   "verdict": "hold",
+   "reason": "refuted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.455,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "restatement": "readProducts lit `public/locales/<locale>/products.json`. Le test (issue #638) vérifie que, pour fr, en, de et es, l'objet add ne contient pas de clé propre `categories` (testée avec Object.hasOwn). Il attend une liste vide de locales fautives.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 17,
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/__tests__/i18n-key-parity.test.ts",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.364,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "`i18n-key-parity.test.ts` lit les fichiers JSON `public/locales/<locale>/<namespace>.json` (via `LOCALES_ROOT` et `readKeys`) et attend `expect(diffs).toEqual([])`."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 3,
+     "refute_unproven": 0,
+     "reasons": [
+      "Le test cité (L17-24, readProducts) lit les vrais JSON mais vérifie l'absence d'une clé orpheline add.categories (withOrphan toEqual []), pas un tableau de clés manquantes ; le sens est inversé.",
+      "Le test #638 (L17-24) lit bien les vrais JSON de public/locales, mais il attend un tableau vide de clés orphelines (add.categories présent), pas de clés manquantes. Un test de cohérence des locales ne ressort pas des lignes lues.",
+      "Le test cité (readProducts, L17-23) lit bien les vrais JSON mais attend un tableau vide de clés orphelines (add.categories présente), pas de clés manquantes."
+     ],
+     "evidence": [
+      "expect(withOrphan).toEqual([])",
+      "return add !== undefined && Object.hasOwn(add, 'categories')",
+      "expect(withOrphan).toEqual([])"
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": true
+    }
+   },
+   "held_at": "2026-12-16T10:00:00Z",
+   "contrary": null,
+   "placed": {
+    "pack_line": null,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:tests:7",
+   "section": "tests",
+   "rank": 7,
+   "text": "- Les tests des cibles tactiles fixent que les alias sont égaux à la source et qu'aucune classe de dimensionnement n'échappe au préfixe max-md, dans `frontend:lib/touchTarget.test.ts:15-46`. [#c010975d18f725ea-1]",
+   "fact_text": "Les tests des cibles tactiles fixent que les alias sont égaux à la source et qu'aucune classe de dimensionnement n'échappe au préfixe max-md, dans touchTarget.test.ts",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/c010975d18f725ea-1"
+   ],
+   "files": [
+    "frontend:lib/touchTarget.test.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/touchTarget.test.ts",
+     15,
+     46,
+     "436b1f3c369cd5d3b6f2fbd0e2a86ff9421f1d16a4b0e251a9e229fcc6bd3296"
+    ]
+   ],
+   "code_sha256": "436b1f3c369cd5d3b6f2fbd0e2a86ff9421f1d16a4b0e251a9e229fcc6bd3296",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.273,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "restatement": "Le test vérifie que les alias `SETTINGS_TOUCH_BUTTON` et `SETTINGS_TOUCH_ICON_BUTTON` sont identiques aux constantes `TOUCH_TARGET_*`, que toute classe de ces constantes est préfixée `max-md:` sauf `relative`, et que `TOUCH_TARGET_HITBOX` contient sept classes `max-md:before:` (position, taille 44×44, centrage) plus une classe `max-md:before:content-`.",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 8,
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/touchTarget.test.ts",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.273,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_recurrence.ts:2",
+     "answer": "Le fichier de test lib/touchTarget (describe 'lib/touchTarget') vérifie que SETTINGS_TOUCH_BUTTON et SETTINGS_TOUCH_ICON_BUTTON sont égaux à TOUCH_TARGET_BUTTON et TOUCH_TARGET_ICON_BUTTON, et qu'aucune classe hors 'max-md:' ne dimensionne, à l'exception de 'relative'."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "L17-18 alias toBe source ; L21-28 les classes non préfixées max-md: (hors 'relative') doivent être vides.",
+      "Test L16-19 sur l'égalité des alias, et L21-29 sur l'absence de classe hors préfixe max-md: (hors relative).",
+      "toBe entre alias et source (L17-18) et filtre des classes non préfixées max-md: hors relative (L24-27)."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": true
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": 83,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:tests:8",
+   "section": "tests",
+   "rank": 8,
+   "text": "- Les libellés d'éphéméride sont comparés en entier pour les locales fr, en, es et de, dans `frontend:lib/ephemeris.test.ts:39-61`. [#040888a3827fac97-2]",
+   "fact_text": "Les libellés d'éphéméride sont comparés en entier pour les locales fr, en, es et de, dans ephemeris.test.ts",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/040888a3827fac97-2"
+   ],
+   "files": [
+    "frontend:lib/ephemeris.test.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/ephemeris.test.ts",
+     39,
+     61,
+     "4126d470cc3df966c53399ec3db23d8e28ca87f292c8df9ff5e309707a829216"
+    ]
+   ],
+   "code_sha256": "4126d470cc3df966c53399ec3db23d8e28ca87f292c8df9ff5e309707a829216",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.2,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "restatement": "Le test vérifie ephemerisParts pour le 1er janvier 2026 en fr, en, es et de, avec le jour, le mois, l'année et isoWeek 1 dans chaque langue. Un second test vérifie le 24 septembre 2026 en fr, avec le jour sur deux chiffres '24', le mois 'septembre', isoWeek 39 et des libellés en minuscules.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 9,
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/components/shared/EphemerisLeaf.test.tsx",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.6,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "EphemerisLeaf.test.tsx compare en entier les libellés (jour, mois, semaine via textContent). Le français est testé dans un test dédié (« jeudi », « septembre 2026 », « Semaine 39 »), et en, es et de via `it.each` (Thursday, jueves, Donnerstag)."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "it.each sur fr, en, es, de avec toEqual sur l'objet complet (ephemeris.test.ts L42-49).",
+      "ephemerisParts est comparé par toEqual à l'objet complet pour fr, en, es, de (L42-49).",
+      "it.each fr/en/es/de avec toEqual sur l'objet complet de parties (L42-49)."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": true
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": 84,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:tests:9",
+   "section": "tests",
+   "rank": 9,
+   "text": "- Un nouveau test suit les usages du dossier: imports explicites depuis vitest sans globals, describe préfixé du ticket entre dièse, it.each avec noms en français. [#40155ae94dbc1ddf-1] [#9faf21655ccde2b1-1] [#a632eb27d20422d3-1] [#f261d758b4932945-1]",
+   "fact_text": "Un nouveau test suit les usages du dossier: imports explicites depuis vitest sans globals, describe préfixé du ticket entre dièse, it.each avec noms en français",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/40155ae94dbc1ddf-1",
+    "lib-socle/9faf21655ccde2b1-1",
+    "lib-socle/a632eb27d20422d3-1",
+    "lib-socle/f261d758b4932945-1"
+   ],
+   "files": [
+    "frontend:lib/date-iso.dst-midnight.test.ts",
+    "frontend:lib/next-occurrence.test.ts",
+    "frontend:lib/density.test.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/date-iso.dst-midnight.test.ts",
+     1,
+     1,
+     "d7701a4b5f89d94d2eae0755dafc74bfaec955b44ac0863c49f791c83a476a70"
+    ],
+    [
+     "frontend:lib/date-iso.dst-midnight.test.ts",
+     49,
+     49,
+     "640fd7bb07acbf9349dbe73d4aad938781fd22b9f969600936fbc933d7dae505"
+    ],
+    [
+     "frontend:lib/next-occurrence.test.ts",
+     141,
+     141,
+     "97fbf24030d79244a0d40c296cac5fc133927a339dcb282a449be1da2991c67b"
+    ],
+    [
+     "frontend:lib/density.test.ts",
+     39,
+     43,
+     "ede68a5e7374e8e2d335d89c13248561326a29d27bd82ae77e239547095e237c"
+    ]
+   ],
+   "code_sha256": "531c180a9d8952df2f579a7239671d2b0eea0ba1170ad0685f1d2a99c629349e",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.2,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 15
+      }
+     },
+     "restatement": "Ce bloc ne contient que des imports de vitest et des titres de describe, sans logique testée. Le describe #693 vise minuit inexistant le 4 nov. 2018 (America/Sao_Paulo) et le describe #603 concerne nextEvent. Le it.each de density.test.ts vérifie, pour chaque option de DENSITY_OPTIONS, qu'une densité stockée dans localStorage est relue par currentDensity après exécution du script d'initialisation.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 23,
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/components/dashboard/DensityRibbon.window.test.tsx",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.533,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 15
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "Les tests du dossier components/dashboard importent explicitement depuis 'vitest' (par exemple DensityRibbon.window.test.tsx ligne 3) et utilisent des describe préfixés « #623 — ... » avec des noms en français. La configuration sans globals n'a pas été vérifiée."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "Import vitest explicite (L1), describe '#693 —' et '#603 —', it.each avec libellé français (density.test.ts L39).",
+      "Imports vitest explicites (L1), describe '#693 —' et '#603 —', it.each en français dans density.test.ts L39. Quelques describe du dossier n'ont pas de ticket, mais la ligne décrit l'usage courant.",
+      "Import vitest explicite (L1), describe '#693 —' et '#603 —', it.each en français (density L39) : fidèle aux extraits."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": true
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": 85,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "lib-socle:questions:1",
+   "section": "questions",
+   "rank": 1,
+   "text": "- L'écart entre l'horizon de la prochaine échéance et la borne de la série est-il voulu tel quel, jusqu'à un ticket de suite ? Selon la JSDoc de `frontend:lib/next-occurrence.ts:77`, l'écart est assumé [#88e5120111ec13a8-1], et selon celle de `frontend:lib/recurrence.ts:85` next-occurrence utilise un horizon glissant depuis #715 [#4c926900f5fd0c44-1], mais les faits de code montrent seulement qu'une fin illisible vaut série sans fin [#d351b648f047d432-2] et que la borne par défaut de seriesHorizon dépend du début [#3ae61d7618d3b90f-3].",
+   "fact_text": "L'écart entre l'horizon de la prochaine échéance et la borne de la série est-il voulu tel quel, jusqu'à un ticket de suite ? Selon la JSDoc de next-occurrence.ts, l'écart est assumé, et selon celle de recurrence.ts next-occurrence utilise un horizon glissant depuis #715, mais les faits de code montrent seulement qu'une fin illisible vaut série sans fin et que la borne par défaut de seriesHorizon dépend du début",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/88e5120111ec13a8-1",
+    "lib-socle/4c926900f5fd0c44-1",
+    "lib-socle/d351b648f047d432-2",
+    "lib-socle/3ae61d7618d3b90f-3"
+   ],
+   "files": [
+    "frontend:lib/next-occurrence.ts",
+    "frontend:lib/recurrence.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/next-occurrence.ts",
+     77,
+     77,
+     "3f654a690faedb88f6bffe0d160bea4f85cf44f2e045d8c60c9d6cc2ada13260"
+    ],
+    [
+     "frontend:lib/recurrence.ts",
+     85,
+     85,
+     "f7d3b2dc643037c4a828ea057c535ae7d87206f41ceb2386ca2c3ea923a810d4"
+    ],
+    [
+     "frontend:lib/next-occurrence.ts",
+     82,
+     82,
+     "aa9aa31dafcd930a15e7083cfe7865aedeb1a2518b315f91c07e13788c834dc3"
+    ],
+    [
+     "frontend:lib/recurrence.ts",
+     89,
+     89,
+     "2d29151b6a537358ad1d8854cb2cf98ae54a55d96da57e38ca3fb308363ab50e"
+    ]
+   ],
+   "code_sha256": "9b2aee455db04a8595ee28c4d9cb903ca1926c697e4583b73fc709235045bb4c",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -1536,7 +2619,11 @@
     "rediscover": null,
     "comment": [
      {
-      "id": "lib-socle/af507d03675aeccb-1",
+      "id": "lib-socle/88e5120111ec13a8-1",
+      "verdict": "confirmed"
+     },
+     {
+      "id": "lib-socle/4c926900f5fd0c44-1",
       "verdict": "unverifiable"
      }
     ],
@@ -1545,65 +2632,73 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Le commentaire de touchTarget.ts L36-38 dit bien cela. Les usages de TOUCH_TARGET_HITBOX ne garantissent pas l'absence d'ancêtre rognant. Seul un test e2e mesure la zone cliquable, selon le commentaire.",
-      "Le commentaire L36-38 de touchTarget.ts dit bien ce que l'alerte rapporte, et L40-41 montre le pseudo-élément de 44 px (h-11 w-11) centré. Aucun garde-fou de code trouvé : l'invariant n'est vérifié que par un test E2E mesuré.",
-      "Le commentaire L36-38 de touchTarget.ts décrit le risque. Seul un test e2e le mesure (sprint-101-touch-targets.spec.ts). Aucun code ne vérifie à l'exécution la distance à l'ancêtre en overflow, donc le risque reste réel."
+      "Seuls des commentaires affirment que l'écart est voulu (next-occurrence.ts L75-78, recurrence.ts L85-86). Le code montre seulement que horizonOf est local et que seriesHorizon (L89) dépend du début. Il ne tranche pas l'intention.",
+      "Le code montre l'horizon glissant dans horizonOf et la borne seriesHorizon basée sur start, mais seul un commentaire dit que l'écart est assumé jusqu'à un ticket de suite. Aucun code ne tranche l'intention.",
+      "Le code confirme deux horizons distincts (horizonOf avec max(début+5 ans, from+5 ans) dans next-occurrence.ts L80-86, contre seriesHorizon sur début + 5 ans dans recurrence.ts L88-90, repris par ghostOccurrenceStarts). Que l'écart soit voulu ne ressort que des commentaires, donc le code ne tranche pas."
      ],
      "evidence": [
       "",
       "",
       ""
      ],
-     "consigne_verdict": "supported",
-     "question_verdict": "n/a",
+     "consigne_verdict": "n/a",
+     "question_verdict": "open",
      "searched": true,
      "search": {
-      "check": "guards",
+      "check": "answer",
       "outcome": null,
       "votes": 3,
       "supporters": 0,
-      "budget": 24,
+      "budget": 30,
       "searches": [
        [
         {
-         "tool": "Grep",
-         "target": "TOUCH_TARGET_HITBOX dans frontend/src",
-         "found": "Utilisé dans DensityRibbon, EventEditForm, ArchivedProductsView, CategoriesView, ProductDetailView, ProductsListView. Aucune vérification de distance à l'ancêtre en code."
+         "tool": "Read",
+         "target": "next-occurrence.ts L60-139",
+         "found": "horizonOf local avec max des deux horizons, commentaire sur l'écart assumé."
+        },
+        {
+         "tool": "Read",
+         "target": "recurrence.ts L70-99",
+         "found": "seriesHorizon ancré sur start, commentaire d'exception."
         }
        ],
        [
         {
-         "tool": "Grep",
-         "target": "touch-target|touchTarget dans frontend/src",
-         "found": "Usages dans de nombreux composants, aucun contrôle runtime de l'overflow des ancêtres. Seul le commentaire renvoie à e2e/sprint-101-touch-targets.spec.ts."
+         "tool": "Read",
+         "target": "frontend/src/lib/next-occurrence.ts L71-86 et recurrence.ts L78-90",
+         "found": "Écart documenté en JSDoc seulement; seriesHorizon utilise addMonths(series.start, ...) sans fin."
         }
        ],
        [
         {
-         "tool": "Grep",
-         "target": "TOUCH_TARGET_HITBOX dans frontend",
-         "found": "11 fichiers: composants, tests e2e et touchTarget.test.ts. Aucun garde-fou d'exécution contre le rognage par un ancêtre en overflow."
+         "tool": "Read",
+         "target": "frontend/src/lib/recurrence.ts L70-109",
+         "found": "seriesHorizon sans horizon glissant, JSDoc mentionnant l'exception de next-occurrence."
+        },
+        {
+         "tool": "Read",
+         "target": "frontend/src/lib/next-occurrence.ts",
+         "found": "Horizon glissant local à horizonOf, JSDoc qui parle d'écart assumé et de ticket de suite."
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     }
     }
    },
    "contrary": null,
-   "check": "guards",
+   "check": "answer",
    "placed": {
-    "pack_line": 82,
+    "pack_line": 89,
     "annex_table": null
    },
    "uses": 0
   },
   {
-   "id": "lib-socle:rules:annex:36d0ced4",
+   "id": "lib-socle:rules:hold:36d0ced4",
    "section": "rules",
    "rank": 1,
    "text": "- Selon la javadoc, aucune autre liste de couleurs de palette ne doit exister dans src, la palette de 12 entrées étant le miroir des tokens CSS. [#3eadc1c5b7d5068e-1] [#3eadc1c5b7d5068e-2]",
@@ -1632,8 +2727,8 @@
     ]
    ],
    "code_sha256": "d5aa0fa6939aa16c85fa5a58c0afd365834250cadb45c7e2572438dd0c0b940a",
-   "verdict": "annex",
-   "reason": "deducible",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -1667,84 +2762,20 @@
    "general": "words:aucune",
    "placed": {
     "pack_line": null,
-    "annex_table": {
-     "part": "lib-socle.details.md",
-     "row": 1
-    }
+    "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
-  },
-  {
-   "id": "lib-socle:rules:annex:5f480602",
-   "section": "rules",
-   "rank": 9,
-   "text": "- Un accesseur de rôle de palette lève une Error si le rôle est inconnu, et la recherche par hex compare en majuscules. [#1c1c91953c0de98b-1] [#76bdef6e2c15cc0a-1]",
-   "fact_text": "Un accesseur de rôle de palette lève une Error si le rôle est inconnu, et la recherche par hex compare en majuscules",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/1c1c91953c0de98b-1",
-    "lib-socle/76bdef6e2c15cc0a-1"
-   ],
-   "files": [
+   "carried_from": "2026-11-25T15:00:00",
+   "previous_verdict": "annex",
+   "code_sha256_recheck": "1cbe8e3162792f264938ac9af533d3e0f3b055e42d3d75be328c9f3f3a88f637",
+   "rechecked_at": "2026-12-14T12:00:00+01:00",
+   "changed_files": [
     "frontend:lib/event-palette.ts"
    ],
-   "ranges": [
-    [
-     "frontend:lib/event-palette.ts",
-     73,
-     77,
-     "40b7f3f9cb55feb55b52782c8a5fc5ec4d7c09d202a7db9aea95fc77f4309f03"
-    ],
-    [
-     "frontend:lib/event-palette.ts",
-     87,
-     91,
-     "2f9b3a3ea01a24a8dfe205116fc8a8bd3ce082da54877f547fb8c0bee57b29af"
-    ]
-   ],
-   "code_sha256": "866273ee8d2af3ffc0e0ee848628ffe546b513cf05f5badc1c1a797ad1255d26",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.778,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 9
-      }
-     },
-     "restatement": "`paletteHex(role)` rend le `hex` de l'entrée de `EVENT_PALETTE` dont le `role` correspond, et lève `Error` avec le message « rôle de palette inconnu » si aucune entrée ne correspond. `findPaletteEntry(color)` rend `undefined` pour une valeur vide, `null` ou `undefined`, sinon compare `color.toUpperCase()` à `entry.hex` par égalité stricte, ce qui suppose des hex en majuscules.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "lib-socle.details.md",
-     "row": 2
-    }
-   },
-   "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
+   "held_at": "2026-12-14T12:00:00+01:00"
   },
   {
-   "id": "lib-socle:rules:annex:fa036e5e",
+   "id": "lib-socle:rules:hold:fa036e5e",
    "section": "rules",
    "rank": 11,
    "text": "- Les cibles tactiles mobiles sont des classes max-md posées par le consommateur, pas dans la primitive Button. [#41f7c040c9ac6456-1]",
@@ -1766,8 +2797,8 @@
     ]
    ],
    "code_sha256": "359f5b39c4af2f6a859da29d87947e39853258e380572adeb85e0860bdd21a3d",
-   "verdict": "annex",
-   "reason": "deducible",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -1796,155 +2827,166 @@
    "general": "pattern_pack",
    "placed": {
     "pack_line": null,
-    "annex_table": {
-     "part": "lib-socle.details.md",
-     "row": 3
-    }
+    "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
-  },
-  {
-   "id": "lib-socle:rules:annex:7e2e69fe",
-   "section": "rules",
-   "rank": 12,
-   "text": "- Les classes se composent avec cn (clsx puis twMerge). [#fd3fcc3a2c57fd6d-1]",
-   "fact_text": "Les classes se composent avec cn (clsx puis twMerge)",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/fd3fcc3a2c57fd6d-1"
+   "carried_from": "2026-11-25T15:00:00",
+   "previous_verdict": "annex",
+   "code_sha256_recheck": "3111068482c7c14ff98c0e845e5268f6e06d9f708c5b5f675455ae52d2f9dade",
+   "rechecked_at": "2026-12-14T12:00:00+01:00",
+   "changed_files": [
+    "frontend:lib/touchTarget.ts"
    ],
-   "files": [
-    "frontend:lib/utils.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/utils.ts",
-     4,
-     6,
-     "ab1e1b292569f2c56eb2381bad7699d9b376f0621225b09b150a8b9f532910c2"
-    ]
-   ],
-   "code_sha256": "ab1e1b292569f2c56eb2381bad7699d9b376f0621225b09b150a8b9f532910c2",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.667,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 3
-      }
-     },
-     "restatement": "La fonction cn prend une liste de valeurs ClassValue, les passe à clsx pour les aplatir en une chaîne, puis à twMerge qui fusionne les classes Tailwind en conflit, la dernière valeur l'emportant. L'extrait ne montre pas les types ou les cas limites, seulement cette chaîne d'appels.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "lib-socle.details.md",
-     "row": 4
-    }
-   },
-   "uses": 0,
-   "carried_from": "2026-11-24T17:40:00"
+   "held_at": "2026-12-14T12:00:00+01:00"
   }
  ],
  "comment_facts": [
   {
-   "id": "lib-socle/895ff383e6631fc3-1",
+   "id": "lib-socle/c15910a05fbb8442-2",
    "verdict": "unverifiable",
-   "code_says": "parseLocalDate rend parseLocalIsoDate(value) pour une date-seule YYYY-MM-DD, sinon new Date(NaN) si la chaîne matche la forme date-seule, sinon new Date(value). Le module ne contrôle pas les appelants, la règle d'usage n'est écrite que dans le commentaire.",
+   "code_says": "",
    "code_line_start": 0,
    "code_line_end": 0,
    "code_evidence": "",
    "evidence_check": null,
    "code_file": "",
    "invalid": false,
-   "cache_digest": "25f3562efd899c556a7c36b75bf670c19f2c3680818479fd35f54946df661d37",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
+   "cache_digest": "8b1a76858760cce6fa7cab646d9af7862b762da7b96af7f1e21f59a302a827e7",
    "cited_by": [
     "lib-socle:rules:1"
    ],
    "structure_rows_removed": []
   },
   {
-   "id": "lib-socle/da6866c072413b20-1",
+   "id": "lib-socle/c15910a05fbb8442-1",
    "verdict": "confirmed",
-   "code_says": "Le beforeEach efface localStorage puis pose sur document.documentElement l'attribut DENSITY_ATTRIBUTE avec la valeur sentinelle 'residuel', valeur distincte de toute densité attendue (DENSITY_OPTIONS).",
-   "code_line_start": 30,
-   "code_line_end": 30,
-   "code_evidence": "document.documentElement.setAttribute(DENSITY_ATTRIBUTE, 'residuel')",
+   "code_says": "Le module ne contient que des constantes exportées (SM 640, MD 768, LG 1024, hauteurs 600, 400 et 500, requête de paysage en gabarit de chaîne, nom de variante). Il n'a aucune instruction import, donc ni alias @/ ni effet de bord.",
+   "code_line_start": 27,
+   "code_line_end": 63,
+   "code_evidence": "export const BREAKPOINT_SM_PX = 640",
    "evidence_check": null,
-   "code_file": "frontend:lib/density.test.ts",
+   "code_file": "frontend:lib/breakpoints.ts",
    "invalid": false,
-   "cache_digest": "ba487a4a094937ecf42b96292055cbebe2a8d1d90c1e3e83938cdc786104f477",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
+   "cache_digest": "402ad1dba41f77e0e648e6fc678cafc9ed194e665ae8a4effdf1f835b64d9754",
    "cited_by": [
-    "lib-socle:tests:2"
+    "lib-socle:rules:2"
    ],
    "structure_rows_removed": []
   },
   {
-   "id": "lib-socle/af507d03675aeccb-1",
+   "id": "lib-socle/09f8451dd4bdb777-1",
    "verdict": "unverifiable",
-   "code_says": "TOUCH_TARGET_HITBOX est une simple chaîne de classes Tailwind (relative, max-md:before:absolute, max-md:before:h-11, max-md:before:w-11, etc.). Le fichier ne contient aucun code qui détecte ou traite un ancêtre en overflow hidden ou auto.",
+   "code_says": "",
    "code_line_start": 0,
    "code_line_end": 0,
    "code_evidence": "",
    "evidence_check": null,
    "code_file": "",
    "invalid": false,
-   "cache_digest": "90c8436c8539cdfdb6962302dda672f603f62dd836bed212f9f91ca12dbb312a",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
+   "cache_digest": "872bca6f627edecdcabdf29496f71f0f98c1ed53a075241f69bd608a7e6de9c1",
    "cited_by": [
-    "lib-socle:alerts:1"
+    "lib-socle:rules:4"
+   ],
+   "structure_rows_removed": []
+  },
+  {
+   "id": "lib-socle/b1b6765edb64cbcb-2",
+   "verdict": "confirmed",
+   "code_says": "Le fichier de test fixe DST_TZ à America/Sao_Paulo dans un beforeAll en écrivant process.env.TZ, puis restaure la valeur précédente dans afterAll. Il ne force donc qu'un seul fuseau.",
+   "code_line_start": 22,
+   "code_line_end": 33,
+   "code_evidence": "process.env.TZ = DST_TZ",
+   "evidence_check": null,
+   "code_file": "frontend:lib/date-iso.dst-midnight.test.ts",
+   "invalid": false,
+   "cache_digest": "697f74aa503d629ccbc5a1f830c610c3efd644c9fd79e921947be13d7323f68e",
+   "cited_by": [
+    "lib-socle:rules:9"
+   ],
+   "structure_rows_removed": []
+  },
+  {
+   "id": "lib-socle/88e5120111ec13a8-1",
+   "verdict": "confirmed",
+   "code_says": "horizonOf utilise seriesHorizon pour la borne de fin, mais sans fin de récurrence il prend le plus lointain entre seriesHorizon depuis le début et seriesHorizon depuis from. Il diverge donc de seriesHorizon seul.",
+   "code_line_start": 83,
+   "code_line_end": 85,
+   "code_evidence": "return Math.max(horizon, seriesHorizon({ start: from, unit, endDate: null })",
+   "evidence_check": null,
+   "code_file": "frontend:lib/next-occurrence.ts",
+   "invalid": false,
+   "cache_digest": "f968f60c1ca1ffe3b5776e193030c1d5b3eee66d59eeac78152d2aad38c78fb4",
+   "cited_by": [
+    "lib-socle:questions:1"
+   ],
+   "structure_rows_removed": []
+  },
+  {
+   "id": "lib-socle/4c926900f5fd0c44-1",
+   "verdict": "unverifiable",
+   "code_says": "",
+   "code_line_start": 0,
+   "code_line_end": 0,
+   "code_evidence": "",
+   "evidence_check": null,
+   "code_file": "",
+   "invalid": false,
+   "cache_digest": "9e504ec3e4f1b8c58f8825baeb3720a1fbc011611cc6e25a8dc1c19fa091943a",
+   "cited_by": [
+    "lib-socle:questions:1"
    ],
    "structure_rows_removed": []
   }
  ],
  "facts_validated": [
-  "lib-socle/895ff383e6631fc3-1",
+  "lib-socle/c15910a05fbb8442-2",
+  "lib-socle/a885d0517ded9fc5-1",
+  "lib-socle/c15910a05fbb8442-1",
+  "lib-socle/d8f1105597b0de72-1",
+  "lib-socle/3eadc1c5b7d5068e-2",
+  "lib-socle/09f8451dd4bdb777-1",
+  "lib-socle/09f8451dd4bdb777-2",
   "lib-socle/895ff383e6631fc3-2",
   "lib-socle/aaf0e11be7d28585-1",
-  "lib-socle/ce8c3a1a7449d1bc-1",
-  "lib-socle/8188c0e1b7257ac6-1",
-  "lib-socle/aa57a64210636b95-1",
-  "lib-socle/da6866c072413b20-1",
-  "lib-socle/040888a3827fac97-1",
-  "lib-socle/4cdda9b88709fe89-1",
-  "lib-socle/45194a71080a88ef-1",
-  "lib-socle/f261d758b4932945-1",
+  "lib-socle/3ae61d7618d3b90f-3",
+  "lib-socle/d351b648f047d432-2",
+  "lib-socle/1934d64907d44fd3-3",
+  "lib-socle/0c6fe9b29afdd77d-2",
+  "lib-socle/0c6fe9b29afdd77d-4",
+  "lib-socle/b1b6765edb64cbcb-2",
+  "lib-socle/21cc456704d9af76-1",
+  "lib-socle/41f7c040c9ac6456-1",
+  "lib-socle/7673edca9e150c26-1",
+  "lib-socle/7673edca9e150c26-2",
+  "lib-socle/521b79f22cb60f96-1",
+  "lib-socle/86e2289b6df161f5-1",
+  "lib-socle/d4e1569651b7e1ae-1",
+  "lib-socle/01111761730bce36-1",
+  "lib-socle/a483849d2d05c805-1",
+  "lib-socle/c429da0225301742-1",
+  "lib-socle/c010975d18f725ea-1",
   "lib-socle/040888a3827fac97-2",
-  "lib-socle/af507d03675aeccb-1",
-  "lib-socle/d79dd29c383eb6eb-1"
+  "lib-socle/40155ae94dbc1ddf-1",
+  "lib-socle/9faf21655ccde2b1-1",
+  "lib-socle/a632eb27d20422d3-1",
+  "lib-socle/f261d758b4932945-1",
+  "lib-socle/88e5120111ec13a8-1",
+  "lib-socle/4c926900f5fd0c44-1"
  ],
  "counts": {
-  "units": 19,
-  "admit": 15,
-  "annex": 4,
-  "drop": 0,
-  "hold": 0,
+  "units": 25,
+  "admit": 20,
+  "annex": 1,
+  "drop": 1,
+  "hold": 3,
   "pending": 0,
+  "hold_new": 1,
+  "hold_carried": 2,
+  "guard_unconfirmed": 0,
+  "guard_kept": 0,
+  "equivalence_sent": 1,
+  "equivalence_confirmed": 1,
+  "equivalence_kept": 0,
   "consigne_before_unsupported": 0,
   "consigne_after_dropped": 0,
   "structure_rows_removed": 0,
@@ -1952,11 +2994,9 @@
   "guarded_elsewhere": 0,
   "resolved": 0,
   "restricted": 0,
-  "counterexample": 0,
+  "counterexample": 1,
   "promoted": 0,
-  "kept_for": {
-   "rediscovered": 6
-  },
+  "kept_for": {},
   "pointers_removed": 0,
   "restored_alerts": 0,
   "budget_cut": 0
@@ -1964,12 +3004,15 @@
  "answers": [],
  "budget_cut": [],
  "structure_rows_removed": [],
- "notes": [],
- "base_sha256_after": "fa7c3cbaaf35177c67667df6c0dd2d0e977e65d080ade8b5a532ff9f8c379aa8",
+ "notes": [
+  "lib-socle:rules:annex:5f480602 : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
+  "lib-socle:rules:annex:7e2e69fe : unité annex dont la ligne n'est plus dans l'annexe, non reportée"
+ ],
+ "base_sha256_after": "18d43482a15e60a8ce483da319cfcc4471909d22ef9ef2aed53f4ffeea1c00b7",
  "bases_touched": {
   "lib-socle": {
-   "fingerprint": "3aa1816a25007d9b21673b59a0f0f9eea64f1c5f26358518bcc34e55c033fdf3",
-   "sha256_after": "fa7c3cbaaf35177c67667df6c0dd2d0e977e65d080ade8b5a532ff9f8c379aa8"
+   "fingerprint": "64cc212bc564f8dcdf984da82394ef98fb681b89a0c44ae035555968dd26c65b",
+   "sha256_after": "18d43482a15e60a8ce483da319cfcc4471909d22ef9ef2aed53f4ffeea1c00b7"
   }
  },
  "lint": {

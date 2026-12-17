@@ -1,20 +1,20 @@
 {
  "pack": "migrations",
  "schema": 1,
- "curated_at": "2026-11-25T15:00:00",
+ "curated_at": "2026-12-16T10:00:00Z",
  "curator": "curate/1",
- "base_sha256": "020bbccee170cfc0d2c9c35898e02616ee1027333481df32a376290010f2c26e",
- "pack_sha256_before": "2c6afe3f3237cfb64583d1b0dc02b01b2301d20fc36368fa0130311e83193da3",
- "pack_sha256_after": "a7c690bea842171271d3ffccd3e2226f883c635e7a6948f33e3f16815adfe93c",
- "criteria_sha256": "ab7790cd5eeee6662e4839ed473485849ec7230c69cee20910a09fbe76ae6957",
+ "base_sha256": "df2bb252a5d439422e1db210d0faaa8cb5f218af0a3faf377cfc7439debbc0fa",
+ "pack_sha256_before": "229df110af4e4f3bcba644a12624e634014c1fffca409b01a84308079193828d",
+ "pack_sha256_after": "f3096ac62cb1042dd3034070db230ef895ee39196f7a411e1d7721df7a960e9f",
+ "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
   "refute": "sonnet"
  },
- "base_fingerprint": "7ee418b4c7988e1d29758e0d27c49bb53bcbf2c1f375174fcd27737f2b1601d7",
+ "base_fingerprint": "52725e049896674180b91252757bdd4b93e51c36667aee0cf14a9d847a3bf35f",
  "bytes": {
-  "before": 5059,
-  "after": 5059,
+  "before": 5592,
+  "after": 5044,
   "by_section": {
    "activate": {
     "before": 193,
@@ -25,8 +25,8 @@
     "after": 78
    },
    "rules": {
-    "before": 1863,
-    "after": 1863
+    "before": 2389,
+    "after": 2105
    },
    "structure": {
     "before": 82,
@@ -37,8 +37,8 @@
     "after": 96
    },
    "files": {
-    "before": 1052,
-    "after": 1052
+    "before": 856,
+    "after": 856
    },
    "relations": {
     "before": 102,
@@ -49,16 +49,16 @@
     "after": 83
    },
    "questions": {
-    "before": 352,
-    "after": 352
+    "before": 622,
+    "after": 290
    },
    "alerts": {
     "before": 78,
     "after": 78
    },
    "coverage": {
-    "before": 687,
-    "after": 687
+    "before": 686,
+    "after": 686
    }
   }
  },
@@ -67,33 +67,25 @@
    "id": "migrations:rules:1",
    "section": "rules",
    "rank": 1,
-   "text": "- Selon les commentaires de V5 et V17, une migration appliquée n'est jamais éditée (checksum Flyway), tout changement passe par un nouveau fichier V{N}. [#b4c3437f3d5ac7fd-1] [#0561b3b3607e0fc6-1]",
-   "fact_text": "Selon les commentaires de V5 et V17, une migration appliquée n'est jamais éditée (checksum Flyway), tout changement passe par un nouveau fichier V{N}",
+   "text": "- Selon le commentaire de V10, une migration déjà appliquée n'est jamais éditée, toute modification passe par une nouvelle migration V{N} suivante. [#e4bbf5c299b5cff5-2]",
+   "fact_text": "Selon le commentaire de V10, une migration déjà appliquée n'est jamais éditée, toute modification passe par une nouvelle migration V{N} suivante",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "migrations/b4c3437f3d5ac7fd-1",
-    "migrations/0561b3b3607e0fc6-1"
+    "migrations/e4bbf5c299b5cff5-2"
    ],
    "files": [
-    "backend:src/main/resources/db/migration/V5__fk_indexes.sql",
-    "backend:src/main/resources/db/migration/V17__user_tier.sql"
+    "backend:src/main/resources/db/migration/V10__create_sessions.sql"
    ],
    "ranges": [
     [
-     "backend:src/main/resources/db/migration/V5__fk_indexes.sql",
-     22,
-     22,
-     "6afdbc4e5bd9a8209a3fc6047853a3a7bbf73b0480a56cb2e59ffc6c1fa8da83"
-    ],
-    [
-     "backend:src/main/resources/db/migration/V17__user_tier.sql",
-     17,
-     17,
-     "648e65d4c3894d69b2c26a5b89c769dfda4782257eaebbef11729a4bbe98a15e"
+     "backend:src/main/resources/db/migration/V10__create_sessions.sql",
+     29,
+     29,
+     "202acc5c331ff852032cc355c411ec392caf9d62d16c9a5aeca1ba8d3d0aa79c"
     ]
    ],
-   "code_sha256": "337082f64b173fabb1986b7126e757720d4fc868fadc2e7a37a801a8ed8a1d81",
+   "code_sha256": "202acc5c331ff852032cc355c411ec392caf9d62d16c9a5aeca1ba8d3d0aa79c",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -103,11 +95,7 @@
     "rediscover": null,
     "comment": [
      {
-      "id": "migrations/b4c3437f3d5ac7fd-1",
-      "verdict": "unverifiable"
-     },
-     {
-      "id": "migrations/0561b3b3607e0fc6-1",
+      "id": "migrations/e4bbf5c299b5cff5-2",
       "verdict": "unverifiable"
      }
     ],
@@ -116,9 +104,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "V5 L22 et V17 L17 contiennent bien ces avertissements ; ligne explicitement attribuée aux commentaires.",
-      "V5 L22 et V17 L17 contiennent bien les commentaires 'NE PAS éditer' cités; la ligne les attribue aux commentaires et aucun contre-exemple n'a été vu.",
-      "Les commentaires de V5 L22 et V17 L17 disent bien de ne pas éditer les migrations appliquées. La ligne s'en tient à « selon les commentaires »."
+      "Ligne attribuée au commentaire de V10 (L29), fidèle. Aucun contre-exemple lu dans la portée.",
+      "Le commentaire de V10 (L29) dit bien de ne pas éditer V1..V9 ; la ligne est attribuée au commentaire, V4, V8 et V9 répètent la même consigne.",
+      "Ligne attribuée au commentaire de V10 (L29), fidèle ; rien ne la contredit."
      ],
      "evidence": [
       "",
@@ -137,37 +125,35 @@
       "searches": [
        [
         {
-         "tool": "Read",
-         "target": "refute excerpt",
-         "found": "commentaires NE PAS éditer en V5 et V17"
+         "tool": "Glob",
+         "target": "db/migration/*.sql",
+         "found": "17 fichiers V1 à V17, nommage V{N}__snake_case"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "issue|#\\d+ dans les en-têtes de db/migration",
+         "found": "Les commentaires NE PAS éditer se retrouvent dans V4, V8, V9, V10, rien ne les contredit."
         }
        ],
        [
         {
          "tool": "Glob",
          "target": "db/migration/*.sql",
-         "found": "V1 à V17 présents, aucune trace d'édition visible"
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "alter table (migrations)",
-         "found": "Aucun contre-exemple dans les fichiers de migration."
+         "found": "17 fichiers V1..V17"
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     }
     }
    },
    "contrary": null,
    "check": "scope",
-   "general": "words:jamais,tout",
+   "general": "words:jamais,toute",
    "placed": {
     "pack_line": 31,
     "annex_table": null
@@ -178,17 +164,15 @@
    "id": "migrations:rules:2",
    "section": "rules",
    "rank": 2,
-   "text": "- Selon le commentaire de V10, le schéma reflète exactement l'entité JPA, car ddl-auto=validate est actif. [#8fb5ac9e1a1bd779-1] [#a41fd867e19b6713-1]",
-   "fact_text": "Selon le commentaire de V10, le schéma reflète exactement l'entité JPA, car ddl-auto=validate est actif",
+   "text": "- Selon le commentaire de V10, le schéma d'une table reflète exactement son entité JPA, car ddl-auto=validate s'applique à tous les profils. [#8fb5ac9e1a1bd779-1]",
+   "fact_text": "Selon le commentaire de V10, le schéma d'une table reflète exactement son entité JPA, car ddl-auto=validate s'applique à tous les profils",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "migrations/8fb5ac9e1a1bd779-1",
-    "migrations/a41fd867e19b6713-1"
+    "migrations/8fb5ac9e1a1bd779-1"
    ],
    "files": [
-    "backend:src/main/resources/db/migration/V10__create_sessions.sql",
-    "backend:src/main/resources/db/migration/V17__user_tier.sql"
+    "backend:src/main/resources/db/migration/V10__create_sessions.sql"
    ],
    "ranges": [
     [
@@ -196,15 +180,9 @@
      10,
      10,
      "597448c8b01229435afee774f15a181c9b43838d7ba4983937d1bfc849215323"
-    ],
-    [
-     "backend:src/main/resources/db/migration/V17__user_tier.sql",
-     11,
-     12,
-     "12d1c6cea28a1817b976d19faaeb311a5dbca5d3f3a8ad54d7766f920d31c753"
     ]
    ],
-   "code_sha256": "3de61919239b56f0abda81d0f215705dc8a52068b0d719ded239b0fcb7d18881",
+   "code_sha256": "597448c8b01229435afee774f15a181c9b43838d7ba4983937d1bfc849215323",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -216,10 +194,6 @@
      {
       "id": "migrations/8fb5ac9e1a1bd779-1",
       "verdict": "unverifiable"
-     },
-     {
-      "id": "migrations/a41fd867e19b6713-1",
-      "verdict": "unverifiable"
      }
     ],
     "refute": {
@@ -227,9 +201,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "V10 L10 et V17 L11-12 disent bien que le schéma reflète l'entité avec ddl-auto=validate ; ligne formulée comme commentaire.",
-      "Le commentaire de V10 L10 dit bien 'Schéma reflétant EXACTEMENT SessionEntity (ddl-auto=validate', et V17 L11-12 reprend la même idée; la ligne est attribuée au commentaire.",
-      "Les commentaires de V10 (L10) et V17 (L11-12) disent bien que le schéma reflète l'entité avec ddl-auto=validate. La ligne attribue l'affirmation au commentaire."
+      "Ligne attribuée au commentaire de V10 (L10), fidèle au texte.",
+      "V10 L10 affirme le schéma exactement égal à SessionEntity sous ddl-auto=validate ; V3, V7 et V8 tiennent le même discours. La ligne cite le commentaire.",
+      "Ligne attribuée au commentaire de V10 (L10), fidèle."
      ],
      "evidence": [
       "",
@@ -248,37 +222,35 @@
       "searches": [
        [
         {
-         "tool": "Read",
-         "target": "refute excerpt",
-         "found": "commentaires V10 et V17 conformes"
-        }
-       ],
-       [
-        {
          "tool": "Glob",
          "target": "db/migration/*.sql",
-         "found": "17 fichiers V1 à V17"
+         "found": "17 fichiers, aucun contredit explicitement le commentaire"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "add column|alter table (migrations)",
-         "found": "Les migrations V16 et V17 vont dans le même sens, rien ne contredit le commentaire."
+         "target": "ddl-auto=validate dans db/migration",
+         "found": "V3, V7, V8 et V10 évoquent le même invariant d'alignement exact entité/colonne."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "excerpt V10 L10",
+         "found": "commentaire EXACTEMENT SessionEntity, ddl-auto=validate dev/test/prod"
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     }
     }
    },
    "contrary": null,
    "check": "scope",
-   "general": "pattern_pack",
+   "general": "words:tous",
    "placed": {
     "pack_line": 32,
     "annex_table": null
@@ -289,33 +261,25 @@
    "id": "migrations:rules:3",
    "section": "rules",
    "rank": 3,
-   "text": "- Selon les commentaires de V5 et V17, le rollback est un bloc de commentaire manuel en fin de fichier, sans undo. [#ea5494905e3041ae-1] [#cb73ba0b5b893e48-1]",
-   "fact_text": "Selon les commentaires de V5 et V17, le rollback est un bloc de commentaire manuel en fin de fichier, sans undo",
+   "text": "- Selon le commentaire de V10, une migration se nomme V{N}__description_snake_case.sql et son en-tête cite l'issue. [#e4bbf5c299b5cff5-1]",
+   "fact_text": "Selon le commentaire de V10, une migration se nomme V{N}__description_snake_case.sql et son en-tête cite l'issue",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "migrations/ea5494905e3041ae-1",
-    "migrations/cb73ba0b5b893e48-1"
+    "migrations/e4bbf5c299b5cff5-1"
    ],
    "files": [
-    "backend:src/main/resources/db/migration/V5__fk_indexes.sql",
-    "backend:src/main/resources/db/migration/V17__user_tier.sql"
+    "backend:src/main/resources/db/migration/V10__create_sessions.sql"
    ],
    "ranges": [
     [
-     "backend:src/main/resources/db/migration/V5__fk_indexes.sql",
-     32,
-     37,
-     "fca22ea6b409cb28316cf363d69e2281e0ef60635bf5ee6ae5921fb9e18e7bb4"
-    ],
-    [
-     "backend:src/main/resources/db/migration/V17__user_tier.sql",
-     31,
-     36,
-     "5184685726864ad6f42a3d0db2d3639499d219ff97d044073fcd108194f6de34"
+     "backend:src/main/resources/db/migration/V10__create_sessions.sql",
+     2,
+     2,
+     "fe72bd8059445b4a6e0756e823265353b8d5323d1efce423e5688180d2ccec8f"
     ]
    ],
-   "code_sha256": "31f826e95bc99e9ceab8a55a6127a1cf45d56cc12c9d4ff1401773f680668eee",
+   "code_sha256": "fe72bd8059445b4a6e0756e823265353b8d5323d1efce423e5688180d2ccec8f",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -325,11 +289,7 @@
     "rediscover": null,
     "comment": [
      {
-      "id": "migrations/ea5494905e3041ae-1",
-      "verdict": "confirmed"
-     },
-     {
-      "id": "migrations/cb73ba0b5b893e48-1",
+      "id": "migrations/e4bbf5c299b5cff5-1",
       "verdict": "confirmed"
      }
     ],
@@ -338,9 +298,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "La ligne cite V5 (L32-37) et V17 (L31-36) dont les blocs ROLLBACK commentés se lisent tels quels. Le grep montre le même bloc dans V4 à V17, donc la ligne ne prête rien au code que le commentaire n'affirme pas.",
-      "Les lignes 31-36 de V17 et 32-37 de V5 sont bien des commentaires de rollback manuel. Les autres migrations à rollback portent le même en-tête. Aucun contre-exemple.",
-      "V5 L32-37 et V17 L31-36 portent bien un bloc ROLLBACK manuel commenté. Le motif se retrouve dans V4 à V17 (hors V1 à V3), ce qui ne contredit pas une ligne qui cite V5 et V17."
+      "Les 17 fichiers suivent V{N}__snake_case et leur ligne 2 d'en-tête cite une issue, à vérifier pour V11 (4 occurrences de issue/# dans le fichier).",
+      "Les 17 fichiers sont en V{N}__snake_case.sql et chaque en-tête cite une issue (V1 #42, V9 #54, V11 #128, V17 #88, etc.).",
+      "Les 17 en-têtes ligne 2 suivent V{N}__nom ; les issues sont citées là où visible (V11, V9 coupées sur la ligne suivante). Aucun contre-exemple net."
      ],
      "evidence": [
       "",
@@ -355,36 +315,44 @@
       "outcome": null,
       "votes": 3,
       "supporters": 0,
-      "budget": 12,
+      "budget": 30,
       "searches": [
        [
         {
          "tool": "Grep",
-         "target": "rollback dans db/migration",
-         "found": "Bloc ROLLBACK manuel présent dans V4 à V17, absent de V1 à V3 (baseline), ce qui ne contredit pas une ligne qui ne cite que V5 et V17."
+         "target": "^-- V\\d+__ dans db/migration",
+         "found": "17 en-têtes en ligne 2, la plupart citent (issue #N), V11 coupé sur la ligne suivante"
+        },
+        {
+         "tool": "Grep",
+         "target": "issue|#\\d+ count",
+         "found": "au moins une occurrence dans chacun des 17 fichiers"
+        }
+       ],
+       [
+        {
+         "tool": "Glob",
+         "target": "db/migration/*.sql",
+         "found": "17 fichiers V1 à V17, tous nommés V{N}__snake_case."
+        },
+        {
+         "tool": "Grep",
+         "target": "issue #\\d+ dans les en-têtes",
+         "found": "Chaque fichier cite une issue en L2 ou L3."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "rollback dans db/migration",
-         "found": "Un bloc ROLLBACK (manuel — Flyway Community ne rejoue pas les undo) figure dans V4 à V17, hors V1, V2, V3. Le motif est cohérent."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "rollback dans db/migration",
-         "found": "Bloc ROLLBACK manuel dans V4 à V17, avec la formule « Flyway Community ne rejoue pas les undo »."
+         "target": "^-- V\\d+__ dans db/migration",
+         "found": "17 en-têtes, la plupart avec (issue #N)"
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     }
     }
    },
    "contrary": null,
@@ -400,12 +368,12 @@
    "id": "migrations:rules:4",
    "section": "rules",
    "rank": 4,
-   "text": "- Selon le commentaire de V13, les fichiers se nomment V{N}__description_snake_case.sql avec un en-tête (version, issue, objet). [#6c3f33bf03f6d301-1]",
-   "fact_text": "Selon le commentaire de V13, les fichiers se nomment V{N}__description_snake_case.sql avec un en-tête (version, issue, objet)",
+   "text": "- Selon le commentaire de V13, chaque migration finit par un bloc ROLLBACK manuel, Flyway Community ne rejouant pas les undo. [#bbce7f6d84146283-1]",
+   "fact_text": "Selon le commentaire de V13, chaque migration finit par un bloc ROLLBACK manuel, Flyway Community ne rejouant pas les undo",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "migrations/6c3f33bf03f6d301-1"
+    "migrations/bbce7f6d84146283-1"
    ],
    "files": [
     "backend:src/main/resources/db/migration/V13__export_jobs.sql"
@@ -413,12 +381,144 @@
    "ranges": [
     [
      "backend:src/main/resources/db/migration/V13__export_jobs.sql",
-     2,
-     2,
-     "a8da335548406236e4d21abae7e514184845ff9cbb6ce7dee1129223f9eb7ac3"
+     49,
+     52,
+     "bb0a09e1fa1a016808d8c190a94733582257d66e311e6224e5e132cffb23eb31"
     ]
    ],
-   "code_sha256": "a8da335548406236e4d21abae7e514184845ff9cbb6ce7dee1129223f9eb7ac3",
+   "code_sha256": "bb0a09e1fa1a016808d8c190a94733582257d66e311e6224e5e132cffb23eb31",
+   "verdict": "admit",
+   "reason": "restricted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": null,
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "migrations/bbce7f6d84146283-1",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 2,
+     "reasons": [
+      "Le bloc ROLLBACK de V13 (L49-52) est bien cité, mais V2__unique_constraints.sql (L13-17) n'en a aucun : la généralité 'chaque migration' ne tient pas.",
+      "La règle généralise « chaque migration » : V2__unique_constraints.sql (lignes 13-17) n'a aucun bloc ROLLBACK, comme V1 et V3 (absents du grep sur rollback).",
+      "Le commentaire de V13 (L49-52) ne décrit que le rollback de V13, et le Grep 'rollback' ne trouve aucune occurrence dans V1__baseline, V2__unique_constraints et V3__add_audit_columns : 'chaque migration' est faux."
+     ],
+     "evidence": [
+      "",
+      "add constraint uq_users_email unique (email);",
+      "`varchar(255)` pour les String non bornés, conforme à l'export Hibernate."
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": "counterexample",
+      "votes": 3,
+      "supporters": 3,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "(?i)rollback dans db/migration",
+         "found": "14 fichiers sur 17 (V4 à V17), donc V1 à V3 sans le mot"
+        },
+        {
+         "tool": "Read",
+         "target": "V2__unique_constraints.sql",
+         "found": "deux alter table add constraint unique, aucun bloc ROLLBACK"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "(?i)rollback dans db/migration",
+         "found": "14 fichiers sur 17 ont un rollback, V1, V2 et V3 n'en ont pas"
+        },
+        {
+         "tool": "Read",
+         "target": "V2__unique_constraints.sql",
+         "found": "fichier de 18 lignes sans bloc ROLLBACK"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "(?i)rollback dans db/migration",
+         "found": "14 fichiers (V4 à V17) en ont un, V1, V2, V3 n'en ont aucun"
+        },
+        {
+         "tool": "Glob",
+         "target": "*.sql dans db/migration",
+         "found": "17 fichiers V1 à V17"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0,
+      "evidence": [
+       {
+        "file": "backend:src/main/resources/db/migration/V2__unique_constraints.sql",
+        "line_start": 13,
+        "line_end": 17,
+        "evidence": "add constraint uq_users_email unique (email);",
+        "evidence_check": "exact"
+       }
+      ],
+      "restated": "Les migrations récentes (comme V13) finissent par un bloc ROLLBACK manuel en commentaire, mais pas V2__unique_constraints."
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "words:chaque",
+   "counter_examples": [
+    {
+     "file": "backend:src/main/resources/db/migration/V2__unique_constraints.sql",
+     "line_start": 13,
+     "line_end": 17,
+     "evidence": "add constraint uq_users_email unique (email);",
+     "evidence_check": "exact"
+    }
+   ],
+   "restated": "Les migrations récentes (comme V13) finissent par un bloc ROLLBACK manuel en commentaire, mais pas V2__unique_constraints.",
+   "placed": {
+    "pack_line": 34,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "migrations:rules:5",
+   "section": "rules",
+   "rank": 5,
+   "text": "- Selon le commentaire de V13, les types suivent une grille fixe (uuid pour clés, varchar, timestamp) et la colonne version est absente sans @Version. [#454fff3fc53fa747-1]",
+   "fact_text": "Selon le commentaire de V13, les types suivent une grille fixe (uuid pour clés, varchar, timestamp) et la colonne version est absente sans @Version",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "migrations/454fff3fc53fa747-1"
+   ],
+   "files": [
+    "backend:src/main/resources/db/migration/V13__export_jobs.sql"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/resources/db/migration/V13__export_jobs.sql",
+     10,
+     11,
+     "9b9c0860a49417d50826d6833b9d669502c59bde7cffd54888ca27ad596b9b5a"
+    ]
+   ],
+   "code_sha256": "9b9c0860a49417d50826d6833b9d669502c59bde7cffd54888ca27ad596b9b5a",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -428,8 +528,8 @@
     "rediscover": null,
     "comment": [
      {
-      "id": "migrations/6c3f33bf03f6d301-1",
-      "verdict": "confirmed"
+      "id": "migrations/454fff3fc53fa747-1",
+      "verdict": "unverifiable"
      }
     ],
     "refute": {
@@ -437,9 +537,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Les 17 fichiers listés par Glob suivent V{N}__description_snake_case.sql ; V13 L2 porte l'en-tête avec issue #58.",
-      "Les 17 fichiers listés suivent V{N}__description_snake_case.sql et V13 L2 porte l'en-tête avec objet et issue #58; rien ne contredit.",
-      "Les noms V1__baseline à V17__user_tier suivent V{N}__snake_case, et V13 L2 porte un en-tête avec version, objet et issue. Je n'ai pas relu tous les en-têtes."
+      "Le commentaire de V13 (L10-11) dit bien cela pour cette table ; la ligne est attribuée au commentaire et aucun contre-exemple n'a été trouvé.",
+      "La ligne est attribuée au commentaire de V13. V15 ajoute bien une colonne version integer not null default 0 pour un @Version, et rien ne contredit la grille de types.",
+      "Grille uuid/varchar/timestamp cohérente dans les fichiers lus. La colonne version n'apparaît qu'en V3 et V15, où elle est mappée @Version."
      ],
      "evidence": [
       "",
@@ -458,119 +558,42 @@
       "searches": [
        [
         {
-         "tool": "Glob",
-         "target": "db/migration/*.sql",
-         "found": "17 fichiers tous nommés V{N}__snake_case.sql"
+         "tool": "Grep",
+         "target": "varchar|bigint|serial|version dans V7__design_v3_schema.sql",
+         "found": "colonnes varchar, un bigint seulement en variable de bloc DO, rien de contradictoire"
         }
        ],
        [
         {
-         "tool": "Glob",
-         "target": "db/migration/*.sql",
-         "found": "tous les noms respectent V{N}__snake_case.sql"
+         "tool": "Read",
+         "target": "V15__password_reset_tokens_version.sql",
+         "found": "colonne version ajoutée pour @Version, cohérent avec la règle"
+        },
+        {
+         "tool": "Grep",
+         "target": "check\\s*\\( dans db/migration",
+         "found": "aucun écart de type relevé"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "alter table|add column (migrations)",
-         "found": "Les noms de fichiers V1 à V17 sont tous en snake_case. V2, V4 et V11 ont un en-tête en L2."
+         "target": "version|varchar|enum dans V1,V2,V3,V6,V7,V8,V15",
+         "found": "version uniquement en V3 et V15, avec @Version"
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     }
     }
    },
    "contrary": null,
    "check": "scope",
    "general": "pattern_pack",
    "placed": {
-    "pack_line": 34,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "migrations:rules:5",
-   "section": "rules",
-   "rank": 5,
-   "text": "- Un CHECK conditionnel sur booléen nullable s'écrit avec is not true pour laisser passer NULL. [#40c035e935fae1d6-1]",
-   "fact_text": "Un CHECK conditionnel sur booléen nullable s'écrit avec is not true pour laisser passer NULL",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "migrations/40c035e935fae1d6-1"
-   ],
-   "files": [
-    "backend:src/main/resources/db/migration/V11__events_conditional_check_constraints.sql"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/resources/db/migration/V11__events_conditional_check_constraints.sql",
-     80,
-     80,
-     "0006803cce4daa7083b5577174234b4e2305b621878923ef2aa9de900c3889a4"
-    ]
-   ],
-   "code_sha256": "0006803cce4daa7083b5577174234b4e2305b621878923ef2aa9de900c3889a4",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.286,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 7
-      }
-     },
-     "restatement": "La contrainte ck_events_recurrence_unit_required (V11) impose qu'un événement avec is_recurring égal à true ait un recurrence_unit non NULL. Comme la condition est écrite avec « is not true », un is_recurring NULL ou false passe sans contrainte sur recurrence_unit.",
-     "confidence": "high",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 2,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V11__events_conditional_check_constraints.sql",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.571,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 7
-      }
-     },
-     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V11__events_conditional_check_constraints.sql:1",
-     "rank_in_lot": 1,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 36,
+    "pack_line": 35,
     "annex_table": null
    },
    "uses": 0
@@ -579,43 +602,43 @@
    "id": "migrations:rules:6",
    "section": "rules",
    "rank": 6,
-   "text": "- Les UNIQUE sont nommés uq_{table}_{colonne} et les clés étrangères fk_{table}_{cible}, avec on delete cascade pour les tables de sessions, jetons de réinitialisation et jobs d'export rattachées à un compte, mais pas pour toutes [#51d3cbc0f484b438-1] [#391e17b474f53011-1] [#a56e52c557fc0098-1]",
-   "fact_text": "Les UNIQUE sont nommés uq_{table}_{colonne} et les clés étrangères fk_{table}_{cible}, avec on delete cascade pour les tables de sessions, jetons de réinitialisation et jobs d'export rattachées à un compte, mais pas pour toutes",
+   "text": "- Les contraintes et index portent les préfixes uq_, fk_ et idx_ suivis de la table et de la colonne. [#a33a26eefece2755-1] [#51d3cbc0f484b438-1] [#cd42ade2a009e3d8-1]",
+   "fact_text": "Les contraintes et index portent les préfixes uq_, fk_ et idx_ suivis de la table et de la colonne",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
+    "migrations/a33a26eefece2755-1",
     "migrations/51d3cbc0f484b438-1",
-    "migrations/391e17b474f53011-1",
-    "migrations/a56e52c557fc0098-1"
+    "migrations/cd42ade2a009e3d8-1"
    ],
    "files": [
-    "backend:src/main/resources/db/migration/V2__unique_constraints.sql",
     "backend:src/main/resources/db/migration/V6__create_password_reset_tokens.sql",
-    "backend:src/main/resources/db/migration/V10__create_sessions.sql"
+    "backend:src/main/resources/db/migration/V2__unique_constraints.sql",
+    "backend:src/main/resources/db/migration/V14__idx_export_jobs_expires_at.sql"
    ],
    "ranges": [
     [
+     "backend:src/main/resources/db/migration/V6__create_password_reset_tokens.sql",
+     38,
+     44,
+     "e7dd6db1f37688a956b700d384876873979cf135d5f77f8a4aa5cd70273bf9fc"
+    ],
+    [
      "backend:src/main/resources/db/migration/V2__unique_constraints.sql",
      14,
-     14,
-     "5b9e3e64ed743fc48dc8e7e3b46cda161830f24fdeebc7b6b0dec841b6231fe9"
+     17,
+     "fa309e995d4d88707f0da10f0f8a19eb29d51d4cbb3ce1bfa5c3bc8ceedec1a5"
     ],
     [
-     "backend:src/main/resources/db/migration/V6__create_password_reset_tokens.sql",
-     40,
-     42,
-     "ad399c6f06f39cce5e5c781ea478c62bdb66b4fc3f7ef0c3f312bbf7e606adfa"
-    ],
-    [
-     "backend:src/main/resources/db/migration/V10__create_sessions.sql",
-     49,
-     51,
-     "152648ba62c38d79106482e2ea426d6f32ad8fe7c0b364030b4b295855a33ac6"
+     "backend:src/main/resources/db/migration/V14__idx_export_jobs_expires_at.sql",
+     18,
+     18,
+     "3cb889a01c267631dd2bd260f7432a4daa160e5f03a92c3f238e38bfe3a63dd0"
     ]
    ],
-   "code_sha256": "996a10df911e9432df0cac9a73dbe79833faee5cb5a17f4b2db40f4ae851bed3",
-   "verdict": "admit",
-   "reason": "admitted",
+   "code_sha256": "4510a648894ab411e43c9320e66c74089d94d2025f181f3db4270d99a4e6e6d0",
+   "verdict": "drop",
+   "reason": "counterexample",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -624,34 +647,36 @@
      "overlap": {
       "identifiers": 0.0,
       "values": null,
-      "terms": 0.438,
+      "terms": 0.286,
       "n": {
        "identifiers": 3,
        "values": 0,
-       "terms": 16
+       "terms": 7
       }
      },
-     "restatement": "L'extrait montre trois contraintes. La plus importante : les clés étrangères `fk_password_reset_tokens_user` (V6) et `fk_sessions_user` (V10) référencent `users (id)` avec `on delete cascade`, donc la suppression d'un utilisateur supprime aussi ses tokens de réinitialisation de mot de passe et ses sessions. La troisième, `uq_users_username` (V2), impose l'unicité de la colonne `username` sur `users`.",
-     "confidence": "high"
+     "restatement": "La migration V6 pose une contrainte UNIQUE uq_password_reset_tokens_token sur password_reset_tokens.token, une clé étrangère fk_password_reset_tokens_user vers users.id avec ON DELETE CASCADE, et un index idx_password_reset_tokens_user sur user_id. Le fichier V2 de l'extrait ajoute les contraintes UNIQUE uq_users_username et uq_users_email sur users.",
+     "confidence": "high",
+     "files_read_missing": true
     },
     "rediscover": {
      "found": true,
-     "cost": 4,
+     "cost": 2,
      "within_budget": true,
      "covered": false,
-     "file": "C:\\Users\\ldelaforcade\\Documents\\Personnel\\My Timeline\\MyTimeline\\backend\\src\\main\\resources\\db\\migration\\V10__create_sessions.sql",
-     "file_ok": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V8__category_ownership.sql",
+     "file_ok": false,
      "overlap": {
-      "identifiers": 0.333,
+      "identifiers": 1.0,
       "values": null,
-      "terms": 0.438,
+      "terms": 0.429,
       "n": {
        "identifiers": 3,
        "values": 0,
-       "terms": 16
+       "terms": 7
       }
      },
-     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V16__user_theme_preference.sql:1"
+     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V10__create_sessions.sql:1",
+     "answer": "Les contraintes utilisent ck_ (ck_events_type, ck_users_role), fk_ (fk_sessions_user, fk_categories_owner) et uq_ (uq_categories_owner_name). Pour les index, le préfixe est idx_ (V5, V14) mais V8 utilise ix_ (ix_categories_owner_id), donc la convention n'est pas uniforme. Le rule dit trois préfixes, ce qui correspond à ck_, fk_ et uq_ pour les contraintes ou à idx_ pour les index."
     },
     "comment": [],
     "refute": {
@@ -659,9 +684,144 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Le nommage uq_/fk_ se retrouve partout (fk_products_category, fk_categories_owner, fk_export_jobs_user, uq_categories_owner_name). Le on delete cascade est bien limité à sessions, jetons de réinitialisation et jobs d'export, alors que fk_categories_owner (V8 L38-39) et les FK de V1 n'en ont pas, ce que la ligne dit déjà (« mais pas pour toutes »).",
-      "La règle est déjà nuancée (cascade « pas pour toutes ») : V6 l.42 et V10 l.51 et V13 l.39 ont on delete cascade, tandis que fk_products_category, fk_products_user, fk_events_product (V1) et fk_categories_owner (V8) n'en ont pas. Les noms uq_/fk_ sont respectés partout.",
-      "La règle est déjà nuancée (« pas pour toutes ») : V1 fk_products_category/fk_products_user/fk_events_product sont sans cascade, V8 owner_id sans cascade, V6/V10/V13 avec cascade. Les noms uq_/fk_ suivent le motif partout."
+      "V8 L43 nomme l'index ix_categories_owner_id, hors du préfixe idx_ : la règle générale est trop large.",
+      "Le préfixe idx_ n'est pas systématique : V8 nomme un index avec ix_, ce qui contredit la règle telle que formulée.",
+      "V8 nomme son index ix_categories_owner_id et non idx_, ce qui contredit le préfixe idx_ pour les index."
+     ],
+     "evidence": [
+      "",
+      "",
+      "create index ix_categories_owner_id on categories (owner_id);"
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": "counterexample",
+      "votes": 3,
+      "supporters": 3,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "create index (db/migration)",
+         "found": "V8 utilise le préfixe ix_, les autres idx_."
+        },
+        {
+         "tool": "Read",
+         "target": "V8__category_ownership.sql",
+         "found": "L43 create index ix_categories_owner_id."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "create index dans db/migration",
+         "found": "V8 crée ix_categories_owner_id, alors que les autres index portent idx_ ou uq_."
+        },
+        {
+         "tool": "Read",
+         "target": "V8__category_ownership.sql",
+         "found": "Ligne 43 confirmée."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "references|create (unique )?index (migrations)",
+         "found": "Tous les index sont idx_* ou uq_*, sauf ix_categories_owner_id dans V8."
+        },
+        {
+         "tool": "Read",
+         "target": "V8__category_ownership.sql",
+         "found": "Ligne 43 : index nommé ix_ et non idx_."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0,
+      "evidence": [
+       {
+        "file": "backend:src/main/resources/db/migration/V8__category_ownership.sql",
+        "line_start": 43,
+        "line_end": 43,
+        "evidence": "create index ix_categories_owner_id on categories (owner_id);",
+        "evidence_check": "exact"
+       }
+      ],
+      "restated_rejected": [
+       "éléments absents de l'original : ix_",
+       "éléments absents de l'original : ix_",
+       "éléments absents de l'original : ix_"
+      ]
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "counter_examples": [
+    {
+     "file": "backend:src/main/resources/db/migration/V8__category_ownership.sql",
+     "line_start": 43,
+     "line_end": 43,
+     "evidence": "create index ix_categories_owner_id on categories (owner_id);",
+     "evidence_check": "exact"
+    }
+   ],
+   "placed": {
+    "pack_line": null,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "migrations:rules:7",
+   "section": "rules",
+   "rank": 7,
+   "text": "- Selon le commentaire de V16, tout CHECK est nommé, sinon son nom automatique échappe au drop constraint if exists. [#13fb68686a3b86a7-1]",
+   "fact_text": "Selon le commentaire de V16, tout CHECK est nommé, sinon son nom automatique échappe au drop constraint if exists",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "migrations/13fb68686a3b86a7-1"
+   ],
+   "files": [
+    "backend:src/main/resources/db/migration/V16__user_theme_preference.sql"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/resources/db/migration/V16__user_theme_preference.sql",
+     21,
+     22,
+     "c3eb514240bf671b6132b9993676dce8f718311497369cfdb1bb005cedab3add"
+    ]
+   ],
+   "code_sha256": "c3eb514240bf671b6132b9993676dce8f718311497369cfdb1bb005cedab3add",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": null,
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "migrations/13fb68686a3b86a7-1",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "Les CHECK lus (ck_events_duration_unit_required, ck_users_role, ck_export_jobs_status, ck_users_tier) sont nommés ; aucun CHECK anonyme trouvé. La ligne est attribuée au commentaire de V16.",
+      "Tous les CHECK lus portent un nom ck_* (V4, V11, V12, V13, V16, V17). V7 et V9 n'ont pas été relus en entier, donc au doute la règle tient.",
+      "Tous les CHECK lus sont nommés (ck_events_type, ck_events_duration_unit, ck_users_role, ck_export_jobs_format, ck_users_theme_preference, ck_users_tier, etc.), aucun anonyme."
      ],
      "evidence": [
       "",
@@ -676,47 +836,37 @@
       "outcome": null,
       "votes": 3,
       "supporters": 0,
-      "budget": 6,
+      "budget": 30,
       "searches": [
        [
         {
-         "tool": "Read",
-         "target": "refute-fe9ffe5a8aff.excerpt.txt",
-         "found": "Extrait des lignes citées de V2, V6 et V10, conforme au constat."
+         "tool": "Grep",
+         "target": "constraint|check dans V11__events_conditional_check_constraints.sql",
+         "found": "ck_events_duration_unit_required et ck_events_recurrence_unit_required nommés"
         },
         {
          "tool": "Grep",
-         "target": "references|constraint|unique dans db/migration",
-         "found": "Toutes les contraintes sont nommées uq_ ou fk_. Un cascade existe en V6, V10 et V13. Pas de cascade en V1 ni en V8."
-        },
-        {
-         "tool": "Grep",
-         "target": "constraint \\w+|foreign key dans V1, V8, V13",
-         "found": "fk_products_category, fk_products_user, fk_events_product, fk_categories_owner sans cascade, fk_export_jobs_user avec cascade."
+         "target": "(?i)check\\s*\\( dans db/migration",
+         "found": "aucune occurrence visiblement anonyme"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "references|unique|constraint (migration dir)",
-         "found": "Cascade seulement en V6, V10, V13 ; les autres FK (V1, V8) sans cascade ; UNIQUE nommés uq_*."
+         "target": "check\\s*\\(",
+         "found": "les occurrences lues sont précédées de add constraint ck_..."
         },
         {
-         "tool": "Grep",
-         "target": "add constraint|constraint \\w+ in V1, V8, V13",
-         "found": "Noms fk_products_category, fk_products_user, fk_events_product, fk_categories_owner, fk_export_jobs_user : conformes au motif fk_{table}_{cible}."
+         "tool": "Read",
+         "target": "V4 L74-98 et V11 L60-89",
+         "found": "contraintes nommées ck_events_*"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "references|constraint ... unique|foreign dans db/migration",
-         "found": "FK cascade en V6, V10, V13 ; FK sans cascade en V1 et V8 ; UNIQUE uq_* en V2, V6, V8."
-        },
-        {
-         "tool": "Read",
-         "target": "V1__baseline.sql L55-75",
-         "found": "fk_products_category, fk_products_user, fk_events_product nommés selon le motif, sans on delete cascade."
+         "target": "check( avec -B2 dans V1,V2,V3,V4,V7,V9,V11,V12",
+         "found": "chaque CHECK est précédé de add constraint ck_*"
         }
        ]
       ],
@@ -728,7 +878,7 @@
    },
    "contrary": null,
    "check": "scope",
-   "general": "words:toutes",
+   "general": "words:tout",
    "placed": {
     "pack_line": 37,
     "annex_table": null
@@ -736,36 +886,28 @@
    "uses": 0
   },
   {
-   "id": "migrations:rules:7",
+   "id": "migrations:rules:8",
    "section": "rules",
-   "rank": 7,
-   "text": "- Une table est au pluriel snake_case avec id uuid. [#36e3dcb5b8dc6e04-1] [#fd36df130202be28-1]",
-   "fact_text": "Une table est au pluriel snake_case avec id uuid",
+   "rank": 8,
+   "text": "- Une colonne énumérée est un varchar borné par un CHECK dont la liste reprend l'enum Java. [#a90b094c8792fdd0-1]",
+   "fact_text": "Une colonne énumérée est un varchar borné par un CHECK dont la liste reprend l'enum Java",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "migrations/36e3dcb5b8dc6e04-1",
-    "migrations/fd36df130202be28-1"
+    "migrations/a90b094c8792fdd0-1"
    ],
    "files": [
-    "backend:src/main/resources/db/migration/V6__create_password_reset_tokens.sql",
-    "backend:src/main/resources/db/migration/V1__baseline.sql"
+    "backend:src/main/resources/db/migration/V13__export_jobs.sql"
    ],
    "ranges": [
     [
-     "backend:src/main/resources/db/migration/V6__create_password_reset_tokens.sql",
-     28,
-     35,
-     "5668c14961b7a6d34fc56a154632ee380bcae32efb66bc850d7dfdc88ddfa4dc"
-    ],
-    [
-     "backend:src/main/resources/db/migration/V1__baseline.sql",
-     15,
-     15,
-     "d04afbb2ca78064b6f0009e6bb4d6ef3fb14caba0142b8dc15492db903510dba"
+     "backend:src/main/resources/db/migration/V13__export_jobs.sql",
+     41,
+     43,
+     "78f6b8384b5e080d77bcf104a5911f48f5d0f0cf8669107f66929156e4483c79"
     ]
    ],
-   "code_sha256": "890634823013ba8b3e24c722b9bbc93123d880e8b909344ccfabfc2cce655f28",
+   "code_sha256": "78f6b8384b5e080d77bcf104a5911f48f5d0f0cf8669107f66929156e4483c79",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -774,55 +916,48 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.0,
+      "identifiers": 1.0,
       "values": null,
-      "terms": 0.333,
+      "terms": 0.0,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 3
+       "terms": 8
       }
      },
-     "restatement": "La migration V6 crée la table password_reset_tokens avec id, user_id et token en uuid NOT NULL, expires_at en timestamp NOT NULL, used_at nullable, et id comme clé primaire. Le bloc V1 ne contient qu'un commentaire qui fixe le choix du type uuid pour les clés primaires et étrangères, avec GenerationType.AUTO et UUID.",
+     "restatement": "La migration V13 définit deux contraintes CHECK sur export_jobs : format doit valoir ZIP ou CSV, et status doit valoir PENDING, RUNNING, COMPLETED ou FAILED. Les autres valeurs sont refusées par la base.",
      "confidence": "high",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "files_read_missing": true
     },
     "rediscover": {
      "found": true,
-     "cost": 9,
-     "within_budget": false,
+     "cost": 2,
+     "within_budget": true,
      "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V10__create_sessions.sql",
-     "file_ok": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V13__export_jobs.sql",
+     "file_ok": true,
      "overlap": {
-      "identifiers": 0.0,
+      "identifiers": 1.0,
       "values": null,
-      "terms": 1.0,
+      "terms": 0.375,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 3
+       "terms": 8
       }
      },
-     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V11__events_conditional_check_constraints.sql:1",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V10__create_sessions.sql:1",
+     "answer": "Oui, avec des limites. V4 aligne events.type sur les valeurs du code (check type in ('duration','single'), commentaire lignes 18-21 qui cite le code applicatif). V13 pose check format in ('ZIP','CSV') et check status in ('PENDING','RUNNING','COMPLETED','FAILED'). Je n'ai pas vérifié les types varchar de V13 ni l'enum Java correspondante."
     },
-    "comment": [
-     {
-      "id": "migrations/fd36df130202be28-1",
-      "verdict": "unverifiable"
-     }
-    ],
+    "comment": [],
     "refute": {
      "votes": 3,
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Les 7 tables créées (categories, users, products, events, password_reset_tokens, sessions, export_jobs) sont au pluriel snake_case et ont toutes une colonne id uuid not null avec primary key (id).",
-      "Les 7 tables créées (categories, users, products, events, sessions, export_jobs, password_reset_tokens) sont au pluriel snake_case. Chacune a un id uuid not null et une clé primaire sur id.",
-      "Les 7 tables créées (categories, users, products, events, sessions, export_jobs, password_reset_tokens) sont au pluriel snake_case et ont id uuid not null avec primary key (id)."
+      "Toutes les colonnes énumérées vues (format, status, role, tier, theme_preference, type, units) sont varchar avec CHECK ; la reprise exacte de l'enum Java n'est pas vérifiable ici, au doute on garde.",
+      "Les colonnes énumérées lues (status, format, role, tier, theme_preference, type, units) ont toutes un CHECK sur varchar. Aucun contre-exemple trouvé.",
+      "Les colonnes énumérées (type, duration_unit, recurrence_unit, role, status, format, theme_preference, tier) portent toutes un CHECK nommé reprenant la liste des valeurs."
      ],
      "evidence": [
       "",
@@ -837,51 +972,34 @@
       "outcome": null,
       "votes": 3,
       "supporters": 0,
-      "budget": 12,
+      "budget": 30,
       "searches": [
        [
         {
          "tool": "Grep",
-         "target": "create table dans db/migration",
-         "found": "7 tables, toutes au pluriel snake_case."
-        },
-        {
-         "tool": "Grep",
-         "target": "colonne id et primary key dans db/migration",
-         "found": "Chaque table a id uuid not null et primary key (id) : V1, V6, V10, V13."
+         "target": "(?i)check\\s*\\( dans db/migration",
+         "found": "CHECK sur V4, V7, V9, V11, V12, V13, V16, V17, tous sur colonnes varchar énumérées ou conditions"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "create table dans db/migration",
-         "found": "7 tables, toutes au pluriel snake_case."
-        },
-        {
-         "tool": "Grep",
-         "target": "id uuid et primary key dans db/migration",
-         "found": "Chaque table a id uuid not null et primary key (id)."
+         "target": "check\\s*\\( dans db/migration",
+         "found": "CHECK ... in (...) sur toutes les colonnes énumérées (V4, V7, V9, V12, V13, V16, V17)"
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "create table dans db/migration",
-         "found": "7 tables, toutes au pluriel snake_case."
-        },
-        {
-         "tool": "Grep",
-         "target": "id uuid / primary key dans V1, V10, V13",
-         "found": "id uuid not null sur toutes ces tables ; V6 confirmé par l'extrait."
+         "target": "check\\s*\\( dans db/migration",
+         "found": "V4, V7, V9, V11, V12, V13, V16, V17 : tous des CHECK sur listes de valeurs"
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     }
     }
    },
    "contrary": null,
@@ -894,82 +1012,163 @@
    "uses": 0
   },
   {
-   "id": "migrations:rules:8",
+   "id": "migrations:rules:9",
    "section": "rules",
-   "rank": 8,
-   "text": "- Dans les migrations de préférence de thème et de niveau utilisateur, un lock_timeout local de 5s précède l'ALTER, les autres migrations ne le posent pas [#60d03ad1ee427f99-1] [#ed0a32438c043501-1]",
-   "fact_text": "Dans les migrations de préférence de thème et de niveau utilisateur, un lock_timeout local de 5s précède l'ALTER, les autres migrations ne le posent pas",
+   "rank": 9,
+   "text": "- Chaque add d'un CHECK est précédé d'un drop constraint if exists du même nom pour pouvoir rejouer la migration. [#67278f77aca4c76f-1] [#40c035e935fae1d6-1]",
+   "fact_text": "Chaque add d'un CHECK est précédé d'un drop constraint if exists du même nom pour pouvoir rejouer la migration",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "migrations/60d03ad1ee427f99-1",
-    "migrations/ed0a32438c043501-1"
+    "migrations/67278f77aca4c76f-1",
+    "migrations/40c035e935fae1d6-1"
    ],
    "files": [
-    "backend:src/main/resources/db/migration/V16__user_theme_preference.sql"
+    "backend:src/main/resources/db/migration/V4__reconcile_events_constraints.sql",
+    "backend:src/main/resources/db/migration/V11__events_conditional_check_constraints.sql"
    ],
    "ranges": [
     [
-     "backend:src/main/resources/db/migration/V16__user_theme_preference.sql",
-     35,
-     35,
-     "b1a6e7ffff637dc5ec3b55d45bbc2de07aada9d7440707a268483320c17edd42"
+     "backend:src/main/resources/db/migration/V4__reconcile_events_constraints.sql",
+     82,
+     88,
+     "5c70e697e47a7c946c248d1cc7748e64c24f27a96cc4ac4f0858e04050734ffc"
     ],
     [
-     "backend:src/main/resources/db/migration/V16__user_theme_preference.sql",
-     37,
-     41,
-     "5070a6cd95a4345c001d6b75dc42efdd5aee2f1dc6e7bf0304eed18c112bf97a"
+     "backend:src/main/resources/db/migration/V11__events_conditional_check_constraints.sql",
+     66,
+     80,
+     "2dad5fabaf52dc6bbf60a522d825d77974a8483958ed0d038624dbaadc3ad4f2"
     ]
    ],
-   "code_sha256": "1ac3c18977e11a7f87c5cdc578a4c331517fc83d49fd684608f9ea3aeded7816",
+   "code_sha256": "46c159facf9517526aba6c422d4d9c600157ea08568d657b86e1a6e4469e716d",
    "verdict": "admit",
-   "reason": "rediscovered",
+   "reason": "restricted",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.5,
+      "identifiers": 1.0,
       "values": null,
-      "terms": 0.25,
+      "terms": 0.143,
       "n": {
-       "identifiers": 2,
+       "identifiers": 1,
        "values": 0,
-       "terms": 8
+       "terms": 7
       }
      },
-     "restatement": "La migration V16 fixe `set local lock_timeout = '5s'` puis, sur la table `users`, ajoute la colonne `theme_preference varchar(16)` (si absente), supprime la contrainte `ck_users_theme_preference` si elle existe, puis la recrée avec `check (theme_preference in ('light', 'dark', 'system'))`. Seules les trois valeurs listées sont acceptées pour la colonne.",
-     "confidence": "high"
+     "restatement": "La migration V4 recrée ck_events_duration_unit : duration_unit est NULL ou vaut days, weeks, months ou years. La migration V11 ajoute ck_events_duration_unit_required, qui impose duration_unit non NULL quand type vaut 'duration', et ck_events_recurrence_unit_required, qui impose recurrence_unit non NULL quand is_recurring n'est pas true. Le nom du second CHECK est reporté tel quel dans l'extrait, l'inclusion à 'recurrence_unit_required' n'est pas cohérente avec le contenu du bloc.",
+     "confidence": "medium",
+     "files_read_missing": true
     },
     "rediscover": {
      "found": true,
      "cost": 2,
      "within_budget": true,
-     "covered": true,
-     "file": "C:\\Users\\ldelaforcade\\Documents\\Personnel\\My Timeline\\MyTimeline\\backend\\src\\main\\resources\\db\\migration\\V16__user_theme_preference.sql",
-     "file_ok": true,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V16__user_theme_preference.sql",
+     "file_ok": false,
      "overlap": {
-      "identifiers": 1.0,
+      "identifiers": 0.0,
       "values": null,
-      "terms": 0.5,
+      "terms": 0.143,
       "n": {
-       "identifiers": 2,
+       "identifiers": 1,
        "values": 0,
-       "terms": 8
+       "terms": 7
       }
      },
-     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V16__user_theme_preference.sql:1",
-     "rank_in_lot": 1
+     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V10__create_sessions.sql:1",
+     "answer": "Oui. V16 fait drop constraint if exists ck_users_theme_preference avant d'ajouter la contrainte du même nom, et son commentaire parle d'idempotence (ADD COLUMN IF NOT EXISTS et DROP CONSTRAINT IF EXISTS). V12 et V17 font de même avec ck_users_role et ck_users_tier."
     },
     "comment": [],
-    "refute": null
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "Les add CHECK par alter table (V4, V7, V9, V11, V12, V16, V17) sont précédés d'un drop if exists, mais V13__export_jobs.sql L40-43 déclare des CHECK en ligne dans create table sans drop : la généralité « chaque » est trop large.",
+      "Tous les add constraint check lus (V4, V7, V9, V11, V12, V16, V17) sont précédés d'un drop constraint if exists du même nom.",
+      "Tous les add constraint check des migrations V4, V7, V9, V11, V12, V16 et V17 sont précédés d'un drop constraint if exists. Seule exception, V13, qui déclare ses check en ligne dans le create table (donc rien à rejouer). La règle est à restreindre aux add constraint sur table existante."
+     ],
+     "evidence": [
+      "",
+      "",
+      "check (format in ('ZIP', 'CSV')),"
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": "counterexample",
+      "votes": 3,
+      "supporters": 2,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "add constraint|drop constraint (db/migration)",
+         "found": "Chaque alter table add constraint check a un drop if exists précédent."
+        },
+        {
+         "tool": "Grep",
+         "target": "check|constraint dans V13__export_jobs.sql",
+         "found": "ck_export_jobs_format et ck_export_jobs_status en ligne dans create table, sans drop."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "add constraint|drop constraint dans db/migration",
+         "found": "Chaque ck_* ajouté (V4, V7, V9, V11, V12, V16, V17) a son drop if exists juste avant. Les autres add constraint sont des fk_ ou uq_."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "add constraint|drop constraint (migrations)",
+         "found": "Chaque add constraint ck_* est précédé d'un drop constraint if exists dans V4, V7, V9, V11, V12, V16, V17."
+        },
+        {
+         "tool": "Grep",
+         "target": "\\bcheck\\b dans V1, V3, V13, V15",
+         "found": "V13 porte deux check en ligne dans create table, sans drop."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0,
+      "evidence": [
+       {
+        "file": "backend:src/main/resources/db/migration/V13__export_jobs.sql",
+        "line_start": 40,
+        "line_end": 43,
+        "evidence": "constraint ck_export_jobs_format",
+        "evidence_check": "exact"
+       }
+      ],
+      "restated": "Chaque CHECK ajouté à une table existante par alter table est précédé d'un drop constraint if exists du même nom, mais les CHECK déclarés dans un create table ne le sont pas."
+     }
+    }
    },
    "contrary": null,
    "check": "scope",
-   "general": "pattern_pack",
-   "kept_for": "rediscovered",
+   "general": "words:chaque",
+   "counter_examples": [
+    {
+     "file": "backend:src/main/resources/db/migration/V13__export_jobs.sql",
+     "line_start": 40,
+     "line_end": 43,
+     "evidence": "constraint ck_export_jobs_format",
+     "evidence_check": "exact"
+    }
+   ],
+   "restated": "Chaque CHECK ajouté à une table existante par alter table est précédé d'un drop constraint if exists du même nom, mais les CHECK déclarés dans un create table ne le sont pas.",
    "placed": {
     "pack_line": 40,
     "annex_table": null
@@ -977,16 +1176,16 @@
    "uses": 0
   },
   {
-   "id": "migrations:rules:9",
+   "id": "migrations:rules:10",
    "section": "rules",
-   "rank": 9,
-   "text": "- Pour durcir une colonne, update d'assainissement, puis not null, puis CHECK nommé. [#f577509d29c8efd4-1] [#b7719716a7380b00-1]",
-   "fact_text": "Pour durcir une colonne, update d'assainissement, puis not null, puis CHECK nommé",
+   "rank": 10,
+   "text": "- Pour durcir une colonne, on corrige d'abord les valeurs non conformes, puis set not null, puis on repose le CHECK. [#f577509d29c8efd4-1] [#bc12c21792839901-1]",
+   "fact_text": "Pour durcir une colonne, on corrige d'abord les valeurs non conformes, puis set not null, puis on repose le CHECK",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
     "migrations/f577509d29c8efd4-1",
-    "migrations/b7719716a7380b00-1"
+    "migrations/bc12c21792839901-1"
    ],
    "files": [
     "backend:src/main/resources/db/migration/V12__users_role_not_null_check.sql",
@@ -1001,145 +1200,137 @@
     ],
     [
      "backend:src/main/resources/db/migration/V9__neutralize_invalid_recurrence_unit.sql",
-     37,
-     55,
-     "63f2ca6cc7200c35727ec89657a595ceaaedddfb0b9453d1b5beaf0e4132ce18"
+     31,
+     68,
+     "2e5505b4891113103612984da4dcbf860b6d0ea4a18fe87207ea7c604d276975"
     ]
    ],
-   "code_sha256": "7ebb44dc826a5074ed14d951e60c1b49b145a86a1cad19bb585f75207f304251",
-   "verdict": "admit",
-   "reason": "rediscovered",
+   "code_sha256": "16359ea0c1efdffb01430486e07259fe2da6a5d80b79ffa298dfcd9512458fac",
+   "verdict": "drop",
+   "reason": "counterexample",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.0,
+      "identifiers": 1.0,
       "values": null,
-      "terms": 0.167,
+      "terms": 0.125,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 6
+       "terms": 8
       }
      },
-     "restatement": "La migration V12 normalise d'abord users.role : toute valeur NULL ou hors ROLE_USER et ROLE_ADMIN devient ROLE_USER. Elle passe ensuite la colonne en NOT NULL, puis ajoute la contrainte ck_users_role (role in ROLE_USER, ROLE_ADMIN), après avoir supprimé l'ancienne si elle existe. Le bloc V9 cité dans l'extrait convertit les variantes de recurrence_unit (week, monthly, hebdomadaire, annuel, etc.) en WEEK, MONTH ou YEAR, et laisse les autres valeurs inchangées.",
+     "restatement": "La migration V12 remet à ROLE_USER les lignes de users dont role est NULL ou hors de ('ROLE_USER', 'ROLE_ADMIN'), passe role en NOT NULL, puis pose le CHECK ck_users_role limité à ces deux valeurs. L'extrait inclut aussi le bloc V9 qui supprime le CHECK ck_events_recurrence_unit, convertit les alias (week, monthly, annuel, etc.) en WEEK, MONTH ou YEAR, met à NULL toute valeur restante hors enum, puis recrée le CHECK autorisant NULL ou WEEK, MONTH, YEAR.",
      "confidence": "high",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "files_read_missing": true
     },
     "rediscover": {
      "found": true,
-     "cost": 5,
+     "cost": 3,
      "within_budget": true,
-     "covered": true,
+     "covered": false,
      "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V12__users_role_not_null_check.sql",
      "file_ok": true,
      "overlap": {
       "identifiers": 1.0,
       "values": null,
-      "terms": 0.5,
+      "terms": 0.0,
       "n": {
        "identifiers": 1,
        "values": 0,
-       "terms": 6
+       "terms": 8
       }
      },
-     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V11__events_conditional_check_constraints.sql:1",
-     "rank_in_lot": 3,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V10__create_sessions.sql:1",
+     "answer": "Oui. V12 suit cet ordre : UPDATE qui ramène role NULL ou hors enum vers 'ROLE_USER', puis ALTER COLUMN role SET NOT NULL, puis DROP CONSTRAINT IF EXISTS ck_users_role et ADD CONSTRAINT ck_users_role CHECK (role in ('ROLE_USER', 'ROLE_ADMIN'))."
     },
     "comment": [],
-    "refute": null
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 1,
+     "reasons": [
+      "V12 L37-52 suit exactement l'ordre update, set not null, puis check. V9 applique le même schéma de correction avant de reposer le CHECK.",
+      "V4 durcit events.type (set not null, CHECK) sans corriger les valeurs : il échoue en pré-vol (L35-38, raise exception) ; V9 pose un CHECK sans set not null car NULL est légal.",
+      "V12 (L37-52) et V9 suivent corriger, set not null / CHECK ; V4 pose aussi set not null et CHECK. Aucun contre-exemple lu."
+     ],
+     "evidence": [
+      "",
+      "SANS coercition silencieuse des données",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": "counterexample",
+      "votes": 3,
+      "supporters": 1,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Glob",
+         "target": "db/migration/*.sql",
+         "found": "V9 et V12 sont les migrations de durcissement"
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "V4__reconcile_events_constraints.sql",
+         "found": "Pré-vol fail-fast, pas de correction des données avant set not null."
+        },
+        {
+         "tool": "Read",
+         "target": "V12 et V9 (extrait)",
+         "found": "V12 corrige puis not null puis CHECK ; V9 corrige puis CHECK nullable."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "set not null|add constraint .*check|drop constraint",
+         "found": "V12 et V4 durcissent ; V16 et V17 ajoutent des colonnes avec CHECK, hors du cas durcissement"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0,
+      "evidence": [
+       {
+        "file": "backend:src/main/resources/db/migration/V4__reconcile_events_constraints.sql",
+        "line_start": 35,
+        "line_end": 38,
+        "evidence": "SANS coercition silencieuse des données",
+        "evidence_check": "exact"
+       }
+      ],
+      "restated_rejected": [
+       "éléments absents de l'original : users.role"
+      ]
+     }
+    }
    },
    "contrary": null,
    "check": "scope",
    "general": "pattern_pack",
-   "kept_for": "rediscovered",
+   "counter_examples": [
+    {
+     "file": "backend:src/main/resources/db/migration/V4__reconcile_events_constraints.sql",
+     "line_start": 35,
+     "line_end": 38,
+     "evidence": "SANS coercition silencieuse des données",
+     "evidence_check": "exact"
+    }
+   ],
    "placed": {
-    "pack_line": 41,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "migrations:rules:10",
-   "section": "rules",
-   "rank": 10,
-   "text": "- Sur base peuplée, un bloc do $$ lève une exception avant tout ALTER si des lignes sont non conformes. [#6368ffc6f56a88a7-1]",
-   "fact_text": "Sur base peuplée, un bloc do $$ lève une exception avant tout ALTER si des lignes sont non conformes",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "migrations/6368ffc6f56a88a7-1"
-   ],
-   "files": [
-    "backend:src/main/resources/db/migration/V4__reconcile_events_constraints.sql"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/resources/db/migration/V4__reconcile_events_constraints.sql",
-     55,
-     62,
-     "d25b73c0a83df9dd147b7d731577947a1adcbc09e97652179b60f29978ba4043"
-    ]
-   ],
-   "code_sha256": "d25b73c0a83df9dd147b7d731577947a1adcbc09e97652179b60f29978ba4043",
-   "verdict": "admit",
-   "reason": "rediscovered",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": null,
-      "terms": 0.571,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 7
-      }
-     },
-     "restatement": "Le bloc DO $$ de pré-vol de la migration V4 lève une exception et interrompt la migration si les données de events ne sont pas conformes. Le message donne les compteurs : type NULL, type de plus de 20 caractères, type hors enum, duration_unit hors enum et recurrence_unit hors enum. Il renvoie vers le runbook docs/runbook/deploiement-profils.md, pour corriger les données puis rejouer la migration.",
-     "confidence": "high",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 4,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V4__reconcile_events_constraints.sql",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.714,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 7
-      }
-     },
-     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V11__events_conditional_check_constraints.sql:1",
-     "rank_in_lot": 2,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
-    },
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "words:tout",
-   "kept_for": "rediscovered",
-   "placed": {
-    "pack_line": 42,
+    "pack_line": null,
     "annex_table": null
    },
    "uses": 0
@@ -1148,33 +1339,159 @@
    "id": "migrations:rules:11",
    "section": "rules",
    "rank": 11,
-   "text": "- Les tables auditées ont created_at, updated_at et version integer default 0. [#cc18856949ee1abb-1] [#20d423176902d752-1]",
-   "fact_text": "Les tables auditées ont created_at, updated_at et version integer default 0",
+   "text": "- Sur une table peuplée, un bloc do $$ peut compter les lignes non conformes et lever une exception sans corriger les données. [#d9c47a5d258e4ce3-1]",
+   "fact_text": "Sur une table peuplée, un bloc do $$ peut compter les lignes non conformes et lever une exception sans corriger les données",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "migrations/cc18856949ee1abb-1",
-    "migrations/20d423176902d752-1"
+    "migrations/d9c47a5d258e4ce3-1"
    ],
    "files": [
-    "backend:src/main/resources/db/migration/V3__add_audit_columns.sql",
-    "backend:src/main/resources/db/migration/V15__password_reset_tokens_version.sql"
+    "backend:src/main/resources/db/migration/V4__reconcile_events_constraints.sql"
    ],
    "ranges": [
     [
-     "backend:src/main/resources/db/migration/V3__add_audit_columns.sql",
-     16,
-     19,
-     "dac11a76162463749fcea15fe92ed4d44b6765b4ac5da7fcc210ff66d00f3fb9"
-    ],
+     "backend:src/main/resources/db/migration/V4__reconcile_events_constraints.sql",
+     40,
+     64,
+     "2c182d952f341b18aa84663cd42ed7f31744a474a0369eaf46330f60854a0ebd"
+    ]
+   ],
+   "code_sha256": "2c182d952f341b18aa84663cd42ed7f31744a474a0369eaf46330f60854a0ebd",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.3,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 10
+      }
+     },
+     "restatement": "Le bloc DO de V4 contrôle les données de events avant de durcir le schéma : il compte les type NULL, les type de plus de 20 caractères, les type hors ('duration', 'single'), les duration_unit hors (days, weeks, months, years) et les recurrence_unit hors (weeks, months, years). Si un seul compteur est supérieur à 0, il lève une exception et la migration échoue. Les valeurs de recurrence_unit attendues ici (weeks, months, years) diffèrent de celles de V9 (WEEK, MONTH, YEAR).",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 4,
+     "within_budget": true,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V4__reconcile_events_constraints.sql",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.4,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 10
+      }
+     },
+     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V10__create_sessions.sql:1",
+     "answer": "Oui. V4 contient un bloc do $$ qui compte les lignes non conformes (type NULL, longueur, hors enum) et fait raise exception si un compteur est supérieur à 0. Le commentaire précise qu'il n'y a pas de coercition silencieuse, et la correction est laissée au développeur."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "V4 L40-64 compte les lignes non conformes et lève une exception sans corriger, comme dit la ligne (formulée avec « peut »). Rien ne la contredit.",
+      "V4 lignes 40-64 compte les lignes non conformes dans un bloc do $$ et lève une exception sans corriger. La ligne dit 'peut', elle ne généralise pas.",
+      "V4 lignes 40-64 compte les lignes non conformes dans un bloc do $$ et lève une exception sans modifier les données. La ligne dit 'peut', ce qui est exact."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Read",
+         "target": "extrait V4 L40-64",
+         "found": "Comptages puis raise exception, aucune correction."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "add constraint|drop constraint dans db/migration",
+         "found": "V11 neutralise par update, mais la ligne dit seulement 'peut', donc V4 suffit."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "excerpt V4 L40-64",
+         "found": "Bloc do $$ avec count(*) et raise exception, sans update."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 41,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "migrations:rules:12",
+   "section": "rules",
+   "rank": 12,
+   "text": "- Le verrou optimiste et l'audit s'ajoutent en integer not null default 0 et timestamp not null default now(). [#20d423176902d752-1] [#eef63b6f4bcf88bc-1]",
+   "fact_text": "Le verrou optimiste et l'audit s'ajoutent en integer not null default 0 et timestamp not null default now()",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "migrations/20d423176902d752-1",
+    "migrations/eef63b6f4bcf88bc-1"
+   ],
+   "files": [
+    "backend:src/main/resources/db/migration/V15__password_reset_tokens_version.sql",
+    "backend:src/main/resources/db/migration/V3__add_audit_columns.sql"
+   ],
+   "ranges": [
     [
      "backend:src/main/resources/db/migration/V15__password_reset_tokens_version.sql",
      28,
      29,
      "f36d5e42ecb2f27c39681a7fe0e160f9192a2842736f634edbf267549ce1b92a"
+    ],
+    [
+     "backend:src/main/resources/db/migration/V3__add_audit_columns.sql",
+     17,
+     19,
+     "114beb3c970435be376392461b5753fc20c4d5e0980960902366d0c9438fb672"
     ]
    ],
-   "code_sha256": "4a27d4ee50473fa2d377b00f818fb397626855ad75fa03dc9747f418ecf84768",
+   "code_sha256": "64d2990249730b163840851f2fc938961e9a10ac3a210091d0ff1957de6ed275",
    "verdict": "admit",
    "reason": "rediscovered",
    "final": true,
@@ -1183,44 +1500,47 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 1.0,
+      "identifiers": null,
       "values": 1.0,
-      "terms": 0.4,
+      "terms": 0.125,
       "n": {
-       "identifiers": 2,
+       "identifiers": 0,
        "values": 1,
-       "terms": 5
+       "terms": 8
       }
      },
-     "restatement": "La migration V3 ajoute à users les colonnes created_at et updated_at en timestamp NOT NULL DEFAULT now(), et version en integer NOT NULL DEFAULT 0. La migration V15 ajoute de la même façon password_reset_tokens.version en integer NOT NULL DEFAULT 0. Le DEFAULT permet de remplir les lignes existantes lors de l'ajout de colonnes NOT NULL.",
+     "restatement": "Deux colonnes version de type integer NOT NULL avec valeur par défaut 0 : users.version (V3, avec created_at et updated_at également NOT NULL DEFAULT now()) et password_reset_tokens.version (V15). Les lignes existantes reçoivent donc 0 à l'ajout de la colonne.",
      "confidence": "high",
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "files_read_missing": true
     },
     "rediscover": {
      "found": true,
-     "cost": 8,
+     "cost": 2,
      "within_budget": true,
      "covered": true,
      "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V3__add_audit_columns.sql",
      "file_ok": true,
      "overlap": {
-      "identifiers": 1.0,
+      "identifiers": null,
       "values": 1.0,
-      "terms": 0.8,
+      "terms": 0.5,
       "n": {
-       "identifiers": 2,
+       "identifiers": 0,
        "values": 1,
-       "terms": 5
+       "terms": 8
       }
      },
-     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V11__events_conditional_check_constraints.sql:1",
-     "rank_in_lot": 4,
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V10__create_sessions.sql:1",
+     "answer": "Oui. V3 ajoute created_at et updated_at en timestamp not null default now(), et version en integer not null default 0 (mappé @Version), pour chaque table concernée.",
+     "rank_in_lot": 1
     },
     "comment": [],
-    "refute": null
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La réponse retrouve les deux éléments de la ligne : le verrou optimiste en integer not null default 0 (colonne version) et l'audit en timestamp not null default now() (created_at et updated_at). Elle ajoute seulement la précision V3 et le mapping @Version, sans contredire la ligne.",
+     "demote": "rediscovered"
+    }
    },
    "contrary": null,
    "check": "scope",
@@ -1233,11 +1553,757 @@
    "uses": 0
   },
   {
+   "id": "migrations:rules:13",
+   "section": "rules",
+   "rank": 13,
+   "text": "- Toute clé étrangère reçoit un index explicite, PostgreSQL n'en créant pas. [#23e6ccafd3906cf1-1]",
+   "fact_text": "Toute clé étrangère reçoit un index explicite, PostgreSQL n'en créant pas",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "migrations/23e6ccafd3906cf1-1"
+   ],
+   "files": [
+    "backend:src/main/resources/db/migration/V5__fk_indexes.sql"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/resources/db/migration/V5__fk_indexes.sql",
+     25,
+     25,
+     "e82109d6ca44c37bbbaa10964ef0455393b103b6e469faa309045cbd28b32aaa"
+    ]
+   ],
+   "code_sha256": "e82109d6ca44c37bbbaa10964ef0455393b103b6e469faa309045cbd28b32aaa",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.2,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "restatement": "La migration V5 crée l'index idx_products_category sur products(category_id), uniquement s'il n'existe pas déjà (create index if not exists).",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 5,
+     "within_budget": true,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V5__fk_indexes.sql",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.2,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V10__create_sessions.sql:1",
+     "answer": "Oui. V5 indique que PostgreSQL ne crée pas d'index sur les colonnes FK et ajoute explicitement idx_products_category, idx_products_user et idx_events_product avec create index if not exists."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "Chaque FK a un index : products et events dans V5, sessions V10 L53, password_reset_tokens V6 L44, export_jobs V13 L46, categories.owner_id V8 L43.",
+      "Chaque clé étrangère lue a un index : V5 couvre les trois fk de V1, puis V6, V8, V10 et V13 créent le leur.",
+      "Toutes les clés étrangères trouvées ont un index : V1 (products, events) indexées par V5, V6, V10 et V13 les créent avec la table, V8 crée ix_categories_owner_id. Aucun contre-exemple."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "references|create index|foreign key (db/migration)",
+         "found": "Toutes les FK (V1, V6, V8, V10, V13) ont un index correspondant."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "references|create index|foreign key dans db/migration",
+         "found": "Les fk de V1, V6, V8, V10 et V13 ont chacune un create index sur la colonne. Aucune fk sans index."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "references|create index|foreign key (migrations)",
+         "found": "Les 8 FK (fk_products_category, fk_products_user, fk_events_product, password_reset_tokens, sessions, export_jobs, categories.owner_id) ont chacune un create index."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "words:toute",
+   "placed": {
+    "pack_line": 44,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "migrations:rules:14",
+   "section": "rules",
+   "rank": 14,
+   "text": "- Les tables propres à un utilisateur ont une clé vers users en cascade. [#a56e52c557fc0098-1]",
+   "fact_text": "Les tables propres à un utilisateur ont une clé vers users en cascade",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "migrations/a56e52c557fc0098-1"
+   ],
+   "files": [
+    "backend:src/main/resources/db/migration/V10__create_sessions.sql"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/resources/db/migration/V10__create_sessions.sql",
+     49,
+     51,
+     "152648ba62c38d79106482e2ea426d6f32ad8fe7c0b364030b4b295855a33ac6"
+    ]
+   ],
+   "code_sha256": "152648ba62c38d79106482e2ea426d6f32ad8fe7c0b364030b4b295855a33ac6",
+   "verdict": "admit",
+   "reason": "restricted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.2,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "restatement": "La migration V10 ajoute la clé étrangère fk_sessions_user sur sessions.user_id vers users.id avec ON DELETE CASCADE : supprimer un utilisateur supprime automatiquement ses sessions.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 6,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V8__category_ownership.sql",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.6,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V10__create_sessions.sql:1",
+     "answer": "Non généralisable. Les tables de session, de tokens de réinitialisation et d'export ont une FK vers users en on delete cascade (V10 ligne 51, V6 ligne 42, V13 ligne 39). Mais categories.owner_id (V8) a une FK fk_categories_owner sans cascade, donc RESTRICT par défaut, décision explicite de l'ADR-002."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 3,
+     "reasons": [
+      "V8 ajoute fk_categories_owner vers users sans on delete cascade, volontairement RESTRICT, et V1 L67 référence users sans cascade.",
+      "La FK de categories.owner_id vers users est posée sans cascade (RESTRICT par défaut), en V8 L37-39, alors que sessions, password_reset_tokens et export_jobs ont on delete cascade.",
+      "fk_products_user vers users est posée sans on delete cascade en V1, et fk_categories_owner (V8) non plus : la règle n'est pas générale."
+     ],
+     "evidence": [
+      "foreign key (owner_id) references users (id);",
+      "foreign key (owner_id) references users (id);",
+      "foreign key (user_id) references users;"
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": "counterexample",
+      "votes": 3,
+      "supporters": 3,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "references users dans db/migration",
+         "found": "cascade dans V6, V10, V13 mais pas dans V1 (L67) ni V8 (L39)"
+        },
+        {
+         "tool": "Read",
+         "target": "V8__category_ownership.sql",
+         "found": "commentaire L34-36 : pas de cascade pour ne pas effacer les catégories"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "references users",
+         "found": "cascade en V6, V10, V13 ; V1 (events) et V8 (categories) sans cascade."
+        },
+        {
+         "tool": "Read",
+         "target": "V8__category_ownership.sql",
+         "found": "L34-36 : pas de cascade, RESTRICT voulu."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "references users",
+         "found": "cascade en V6, V10, V13 ; sans cascade en V1 (products) et V8 (categories.owner_id)"
+        },
+        {
+         "tool": "Read",
+         "target": "V1__baseline.sql L55-72",
+         "found": "fk_products_user sans cascade"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0,
+      "evidence": [
+       {
+        "file": "backend:src/main/resources/db/migration/V8__category_ownership.sql",
+        "line_start": 37,
+        "line_end": 39,
+        "evidence": "foreign key (owner_id) references users (id);",
+        "evidence_check": "exact"
+       }
+      ],
+      "restated_rejected": [
+       "plus longue que l'originale"
+      ],
+      "restated": "Les tables de sessions, de jetons de réinitialisation et de jobs d'export ont une clé vers users en cascade, mais la clé de propriété des catégories n'a pas de cascade."
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "counter_examples": [
+    {
+     "file": "backend:src/main/resources/db/migration/V8__category_ownership.sql",
+     "line_start": 37,
+     "line_end": 39,
+     "evidence": "foreign key (owner_id) references users (id);",
+     "evidence_check": "exact"
+    }
+   ],
+   "restated": "Les tables de sessions, de jetons de réinitialisation et de jobs d'export ont une clé vers users en cascade, mais la clé de propriété des catégories n'a pas de cascade.",
+   "placed": {
+    "pack_line": 45,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "migrations:rules:15",
+   "section": "rules",
+   "rank": 15,
+   "text": "- Une colonne de propriété est nullable, sans backfill et sans cascade. [#86e64cf2e82b78f8-1]",
+   "fact_text": "Une colonne de propriété est nullable, sans backfill et sans cascade",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "migrations/86e64cf2e82b78f8-1"
+   ],
+   "files": [
+    "backend:src/main/resources/db/migration/V8__category_ownership.sql"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/resources/db/migration/V8__category_ownership.sql",
+     31,
+     39,
+     "3606a557b150b4e8faeedb93d1c4894045d061dd08a1f664eebe15351e8e9e19"
+    ]
+   ],
+   "code_sha256": "3606a557b150b4e8faeedb93d1c4894045d061dd08a1f664eebe15351e8e9e19",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.4,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "restatement": "La migration V8 ajoute la colonne categories.owner_id de type uuid, nullable, puis une clé étrangère fk_categories_owner vers users.id sans ON DELETE, donc RESTRICT par défaut : supprimer un utilisateur qui possède des catégories est refusé par Postgres.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 6,
+     "within_budget": true,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V8__category_ownership.sql",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.4,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V10__create_sessions.sql:1",
+     "answer": "Oui. V8 ajoute categories.owner_id uuid sans not null, sans backfill (commentaire : pas de rattachement arbitraire, NULL = catégorie système) et avec une FK fk_categories_owner sans on delete cascade."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "V8 L31-39 : owner_id uuid nullable, sans backfill, FK sans cascade (RESTRICT), conforme à la ligne.",
+      "V8 (lignes 31-39) ajoute owner_id nullable, sans backfill ni cascade, comme la ligne l'affirme. Les autres colonnes user_id sont des liens de rattachement, pas des colonnes de propriété au même sens.",
+      "V8 ajoute categories.owner_id nullable, sans backfill et sans on delete cascade (RESTRICT par défaut). products.user_id dans V1 est aussi nullable sans cascade. Aucun contre-exemple pour les colonnes de propriété."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": null,
+      "votes": 3,
+      "supporters": 0,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Read",
+         "target": "V8__category_ownership.sql",
+         "found": "add column owner_id uuid nullable, commentaire sans backfill, FK sans on delete cascade."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "V8__category_ownership.sql",
+         "found": "Colonne nullable, fk sans on delete cascade, commentaire confirmant l'absence de backfill."
+        },
+        {
+         "tool": "Grep",
+         "target": "owner|user_id dans V7, V9, V13, V16, V17",
+         "found": "Seul V13 a un user_id, not null avec cascade, dans une table de jobs d'export, ce qui n'est pas une colonne de propriété au sens de la règle."
+        }
+       ],
+       [
+        {
+         "tool": "Read",
+         "target": "V8__category_ownership.sql",
+         "found": "add column owner_id uuid nullable, commentaire sans backfill, FK sans cascade."
+        },
+        {
+         "tool": "Grep",
+         "target": "owner_id|user_id (V1, V3, V9, V13, V15, V16, V17)",
+         "found": "V1 products.user_id uuid nullable. V13 user_id not null avec cascade, mais c'est un propriétaire de job, pas une colonne de propriété du même type."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": 46,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "migrations:rules:16",
+   "section": "rules",
+   "rank": 16,
+   "text": "- Sur users, un set local lock_timeout de 5s précède un seul alter table. [#60d03ad1ee427f99-1] [#4fb665d4a5d4cc11-1]",
+   "fact_text": "Sur users, un set local lock_timeout de 5s précède un seul alter table",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "migrations/60d03ad1ee427f99-1",
+    "migrations/4fb665d4a5d4cc11-1"
+   ],
+   "files": [
+    "backend:src/main/resources/db/migration/V16__user_theme_preference.sql",
+    "backend:src/main/resources/db/migration/V17__user_tier.sql"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/resources/db/migration/V16__user_theme_preference.sql",
+     35,
+     41,
+     "7cb78d81f13bc1cf59d48f59c5015419b141ea3cc831a167a17021449e9e34be"
+    ],
+    [
+     "backend:src/main/resources/db/migration/V17__user_tier.sql",
+     22,
+     28,
+     "391d45046e7da5b1eb67f459110441ed0f59f32c7274065411ccc386b77c5194"
+    ]
+   ],
+   "code_sha256": "670dfa0ad9346efa32c8bd817ba2e1a8649430ccf4b98132eb023e6bc8c3fee2",
+   "verdict": "drop",
+   "reason": "counterexample",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.2,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "restatement": "La migration V16 ajoute users.theme_preference en varchar(16) nullable avec un CHECK limité à 'light', 'dark' ou 'system'. La migration V17 ajoute users.tier en varchar(16) NOT NULL DEFAULT 'FREE' avec un CHECK limité à 'FREE', 'PLUS' ou 'PRO'. Les deux blocs posent un lock_timeout de 5 secondes et suppriment la contrainte homonyme avant de la recréer.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 2,
+     "within_budget": true,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/resources/db/migration/V17__user_tier.sql",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.4,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "job": "migrations:rediscover:backend_src_main_resources_db_migration_V10__create_sessions.sql:1",
+     "answer": "Oui. V17 pose set local lock_timeout = '5s' puis un seul ALTER TABLE users qui ajoute tier varchar(16) not null default 'FREE', drop constraint if exists ck_users_tier et add constraint CHECK (tier in ('FREE', 'PLUS', 'PRO')). V16 suit le même schéma avec la même valeur de 5s."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 1,
+     "reasons": [
+      "V16 (L35-41) et V17 (L22-28) posent set local lock_timeout 5s avant un seul alter table users, mais V12 (L43-52) fait trois alter table users sans lock_timeout, et V2 deux.",
+      "La règle est vraie pour V16 et V17, mais V12 modifie users avec plusieurs alter table sans lock_timeout (seuls V16 et V17 en posent).",
+      "lock_timeout apparaît seulement en V16 (L35) et V17 (L22), chacun suivi d'un unique alter table users."
+     ],
+     "evidence": [
+      "",
+      "alter table users\n    alter column role set not null;",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": "counterexample",
+      "votes": 3,
+      "supporters": 2,
+      "budget": 30,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "(?i)lock_timeout dans db/migration",
+         "found": "uniquement V16 et V17"
+        },
+        {
+         "tool": "Grep",
+         "target": "(?i)alter table users",
+         "found": "V2, V3, V7, V12 modifient users sans lock_timeout"
+        },
+        {
+         "tool": "Read",
+         "target": "V12__users_role_not_null_check.sql L38-60",
+         "found": "trois alter table users séparés, aucun lock_timeout"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "(?i)lock_timeout",
+         "found": "présent seulement dans V16 et V17"
+        },
+        {
+         "tool": "Read",
+         "target": "V12__users_role_not_null_check.sql L35-61",
+         "found": "trois alter table sur users sans lock_timeout"
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "(?i)lock_timeout dans db/migration",
+         "found": "seulement V16 L35 et V17 L22, tous deux '5s' avant un seul alter table users"
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0,
+      "evidence": [
+       {
+        "file": "backend:src/main/resources/db/migration/V12__users_role_not_null_check.sql",
+        "line_start": 43,
+        "line_end": 52,
+        "evidence": "alter table users alter column role set not null;",
+        "evidence_check": "exact"
+       }
+      ],
+      "restated_rejected": [
+       "éléments absents de l'original : CHECK",
+       "plus longue que l'originale"
+      ]
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "counter_examples": [
+    {
+     "file": "backend:src/main/resources/db/migration/V12__users_role_not_null_check.sql",
+     "line_start": 43,
+     "line_end": 52,
+     "evidence": "alter table users alter column role set not null;",
+     "evidence_check": "exact"
+    }
+   ],
+   "placed": {
+    "pack_line": null,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
    "id": "migrations:questions:1",
    "section": "questions",
    "rank": 1,
-   "text": "- Le préfixe d'index à suivre pour une nouvelle clé étrangère est-il idx_{table}_{colonne} ou ix_ ? La migration V8 nomme l'index sur owner_id avec le préfixe ix_ (`backend:src/main/resources/db/migration/V8__category_ownership.sql:43`), alors que les autres migrations suivent idx_ [#5d29ca418c49ce28-1].",
-   "fact_text": "Le préfixe d'index à suivre pour une nouvelle clé étrangère est-il idx_{table}_{colonne} ou ix_ ? La migration V8 nomme l'index sur owner_id avec le préfixe ix_ (V8__category_ownership.sql), alors que les autres migrations suivent idx_",
+   "text": "- Le commentaire de V9 interdit de créer une V10 (réservée #158) alors que le fait indique qu'une V10 existe dans le lot, la consigne est-elle encore valable ? Le fait est partiel et aucun fait de code ne tranche, voir `backend:src/main/resources/db/migration/V9__neutralize_invalid_recurrence_unit.sql:28` [#fc693c3c5d2a8efc-1]",
+   "fact_text": "Le commentaire de V9 interdit de créer une V10 (réservée #158) alors que le fait indique qu'une V10 existe dans le lot, la consigne est-elle encore valable ? Le fait est partiel et aucun fait de code ne tranche, voir V9__neutralize_invalid_recurrence_unit.sql",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "migrations/fc693c3c5d2a8efc-1"
+   ],
+   "files": [
+    "backend:src/main/resources/db/migration/V9__neutralize_invalid_recurrence_unit.sql"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/resources/db/migration/V9__neutralize_invalid_recurrence_unit.sql",
+     28,
+     28,
+     "b324161140d2c40383eb524dfc4918bf8dbd5240605c1e0bcf21ff04206c3137"
+    ]
+   ],
+   "code_sha256": "b324161140d2c40383eb524dfc4918bf8dbd5240605c1e0bcf21ff04206c3137",
+   "verdict": "drop",
+   "reason": "resolved",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": null,
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "migrations/fc693c3c5d2a8efc-1",
+      "verdict": "unverifiable"
+     }
+    ],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "Le code répond : V10__create_sessions.sql existe, ainsi que V11 à V17. La consigne « NE PAS créer de V10 » de V9 L28 est donc obsolète (écrite avant la création de V10), et la prochaine migration est V18.",
+      "Le commentaire de V9 L28 est fidèle. Le code montre pourtant que V10__create_sessions.sql existe (issue #73) et que V11 à V17 suivent, donc l'interdiction de créer V10 est caduque.",
+      "Le constat est exact : le commentaire de V9 (L28) interdit V10, or V10__create_sessions.sql existe, de même que V11 à V17. La consigne du commentaire est donc périmée. La question reste posée comme question, le fichier V10 la tranche sans ambiguïté."
+     ],
+     "evidence": [
+      "",
+      "",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "resolved",
+     "searched": true,
+     "search": {
+      "check": "answer",
+      "outcome": "resolved",
+      "votes": 3,
+      "supporters": 2,
+      "budget": 12,
+      "searches": [
+       [
+        {
+         "tool": "Glob",
+         "target": "V1*__*.sql dans db/migration",
+         "found": "V10 à V17 existent (V10__create_sessions.sql ... V17__user_tier.sql)."
+        },
+        {
+         "tool": "Read",
+         "target": "V9__neutralize_invalid_recurrence_unit.sql",
+         "found": "L28 contient bien l'interdit de V10 (réservée #158), simple commentaire."
+        },
+        {
+         "tool": "Grep",
+         "target": "create (unique )?index dans db/migration",
+         "found": "V10__create_sessions.sql L47 crée uq_sessions_jti : V10 est bien du SQL appliqué."
+        }
+       ],
+       [
+        {
+         "tool": "Glob",
+         "target": "V1*__*.sql dans db/migration",
+         "found": "V10__create_sessions, V11 à V17 existent."
+        },
+        {
+         "tool": "Grep",
+         "target": "V10|#158 dans backend",
+         "found": "V10__create_sessions.sql est la migration des sessions (issue #73). #158 correspond à la couleur produit, sans migration V10 dédiée."
+        }
+       ],
+       [
+        {
+         "tool": "Glob",
+         "target": "V1*__*.sql dans db/migration",
+         "found": "V10__create_sessions.sql à V17__user_tier.sql existent."
+        },
+        {
+         "tool": "Grep",
+         "target": "create index dans db/migration",
+         "found": "V10 crée uq_sessions_jti (L47) et idx_sessions_user (L53)."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0,
+      "contradicted": 2,
+      "evidence": [
+       {
+        "file": "backend:src/main/resources/db/migration/V10__create_sessions.sql",
+        "line_start": 47,
+        "line_end": 47,
+        "evidence": "create unique index uq_sessions_jti on sessions (jti);",
+        "evidence_check": "exact"
+       }
+      ],
+      "rule_proposal": {
+       "text": "Le commentaire « NE PAS créer de V10 » de V9 est périmé : V10 à V17 existent déjà, la prochaine migration est V18.",
+       "file": "backend:src/main/resources/db/migration/V10__create_sessions.sql",
+       "line_start": 47,
+       "line_end": 47,
+       "evidence": "create unique index uq_sessions_jti on sessions (jti);"
+      }
+     }
+    }
+   },
+   "contrary": null,
+   "check": "answer",
+   "answer": [
+    {
+     "file": "backend:src/main/resources/db/migration/V10__create_sessions.sql",
+     "line_start": 47,
+     "line_end": 47,
+     "evidence": "create unique index uq_sessions_jti on sessions (jti);",
+     "evidence_check": "exact"
+    }
+   ],
+   "rule_proposal": {
+    "text": "Le commentaire « NE PAS créer de V10 » de V9 est périmé : V10 à V17 existent déjà, la prochaine migration est V18.",
+    "file": "backend:src/main/resources/db/migration/V10__create_sessions.sql",
+    "line_start": 47,
+    "line_end": 47,
+    "evidence": "create unique index uq_sessions_jti on sessions (jti);"
+   },
+   "placed": {
+    "pack_line": null,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "migrations:questions:2",
+   "section": "questions",
+   "rank": 2,
+   "text": "- Le préfixe d'index ix_ est-il voulu pour les catégories, alors que les autres migrations du lot utilisent idx_ ? La base montre seulement l'écart dans `backend:src/main/resources/db/migration/V8__category_ownership.sql:43` [#5d29ca418c49ce28-1]",
+   "fact_text": "Le préfixe d'index ix_ est-il voulu pour les catégories, alors que les autres migrations du lot utilisent idx_ ? La base montre seulement l'écart dans V8__category_ownership.sql",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -1268,9 +2334,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "Le code ne tranche pas: seul V8 L43 utilise ix_ (ix_categories_owner_id), tous les autres index (V5, V6, V10, V13, V14) et les références Java utilisent idx_, mais aucune règle ni contrôle ne fixe le préfixe.",
-      "Le code montre idx_ dans 12 index sur 13 et ix_ une seule fois (V8 L43). Aucune configuration ni règle ne désigne le préfixe à suivre, donc le code ne tranche pas.",
-      "Le code montre idx_ dans V5, V6, V10, V13, V14 et ix_ seulement dans V8 (L43), mais aucune règle écrite lue ne tranche, la convention est seulement déduite."
+      "V8 L43 utilise bien ix_categories_owner_id alors que V5, V6, V10, V13 et V14 utilisent idx_. Aucun commentaire de V8 ni mapping JPA (aucun @Index) ne dit si c'est voulu : le code ne tranche pas.",
+      "V8 L43 utilise bien ix_categories_owner_id alors que les autres index (idx_sessions_user, idx_export_jobs_user, idx_products_*) utilisent idx_. Le code montre l'écart mais pas l'intention, donc la ligne est fidèle et la question reste ouverte.",
+      "V8 (L43) utilise bien ix_categories_owner_id alors que V5, V6, V10, V13 et V14 utilisent idx_. Aucun commentaire de V8 (L41-42) ne dit si le préfixe est voulu, donc le code ne tranche pas."
      ],
      "evidence": [
       "",
@@ -1285,57 +2351,55 @@
       "outcome": null,
       "votes": 3,
       "supporters": 0,
-      "budget": 18,
+      "budget": 12,
       "searches": [
        [
         {
          "tool": "Grep",
-         "target": "(ix_|idx_)\\w+ dans db/migration",
-         "found": "ix_ seulement dans V8, idx_ partout ailleurs"
+         "target": "create (unique )?index dans db/migration",
+         "found": "idx_ dans V5, V6, V10, V13, V14. ix_ seulement dans V8."
+        },
+        {
+         "tool": "Read",
+         "target": "V8__category_ownership.sql",
+         "found": "Le commentaire L41-42 justifie l'index mais pas le préfixe ix_."
         },
         {
          "tool": "Grep",
-         "target": "@Index|ix_|idx_ dans backend/src/main/java",
-         "found": "seulement des mentions idx_ en commentaires, aucune convention imposée"
+         "target": "ix_categories_owner_id|idx_categories|@Index dans backend",
+         "found": "Seulement V8 (création et rollback). Aucune entité n'impose de nom."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "index (idx|ix)_ dans db/migration",
-         "found": "idx_ partout sauf ix_categories_owner_id dans V8 L43"
+         "target": "create (unique )?index dans db/migration",
+         "found": "Tous les index des autres migrations sont idx_ (ou uq_ pour l'unique), seul V8 utilise ix_. Aucun commentaire ne dit si c'est voulu."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "ix_|idx_ dans db/migration",
-         "found": "idx_ dans 5 fichiers, ix_ uniquement dans V8"
+         "target": "create (unique )?index dans db/migration",
+         "found": "Les index des autres migrations sont en idx_ (ou uq_ pour l'unique), seul V8 est en ix_."
         },
         {
-         "tool": "Grep",
-         "target": "ix_|idx_ dans V8__category_ownership.sql",
-         "found": "L43 create index ix_categories_owner_id"
-        },
-        {
-         "tool": "Grep",
-         "target": ".claude/rules",
-         "found": "dossier introuvable à ce chemin"
+         "tool": "Read",
+         "target": "V8__category_ownership.sql",
+         "found": "Aucune justification du préfixe ix_, seulement le but de l'index."
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     },
-     "reused": true,
-     "reused_from": "2026-11-24T17:40:00"
+     }
     }
    },
    "contrary": null,
    "check": "answer",
    "placed": {
-    "pack_line": 78,
+    "pack_line": 79,
     "annex_table": null
    },
    "uses": 0
@@ -1343,25 +2407,7 @@
  ],
  "comment_facts": [
   {
-   "id": "migrations/b4c3437f3d5ac7fd-1",
-   "verdict": "unverifiable",
-   "code_says": "Le fichier V5__fk_indexes.sql contient seulement un en-tête de commentaire (lignes 22 et 24) qui demande de ne pas éditer V1 à V4 et de n'ajouter que V5. Aucun mécanisme dans ce fichier n'empêche d'éditer une migration déjà appliquée.",
-   "code_line_start": 0,
-   "code_line_end": 0,
-   "code_evidence": "",
-   "evidence_check": null,
-   "code_file": "",
-   "invalid": false,
-   "cache_digest": "7f8584e6306444ce8e2589d275e5609f9c3e5f46a28766131c2c0e5cdc9a79fe",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
-   "cited_by": [
-    "migrations:rules:1"
-   ],
-   "structure_rows_removed": []
-  },
-  {
-   "id": "migrations/0561b3b3607e0fc6-1",
+   "id": "migrations/e4bbf5c299b5cff5-2",
    "verdict": "unverifiable",
    "code_says": "",
    "code_line_start": 0,
@@ -1370,9 +2416,7 @@
    "evidence_check": null,
    "code_file": "",
    "invalid": false,
-   "cache_digest": "d88e15be84433db78203abdec9db63b19b3c912676d6a61631acef8372a8a23e",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
+   "cache_digest": "b80e12129047c06a9235d5d7c5a62ff55ff6165e815639dfec7380d9641354b9",
    "cited_by": [
     "migrations:rules:1"
    ],
@@ -1388,16 +2432,48 @@
    "evidence_check": null,
    "code_file": "",
    "invalid": false,
-   "cache_digest": "d043df54ff486aea00ba2fe0a143f2a430449865e6f9878b0aef04d7f46f7481",
+   "cache_digest": "4d07a698d33ab10c27552272f0aa7c61f5ff6e35081730801d6696f49c0a97a7",
    "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
+   "reused_from": "2026-11-25T15:00:00",
    "cited_by": [
     "migrations:rules:2"
    ],
    "structure_rows_removed": []
   },
   {
-   "id": "migrations/a41fd867e19b6713-1",
+   "id": "migrations/e4bbf5c299b5cff5-1",
+   "verdict": "confirmed",
+   "code_says": "Le fichier s'appelle V10__create_sessions.sql, donc il suit le motif V{N}__description_snake_case.sql, et son en-tête de commentaires (ligne 2) cite l'issue #73.",
+   "code_line_start": 2,
+   "code_line_end": 2,
+   "code_evidence": "-- V10__create_sessions.sql — Sessions actives + révocation JWT (issue #73)",
+   "evidence_check": null,
+   "code_file": "backend:src/main/resources/db/migration/V10__create_sessions.sql",
+   "invalid": false,
+   "cache_digest": "893bfaa40b91700111d402aae72ddba626d1a3b48898dbbf0e715bf07ae3950f",
+   "cited_by": [
+    "migrations:rules:3"
+   ],
+   "structure_rows_removed": []
+  },
+  {
+   "id": "migrations/bbce7f6d84146283-1",
+   "verdict": "confirmed",
+   "code_says": "Le fichier se termine par un bloc de commentaires « ROLLBACK (manuel) » listant les instructions inverses (drop index, drop table), Flyway Community ne rejouant pas les undo.",
+   "code_line_start": 49,
+   "code_line_end": 52,
+   "code_evidence": "-- ROLLBACK (manuel — Flyway Community ne rejoue pas les undo) :",
+   "evidence_check": null,
+   "code_file": "backend:src/main/resources/db/migration/V13__export_jobs.sql",
+   "invalid": false,
+   "cache_digest": "93b2a6f604f8f9de4227619c47561510534703df69fd2c29249a838b45f54956",
+   "cited_by": [
+    "migrations:rules:4"
+   ],
+   "structure_rows_removed": []
+  },
+  {
+   "id": "migrations/454fff3fc53fa747-1",
    "verdict": "unverifiable",
    "code_says": "",
    "code_line_start": 0,
@@ -1406,134 +2482,114 @@
    "evidence_check": null,
    "code_file": "",
    "invalid": false,
-   "cache_digest": "5a3fb1fd22a4cae3f30c5ffa28b49d200c5bdbfaa263d8bc76a2c371b60cc1d4",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
+   "cache_digest": "5b750ec10fd9561f4bc670dd2edea665e8c22624ea6f99c1d82b536b141f0caf",
    "cited_by": [
-    "migrations:rules:2"
+    "migrations:rules:5"
    ],
    "structure_rows_removed": []
   },
   {
-   "id": "migrations/ea5494905e3041ae-1",
+   "id": "migrations/13fb68686a3b86a7-1",
    "verdict": "confirmed",
-   "code_says": "Le fichier se termine par un bloc de commentaire ROLLBACK manuel (lignes 31 à 37) qui liste trois instructions drop index if exists, inverses des trois create index if not exists des lignes 25 à 29, avec la mention que Flyway Community ne rejoue pas les undo.",
-   "code_line_start": 31,
-   "code_line_end": 37,
-   "code_evidence": "drop index if exists idx_events_product;",
+   "code_says": "La contrainte est nommée explicitement ck_users_theme_preference : elle est retirée par drop constraint if exists puis recréée par add constraint du même nom, sans CHECK anonyme dans le fichier.",
+   "code_line_start": 39,
+   "code_line_end": 41,
+   "code_evidence": "add constraint ck_users_theme_preference",
    "evidence_check": null,
-   "code_file": "backend:src/main/resources/db/migration/V5__fk_indexes.sql",
+   "code_file": "backend:src/main/resources/db/migration/V16__user_theme_preference.sql",
    "invalid": false,
-   "cache_digest": "61ceeb12e2ab7caefe5bb2e5e540b6131c3247d15cf350589b3334a7871828a3",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
+   "cache_digest": "f675fcb529188d3eb96baba79ae5b3f9eebdf8c20c7b5f6046076d71fc1efc98",
    "cited_by": [
-    "migrations:rules:3"
+    "migrations:rules:7"
    ],
    "structure_rows_removed": []
   },
   {
-   "id": "migrations/cb73ba0b5b893e48-1",
-   "verdict": "confirmed",
-   "code_says": "Le fichier V17 ne contient aucun fichier undo : le rollback est un bloc de commentaires SQL en fin de fichier (lignes 31 à 35), avec la mise en garde que les paliers posés sont perdus.",
-   "code_line_start": 31,
-   "code_line_end": 35,
-   "code_evidence": "ROLLBACK (manuel — Flyway Community ne rejoue pas les undo) :",
-   "evidence_check": null,
-   "code_file": "backend:src/main/resources/db/migration/V17__user_tier.sql",
-   "invalid": false,
-   "cache_digest": "263793cf17fc535ae8790e0047d0518005f61b6ef845212ad75aeb72e0a9adba",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
-   "cited_by": [
-    "migrations:rules:3"
-   ],
-   "structure_rows_removed": []
-  },
-  {
-   "id": "migrations/6c3f33bf03f6d301-1",
-   "verdict": "confirmed",
-   "code_says": "Le fichier V13__export_jobs.sql suit le motif V{N}__nom_snake_case.sql (version 13, objet export_jobs) et commence par un en-tête de commentaire qui indique la version, l'issue (#58) et l'objet (Jobs d'export RGPD).",
-   "code_line_start": 1,
-   "code_line_end": 2,
-   "code_evidence": "-- V13__export_jobs.sql — Jobs d'export RGPD asynchrones (issue #58, ADR-003)",
-   "evidence_check": null,
-   "code_file": "backend:src/main/resources/db/migration/V13__export_jobs.sql",
-   "invalid": false,
-   "cache_digest": "9aa6f6d235a918ce7cce6b826b18186083215b88225a88783baccec19d564886",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
-   "cited_by": [
-    "migrations:rules:4"
-   ],
-   "structure_rows_removed": []
-  },
-  {
-   "id": "migrations/fd36df130202be28-1",
+   "id": "migrations/fc693c3c5d2a8efc-1",
    "verdict": "unverifiable",
-   "code_says": "Dans V1, les clés primaires et étrangères sont en uuid (id, category_id, user_id, product_id) et les String en varchar(255), mais aucune colonne timestamp ni LocalDateTime n'apparaît dans ce fichier.",
+   "code_says": "",
    "code_line_start": 0,
    "code_line_end": 0,
    "code_evidence": "",
    "evidence_check": null,
    "code_file": "",
    "invalid": false,
-   "cache_digest": "51f6b04edebc3b826f4495c91215d1a38d95cde9051ef196190d508ad643236f",
-   "reused": true,
-   "reused_from": "2026-11-24T17:40:00",
+   "cache_digest": "c35ccc734b86f99fa0a8321a94b44feb453935c80e859571c720e9bb7b58fc50",
    "cited_by": [
-    "migrations:rules:7"
+    "migrations:questions:1"
    ],
    "structure_rows_removed": []
   }
  ],
  "facts_validated": [
-  "migrations/b4c3437f3d5ac7fd-1",
-  "migrations/0561b3b3607e0fc6-1",
+  "migrations/e4bbf5c299b5cff5-2",
   "migrations/8fb5ac9e1a1bd779-1",
-  "migrations/a41fd867e19b6713-1",
-  "migrations/ea5494905e3041ae-1",
-  "migrations/cb73ba0b5b893e48-1",
-  "migrations/6c3f33bf03f6d301-1",
-  "migrations/51d3cbc0f484b438-1",
-  "migrations/391e17b474f53011-1",
+  "migrations/e4bbf5c299b5cff5-1",
+  "migrations/bbce7f6d84146283-1",
+  "migrations/454fff3fc53fa747-1",
+  "migrations/13fb68686a3b86a7-1",
+  "migrations/a90b094c8792fdd0-1",
+  "migrations/67278f77aca4c76f-1",
+  "migrations/40c035e935fae1d6-1",
+  "migrations/d9c47a5d258e4ce3-1",
+  "migrations/23e6ccafd3906cf1-1",
   "migrations/a56e52c557fc0098-1",
-  "migrations/36e3dcb5b8dc6e04-1",
-  "migrations/fd36df130202be28-1",
+  "migrations/86e64cf2e82b78f8-1",
   "migrations/5d29ca418c49ce28-1"
  ],
  "counts": {
-  "units": 12,
-  "admit": 12,
+  "units": 18,
+  "admit": 14,
   "annex": 0,
-  "drop": 0,
+  "drop": 4,
   "hold": 0,
   "pending": 0,
+  "hold_new": 0,
+  "hold_carried": 0,
+  "guard_unconfirmed": 0,
+  "guard_kept": 0,
+  "equivalence_sent": 1,
+  "equivalence_confirmed": 1,
+  "equivalence_kept": 0,
   "consigne_before_unsupported": 0,
   "consigne_after_dropped": 0,
   "structure_rows_removed": 0,
   "framework": 0,
   "guarded_elsewhere": 0,
-  "resolved": 0,
-  "restricted": 0,
-  "counterexample": 0,
+  "resolved": 1,
+  "restricted": 3,
+  "counterexample": 3,
   "promoted": 0,
   "kept_for": {
-   "rediscovered": 5
+   "rediscovered": 1
   },
   "pointers_removed": 0,
   "restored_alerts": 0,
   "budget_cut": 0
  },
- "answers": [],
+ "answers": [
+  {
+   "unit": "migrations:questions:1",
+   "question": "Le commentaire de V9 interdit de créer une V10 (réservée #158) alors que le fait indique qu'une V10 existe dans le lot, la consigne est-elle encore valable ? Le fait est partiel et aucun fait de code ne tranche, voir V9__neutralize_invalid_recurrence_unit.sql",
+   "answer": [
+    {
+     "file": "backend:src/main/resources/db/migration/V10__create_sessions.sql",
+     "line_start": 47,
+     "line_end": 47,
+     "evidence": "create unique index uq_sessions_jti on sessions (jti);",
+     "evidence_check": "exact"
+    }
+   ]
+  }
+ ],
  "budget_cut": [],
  "structure_rows_removed": [],
  "notes": [],
- "base_sha256_after": "020bbccee170cfc0d2c9c35898e02616ee1027333481df32a376290010f2c26e",
+ "base_sha256_after": "21fd5244272e70d064cdc0bdc378b71c4c222d99abb6c81aea78c17aec7684ac",
  "bases_touched": {
   "migrations": {
-   "fingerprint": "7ee418b4c7988e1d29758e0d27c49bb53bcbf2c1f375174fcd27737f2b1601d7",
-   "sha256_after": "020bbccee170cfc0d2c9c35898e02616ee1027333481df32a376290010f2c26e"
+   "fingerprint": "52725e049896674180b91252757bdd4b93e51c36667aee0cf14a9d847a3bf35f",
+   "sha256_after": "21fd5244272e70d064cdc0bdc378b71c4c222d99abb6c81aea78c17aec7684ac"
   }
  },
  "lint": {
