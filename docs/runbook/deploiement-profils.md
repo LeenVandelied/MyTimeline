@@ -44,20 +44,20 @@ n'a de default deviné : une variable manquante fait soit échouer le boot
 > (DKIM/DMARC), ou l'adresse validée comme expéditeur.
 
 > **`APP_FRONTEND_RESET_URL_BASE` — panne silencieuse la plus coûteuse du déploiement.**
-> `BrevoEmailService.java:68` porte le default `http://localhost:3000/reset-password`, et
+> `BrevoEmailService.java:68` porte le default `http://localhost:3000/{locale}/reset-password`, et
 > `application-prod.properties` **ne le surcharge pas**. Sans cette variable, chaque email
 > de réinitialisation part en production avec un lien vers `localhost` : l'envoi réussit,
 > aucun log ne signale quoi que ce soit, et la fonctionnalité est simplement inutilisable.
 >
-> **Le préfixe de locale est obligatoire** : `https://<domaine>/fr/reset-password`, pas
+> **Le préfixe de locale est obligatoire** : `https://<domaine>/{locale}/reset-password`, où
+> `{locale}` est remplacé par la langue de l'email (fr, en, es, de ; repli fr), pas
 > `https://<domaine>/reset-password`. Le frontend est en `localePrefix: 'always'`, donc une
 > URL non préfixée dépend d'une redirection — et le garde canonique #322 **supprime la query
 > string** en redirigeant (comportement délibéré anti-open-redirect, épinglé par
 > `frontend/middleware.test.ts:90`). Le `?token=…` serait perdu en route.
 >
-> Limite connue et assumée : le lien pointe vers une locale figée alors que le *contenu* de
-> l'email est, lui, localisé. Un utilisateur hispanophone reçoit un email en espagnol menant
-> à une page française. Suivi par une issue dédiée.
+> Une base sans `{locale}` reste utilisée telle quelle : le lien garde alors la langue figée
+> de la configuration.
 
 > **`APP_CANONICAL_HOST` : exiger la forme `https://…`** (revue S50). Une entrée en
 > **hôte nu** (`app.example.com`) ne fixe QUE l'hôte : le protocole de la requête est

@@ -54,6 +54,9 @@ public class BrevoEmailService implements EmailService {
 
     private static final String BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 
+    /** Emplacement de la langue dans app.frontend.reset-url-base (#563). */
+    private static final String LOCALE_PLACEHOLDER = "{locale}";
+
     private final RestClient restClient;
     private final String apiKey;
     private final String senderEmail;
@@ -65,7 +68,7 @@ public class BrevoEmailService implements EmailService {
             @Value("${brevo.api.key:}") String apiKey,
             @Value("${brevo.sender.email:no-reply@mytimeline.app}") String senderEmail,
             @Value("${brevo.sender.name:MyTimeline}") String senderName,
-            @Value("${app.frontend.reset-url-base:http://localhost:3000/reset-password}") String resetUrlBase) {
+            @Value("${app.frontend.reset-url-base:http://localhost:3000/{locale}/reset-password}") String resetUrlBase) {
         this.restClient = restClientBuilder.baseUrl(BREVO_ENDPOINT).build();
         this.apiKey = apiKey;
         this.senderEmail = senderEmail;
@@ -83,9 +86,12 @@ public class BrevoEmailService implements EmailService {
             return;
         }
 
-        String resetLink = resetUrlBase + "?token=" + resetToken;
         // Repli défensif sur le français : null / vide / locale inconnue (BR-AUT-012).
         PasswordResetEmailTemplate template = PasswordResetEmailTemplate.resolve(locale);
+        // Le lien porte la langue du mail : {locale} de la base est remplacé par la langue
+        // résolue (une base sans emplacement reste utilisée telle quelle).
+        String resetLink = resetUrlBase.replace(LOCALE_PLACEHOLDER, template.languageTag())
+                + "?token=" + resetToken;
         Map<String, Object> payload = buildPayload(recipientEmail, recipientName, resetLink, template);
 
         try {
