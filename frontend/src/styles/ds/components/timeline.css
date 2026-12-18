@@ -989,18 +989,26 @@
    débordant), `sprint-91-event-pin`.
    LIMITES : (1) quand deux barres de lanes voisines se chevauchent, la bande commune de
    5 px sous la lane du dessus ouvre la barre du dessus. La barre du dessous garde 34 px de
-   zone tactile, contre 24 avant. */
+   zone tactile, contre 24 avant. (2) Les barres archivées (`filter`) : le filtre refait de
+   la barre le bloc conteneur du pseudo, voir `.mt-tlm__evt-grey` (#1069) plus bas. */
 .mt-tlm--landscape .mt-tlm__evt{position:static; height:24px; min-height:24px; font-size:10.5px;}
 .mt-tlm--landscape .mt-tlm__evt::before{top:calc(50% - 22px); bottom:auto; height:44px;}
 .mt-tlm--landscape .mt-tlm__evt:not(.mt-tlm__evt--pin)::after{content:""; position:absolute; top:calc(50% + 12px); height:10px; left:0; right:0; z-index:1;}
 /* #1069 — barre de durée ARCHIVÉE en paysage : `filter` sur la barre en refait le bloc
    conteneur du pseudo (même un `position:static`), que `overflow:hidden` rogne alors à 24 px.
-   Le grisage (#230) passe donc au wrap, déjà bloc conteneur : même `grayscale(1)`, même
-   aspect. La barre garde le contour pointillé de 24 px. `z-index:1` : le filtre fait du wrap
-   un contexte d'empilement, donc le `::after` ne passe plus au-dessus de la lane suivante
-   (cf. `.mt-tlm__evt-wrap--pin`). Le portrait et les pins ne sont pas touchés. */
-.mt-tlm--landscape .mt-tlm__evt--archived:not(.mt-tlm__evt--pin){filter:none;}
-.mt-tlm--landscape .mt-tlm__evt-wrap--archived{filter:grayscale(1); z-index:1;}
+   Le grisage (#230, même `grayscale(1)`) passe donc à `.mt-tlm__evt-grey`, un conteneur
+   qui n'enveloppe que la barre (JSX, durée archivée seulement) : il devient le bloc
+   conteneur du pseudo, sans `overflow`, et la barre garde sa découpe, son contour pointillé
+   de 24 px et ses 24 px de boîte. Ni le `⋯` (frère de ce conteneur) ni son anneau de focus
+   ne sont grisés. AUCUN z-index sur ce conteneur ni sur le wrap : un wrap de durée en
+   z-index 1 couvrirait le débordement du pin ou de la barre de la lane du dessus (#837).
+   Le portrait, le desktop et les pins ne sont pas touchés.
+   LIMITE : le filtre fait de ce conteneur un contexte d'empilement, le `::after` (z-index 1)
+   n'y passe donc plus au-dessus de la lane suivante : si une lane suit, les 5 px sous la
+   lane de la barre archivée sont recouverts. La fiche produit, seul écran qui affiche des
+   archivés, n'a qu'une lane. */
+.mt-tlm__evt-grey{display:flex; filter:grayscale(1);}
+.mt-tlm--landscape .mt-tlm__evt-grey > .mt-tlm__evt--archived{filter:none;}
 /* #594 — pin en paysage : la lane dense (34 px) ne peut pas CONTENIR une cible de 44 px.
    Même arbitrage que la hitbox des barres ci-dessus (pseudo de 44 px centré sur le wrap,
    #877) : le bouton garde
@@ -1021,7 +1029,8 @@
    applique sans `position`), PAS sur le wrap : un wrap de durée en z-index 1 couvre de
    sa boîte toute la hauteur de SA lane et, peint après la lane du dessus, captait le
    débordement bas du pin de cette lane (rouge `sprint-91-event-pin` paysage/Jour, pin et
-   barre à la même date). Même étage (1) que le wrap du pin : sous `--z-sticky` et
+   barre à la même date). Même règle pour le conteneur de grisage d'une durée archivée
+   (`.mt-tlm__evt-grey`, #1069) : aucun z-index. Même étage (1) que le wrap du pin : sous `--z-sticky` et
    `--z-cursor`. La lane n'est PAS agrandie (densité paysage) ; `TOUCH_TARGET_HITBOX`
    ne convient pas (la boîte fait déjà 44 px, le défaut est un recouvrement, et ses
    `max-md:` sont inertes en paysage ≥ 768 px de large). */
