@@ -297,9 +297,9 @@ describe('#804 (suite) — réserve de queue du recadrage F', () => {
     expect(reserveAt([recurring], 9)).toBe(pinFootprintPx(MID, true, 'desktop'))
   })
 
-  it('seuls les événements du DERNIER jour comptent ; le plus large l’emporte', () => {
+  it('un pin antérieur compte par son dépassement à l’échelle la plus serrée ; le plus large l’emporte', () => {
     const events = [pin('l', '2026-07-05', LONG_DE), pin('s', '2026-07-10', SHORT)]
-    expect(reserveAt(events, 9)).toBe(PIN_FOOTPRINT_PX.desktop)
+    expect(reserveAt(events, 9)).toBe(240)
     const tie = [pin('s', '2026-07-10', SHORT), pin('m', '2026-07-10', MID)]
     expect(reserveAt(tie, 9)).toBe(pinFootprintPx(MID, false, 'desktop'))
   })
@@ -311,12 +311,12 @@ describe('#804 (suite) — réserve de queue du recadrage F', () => {
     expect(reserveAt([lowContrast], 9)).toBe(outsideLabelTrailPx(MID, false))
   })
 
-  it('ressource non affichée : ignorée ; rien au dernier jour : 0', () => {
+  it('ressource non affichée : ignorée ; pin court antérieur : son dépassement à l’échelle la plus serrée', () => {
     const hidden = { ...pin('h', '2026-07-10', LONG_DE), resourceId: 'r2' }
     expect(reserveAt([hidden, pin('s', '2026-07-10', SHORT)], 9, ['r1'])).toBe(
       PIN_FOOTPRINT_PX.desktop,
     )
-    expect(reserveAt([pin('s', '2026-07-05', SHORT)], 9)).toBe(0)
+    expect(reserveAt([pin('s', '2026-07-05', SHORT)], 9)).toBe(89)
     expect(fitMarginsForTrailReserve(0)).toEqual(FIT_MARGINS_PX.desktop)
   })
 
