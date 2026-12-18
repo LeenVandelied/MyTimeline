@@ -34,6 +34,7 @@ function todayButton(page: Page): Locator {
 async function seedAndOpen(
   page: Page,
   variant: 'portrait' | 'landscape',
+  opts: { farFutureEvent?: boolean } = {},
 ): Promise<{ eventTitle: string; category: string }> {
   await ensureAuthenticated(page)
 
@@ -46,6 +47,17 @@ async function seedAndOpen(
     categoryId: cat.id,
     eventDate: todayIsoDate(),
   })
+  if (opts.farFutureEvent) {
+    // Élargit la plage de défilement de la frise (données, pas code de production).
+    const far = new Date()
+    far.setFullYear(far.getFullYear() + 2)
+    await seedProduct(page, {
+      userId,
+      name: unique('TL Far'),
+      categoryId: cat.id,
+      eventDate: far.toISOString().slice(0, 10),
+    })
+  }
 
   await page.goto('/fr/timeline', { waitUntil: 'domcontentloaded' })
   await expect(page.getByTestId('timeline-screen')).toBeVisible()
@@ -53,40 +65,9 @@ async function seedAndOpen(
   return { eventTitle: productName, category: cat.name }
 }
 
-/** Fait défiler la frise loin de la date du jour (extrême droit de la piste). */
-async function scrollAwayFromToday(page: Page): Promise<number> {
-  const scroll = page.getByTestId('timeline-scroll')
-  await scroll.evaluate((el) => {
-    el.scrollTo({ left: el.scrollWidth, behavior: 'instant' })
-  })
-  await expect.poll(() => scroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
-  return scroll.evaluate((el) => el.scrollLeft)
-}
-
-async function expectTodayEventClearOfStickyColumn(
-  page: Page,
-  variant: 'portrait' | 'landscape',
-): Promise<void> {
-  const { eventTitle, category } = await seedAndOpen(page, variant)
-  await revealSeededLane(page, { category })
-
-  const awayLeft = await scrollAwayFromToday(page)
-
-  const button = todayButton(page)
-  await expect(
-    button,
-    'le bouton « Aujourd’hui » doit exister dans la barre d’outils',
-  ).toBeVisible()
-  await button.click()
-
-  // Condition, pas délai : la frise s'est bien déplacée depuis la position éloignée.
-  await expect
-    .poll(() => page.getByTestId('timeline-scroll').evaluate((el) => el.scrollLeft))
-    .not.toBe(awayLeft)
-
-  const evt = page.locator(`[data-testid="timeline-event"][data-event-title="${eventTitle}"]`)
-  await expect(evt).toHaveCount(1)
-  const geo = await evt.evaluate((el) => {
+/** Mesure l'événement du jour contre la colonne sticky et la zone visible (rectangles). */
+function measureTodayEvent(evt: Locator) {
+  return evt.evaluate((el) => {
     const lane = el.closest('.mt-tlm__lane') as HTMLElement
     const label = lane.querySelector('.mt-tlm__lane-label') as HTMLElement
     const scroll = el.closest('.mt-tlm__scroll') as HTMLElement
@@ -97,10 +78,64 @@ async function expectTodayEventClearOfStickyColumn(
       scrollRight: scroll.getBoundingClientRect().right,
     }
   })
-  expect(
-    geo.eventLeft,
-    `l'événement du jour (left=${geo.eventLeft}) doit commencer au bord droit de la colonne sticky (right=${geo.labelRight}) ou après`,
-  ).toBeGreaterThanOrEqual(geo.labelRight - 0.5)
+}
+
+/**
+ * Fait défiler la frise vers la droite jusqu'à ce que l'événement du jour passe sous la
+ * colonne sticky. Un événement posé loin dans le futur (données du test) élargit la plage,
+ * sinon le défilement maximal en paysage ne suffit pas à le cacher.
+ */
+async function scrollTodayEventUnderStickyColumn(page: Page, evt: Locator): Promise<void> {
+  const scroll = page.getByTestId('timeline-scroll')
+  const before = await measureTodayEvent(evt)
+  const delta = before.eventRight - before.labelRight + 24
+  await scroll.evaluate((el, d) => {
+    el.scrollTo({ left: el.scrollLeft + d, behavior: 'instant' })
+  }, delta)
+  await expect
+    .poll(async () => (await measureTodayEvent(evt)).eventRight, {
+      message: "précondition : l'événement du jour doit être caché sous la colonne sticky",
+    })
+    .toBeLessThanOrEqual(before.labelRight + 0.5)
+  const hidden = await measureTodayEvent(evt)
+  console.log(
+    `[#727] précondition : événement du jour left=${hidden.eventLeft} right=${hidden.eventRight}, colonne sticky right=${hidden.labelRight}, zone visible right=${hidden.scrollRight}`,
+  )
+}
+
+async function expectTodayEventClearOfStickyColumn(
+  page: Page,
+  variant: 'portrait' | 'landscape',
+): Promise<void> {
+  const { eventTitle, category } = await seedAndOpen(page, variant, { farFutureEvent: true })
+  await revealSeededLane(page, { category })
+
+  const evt = page.locator(`[data-testid="timeline-event"][data-event-title="${eventTitle}"]`)
+  await expect(evt).toHaveCount(1)
+  await scrollTodayEventUnderStickyColumn(page, evt)
+
+  const button = todayButton(page)
+  await expect(
+    button,
+    'le bouton « Aujourd’hui » doit exister dans la barre d’outils',
+  ).toBeVisible()
+  await button.click()
+
+  // Vérification de la phrase : l'événement du jour réapparaît à droite de la colonne, dans la zone visible.
+  await expect
+    .poll(
+      async () => {
+        const g = await measureTodayEvent(evt)
+        return g.eventLeft - g.labelRight
+      },
+      {
+        timeout: 3000,
+        message:
+          "l'événement du jour doit commencer au bord droit de la colonne sticky (écart left - labelRight) ou après",
+      },
+    )
+    .toBeGreaterThanOrEqual(-0.5)
+  const geo = await measureTodayEvent(evt)
   expect(
     geo.eventRight,
     "l'événement du jour doit rester dans la zone visible",
