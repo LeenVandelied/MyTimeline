@@ -4,12 +4,13 @@ import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEven
 import org.springframework.context.ApplicationListener;
 
 /**
- * Squelette inerte : fixera la zone par défaut de la JVM à UTC au démarrage, avant la
- * création du contexte. Enregistré dans META-INF/spring.factories.
+ * Fixe la zone par défaut de la JVM à UTC au démarrage, avant la création du contexte,
+ * sans dépendre d'un profil ni d'une propriété. Enregistré dans META-INF/spring.factories.
  */
 public class DefaultTimeZoneLock implements ApplicationListener<ApplicationEnvironmentPreparedEvent> {
 
     @Override
     public void onApplicationEvent(ApplicationEnvironmentPreparedEvent event) {
+        ClockConfig.lockDefaultTimeZoneToUtc();
     }
 }
