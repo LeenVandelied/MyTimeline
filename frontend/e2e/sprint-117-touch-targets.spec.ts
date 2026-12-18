@@ -466,3 +466,170 @@ test.describe('#1071 — frise mobile PAYSAGE (844×390) : barres voisines et pi
     expect(m.misses, 'points de la zone commune qui ne désignent pas le pin').toEqual([])
   })
 })
+
+/* ------------------------------------------------------------------------------- */
+
+/**
+ * #1069 — ZONE TACTILE D'UNE BARRE DE DURÉE ARCHIVÉE EN PAYSAGE. Le `::before` de 44 px
+ * (#877) est rogné sur une barre archivée : elle n'offre que sa boîte de 24 px, alors
+ * qu'une barre active en offre 44. Le grisage (#230) ne doit pas changer.
+ *
+ *  - T1 : même mesure `elementFromPoint` que #877 T3, sur une barre archivée.
+ *  - T2 : la barre archivée reste grisée (`grayscale(1)` sur la barre ou un ancêtre, ou
+ *    fond opaque sans teinte et aucune teinte restante chez les enfants) et garde son
+ *    contour en pointillés, porté par un élément de 24 px (la boîte visible), pas par un
+ *    calque de zone tactile. Mesure par styles calculés, sans figer l'élément qui grise.
+ *
+ * Listing produits STUBBÉ (événement de durée longue `archived: true`), aucune écriture.
+ * La frise globale masque les archivés : la barre se mesure sur la fiche du produit.
+ */
+// Hauteur de la boîte visible d'une barre paysage (voir #877 T2), mesurée avant correction.
+const BAR_VISIBLE_HEIGHT = 24
+const ARCHIVED_TITLE =
+  'S1069 Durée archivée au libellé volontairement très long pour être tronqué par la barre'
+
+const ARCHIVED_BASE = product(32, 'S1069 Prod barre', [
+  { title: ARCHIVED_TITLE, type: 'duration', offset: 20, days: 3 },
+  // Chevauche la fin de la barre testée : elle passe en ligne dessous, qui allonge la lane,
+  // et reste à droite du centre de la barre mesurée. Sans elle la frise s'arrête sous la
+  // barre archivée et rogne sa zone tactile, active ou non (la fiche produit n'a qu'une lane).
+  { title: 'S1069 Dessous', type: 'duration', offset: 22, days: 3 },
+])
+const ARCHIVED_PRODUCTS = [
+  { ...ARCHIVED_BASE, events: ARCHIVED_BASE.events.map((e) => ({ ...e, archived: true })) },
+]
+
+test.describe('#1069 — frise mobile PAYSAGE (844×390) : barre de durée archivée', () => {
+  test.use({ viewport: { width: 844, height: 390 }, storageState: sessionState(SHARED) })
+
+  async function openArchived(page: Page): Promise<Locator> {
+    await neutralizeDevToolingPointerEvents(page)
+    await stubProducts(page, ARCHIVED_PRODUCTS)
+    await ensureAuthenticated(page)
+    // Un archivé s'affiche sur la fiche produit, onglet « tous » (#307).
+    await page.goto(`/fr/products/${ARCHIVED_BASE.id}`, { waitUntil: 'domcontentloaded' })
+    await page.getByTestId('product-detail-filter-all').click({ timeout: BUDGET })
+    await expect(page.getByTestId('timeline-mobile-landscape')).toBeVisible({ timeout: BUDGET })
+    await expect(page.getByTestId('timeline-zoom-level')).toHaveText('Mois')
+    const bar = page.locator(`[data-testid="timeline-event"][data-event-title="${ARCHIVED_TITLE}"]`)
+    await expect(bar).toHaveCount(1)
+    await expect(bar).toBeVisible({ timeout: BUDGET })
+    // Prémisse : la barre est bien archivée (sinon on mesurerait une barre active).
+    await expect(bar).toHaveAttribute('data-archived', 'true')
+    // Instant : pas de défilement animé pendant la mesure.
+    await bar.evaluate((el) =>
+      el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }),
+    )
+    return bar
+  }
+
+  test('landscape archived duration bar hitbox is at least 44px', async ({ page }) => {
+    const bar = await openArchived(page)
+    const m = await bar.evaluate(
+      (el, p) => {
+        const box = el.getBoundingClientRect()
+        const x = box.left + box.width / 2
+        const cy = box.top + box.height / 2
+        const hits = (y: number): boolean => {
+          const hit = document.elementFromPoint(x, y)
+          return hit !== null && (hit === el || el.contains(hit))
+        }
+        let top = cy
+        let bottom = cy
+        if (hits(cy)) {
+          while (top - p.step >= cy - p.range && hits(top - p.step)) top -= p.step
+          while (bottom + p.step <= cy + p.range && hits(bottom + p.step)) bottom += p.step
+        }
+        const describe = (y: number): string => {
+          const n = document.elementFromPoint(x, y)
+          return n ? `${n.tagName}.${(n.getAttribute('class') ?? '').slice(0, 40)}` : 'null'
+        }
+        return {
+          box: `${box.width.toFixed(1)}x${box.height.toFixed(1)}`,
+          centerHit: hits(cy),
+          height: bottom - top + p.step,
+          above: describe(top - p.step),
+          below: describe(bottom + p.step),
+        }
+      },
+      { step: HIT_STEP, range: HIT_RANGE },
+    )
+    console.log(
+      `[#1069 hitbox barre archivée paysage] boîte=${m.box} zone touchable=${m.height}px (centre touché=${m.centerHit}) — au-dessus : ${m.above} ; au-dessous : ${m.below}`,
+    )
+    expect(m.centerHit, 'le centre de la barre archivée désigne la barre').toBe(true)
+    // Même convention des bords que #877 : seuil = 44 + un pas.
+    expect(m.height, 'hauteur de la zone qui réagit au toucher').toBeGreaterThanOrEqual(
+      MIN_TARGET + HIT_STEP,
+    )
+  })
+
+  test('landscape archived duration bar stays greyed out', async ({ page }) => {
+    const bar = await openArchived(page)
+    const m = await bar.evaluate(
+      (el, p) => {
+        // [r, g, b, alpha] d'une couleur calculée (`transparent` = alpha 0).
+        const parse = (css: string): number[] => {
+          const n = (css.match(/\d+(\.\d+)?/g) ?? []).map(Number)
+          return n.length >= 3 ? [n[0], n[1], n[2], n.length > 3 ? n[3] : 1] : [0, 0, 0, 0]
+        }
+        const grey = (css: string): boolean => {
+          const [r, g, b] = parse(css)
+          return r === g && g === b
+        }
+        // Le grisage peut être porté par la barre ou un ancêtre (jusqu'à la frise).
+        const chain: Element[] = []
+        for (
+          let n: Element | null = el;
+          n !== null && n.getAttribute('data-testid') !== 'timeline-mobile-landscape';
+          n = n.parentElement
+        ) {
+          chain.push(n)
+        }
+        const filters = chain.map((n) => getComputedStyle(n).filter)
+        const parts = [el, ...Array.from(el.querySelectorAll('*'))]
+        const own = getComputedStyle(el)
+        // Sans filtre : fond de la barre opaque (alpha non nul) et sans teinte, et
+        // aucune encre ni aucun fond visible, enfants compris, qui garde une teinte.
+        const tinted = parts.filter((n) => {
+          const s = getComputedStyle(n)
+          return !grey(s.color) || (parse(s.backgroundColor)[3] > 0 && !grey(s.backgroundColor))
+        })
+        const greyColours =
+          parse(own.backgroundColor)[3] > 0 && grey(own.backgroundColor) && tinted.length === 0
+        // Pointillé : porté par un élément qui a la boîte visible de la barre (24 px),
+        // pas par un calque plus haut (zone tactile de 44 px).
+        const dashedBoxes = parts
+          .filter((n) => {
+            const s = getComputedStyle(n)
+            return (
+              (s.outlineStyle === 'dashed' && parseFloat(s.outlineWidth) > 0) ||
+              (s.borderStyle.includes('dashed') && parseFloat(s.borderTopWidth) > 0)
+            )
+          })
+          .map((n) => n.getBoundingClientRect().height)
+        return {
+          filters,
+          greyFilter: filters.some((f) => /grayscale\(1\)|grayscale\(100%\)/.test(f)),
+          bg: own.backgroundColor,
+          ink: own.color,
+          greyColours,
+          dashedBoxes,
+          dashedOnVisibleBox: dashedBoxes.some((h) => Math.abs(h - p.visible) <= 1),
+          outline: `${own.outlineStyle} ${own.outlineWidth}`,
+        }
+      },
+      { visible: BAR_VISIBLE_HEIGHT },
+    )
+    console.log(
+      `[#1069 grisage barre archivée paysage] filtres=${JSON.stringify(m.filters)} fond=${m.bg} encre=${m.ink} contour=${m.outline} hauteurs des éléments en pointillés=${JSON.stringify(m.dashedBoxes)}`,
+    )
+    expect(m.greyFilter || m.greyColours, 'la barre archivée est grisée, enfants compris').toBe(
+      true,
+    )
+    expect(
+      m.dashedOnVisibleBox,
+      `le pointillé est porté par un élément de ${BAR_VISIBLE_HEIGHT} px (boîte visible de la barre)`,
+    ).toBe(true)
+  })
+})

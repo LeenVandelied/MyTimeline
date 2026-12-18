@@ -209,6 +209,37 @@ describe('TimelineMobileLandscape', () => {
     expect(events[1]).not.toHaveAttribute('data-archived')
   })
 
+  // #1069 — le grisage d'une durée archivée passe par un conteneur de la barre (sa zone
+  // tactile n'est pas rognée) ; un pin archivé et une durée active n'en ont pas.
+  it('#1069 — seule une durée archivée est enveloppée du conteneur de grisage', () => {
+    renderLandscape({
+      events: [
+        {
+          ...EVENTS[0],
+          extendedProps: { ...EVENTS[0].extendedProps, type: 'duration', archived: true },
+        },
+        {
+          ...EVENTS[1],
+          extendedProps: { ...EVENTS[1].extendedProps, type: 'single', archived: true },
+        },
+        {
+          ...EVENTS[0],
+          id: 'evt-active-duration',
+          extendedProps: { ...EVENTS[0].extendedProps, type: 'duration', archived: false },
+        },
+      ],
+    })
+    const [archivedBar, archivedPin, activeBar] = screen.getAllByTestId('timeline-event')
+    expect(archivedBar.parentElement).toHaveClass('mt-tlm__evt-grey')
+    expect(archivedBar.parentElement?.parentElement).toHaveClass('mt-tlm__evt-wrap')
+    expect(archivedPin.parentElement).not.toHaveClass('mt-tlm__evt-grey')
+    expect(activeBar.parentElement).not.toHaveClass('mt-tlm__evt-grey')
+    // Le `⋯` reste frère du conteneur, donc hors du grisage.
+    expect(screen.getAllByTestId('timeline-event-more')[0].parentElement).toBe(
+      archivedBar.parentElement?.parentElement,
+    )
+  })
+
   it('ouvre un DRAWER LATÉRAL (pas de bottom sheet) au tap, fermable via close', async () => {
     const user = userEvent.setup()
     renderLandscape()
