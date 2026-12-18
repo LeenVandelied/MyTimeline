@@ -1521,7 +1521,11 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   // #602 — « Aujourd'hui » : UNE action, deux déclencheurs (touche `T` et bouton
   // de la barre d'outils `screen`). Factorisée pour qu'ils ne divergent jamais.
   const goToToday = useCallback(() => {
-    dispatch({ type: 'GO_TO_TODAY', todayOffsetDays: daysBetween(rangeStart, now) })
+    const todayOffsetDays = daysBetween(rangeStart, now)
+    // #876 — l'effet `offsetDays` rejouerait sinon son repère piste et écraserait le
+    // centrage de `scrollToToday` au premier appui. Marqué comme déjà appliqué, il se tait.
+    lastOffsetRef.current = todayOffsetDays
+    dispatch({ type: 'GO_TO_TODAY', todayOffsetDays })
     scrollToToday()
   }, [rangeStart, now, scrollToToday])
 

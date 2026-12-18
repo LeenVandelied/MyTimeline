@@ -212,9 +212,9 @@ describe('#672 raccourcis de la frise sous le panneau de création du shell', ()
     // ] = NEXT_PERIOD : offset +30 j × 12 px au niveau `month`.
     fireEvent.keyDown(window, { key: ']' })
     await waitFor(() => expect(scroll.scrollLeft).toBe(360))
-    // T = GO_TO_TODAY : 135 j × 12 px (même repère que `TimelineView.test.tsx`).
+    // T = GO_TO_TODAY : 135 j × 12 px + 176 px de gouttière (#876, même valeur que `TimelineView.test.tsx`).
     fireEvent.keyDown(window, { key: 't' })
-    await waitFor(() => expect(scroll.scrollLeft).toBe(1620))
+    await waitFor(() => expect(scroll.scrollLeft).toBe(1796))
 
     // #597 — F RECADRE (4 j dans 649 px utiles → 162,25 px/j, #593 échelle continue),
     // sans plein écran.
@@ -237,7 +237,7 @@ describe('#672 raccourcis de la frise sous le panneau de création du shell', ()
     expect(pressFromFocus(']')).toBe('BUTTON')
     await waitFor(() => expect(scroll.scrollLeft).toBe(360))
     pressFromFocus('t')
-    await waitFor(() => expect(scroll.scrollLeft).toBe(1620))
+    await waitFor(() => expect(scroll.scrollLeft).toBe(1796))
   })
 })
 
