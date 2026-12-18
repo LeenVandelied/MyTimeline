@@ -143,8 +143,13 @@ export const TimelineMobilePortrait: React.FC<TimelineMobilePortraitProps> = ({
           </button>
         </div>
 
-        {/* #727 — squelette : bouton « Aujourd'hui », sans comportement. */}
-        <button type="button" data-testid="timeline-today-button">
+        {/* #727 — recentre sur aujourd'hui (gouttière de piste incluse, cf. `scrollToToday`). */}
+        <button
+          type="button"
+          className="mt-tlm__today-btn"
+          onClick={state.scrollToToday}
+          data-testid="timeline-today-button"
+        >
           {t('common.buttons.today')}
         </button>
       </div>
