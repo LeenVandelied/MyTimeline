@@ -466,3 +466,140 @@ test.describe('#1071 — frise mobile PAYSAGE (844×390) : barres voisines et pi
     expect(m.misses, 'points de la zone commune qui ne désignent pas le pin').toEqual([])
   })
 })
+
+/* ------------------------------------------------------------------------------- */
+
+/**
+ * #1069 — ZONE TACTILE D'UNE BARRE DE DURÉE ARCHIVÉE EN PAYSAGE. Le `::before` de 44 px
+ * (#877) est rogné sur une barre archivée : elle n'offre que sa boîte de 24 px, alors
+ * qu'une barre active en offre 44. Le grisage (#230) ne doit pas changer.
+ *
+ *  - T1 : même mesure `elementFromPoint` que #877 T3, sur une barre archivée.
+ *  - T2 : la barre archivée reste grisée (filtre de gris, ou fond et encre sans teinte)
+ *    et garde son contour en pointillés. Mesure par styles calculés, sur la barre et
+ *    sur ce qui la porte ou la compose, pour ne pas figer l'élément qui porte le grisage.
+ *
+ * Listing produits STUBBÉ (événement de durée longue `archived: true`), aucune écriture.
+ * La frise globale masque les archivés : la barre se mesure sur la fiche du produit.
+ */
+const ARCHIVED_TITLE =
+  'S1069 Durée archivée au libellé volontairement très long pour être tronqué par la barre'
+
+const ARCHIVED_BASE = product(32, 'S1069 Prod barre', [
+  { title: ARCHIVED_TITLE, type: 'duration', offset: 20, days: 3 },
+])
+const ARCHIVED_PRODUCTS = [
+  { ...ARCHIVED_BASE, events: ARCHIVED_BASE.events.map((e) => ({ ...e, archived: true })) },
+]
+
+test.describe('#1069 — frise mobile PAYSAGE (844×390) : barre de durée archivée', () => {
+  test.use({ viewport: { width: 844, height: 390 }, storageState: sessionState(SHARED) })
+
+  async function openArchived(page: Page): Promise<Locator> {
+    await neutralizeDevToolingPointerEvents(page)
+    await stubProducts(page, ARCHIVED_PRODUCTS)
+    await ensureAuthenticated(page)
+    // Un archivé s'affiche sur la fiche produit, onglet « tous » (#307).
+    await page.goto(`/fr/products/${ARCHIVED_BASE.id}`, { waitUntil: 'domcontentloaded' })
+    await page.getByTestId('product-detail-filter-all').click({ timeout: BUDGET })
+    await expect(page.getByTestId('timeline-mobile-landscape')).toBeVisible({ timeout: BUDGET })
+    await expect(page.getByTestId('timeline-zoom-level')).toHaveText('Mois')
+    const bar = page.locator(`[data-testid="timeline-event"][data-event-title="${ARCHIVED_TITLE}"]`)
+    await expect(bar).toHaveCount(1)
+    await expect(bar).toBeVisible({ timeout: BUDGET })
+    // Prémisse : la barre est bien archivée (sinon on mesurerait une barre active).
+    await expect(bar).toHaveAttribute('data-archived', 'true')
+    // Instant : pas de défilement animé pendant la mesure.
+    await bar.evaluate((el) =>
+      el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }),
+    )
+    return bar
+  }
+
+  test('landscape archived duration bar hitbox is at least 44px', async ({ page }) => {
+    const bar = await openArchived(page)
+    const m = await bar.evaluate(
+      (el, p) => {
+        const box = el.getBoundingClientRect()
+        const x = box.left + box.width / 2
+        const cy = box.top + box.height / 2
+        const hits = (y: number): boolean => {
+          const hit = document.elementFromPoint(x, y)
+          return hit !== null && (hit === el || el.contains(hit))
+        }
+        let top = cy
+        let bottom = cy
+        if (hits(cy)) {
+          while (top - p.step >= cy - p.range && hits(top - p.step)) top -= p.step
+          while (bottom + p.step <= cy + p.range && hits(bottom + p.step)) bottom += p.step
+        }
+        const describe = (y: number): string => {
+          const n = document.elementFromPoint(x, y)
+          return n ? `${n.tagName}.${(n.getAttribute('class') ?? '').slice(0, 40)}` : 'null'
+        }
+        return {
+          box: `${box.width.toFixed(1)}x${box.height.toFixed(1)}`,
+          centerHit: hits(cy),
+          height: bottom - top + p.step,
+          above: describe(top - p.step),
+          below: describe(bottom + p.step),
+        }
+      },
+      { step: HIT_STEP, range: HIT_RANGE },
+    )
+    console.log(
+      `[#1069 hitbox barre archivée paysage] boîte=${m.box} zone touchable=${m.height}px (centre touché=${m.centerHit}) — au-dessus : ${m.above} ; au-dessous : ${m.below}`,
+    )
+    expect(m.centerHit, 'le centre de la barre archivée désigne la barre').toBe(true)
+    // Même convention des bords que #877 : seuil = 44 + un pas.
+    expect(m.height, 'hauteur de la zone qui réagit au toucher').toBeGreaterThanOrEqual(
+      MIN_TARGET + HIT_STEP,
+    )
+  })
+
+  test('landscape archived duration bar stays greyed out', async ({ page }) => {
+    const bar = await openArchived(page)
+    const m = await bar.evaluate((el) => {
+      const achromatic = (css: string): boolean => {
+        const rgb = css
+          .match(/\d+(\.\d+)?/g)
+          ?.slice(0, 3)
+          .map(Number)
+        return rgb !== undefined && rgb.length === 3 && rgb[0] === rgb[1] && rgb[1] === rgb[2]
+      }
+      // Élément visible = la barre ; le grisage peut être porté par elle, par un
+      // ancêtre (jusqu'à la frise) ou, pour le contour, par un de ses enfants.
+      const chain: Element[] = []
+      for (
+        let n: Element | null = el;
+        n !== null && n.getAttribute('data-testid') !== 'timeline-mobile-landscape';
+        n = n.parentElement
+      ) {
+        chain.push(n)
+      }
+      const filters = chain.map((n) => getComputedStyle(n).filter)
+      const own = getComputedStyle(el)
+      const parts = [el, ...Array.from(el.querySelectorAll('*'))]
+      return {
+        filters,
+        greyFilter: filters.some((f) => /grayscale\(1\)|grayscale\(100%\)/.test(f)),
+        bg: own.backgroundColor,
+        ink: own.color,
+        greyColours: achromatic(own.backgroundColor) && achromatic(own.color),
+        dashed: parts.some((n) => {
+          const s = getComputedStyle(n)
+          return (
+            (s.outlineStyle === 'dashed' && parseFloat(s.outlineWidth) > 0) ||
+            (s.borderStyle.includes('dashed') && parseFloat(s.borderTopWidth) > 0)
+          )
+        }),
+        outline: `${own.outlineStyle} ${own.outlineWidth}`,
+      }
+    })
+    console.log(
+      `[#1069 grisage barre archivée paysage] filtres=${JSON.stringify(m.filters)} fond=${m.bg} encre=${m.ink} contour=${m.outline}`,
+    )
+    expect(m.greyFilter || m.greyColours, 'la barre archivée est grisée').toBe(true)
+    expect(m.dashed, 'la barre archivée garde son contour en pointillés').toBe(true)
+  })
+})
