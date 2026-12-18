@@ -508,8 +508,9 @@ describe('#812 pastille grisée d’un événement passé (paysage)', () => {
 /**
  * #727 — bouton « Aujourd'hui » de la barre d'outils (paysage).
  * jsdom ne fait pas de layout : on pose la largeur visible à la main. L'oracle est
- * la position de « aujourd'hui » dans le repère du rail (gouttière de piste incluse),
- * qui doit tomber au milieu de la zone visible.
+ * la position de « aujourd'hui » dans le repère du rail (gouttière de piste incluse) :
+ * le début de la journée doit se poser juste à droite de la colonne fixe des lanes,
+ * soit `scrollLeft = todayInRail - MOBILE_LANE_TRACK_OFFSET_PX`.
  */
 describe('#727 — bouton Aujourd’hui (paysage)', () => {
   it('recentersOnTodayWhenTodayButtonPressed', async () => {
@@ -522,8 +523,11 @@ describe('#727 — bouton Aujourd’hui (paysage)', () => {
       (document.querySelector('.mt-tlm__today') as HTMLElement).style.left,
     )
     const todayInRail = MOBILE_LANE_TRACK_OFFSET_PX + todayLeftPx
-    // Précondition : le centrage n'est pas rabattu à 0, sinon le test ne prouve rien.
-    expect(todayInRail - visibleWidth / 2).toBeGreaterThan(0)
+    // Calage attendu : le début du jour contre la colonne des lanes (et non au centre).
+    const expectedScrollLeft = todayInRail - MOBILE_LANE_TRACK_OFFSET_PX
+    // Précondition : le calage n'est pas rabattu à 0 et diffère du centrage, sinon le test ne prouve rien.
+    expect(expectedScrollLeft).toBeGreaterThan(0)
+    expect(expectedScrollLeft).not.toBe(todayInRail - visibleWidth / 2)
 
     // La frise est défilée loin de la date du jour.
     act(() => {
@@ -532,6 +536,6 @@ describe('#727 — bouton Aujourd’hui (paysage)', () => {
 
     await user.click(screen.getByRole('button', { name: 'common.buttons.today' }))
 
-    expect(scroll.scrollLeft + visibleWidth / 2).toBe(todayInRail)
+    expect(scroll.scrollLeft).toBe(expectedScrollLeft)
   })
 })
