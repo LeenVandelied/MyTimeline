@@ -10,7 +10,7 @@
     "categoryCreated": "Kategorie erstellt"
   },
   "rateLimit": {
-    "retryAfter": "Versuche es in {seconds, plural, one {# Sekunde} other {# Sekunden}} erneut"
+    "retryAfter": "Versuchen Sie es in {seconds, plural, one {# Sekunde} other {# Sekunden}} erneut"
   },
   "login": {
     "title": "Einloggen",

@@ -19,7 +19,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { resetPassword } from '@/services/authService'
-import { readRetryAfterSeconds } from '@/services/retryAfter'
+import { rateLimitMessage } from '@/services/retryAfter'
 import { createResetPasswordFormSchema, type ResetPasswordFormValues } from '@/lib/schemas/auth'
 import { AuthCornerControls } from '@/components/auth/AuthCornerControls'
 import { AuthSplitLayout } from '@/components/auth/AuthSplitLayout'
@@ -55,12 +55,7 @@ function ResetPasswordForm({ locale }: { locale: string }) {
       if (axios.isAxiosError(error) && error.response?.status === 400) {
         setServerError(t('common.resetPassword.errors.invalidToken'))
       } else if (axios.isAxiosError(error) && error.response?.status === 429) {
-        const seconds = readRetryAfterSeconds(error)
-        setServerError(
-          seconds
-            ? t('common.rateLimit.retryAfter', { seconds })
-            : t('common.resetPassword.errors.generic'),
-        )
+        setServerError(rateLimitMessage(error, t, 'common.resetPassword.errors.generic'))
       } else {
         setServerError(t('common.resetPassword.errors.generic'))
       }

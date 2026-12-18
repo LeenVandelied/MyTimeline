@@ -18,7 +18,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { forgotPassword } from '@/services/authService'
-import { readRetryAfterSeconds } from '@/services/retryAfter'
+import { rateLimitMessage } from '@/services/retryAfter'
 import { createForgotPasswordSchema, type ForgotPasswordData } from '@/lib/schemas/auth'
 import { AuthCornerControls } from '@/components/auth/AuthCornerControls'
 import { AuthSplitLayout } from '@/components/auth/AuthSplitLayout'
@@ -47,13 +47,9 @@ export default function ForgotPasswordPage({ params }: { params: Promise<{ local
       // BR-AUT-012 : message neutre quel que soit le retour (anti-fuite).
       setSubmitted(true)
     } catch (error) {
-      const seconds =
-        axios.isAxiosError(error) && error.response?.status === 429
-          ? readRetryAfterSeconds(error)
-          : undefined
       setServerError(
-        seconds
-          ? t('common.rateLimit.retryAfter', { seconds })
+        axios.isAxiosError(error) && error.response?.status === 429
+          ? rateLimitMessage(error, t, 'common.forgotPassword.errors.generic')
           : t('common.forgotPassword.errors.generic'),
       )
     } finally {
