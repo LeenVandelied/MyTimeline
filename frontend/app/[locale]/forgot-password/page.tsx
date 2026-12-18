@@ -4,6 +4,7 @@ import { useState, use } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Link from 'next/link'
+import axios from 'axios'
 
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -17,6 +18,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { forgotPassword } from '@/services/authService'
+import { rateLimitMessage } from '@/services/retryAfter'
 import { createForgotPasswordSchema, type ForgotPasswordData } from '@/lib/schemas/auth'
 import { AuthCornerControls } from '@/components/auth/AuthCornerControls'
 import { AuthSplitLayout } from '@/components/auth/AuthSplitLayout'
@@ -44,8 +46,12 @@ export default function ForgotPasswordPage({ params }: { params: Promise<{ local
       await forgotPassword(data.email, locale)
       // BR-AUT-012 : message neutre quel que soit le retour (anti-fuite).
       setSubmitted(true)
-    } catch {
-      setServerError(t('common.forgotPassword.errors.generic'))
+    } catch (error) {
+      setServerError(
+        axios.isAxiosError(error) && error.response?.status === 429
+          ? rateLimitMessage(error, t, 'common.forgotPassword.errors.generic')
+          : t('common.forgotPassword.errors.generic'),
+      )
     } finally {
       setLoading(false)
     }
