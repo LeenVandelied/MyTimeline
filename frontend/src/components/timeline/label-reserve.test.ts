@@ -18,6 +18,7 @@ import {
   trailingLabelReservePx,
 } from './label-reserve'
 import {
+  DAY_WIDTH_PX,
   FIT_EDGE_AIR_PX,
   FIT_MARGINS_PX,
   PIN_FOOTPRINT_PX,
@@ -359,10 +360,13 @@ describe('#875 réserve de queue : libellé d’un pin antérieur au dernier jou
   it('trailing reserve counts a long pin placed one day before the last day', () => {
     const events = [pin('s', '2026-07-10', SHORT), pin('l', '2026-07-09', LONG_31)]
     const reserve = trailingLabelReservePx(index(events), ['r1'], 9)
-    // Le libellé de la veille dépasse le dernier jour de plus que le plancher de 100 px.
-    expect(reserve).toBeGreaterThan(PIN_FOOTPRINT_PX.desktop)
-    expect(fitMarginsForTrailReserve(reserve).trailPx).toBeGreaterThan(
-      FIT_MARGINS_PX.desktop.trailPx,
+    // Partie du libellé de la veille au-delà du dernier jour, au niveau semaine (34 px/j).
+    const eveOverhangPx =
+      PIN_LABEL_OFFSET_PX + estimateLabelWidthPx(LONG_31, false, 'desktop') - DAY_WIDTH_PX.week
+    expect(eveOverhangPx).toBeGreaterThan(PIN_FOOTPRINT_PX.desktop)
+    expect(reserve).toBeGreaterThanOrEqual(eveOverhangPx)
+    expect(fitMarginsForTrailReserve(reserve).trailPx).toBeGreaterThanOrEqual(
+      eveOverhangPx + FIT_EDGE_AIR_PX,
     )
   })
 })
