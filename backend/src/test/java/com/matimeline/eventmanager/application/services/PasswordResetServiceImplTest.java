@@ -104,6 +104,17 @@ class PasswordResetServiceImplTest {
     }
 
     @Test
+    void requestReset_relaysRequestedLocaleToEmailPort() {
+        UUID userId = UUID.randomUUID();
+        when(userRepository.findDomainUserByEmail("alice@example.com")).thenReturn(Optional.of(user(userId)));
+
+        // #563 : la langue du formulaire d'où part la demande est celle du mail et du lien.
+        newService().requestReset("alice@example.com", "es");
+
+        verify(emailService).sendPasswordResetEmail(anyString(), anyString(), anyString(), eq("es"));
+    }
+
+    @Test
     void requestReset_nullLocale_isRelayedAsIs_withoutFailing() {
         UUID userId = UUID.randomUUID();
         when(userRepository.findDomainUserByEmail("alice@example.com")).thenReturn(Optional.of(user(userId)));
