@@ -4,6 +4,7 @@ import { describe, expect, it, vi, afterEach } from 'vitest'
 import type { FullCalendarEvent } from '@/types/event'
 import type { Resource } from './lib'
 import { TimelineMobileLandscape } from './TimelineMobileLandscape'
+import { MOBILE_LANE_TRACK_OFFSET_PX } from './useTimelineMobileState'
 import { TimelineResponsive } from './TimelineResponsive'
 
 /**
@@ -501,5 +502,36 @@ describe('#812 pastille grisée d’un événement passé (paysage)', () => {
         ?.querySelector('.mt-tlm__evt-dot')
     expect(dotOf(EVENTS[0].title)).toHaveClass('mt-evt--past')
     expect(dotOf('Livraison longue')).not.toHaveClass('mt-evt--past')
+  })
+})
+
+/**
+ * #727 — bouton « Aujourd'hui » de la barre d'outils (paysage).
+ * jsdom ne fait pas de layout : on pose la largeur visible à la main. L'oracle est
+ * la position de « aujourd'hui » dans le repère du rail (gouttière de piste incluse),
+ * qui doit tomber au milieu de la zone visible.
+ */
+describe('#727 — bouton Aujourd’hui (paysage)', () => {
+  it('recentersOnTodayWhenTodayButtonPressed', async () => {
+    const user = userEvent.setup()
+    renderLandscape()
+    const scroll = screen.getByTestId('timeline-scroll')
+    const visibleWidth = 844
+    Object.defineProperty(scroll, 'clientWidth', { configurable: true, value: visibleWidth })
+    const todayLeftPx = Number.parseFloat(
+      (document.querySelector('.mt-tlm__today') as HTMLElement).style.left,
+    )
+    const todayInRail = MOBILE_LANE_TRACK_OFFSET_PX + todayLeftPx
+    // Précondition : le centrage n'est pas rabattu à 0, sinon le test ne prouve rien.
+    expect(todayInRail - visibleWidth / 2).toBeGreaterThan(0)
+
+    // La frise est défilée loin de la date du jour.
+    act(() => {
+      scroll.scrollLeft = todayInRail + 900
+    })
+
+    await user.click(screen.getByRole('button', { name: 'common.buttons.today' }))
+
+    expect(scroll.scrollLeft + visibleWidth / 2).toBe(todayInRail)
   })
 })
