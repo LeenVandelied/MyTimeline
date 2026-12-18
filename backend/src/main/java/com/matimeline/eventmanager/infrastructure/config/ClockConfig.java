@@ -17,4 +17,8 @@ public class ClockConfig {
     public Clock systemClock() {
         return Clock.systemDefaultZone();
     }
+
+    /** Squelette inerte : le réglage de la zone par défaut sera posé ici. */
+    public static void lockDefaultTimeZoneToUtc() {
+    }
 }
