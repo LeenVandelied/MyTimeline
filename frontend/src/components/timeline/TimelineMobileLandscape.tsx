@@ -365,7 +365,12 @@ export const TimelineMobileLandscape: React.FC<TimelineMobileLandscapeProps> = (
                           return (
                             <div
                               key={event.id}
-                              className={cn('mt-tlm__evt-wrap', pin && 'mt-tlm__evt-wrap--pin')}
+                              className={cn(
+                                'mt-tlm__evt-wrap',
+                                pin && 'mt-tlm__evt-wrap--pin',
+                                // #1069 — le grisage d'une durée archivée passe par le wrap (cf. CSS).
+                                archived && !pin && 'mt-tlm__evt-wrap--archived',
+                              )}
                               style={{
                                 left: `${pin ? event.leftPx - PIN_HALF_WIDTH_PX : event.leftPx}px`,
                                 ...(row > 0

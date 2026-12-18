@@ -989,11 +989,18 @@
    débordant), `sprint-91-event-pin`.
    LIMITES : (1) quand deux barres de lanes voisines se chevauchent, la bande commune de
    5 px sous la lane du dessus ouvre la barre du dessus. La barre du dessous garde 34 px de
-   zone tactile, contre 24 avant. (2) Les barres archivées (`filter`) restent à 24 px : le
-   filtre refait de la barre le bloc conteneur du pseudo. Suivi proposé. */
+   zone tactile, contre 24 avant. */
 .mt-tlm--landscape .mt-tlm__evt{position:static; height:24px; min-height:24px; font-size:10.5px;}
 .mt-tlm--landscape .mt-tlm__evt::before{top:calc(50% - 22px); bottom:auto; height:44px;}
 .mt-tlm--landscape .mt-tlm__evt:not(.mt-tlm__evt--pin)::after{content:""; position:absolute; top:calc(50% + 12px); height:10px; left:0; right:0; z-index:1;}
+/* #1069 — barre de durée ARCHIVÉE en paysage : `filter` sur la barre en refait le bloc
+   conteneur du pseudo (même un `position:static`), que `overflow:hidden` rogne alors à 24 px.
+   Le grisage (#230) passe donc au wrap, déjà bloc conteneur : même `grayscale(1)`, même
+   aspect. La barre garde le contour pointillé de 24 px. `z-index:1` : le filtre fait du wrap
+   un contexte d'empilement, donc le `::after` ne passe plus au-dessus de la lane suivante
+   (cf. `.mt-tlm__evt-wrap--pin`). Le portrait et les pins ne sont pas touchés. */
+.mt-tlm--landscape .mt-tlm__evt--archived:not(.mt-tlm__evt--pin){filter:none;}
+.mt-tlm--landscape .mt-tlm__evt-wrap--archived{filter:grayscale(1); z-index:1;}
 /* #594 — pin en paysage : la lane dense (34 px) ne peut pas CONTENIR une cible de 44 px.
    Même arbitrage que la hitbox des barres ci-dessus (pseudo de 44 px centré sur le wrap,
    #877) : le bouton garde
