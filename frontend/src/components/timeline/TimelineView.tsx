@@ -1381,7 +1381,10 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     announceVisibleSpan(span)
   }, [announceVisibleSpan, scrollPx, clientPx, rangeStart, trackWidth, dayWidth])
 
-  // Applique offsetDays (raccourcis [ ] / T) au scroll horizontal.
+  // Applique offsetDays (raccourcis [ ]) au scroll horizontal. `T` centre lui-même
+  // (`scrollToToday`) et marque son offset comme déjà appliqué (`goToToday`, #876).
+  // Limite connue : [ ] partent de `offsetDays`, pas de la vue affichée, donc après `T`
+  // le saut visible n'est pas d'une période exacte (écart : moitié de l'écran − gouttière).
   const lastOffsetRef = useRef(0)
   useEffect(() => {
     const el = scrollRef.current
@@ -1392,7 +1395,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       // amène le jour N à `LANE_TRACK_OFFSET_PX` du bord du viewport, c'est-à-dire
       // JUSTE APRÈS l'en-tête sticky. Le convertir en repère rail le collerait au
       // bord gauche, donc SOUS l'en-tête — le défaut même que corrige cette issue
-      // (visible sur « T » / « [ » / « ] »).
+      // (visible sur « [ » / « ] »).
       // #805 — `behavior:'instant'` et non `el.scrollLeft =` : sous le
       // `scroll-behavior:smooth` du conteneur, l'affectation LANCE une animation et
       // `recordScrollAnchor()` relisait aussitôt la position de DÉPART. Un `+`/`-`

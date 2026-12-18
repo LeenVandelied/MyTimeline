@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 
-import { TimelineView } from './TimelineView'
+import { LANE_TRACK_OFFSET_PX, TimelineView } from './TimelineView'
 import { formatHoursPerPx } from './zoom'
 import { NewEventDrawer } from '@/components/events/NewEventDrawer'
 import { LanguageSelector } from '@/components/ui/language-selector'
@@ -214,7 +214,7 @@ describe('#672 raccourcis de la frise sous le panneau de création du shell', ()
     await waitFor(() => expect(scroll.scrollLeft).toBe(360))
     // T = GO_TO_TODAY : 135 j × 12 px + 176 px de gouttière (#876, même valeur que `TimelineView.test.tsx`).
     fireEvent.keyDown(window, { key: 't' })
-    await waitFor(() => expect(scroll.scrollLeft).toBe(1796))
+    await waitFor(() => expect(scroll.scrollLeft).toBe(135 * 12 + LANE_TRACK_OFFSET_PX))
 
     // #597 — F RECADRE (4 j dans 649 px utiles → 162,25 px/j, #593 échelle continue),
     // sans plein écran.
@@ -237,7 +237,7 @@ describe('#672 raccourcis de la frise sous le panneau de création du shell', ()
     expect(pressFromFocus(']')).toBe('BUTTON')
     await waitFor(() => expect(scroll.scrollLeft).toBe(360))
     pressFromFocus('t')
-    await waitFor(() => expect(scroll.scrollLeft).toBe(1796))
+    await waitFor(() => expect(scroll.scrollLeft).toBe(135 * 12 + LANE_TRACK_OFFSET_PX))
   })
 })
 

@@ -219,9 +219,21 @@ test.describe('#805 — [ / ] enchaînés à + / - : pas de dérive du défileme
     await expectAnchored(page, '+', scaleReadout(DW.in1), STEP.month, DW.in1)
     await page.keyboard.press('-')
     await expectAnchored(page, '-', scaleReadout(DW.month), STEP.month, DW.month)
-    // T : `GO_TO_TODAY` pose `offsetDays` = jour d'aujourd'hui, repère PISTE (#392).
+    // T : `GO_TO_TODAY` pose `offsetDays` = jour d'aujourd'hui, et `scrollToToday` CENTRE
+    // aujourd'hui (repère RAIL : gouttière + jour × échelle − moitié de l'écran, #876),
+    // borné par `maxScroll` comme le bloc `- T +` plus bas. L'attendu n'est donc plus
+    // `jour × échelle` (repère piste, ancien comportement au bord).
     await page.keyboard.press('t')
-    await expectAnchored(page, 'T', scaleReadout(DW.month), TODAY_DAY, DW.month)
+    await expect(page.getByTestId('timeline-zoom-level')).toHaveText(scaleReadout(DW.month))
+    const afterT = await settledScroll(page)
+    const centeredToday = await page.getByTestId('timeline-scroll').evaluate(
+      (el, d) => Math.min(d.maxScroll, Math.max(0, d.gutter + d.day * d.month - el.clientWidth / 2)),
+      { day: TODAY_DAY, month: DW.month, gutter: LANE_GUTTER_PX, maxScroll: afterT.maxScroll },
+    )
+    expect(
+      Math.abs(afterT.scrollLeft - centeredToday),
+      `T : scrollLeft ${afterT.scrollLeft} px, attendu ${centeredToday} px (aujourd'hui centré, repère rail)`,
+    ).toBeLessThanOrEqual(1)
     // `- T +` d'une traite. `offsetDays` vaut DÉJÀ aujourd'hui : l'effet #392 ne rejoue
     // rien et `T` se réduit à `scrollToToday`, qui CENTRE aujourd'hui (repère RAIL) à
     // l'échelle dézoomée (8 px/j, #593). Le `+` qui suit doit re-projeter CETTE position
