@@ -490,6 +490,10 @@ const ARCHIVED_TITLE =
 
 const ARCHIVED_BASE = product(32, 'S1069 Prod barre', [
   { title: ARCHIVED_TITLE, type: 'duration', offset: 20, days: 3 },
+  // Chevauche la fin de la barre testée : elle passe en ligne dessous, qui allonge la lane,
+  // et reste à droite du centre de la barre mesurée. Sans elle la frise s'arrête sous la
+  // barre archivée et rogne sa zone tactile, active ou non (la fiche produit n'a qu'une lane).
+  { title: 'S1069 Dessous', type: 'duration', offset: 22, days: 3 },
 ])
 const ARCHIVED_PRODUCTS = [
   { ...ARCHIVED_BASE, events: ARCHIVED_BASE.events.map((e) => ({ ...e, archived: true })) },
