@@ -692,11 +692,10 @@ describe('TimelineView', () => {
       // On éloigne d'abord la vue (] → offset 30 → scrollLeft 360).
       fireEvent.keyDown(window, { key: ']' })
       await waitFor(() => expect(scroll.scrollLeft).toBe(360))
-      // T = GO_TO_TODAY : jours(rangeStart→today) = 135 (marge 130 j) → 135 × 12 = 1620 en repère piste.
-      // #876 — le centrage du rail prévaut (l'effet offsetDays ne le réécrase plus) : +176 px
-      // de gouttière, et clientWidth vaut 0 sous jsdom donc rien à retrancher.
+      // T = GO_TO_TODAY : offset = jours(rangeStart→today) = 135 (marge 130 j) → scrollLeft = 135 × 12 = 1620.
+      // #876 — aujourd'hui au bord (repère piste), comme [ ] : pas de gouttière ajoutée.
       await user.keyboard('t')
-      await waitFor(() => expect(scroll.scrollLeft).toBe(135 * 12 + LANE_TRACK_OFFSET_PX))
+      await waitFor(() => expect(scroll.scrollLeft).toBe(1620))
     })
   })
 
@@ -1198,8 +1197,8 @@ describe('TimelineView', () => {
       fireEvent.keyDown(window, { key: ']' })
       await waitFor(() => expect(scroll.scrollLeft).toBe(360))
       await user.click(screen.getByTestId('timeline-today-button'))
-      // Même valeur que le test « raccourci T » (#228, #876) : 135 jours × 12 px + 176 px de gouttière.
-      await waitFor(() => expect(scroll.scrollLeft).toBe(135 * 12 + LANE_TRACK_OFFSET_PX))
+      // Même valeur que le test « raccourci T » (#228, #876) : 135 jours × 12 px.
+      await waitFor(() => expect(scroll.scrollLeft).toBe(1620))
     })
 
     it('« Nouvel événement » appelle UNE fois l’ouverture du shell, et annonce un dialog', async () => {

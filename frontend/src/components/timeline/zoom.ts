@@ -486,8 +486,7 @@ export const FIT_MARGINS_PX: Readonly<Record<'desktop' | 'mobile', Readonly<FitM
 /**
  * #597 — Cadrage `F` : échelle qui fait tenir `extent` dans
  * `viewportTrackWidthPx − margins.leadPx − margins.trailPx`, et `offsetDays` (même
- * repère que `PAN`/`SET_OFFSET` : jour affleurant la gouttière. `GO_TO_TODAY` pose le
- * même offset, mais `T` centre ensuite la vue, #876) qui CENTRE l'étendue
+ * repère que `PAN`/`GO_TO_TODAY` : jour affleurant la gouttière) qui CENTRE l'étendue
  * dans cette largeur utile — alignée à gauche (`leadPx` compris) si elle déborde même
  * en `year`. Borné à 0 à gauche ; le bord droit est rabattu par le navigateur. `null`
  * (no-op) : rien d'affiché ou viewport sans largeur.

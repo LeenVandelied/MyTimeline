@@ -374,7 +374,7 @@ test.describe('#594 frise desktop — ponctuel = pin, durée = barre', () => {
       await page.keyboard.press('t')
       // Puis défilement jusqu'à la date des événements (J+5) : à 384 px/j, elle est à
       // 1920 px d'aujourd'hui, hors de la bande rendue autour du centre. On attend que
-      // le saut de « T » (centrage, #876) soit posé, sinon le défilement animé en
+      // le saut de « T » (aujourd'hui au bord, #876) soit posé, sinon le défilement animé en
       // cours le ferait dériver.
       await settledScroll(page)
       await page

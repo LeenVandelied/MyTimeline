@@ -3,7 +3,6 @@ import { type Page, type Route } from '@playwright/test'
 import { ensureAuthenticated } from './support/auth'
 import { PROD } from './support/accounts'
 import { sessionState } from './support/session'
-import { LANE_GUTTER_PX } from './support/timeline-lanes'
 import { INITIAL_PX_PER_DAY, scaleAfterSteps, scaleReadout } from './support/timeline-zoom'
 
 /**
@@ -219,34 +218,23 @@ test.describe('#805 — [ / ] enchaînés à + / - : pas de dérive du défileme
     await expectAnchored(page, '+', scaleReadout(DW.in1), STEP.month, DW.in1)
     await page.keyboard.press('-')
     await expectAnchored(page, '-', scaleReadout(DW.month), STEP.month, DW.month)
-    // T : `GO_TO_TODAY` pose `offsetDays` = jour d'aujourd'hui, et `scrollToToday` CENTRE
-    // aujourd'hui (repère RAIL : gouttière + jour × échelle − moitié de l'écran, #876),
-    // borné par `maxScroll` comme le bloc `- T +` plus bas. L'attendu n'est donc plus
-    // `jour × échelle` (repère piste, ancien comportement au bord).
+    // T : `GO_TO_TODAY` pose `offsetDays` = jour d'aujourd'hui, repère PISTE (#392) :
+    // aujourd'hui au bord, juste après la colonne des lanes (#876).
     await page.keyboard.press('t')
-    await expect(page.getByTestId('timeline-zoom-level')).toHaveText(scaleReadout(DW.month))
-    const afterT = await settledScroll(page)
-    const centeredToday = await page.getByTestId('timeline-scroll').evaluate(
-      (el, d) => Math.min(d.maxScroll, Math.max(0, d.gutter + d.day * d.month - el.clientWidth / 2)),
-      { day: TODAY_DAY, month: DW.month, gutter: LANE_GUTTER_PX, maxScroll: afterT.maxScroll },
-    )
-    expect(
-      Math.abs(afterT.scrollLeft - centeredToday),
-      `T : scrollLeft ${afterT.scrollLeft} px, attendu ${centeredToday} px (aujourd'hui centré, repère rail)`,
-    ).toBeLessThanOrEqual(1)
+    await expectAnchored(page, 'T', scaleReadout(DW.month), TODAY_DAY, DW.month)
     // `- T +` d'une traite. `offsetDays` vaut DÉJÀ aujourd'hui : l'effet #392 ne rejoue
-    // rien et `T` se réduit à `scrollToToday`, qui CENTRE aujourd'hui (repère RAIL) à
-    // l'échelle dézoomée (8 px/j, #593). Le `+` qui suit doit re-projeter CETTE position
+    // rien et `T` se réduit à `scrollToToday`, qui pose aujourd'hui au bord (repère PISTE,
+    // #876) à l'échelle dézoomée (8 px/j, #593). Le `+` qui suit doit re-projeter CETTE position
     // (jour ancré = scrollLeft / 8), pas l'ancre d'avant `T` — ce que faisait l'écriture
     // smooth.
     await pressAll(page, ['-', 't', '+'])
     await expect(page.getByTestId('timeline-zoom-level')).toHaveText(scaleReadout(DW.month))
     const after = await settledScroll(page)
-    // Le centrage au Trimestre est BORNÉ par la fin de la piste : l'étendue suit les
-    // dates relatives des événements, et selon le jour d'exécution le centre
-    // d'aujourd'hui tombe au-delà du `maxScroll` du Trimestre — le navigateur borne
-    // alors `scrollLeft`. Un oracle non borné rougissait ainsi selon la DATE (vert le
-    // 2026-10-25, rouge depuis le 2026-11-09 sur `dev`, sans changement de code).
+    // La position au Trimestre est BORNÉE par la fin de la piste : l'étendue suit les
+    // dates relatives des événements, et selon le jour d'exécution aujourd'hui tombe
+    // au-delà du `maxScroll` du Trimestre — le navigateur borne alors `scrollLeft`. Un
+    // oracle non borné rougissait ainsi selon la DATE (vert le 2026-10-25, rouge depuis
+    // le 2026-11-09 sur `dev`, sans changement de code).
     // La borne est relue APRÈS la mesure (retour au Trimestre) pour laisser la
     // séquence `- T +` frappée d'une traite.
     await page.keyboard.press('-')
@@ -254,35 +242,28 @@ test.describe('#805 — [ / ] enchaînés à + / - : pas de dérive du défileme
     const { maxScroll: maxQuarter } = await settledScroll(page)
     const expected = await page.getByTestId('timeline-scroll').evaluate(
       (el, d) => {
-        const centeredQuarter = Math.min(
-          d.maxQuarter,
-          Math.max(0, d.gutter + d.day * d.quarter - el.clientWidth / 2),
-        )
-        return (centeredQuarter / d.quarter) * d.month
+        const todayQuarter = Math.min(d.maxQuarter, d.day * d.quarter)
+        return (todayQuarter / d.quarter) * d.month
       },
       {
         day: TODAY_DAY,
         quarter: DW.out1,
         month: DW.month,
-        gutter: LANE_GUTTER_PX,
         maxQuarter,
       },
     )
-    // Trace dans le rapport les jours où la borne s'applique : le CENTRAGE n'y est
+    // Trace dans le rapport les jours où la borne s'applique : le POSITIONNEMENT n'y est
     // plus prouvé (seule la re-projection l'est), il ne doit pas l'être en silence.
     if (Math.abs(expected - (maxQuarter / DW.out1) * DW.month) < 1e-6) {
       test.info().annotations.push({
         type: 'oracle-borné',
-        description: `centrage Trimestre borné par maxScroll ${maxQuarter} px`,
+        description: `position Trimestre bornée par maxScroll ${maxQuarter} px`,
       })
     }
     // Avant zoom : scrollLeft entier ⇒ ±1 px × 12/8 après re-projection.
     expect(
       Math.abs(after.scrollLeft - expected),
-      `- T + : attendu ${expected} px (aujourd'hui centré au Trimestre, re-projeté), lu ${after.scrollLeft} px`,
+      `- T + : attendu ${expected} px (aujourd'hui au bord au Trimestre, re-projeté), lu ${after.scrollLeft} px`,
     ).toBeLessThanOrEqual(3)
-    // Et la position n'est PAS celle d'avant `T` (aujourd'hui au bord de l'en-tête) :
-    // sinon l'oracle ci-dessus ne distinguerait rien.
-    expect(Math.abs(after.scrollLeft - TODAY_DAY * DW.month)).toBeGreaterThan(50)
   })
 })

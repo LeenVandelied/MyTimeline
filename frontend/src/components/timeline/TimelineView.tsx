@@ -1295,8 +1295,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
    * REPÈRE : l'ancre est le jour de la PISTE qui affleure le bord droit de
    * l'en-tête de lane sticky, soit exactement `scrollLeft / dayWidth`. C'est le
    * même repère (et la même formule, à l'envers) que celui délibérément retenu
-   * par #392 quinze lignes plus bas pour `offsetDays` — pas le repère RAIL de
-   * `scrollToToday`, qui centre et ajoute `LANE_TRACK_OFFSET_PX`. Les deux ne
+   * par #392 quinze lignes plus bas pour `offsetDays` — pas le repère RAIL du
+   * centrage initial, qui ajoute `LANE_TRACK_OFFSET_PX`. Les deux ne
    * sont pas interchangeables ; réutiliser celui de #392 garantit qu'un jour
    * visible AVANT le zoom reste visible APRÈS, et jamais SOUS l'en-tête.
    * ========================================================================== */
@@ -1381,10 +1381,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     announceVisibleSpan(span)
   }, [announceVisibleSpan, scrollPx, clientPx, rangeStart, trackWidth, dayWidth])
 
-  // Applique offsetDays (raccourcis [ ]) au scroll horizontal. `T` centre lui-même
-  // (`scrollToToday`) et marque son offset comme déjà appliqué (`goToToday`, #876).
-  // Limite connue : [ ] partent de `offsetDays`, pas de la vue affichée, donc après `T`
-  // le saut visible n'est pas d'une période exacte (écart : moitié de l'écran − gouttière).
+  // Applique offsetDays (raccourcis [ ] / T) au scroll horizontal. `T` pose aussi
+  // aujourd'hui au bord (`scrollToToday`), à la même position (#876).
   const lastOffsetRef = useRef(0)
   useEffect(() => {
     const el = scrollRef.current
@@ -1395,7 +1393,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       // amène le jour N à `LANE_TRACK_OFFSET_PX` du bord du viewport, c'est-à-dire
       // JUSTE APRÈS l'en-tête sticky. Le convertir en repère rail le collerait au
       // bord gauche, donc SOUS l'en-tête — le défaut même que corrige cette issue
-      // (visible sur « [ » / « ] »).
+      // (visible sur « T » / « [ » / « ] »).
       // #805 — `behavior:'instant'` et non `el.scrollLeft =` : sous le
       // `scroll-behavior:smooth` du conteneur, l'affectation LANCE une animation et
       // `recordScrollAnchor()` relisait aussitôt la position de DÉPART. Un `+`/`-`
@@ -1452,8 +1450,10 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   const scrollToToday = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
-    // `todayLeftPx` est en repère PISTE → passage en repère rail (#392).
-    const target = LANE_TRACK_OFFSET_PX + todayLeftPx - el.clientWidth / 2
+    // #876 — aujourd'hui AU BORD, juste après la colonne des lanes : `todayLeftPx` est
+    // déjà `offsetDays × dayWidth`, la position que l'effet `offsetDays` (#392) pose
+    // aussi. Premier et deuxième appui coïncident, et [ ] repartent de la vue affichée.
+    const target = todayLeftPx
     // #805 — instantané pour que l'ancre relevée juste après soit la position posée.
     el.scrollTo({ left: Math.max(0, target), behavior: 'instant' })
     recordScrollAnchor()
@@ -1496,7 +1496,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     const el = scrollRef.current
     if (!el) return
     if (anchorDaysRef.current !== autoAnchorRef.current) return
-    // Repère RAIL + centrage (identique à `scrollToToday`), cf. #392.
+    // Repère RAIL + centrage (à l'ouverture seulement : `T` met aujourd'hui au bord, #876), cf. #392.
     const target = Math.max(0, LANE_TRACK_OFFSET_PX + todayLeftPxRef.current - el.clientWidth / 2)
     // `behavior:'instant'` NEUTRALISE le `scroll-behavior:smooth` du conteneur
     // (`ds/components/timeline.css:127`). Poser une position n'est pas naviguer :
@@ -1524,11 +1524,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   // #602 — « Aujourd'hui » : UNE action, deux déclencheurs (touche `T` et bouton
   // de la barre d'outils `screen`). Factorisée pour qu'ils ne divergent jamais.
   const goToToday = useCallback(() => {
-    const todayOffsetDays = daysBetween(rangeStart, now)
-    // #876 — l'effet `offsetDays` rejouerait sinon son repère piste et écraserait le
-    // centrage de `scrollToToday` au premier appui. Marqué comme déjà appliqué, il se tait.
-    lastOffsetRef.current = todayOffsetDays
-    dispatch({ type: 'GO_TO_TODAY', todayOffsetDays })
+    dispatch({ type: 'GO_TO_TODAY', todayOffsetDays: daysBetween(rangeStart, now) })
     scrollToToday()
   }, [rangeStart, now, scrollToToday])
 
