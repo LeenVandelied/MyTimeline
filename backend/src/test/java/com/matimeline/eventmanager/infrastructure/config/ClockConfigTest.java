@@ -8,6 +8,11 @@ import java.util.TimeZone;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.Banner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.annotation.Configuration;
 
 class ClockConfigTest {
 
@@ -37,8 +42,15 @@ class ClockConfigTest {
     void defaultTimeZone_isLockedToUtcAtStartup() {
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"));
 
-        ClockConfig.lockDefaultTimeZoneToUtc();
+        SpringApplication app = new SpringApplication(EmptyConfig.class);
+        app.setWebApplicationType(WebApplicationType.NONE);
+        app.setBannerMode(Banner.Mode.OFF);
+        try (ConfigurableApplicationContext ignored = app.run()) {
+            assertEquals("UTC", TimeZone.getDefault().getID());
+        }
+    }
 
-        assertEquals("UTC", TimeZone.getDefault().getID());
+    @Configuration
+    static class EmptyConfig {
     }
 }

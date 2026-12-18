@@ -3,4 +3,5 @@
 # d'environnement de production (ENVIRONMENT/APP_ENV) est présent. S'exécute sur
 # ApplicationEnvironmentPreparedEvent, avant la création du contexte.
 org.springframework.context.ApplicationListener=\
-  com.matimeline.eventmanager.infrastructure.config.ProfileSafetyGuard
+  com.matimeline.eventmanager.infrastructure.config.ProfileSafetyGuard,\
+  com.matimeline.eventmanager.infrastructure.config.DefaultTimeZoneLock
