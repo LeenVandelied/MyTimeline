@@ -348,6 +348,25 @@ describe('#804 (suite) — réserve de queue du recadrage F', () => {
   })
 })
 
+describe('#875 réserve de queue : libellé d’un pin antérieur au dernier jour', () => {
+  // rangeStart = 01/07 : le 09/07 est le jour 8, le 10/07 le jour 9 (dernier jour).
+  const index = (events: FullCalendarEvent[]) => indexEventsByResource(events, rangeStart, now)
+  const pin = (id: string, day: string, title: string) =>
+    fcEvent(id, day, day, { type: 'single', title })
+  /** Titre de 31 caractères en minuscules (mesuré 204 px sous Linux, #874). */
+  const LONG_31 = 'renouvellement assurance maison'
+
+  it('trailing reserve counts a long pin placed one day before the last day', () => {
+    const events = [pin('s', '2026-07-10', SHORT), pin('l', '2026-07-09', LONG_31)]
+    const reserve = trailingLabelReservePx(index(events), ['r1'], 9)
+    // Le libellé de la veille dépasse le dernier jour de plus que le plancher de 100 px.
+    expect(reserve).toBeGreaterThan(PIN_FOOTPRINT_PX.desktop)
+    expect(fitMarginsForTrailReserve(reserve).trailPx).toBeGreaterThan(
+      FIT_MARGINS_PX.desktop.trailPx,
+    )
+  })
+})
+
 describe('#752 estimation contre les largeurs mesurées dans le navigateur', () => {
   /** Largeurs réelles (px, Chromium, 12 px, police des libellés de pin) de titres en capitales. */
   const MEASURED_UPPERCASE: ReadonlyArray<readonly [string, number]> = [
