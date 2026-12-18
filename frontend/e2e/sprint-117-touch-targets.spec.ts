@@ -312,3 +312,157 @@ test.describe('#877 — frise mobile PAYSAGE (844×390) : barre de durée', () =
     expect(overflowing, 'le libellé déborde de sa boîte (donc tronqué)').toBeGreaterThan(EPS)
   })
 })
+
+/* ------------------------------------------------------------------------------- */
+
+/**
+ * #1071 — ZONE TACTILE DES BARRES EN PAYSAGE : deux situations que #877 laissait hors
+ * spec (LIMITES (1) du commentaire de `timeline.css`, `.mt-tlm--landscape .mt-tlm__evt`).
+ *
+ *  - T1 : deux barres de lanes voisines qui se chevauchent dans le temps. La bande de 5 px
+ *    au-dessus de la barre du dessous appartient au `::after` de la barre du dessus
+ *    (z-index 1) : un toucher y ouvre la barre du DESSUS, pas celle du dessous.
+ *  - T2 : une barre au-dessus d'un pin. Le `::before` de la barre déborde de 5 px dans la
+ *    lane du dessous, là où le pin (wrap en z-index 1) déborde de 5 px dans la sienne :
+ *    sur la zone commune, c'est le PIN qui répond (le `::before` reste sans z-index).
+ *
+ * Mesure par `elementFromPoint` (la barre porte `overflow:hidden`, sa boîte ne dit rien
+ * de la zone tactile). Listing produits STUBBÉ, aucune écriture sur le compte.
+ */
+const NEIGHBOUR_UPPER = 'S1071 Barre dessus'
+const NEIGHBOUR_LOWER = 'S1071 Barre dessous'
+const PIN_BAR = 'S1071 Barre au-dessus du pin'
+const PIN_BELOW = 'S1071 Pin dessous'
+
+const OVERLAP_PRODUCTS = [
+  product(21, 'S1071 Prod dessus', [
+    { title: NEIGHBOUR_UPPER, type: 'duration', offset: 18, days: 8 },
+  ]),
+  product(22, 'S1071 Prod dessous', [
+    { title: NEIGHBOUR_LOWER, type: 'duration', offset: 20, days: 8 },
+  ]),
+]
+
+const BAR_OVER_PIN_PRODUCTS = [
+  product(23, 'S1071 Prod barre', [{ title: PIN_BAR, type: 'duration', offset: 18, days: 6 }]),
+  product(24, 'S1071 Prod pin', [{ title: PIN_BELOW, type: 'single', offset: 20, days: 0 }]),
+]
+
+test.describe('#1071 — frise mobile PAYSAGE (844×390) : barres voisines et pin', () => {
+  test.use({ viewport: { width: 844, height: 390 }, storageState: sessionState(SHARED) })
+
+  async function openStubbed(page: Page, products: unknown[], centerOn: string): Promise<void> {
+    await neutralizeDevToolingPointerEvents(page)
+    await stubProducts(page, products)
+    await ensureAuthenticated(page)
+    await page.goto('/fr/timeline', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByTestId('timeline-mobile-landscape')).toBeVisible({ timeout: BUDGET })
+    await expect(page.getByTestId('timeline-zoom-level')).toHaveText('Mois')
+    const target = page.locator(`[data-testid="timeline-event"][data-event-title="${centerOn}"]`)
+    await expect(target).toHaveCount(1)
+    await expect(target).toBeVisible({ timeout: BUDGET })
+    // Instant : pas de défilement animé pendant la mesure.
+    await target.evaluate((el) =>
+      el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }),
+    )
+  }
+
+  test('landscape overlapping neighbour bars: touch in the 5px above the lower bar opens the upper bar', async ({
+    page,
+  }) => {
+    await openStubbed(page, OVERLAP_PRODUCTS, NEIGHBOUR_LOWER)
+    const m = await page.evaluate(
+      ({ upper, lower, band }) => {
+        const find = (title: string): Element => {
+          const el = document.querySelector(
+            `[data-testid="timeline-event"][data-event-title="${title}"]`,
+          )
+          if (!el) throw new Error(`barre introuvable : ${title}`)
+          return el
+        }
+        const up = find(upper)
+        const low = find(lower)
+        const u = up.getBoundingClientRect()
+        const l = low.getBoundingClientRect()
+        // Colonne commune aux deux barres (chevauchement dans le temps).
+        const overlap = Math.min(u.right, l.right) - Math.max(u.left, l.left)
+        const x = (Math.max(u.left, l.left) + Math.min(u.right, l.right)) / 2
+        const describe = (y: number): string => {
+          const n = document.elementFromPoint(x, y)
+          return n
+            ? `${n.tagName}.${(n.getAttribute('class') ?? '').slice(0, 40)}[${n.getAttribute('data-event-title') ?? ''}]`
+            : 'null'
+        }
+        const misses: string[] = []
+        // Un point par demi-bande : de 0,5 px à 4,5 px au-dessus du bord haut de la barre du dessous.
+        for (let d = 0.5; d < band; d += 1) {
+          const y = l.top - d
+          const hit = document.elementFromPoint(x, y)
+          if (!(hit !== null && (hit === up || up.contains(hit)))) {
+            misses.push(`y=${(-d).toFixed(1)}px : ${describe(y)}`)
+          }
+        }
+        return { overlap, gap: l.top - u.bottom, misses }
+      },
+      { upper: NEIGHBOUR_UPPER, lower: NEIGHBOUR_LOWER, band: 5 },
+    )
+    // Prémisses : les barres se chevauchent dans le temps et leurs lanes sont voisines
+    // (bandes de 5 px sous la lane du dessus + 5 px au-dessus de celle du dessous).
+    expect(m.overlap, 'chevauchement horizontal des deux barres').toBeGreaterThan(EPS)
+    expect(m.gap, 'écart vertical entre les deux barres').toBeCloseTo(10, 0)
+    expect(m.misses, 'points de la bande de 5 px qui ne désignent pas la barre du dessus').toEqual(
+      [],
+    )
+  })
+
+  test('landscape bar above a pin: the pin wins the touch', async ({ page }) => {
+    await openStubbed(page, BAR_OVER_PIN_PRODUCTS, PIN_BELOW)
+    const m = await page.evaluate(
+      ({ bar, pin }) => {
+        const find = (title: string): Element => {
+          const el = document.querySelector(
+            `[data-testid="timeline-event"][data-event-title="${title}"]`,
+          )
+          if (!el) throw new Error(`élément introuvable : ${title}`)
+          return el
+        }
+        const barEl = find(bar)
+        const pinEl = find(pin)
+        const wrap = pinEl.closest('.mt-tlm__evt-wrap')
+        if (!wrap) throw new Error('wrap du pin introuvable')
+        const b = barEl.getBoundingClientRect()
+        const p = pinEl.getBoundingClientRect()
+        // Le bouton du pin porte aussi son libellé : on vise le repère du pin, pas le milieu du bouton.
+        const glyph = pinEl.querySelector('.mt-evt-pin')?.getBoundingClientRect()
+        if (!glyph) throw new Error('repère du pin introuvable')
+        const x = glyph.left + glyph.width / 2
+        // Zone commune : du haut du pin (il déborde de 5 px sur la lane du dessus) au bas
+        // de la zone tactile de la barre (son `::before` descend de 10 px sous la barre).
+        const top = p.top
+        const bottom = b.bottom + 10
+        const describe = (y: number): string => {
+          const n = document.elementFromPoint(x, y)
+          return n
+            ? `${n.tagName}.${(n.getAttribute('class') ?? '').slice(0, 40)}[${n.getAttribute('data-event-title') ?? ''}]`
+            : 'null'
+        }
+        const misses: string[] = []
+        let probed = 0
+        for (let y = top + 0.5; y < bottom; y += 1) {
+          probed += 1
+          const hit = document.elementFromPoint(x, y)
+          if (!(hit !== null && wrap.contains(hit))) {
+            misses.push(`y=${(y - top).toFixed(1)}px sous le haut du pin : ${describe(y)}`)
+          }
+        }
+        return { barSpansPin: b.left < x && x < b.right, zone: bottom - top, probed, misses }
+      },
+      { bar: PIN_BAR, pin: PIN_BELOW },
+    )
+    // Prémisses : la barre couvre l'aplomb du pin, et la zone commune existe (sinon rien à départager).
+    expect(m.barSpansPin, 'la barre passe à l’aplomb du pin').toBe(true)
+    expect(m.zone, 'hauteur de la zone commune barre/pin').toBeGreaterThan(EPS)
+    expect(m.probed, 'points sondés dans la zone commune').toBeGreaterThan(0)
+    expect(m.misses, 'points de la zone commune qui ne désignent pas le pin').toEqual([])
+  })
+})
