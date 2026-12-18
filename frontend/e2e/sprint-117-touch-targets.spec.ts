@@ -475,13 +475,16 @@ test.describe('#1071 — frise mobile PAYSAGE (844×390) : barres voisines et pi
  * qu'une barre active en offre 44. Le grisage (#230) ne doit pas changer.
  *
  *  - T1 : même mesure `elementFromPoint` que #877 T3, sur une barre archivée.
- *  - T2 : la barre archivée reste grisée (filtre de gris, ou fond et encre sans teinte)
- *    et garde son contour en pointillés. Mesure par styles calculés, sur la barre et
- *    sur ce qui la porte ou la compose, pour ne pas figer l'élément qui porte le grisage.
+ *  - T2 : la barre archivée reste grisée (`grayscale(1)` sur la barre ou un ancêtre, ou
+ *    fond opaque sans teinte et aucune teinte restante chez les enfants) et garde son
+ *    contour en pointillés, porté par un élément de 24 px (la boîte visible), pas par un
+ *    calque de zone tactile. Mesure par styles calculés, sans figer l'élément qui grise.
  *
  * Listing produits STUBBÉ (événement de durée longue `archived: true`), aucune écriture.
  * La frise globale masque les archivés : la barre se mesure sur la fiche du produit.
  */
+// Hauteur de la boîte visible d'une barre paysage (voir #877 T2), mesurée avant correction.
+const BAR_VISIBLE_HEIGHT = 24
 const ARCHIVED_TITLE =
   'S1069 Durée archivée au libellé volontairement très long pour être tronqué par la barre'
 
@@ -559,47 +562,70 @@ test.describe('#1069 — frise mobile PAYSAGE (844×390) : barre de durée archi
 
   test('landscape archived duration bar stays greyed out', async ({ page }) => {
     const bar = await openArchived(page)
-    const m = await bar.evaluate((el) => {
-      const achromatic = (css: string): boolean => {
-        const rgb = css
-          .match(/\d+(\.\d+)?/g)
-          ?.slice(0, 3)
-          .map(Number)
-        return rgb !== undefined && rgb.length === 3 && rgb[0] === rgb[1] && rgb[1] === rgb[2]
-      }
-      // Élément visible = la barre ; le grisage peut être porté par elle, par un
-      // ancêtre (jusqu'à la frise) ou, pour le contour, par un de ses enfants.
-      const chain: Element[] = []
-      for (
-        let n: Element | null = el;
-        n !== null && n.getAttribute('data-testid') !== 'timeline-mobile-landscape';
-        n = n.parentElement
-      ) {
-        chain.push(n)
-      }
-      const filters = chain.map((n) => getComputedStyle(n).filter)
-      const own = getComputedStyle(el)
-      const parts = [el, ...Array.from(el.querySelectorAll('*'))]
-      return {
-        filters,
-        greyFilter: filters.some((f) => /grayscale\(1\)|grayscale\(100%\)/.test(f)),
-        bg: own.backgroundColor,
-        ink: own.color,
-        greyColours: achromatic(own.backgroundColor) && achromatic(own.color),
-        dashed: parts.some((n) => {
+    const m = await bar.evaluate(
+      (el, p) => {
+        // [r, g, b, alpha] d'une couleur calculée (`transparent` = alpha 0).
+        const parse = (css: string): number[] => {
+          const n = (css.match(/\d+(\.\d+)?/g) ?? []).map(Number)
+          return n.length >= 3 ? [n[0], n[1], n[2], n.length > 3 ? n[3] : 1] : [0, 0, 0, 0]
+        }
+        const grey = (css: string): boolean => {
+          const [r, g, b] = parse(css)
+          return r === g && g === b
+        }
+        // Le grisage peut être porté par la barre ou un ancêtre (jusqu'à la frise).
+        const chain: Element[] = []
+        for (
+          let n: Element | null = el;
+          n !== null && n.getAttribute('data-testid') !== 'timeline-mobile-landscape';
+          n = n.parentElement
+        ) {
+          chain.push(n)
+        }
+        const filters = chain.map((n) => getComputedStyle(n).filter)
+        const parts = [el, ...Array.from(el.querySelectorAll('*'))]
+        const own = getComputedStyle(el)
+        // Sans filtre : fond de la barre opaque (alpha non nul) et sans teinte, et
+        // aucune encre ni aucun fond visible, enfants compris, qui garde une teinte.
+        const tinted = parts.filter((n) => {
           const s = getComputedStyle(n)
-          return (
-            (s.outlineStyle === 'dashed' && parseFloat(s.outlineWidth) > 0) ||
-            (s.borderStyle.includes('dashed') && parseFloat(s.borderTopWidth) > 0)
-          )
-        }),
-        outline: `${own.outlineStyle} ${own.outlineWidth}`,
-      }
-    })
-    console.log(
-      `[#1069 grisage barre archivée paysage] filtres=${JSON.stringify(m.filters)} fond=${m.bg} encre=${m.ink} contour=${m.outline}`,
+          return !grey(s.color) || (parse(s.backgroundColor)[3] > 0 && !grey(s.backgroundColor))
+        })
+        const greyColours =
+          parse(own.backgroundColor)[3] > 0 && grey(own.backgroundColor) && tinted.length === 0
+        // Pointillé : porté par un élément qui a la boîte visible de la barre (24 px),
+        // pas par un calque plus haut (zone tactile de 44 px).
+        const dashedBoxes = parts
+          .filter((n) => {
+            const s = getComputedStyle(n)
+            return (
+              (s.outlineStyle === 'dashed' && parseFloat(s.outlineWidth) > 0) ||
+              (s.borderStyle.includes('dashed') && parseFloat(s.borderTopWidth) > 0)
+            )
+          })
+          .map((n) => n.getBoundingClientRect().height)
+        return {
+          filters,
+          greyFilter: filters.some((f) => /grayscale\(1\)|grayscale\(100%\)/.test(f)),
+          bg: own.backgroundColor,
+          ink: own.color,
+          greyColours,
+          dashedBoxes,
+          dashedOnVisibleBox: dashedBoxes.some((h) => Math.abs(h - p.visible) <= 1),
+          outline: `${own.outlineStyle} ${own.outlineWidth}`,
+        }
+      },
+      { visible: BAR_VISIBLE_HEIGHT },
     )
-    expect(m.greyFilter || m.greyColours, 'la barre archivée est grisée').toBe(true)
-    expect(m.dashed, 'la barre archivée garde son contour en pointillés').toBe(true)
+    console.log(
+      `[#1069 grisage barre archivée paysage] filtres=${JSON.stringify(m.filters)} fond=${m.bg} encre=${m.ink} contour=${m.outline} hauteurs des éléments en pointillés=${JSON.stringify(m.dashedBoxes)}`,
+    )
+    expect(m.greyFilter || m.greyColours, 'la barre archivée est grisée, enfants compris').toBe(
+      true,
+    )
+    expect(
+      m.dashedOnVisibleBox,
+      `le pointillé est porté par un élément de ${BAR_VISIBLE_HEIGHT} px (boîte visible de la barre)`,
+    ).toBe(true)
   })
 })
