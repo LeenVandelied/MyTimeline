@@ -14,13 +14,16 @@ import LoginPage from './page'
 const loginMock = vi.fn()
 let loadingFlag = false
 
+// #872 — `t` renvoie la clé ; l'espion garde les valeurs pour lire le délai passé à la traduction.
+const tSpy = vi.hoisted(() => vi.fn((key: string) => key))
+
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ login: loginMock, loading: loadingFlag, user: null }),
 }))
 
 // `useTranslations()` renvoie l'identité (la clé) : on teste la structure, pas la traduction.
 vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => tSpy,
   useLocale: () => 'fr',
 }))
 
@@ -32,6 +35,18 @@ vi.mock('react', async () => {
 })
 
 const params = Promise.resolve({ locale: 'fr' })
+
+const RATE_LIMIT_KEY = 'common.rateLimit.retryAfter'
+
+function make429(retryAfter?: string): AxiosError {
+  return new AxiosError('Too Many Requests', '429', undefined, undefined, {
+    status: 429,
+    data: {},
+    statusText: 'Too Many Requests',
+    headers: new AxiosHeaders(retryAfter === undefined ? {} : { 'Retry-After': retryAfter }),
+    config: { headers: new AxiosHeaders() },
+  })
+}
 
 function make401(): AxiosError {
   return new AxiosError('Unauthorized', '401', undefined, undefined, {
@@ -46,6 +61,7 @@ function make401(): AxiosError {
 describe('LoginPage', () => {
   beforeEach(() => {
     loginMock.mockReset()
+    tSpy.mockClear()
     loadingFlag = false
   })
   afterEach(() => {
@@ -89,6 +105,36 @@ describe('LoginPage', () => {
     expect(screen.getByTestId('login-submit')).toBeDisabled()
     expect(screen.getByTestId('login-submit')).toHaveAttribute('aria-busy', 'true')
     expect(screen.getByRole('status')).toBeInTheDocument()
+  })
+
+  it('shows retry delay on 429 with Retry-After', async () => {
+    loginMock.mockRejectedValue(make429('30'))
+    const user = userEvent.setup()
+    render(<LoginPage params={params} />)
+
+    await user.type(screen.getByTestId('login-username'), 'alice')
+    await user.type(screen.getByTestId('login-password'), 'secret123')
+    await user.click(screen.getByTestId('login-submit'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('login-error')).toHaveTextContent(RATE_LIMIT_KEY)
+    })
+    expect(tSpy).toHaveBeenCalledWith(RATE_LIMIT_KEY, { seconds: 30 })
+  })
+
+  it('keeps generic message on 429 without Retry-After', async () => {
+    loginMock.mockRejectedValue(make429())
+    const user = userEvent.setup()
+    render(<LoginPage params={params} />)
+
+    await user.type(screen.getByTestId('login-username'), 'alice')
+    await user.type(screen.getByTestId('login-password'), 'secret123')
+    await user.click(screen.getByTestId('login-submit'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('login-error')).toHaveTextContent('common.login.errors.generic')
+    })
+    expect(tSpy).not.toHaveBeenCalledWith(RATE_LIMIT_KEY, expect.anything())
   })
 
   // #146 — garde-fou lisibilité clair/sombre : les tokens Graphite theme-aware

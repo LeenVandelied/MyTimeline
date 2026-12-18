@@ -13,12 +13,15 @@ import ResetPasswordPage from './page'
 const resetPasswordMock = vi.fn()
 let searchToken = 'valid-token'
 
+// #872 — `t` renvoie la clé ; l'espion garde les valeurs pour lire le délai passé à la traduction.
+const tSpy = vi.hoisted(() => vi.fn((key: string) => key))
+
 vi.mock('@/services/authService', () => ({
   resetPassword: (...args: unknown[]) => resetPasswordMock(...args),
 }))
 
 vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => tSpy,
   useLocale: () => 'fr',
 }))
 
@@ -37,6 +40,18 @@ vi.mock('next/navigation', async () => {
 
 const params = Promise.resolve({ locale: 'fr' })
 
+const RATE_LIMIT_KEY = 'common.rateLimit.retryAfter'
+
+function make429(retryAfter?: string): AxiosError {
+  return new AxiosError('Too Many Requests', '429', undefined, undefined, {
+    status: 429,
+    data: {},
+    statusText: 'Too Many Requests',
+    headers: new AxiosHeaders(retryAfter === undefined ? {} : { 'Retry-After': retryAfter }),
+    config: { headers: new AxiosHeaders() },
+  })
+}
+
 function make400(): AxiosError {
   return new AxiosError('Bad Request', '400', undefined, undefined, {
     status: 400,
@@ -50,6 +65,7 @@ function make400(): AxiosError {
 describe('ResetPasswordPage', () => {
   beforeEach(() => {
     resetPasswordMock.mockReset()
+    tSpy.mockClear()
     searchToken = 'valid-token'
   })
 
@@ -91,6 +107,21 @@ describe('ResetPasswordPage', () => {
 
     expect(screen.getByTestId('reset-missing-token')).toBeInTheDocument()
     expect(screen.queryByTestId('reset-form')).not.toBeInTheDocument()
+  })
+
+  it('shows retry delay on 429 with Retry-After', async () => {
+    resetPasswordMock.mockRejectedValue(make429('30'))
+    const user = userEvent.setup()
+    render(<ResetPasswordPage params={params} />)
+
+    await user.type(screen.getByTestId('reset-password'), 'Secret12')
+    await user.type(screen.getByTestId('reset-confirm-password'), 'Secret12')
+    await user.click(screen.getByTestId('reset-submit'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('reset-error')).toHaveTextContent(RATE_LIMIT_KEY)
+    })
+    expect(tSpy).toHaveBeenCalledWith(RATE_LIMIT_KEY, { seconds: 30 })
   })
 
   // #146 — garde-fou lisibilité clair/sombre : tokens Graphite theme-aware présents
