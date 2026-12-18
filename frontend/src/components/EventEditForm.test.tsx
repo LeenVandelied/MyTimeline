@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest'
 import { EventEditForm, type EventEditFormValues } from './EventEditForm'
 import { useRecurrencePreview } from '@/hooks/useRecurrencePreview'
 import { EVENT_PALETTE } from '@/lib/event-palette'
@@ -14,6 +14,19 @@ import { DEFAULT_COLOR } from '@/types/event'
  * PopoverPicker (react-colorful, canvas non testable en jsdom) mocké par un input
  * texte. DeleteConfirmDialog mocké par un bouton qui appelle `onConfirm`.
  */
+
+// #1130 — état réseau pilotable (défaut : en ligne, comme hors provider). Un test le bascule puis
+// refait un rendu pour que le formulaire relise `useNetworkStatus`.
+const network = vi.hoisted(() => ({ isOnline: true }))
+vi.mock('@/contexts/NetworkStatusContext', () => ({
+  useNetworkStatus: () => ({
+    isOnline: network.isOnline,
+    isTimeout: false,
+    isServerError: false,
+    isRetrying: false,
+    retry: () => {},
+  }),
+}))
 
 vi.mock('next-intl', () => ({
   useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}`,
@@ -330,6 +343,64 @@ describe('EventEditForm — focus après échec de « garder mes modifications �
     expect(title).toHaveFocus()
 
     rerenderWith('error')
+
+    expect(screen.getByTestId('event-form-submit')).not.toBeDisabled()
+    // Laisse passer un éventuel retour de focus différé avant de vérifier l'absence de vol.
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(title).toHaveFocus()
+  })
+})
+
+/**
+ * #1130 — l'échec de « garder mes modifications » survient HORS LIGNE : « Enregistrer » est
+ * désactivé, donc #860 ne peut pas lui rendre le focus. Il le reprend au retour du réseau,
+ * sauf si la personne a placé le focus ailleurs.
+ */
+describe('EventEditForm — focus au retour du réseau après échec hors ligne (#1130)', () => {
+  type SubmitState = React.ComponentProps<typeof EventEditForm>['submitState']
+
+  async function keepMineFailsOffline() {
+    const props = {
+      defaultValues: baseDefaults,
+      onSubmit: vi.fn().mockResolvedValue(undefined),
+      onCancel: vi.fn(),
+      onKeepMine: vi.fn(),
+    }
+    const view = render(<EventEditForm {...props} submitState="conflict" />)
+    const rerenderWith = (submitState: SubmitState) =>
+      view.rerender(<EventEditForm {...props} submitState={submitState} />)
+    rerenderWith('submitting')
+    await waitFor(() => expect(screen.getByTestId('event-form')).toHaveFocus())
+    network.isOnline = false
+    rerenderWith('error')
+    expect(screen.getByTestId('event-form-submit')).toBeDisabled()
+    const networkReturns = () => {
+      network.isOnline = true
+      rerenderWith('error')
+    }
+    return { networkReturns }
+  }
+
+  afterEach(() => {
+    network.isOnline = true
+  })
+
+  it('refocusesSubmitWhenNetworkReturnsAfterOfflineKeepMineFailure', async () => {
+    const { networkReturns } = await keepMineFailsOffline()
+
+    networkReturns()
+
+    expect(screen.getByTestId('event-form-submit')).not.toBeDisabled()
+    await waitFor(() => expect(screen.getByTestId('event-form-submit')).toHaveFocus())
+  })
+
+  it('doesNotRefocusSubmitOnNetworkReturnWhenUserMovedFocus', async () => {
+    const { networkReturns } = await keepMineFailsOffline()
+    const title = screen.getByTestId('event-form-title-input')
+    title.focus()
+    expect(title).toHaveFocus()
+
+    networkReturns()
 
     expect(screen.getByTestId('event-form-submit')).not.toBeDisabled()
     // Laisse passer un éventuel retour de focus différé avant de vérifier l'absence de vol.

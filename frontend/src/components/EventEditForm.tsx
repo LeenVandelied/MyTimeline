@@ -296,14 +296,19 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
   React.useEffect(() => {
     if (!refocusSubmitPending.current || submitState === 'submitting' || submitState === 'conflict')
       return
+    if (submitState !== 'forbidden' && submitState !== 'error') {
+      refocusSubmitPending.current = false
+      return
+    }
+    // #1130 — hors ligne « Enregistrer » est désactivé : le drapeau reste armé jusqu'au retour du réseau.
+    if (!isOnline) return
     refocusSubmitPending.current = false
-    if (submitState !== 'forbidden' && submitState !== 'error') return
     const submit = submitButtonRef.current
     const active = document.activeElement
     if (!submit?.isConnected || submit.disabled) return
     if (active !== formRef.current && active !== document.body) return
     submit.focus({ preventScroll: true })
-  }, [submitState])
+  }, [submitState, isOnline])
   // #300 — champs gouvernés par l'asymétrie du contrat create/update (cf. `EventFormMode`).
   const isCreate = mode === 'create'
 
