@@ -65,26 +65,46 @@ import {
  * reste pur et déterministe (DEC-S97-002, recalcul par niveau de zoom), sans dépendance
  * au chargement de police ni seconde passe de mise en page, et testable sans navigateur.
  * Conséquence assumée : davantage de rangées quand les titres sont longs.
+ *
+ * #874 — RECALIBRAGE DE LA CHASSE DES MINUSCULES (décision : option recalibrage, ni mesure en
+ * direct ni ellipse acceptée). Mesure sous Linux (CI, image Playwright 1.61 noble, Chromium,
+ * 12 px, `e2e/sprint-874-label-width-linux.spec.ts`) : « renouvellement assurance maison »
+ * (31 caractères minuscules) mesure 204 px pour 196 px réservés (`ceil(31 × 6,3)`), coupé par
+ * l'ellipse alors qu'il tient dans 240 px. Il faut au moins 204 / 31 = 6,58 px par caractère :
+ * la chasse desktop passe à 6,6 px (205 px réservés, 1 px de marge), la mobile à 6,9 px
+ * (même rapport 12,5 / 12). Choix du recalibrage : une mesure en direct romprait la pureté de
+ * `layoutLane` (voir ci-dessus), et accepter l'ellipse laisserait un titre courant coupé alors
+ * qu'il tient dans le plafond. Les constantes liées suivent, pour que rien d'autre ne bouge :
+ * la capitale garde sa largeur réservée (`UPPERCASE_EXTRA_CHARS` 0,34 à 0,27, soit 1,34 × 6,3
+ * ≈ 1,27 × 6,6 px) et le préfixe de série reste à 13,2 px comptés (2,0 × 6,6, contre 12,4
+ * mesurés). Contrepartie assumée : les titres en minuscules réservent environ 4,8 % de plus
+ * (rendu Mac compris, chasse non remesurée sur ce rendu) et un titre moyen prend une rangée
+ * un peu plus tôt. Écart moyen réservé / mesuré des 9 capitales du #752 : 9,5 % sur les
+ * mesures Windows (seuil 10 %) et 6,4 % sous Linux (spec #752). Marge nulle sous Linux sur
+ * « STEUERERKLÄRUNG ABGEBEN » (192 px mesurés, 192 réservés) : 0,278 gagnerait 1 px mais ferait
+ * passer l'écart Windows à 10,1 %.
  */
 
 /** Vue dont on estime les libellés (police et emprise plancher différentes). */
 export type LabelView = 'desktop' | 'mobile'
 
 /** Chasse moyenne (px/caractère) du libellé : 12 px desktop, 12,5 px mobile (`timeline.css`). */
-export const LABEL_CHAR_WIDTH_PX = { desktop: 6.3, mobile: 6.6 } as const
+export const LABEL_CHAR_WIDTH_PX = { desktop: 6.6, mobile: 6.9 } as const
 
 /** Largeur comptée pour le préfixe de série `↻ ` (en caractères moyens). */
-export const RECURRENCE_PREFIX_CHARS = 2.1
+export const RECURRENCE_PREFIX_CHARS = 2.0
 
 /**
  * Surcharge par lettre capitale (en caractères moyens) : une capitale est plus large (#752).
- * 0,34 et non 0,33 : sous Linux, Chromium arrondit chaque avance de glyphe à l'entier (sous
- * Windows elle reste fractionnaire), ce qui élargit les titres en capitales de 2 à 5 % (CI,
+ * #874 : 0,27 depuis que la chasse des minuscules passe à 6,6 px (une capitale reste réservée
+ * à environ 8,4 px, comme avant).
+ * Avant cela, 0,34 et non 0,33 : sous Linux, Chromium arrondit chaque avance de glyphe à l'entier
+ * (sous Windows elle reste fractionnaire), ce qui élargit les titres en capitales de 2 à 5 % (CI,
  * image Playwright 1.61 noble : « STEUERERKLÄRUNG ABGEBEN » 192 px mesurés, 186,95 sans arrondi,
  * pour 191 px réservés à 0,33). 0,34 est la valeur la plus basse qui couvre les deux rendus :
  * marge d'au moins 1 px sous Linux (écart moyen 6,7 %), 9,8 % sous Windows (seuil 10 %).
  */
-export const UPPERCASE_EXTRA_CHARS = 0.34
+export const UPPERCASE_EXTRA_CHARS = 0.27
 
 /** Départ du libellé d'un pin depuis la date : pin à `x − 5`, largeur 10, gap 6 ⇒ `x + 11`. */
 export const PIN_LABEL_OFFSET_PX = PIN_HALF_WIDTH_PX + 6
