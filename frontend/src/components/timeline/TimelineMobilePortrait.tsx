@@ -63,6 +63,8 @@ export interface TimelineMobilePortraitProps {
   resources: Resource[]
   locale: string
   today?: Date
+  /** #727 — contexte d'écran (DEC-S85-005) : le bouton « Aujourd'hui » n'existe qu'en `screen`. */
+  layout?: 'embedded' | 'screen'
   /** Câblage optionnel édition/suppression depuis l'action sheet. */
   onEditEvent?: (event: PositionedEvent) => void
   onDeleteEvent?: (event: PositionedEvent) => void
@@ -77,6 +79,7 @@ export const TimelineMobilePortrait: React.FC<TimelineMobilePortraitProps> = ({
   resources,
   locale,
   today,
+  layout = 'screen',
   onEditEvent,
   onDeleteEvent,
   state: injectedState,
@@ -142,6 +145,18 @@ export const TimelineMobilePortrait: React.FC<TimelineMobilePortraitProps> = ({
             <Plus size={14} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
+
+        {/* #727 — « Aujourd'hui », écran `/timeline` seulement (DEC-S85-005, comme sur ordinateur). */}
+        {layout === 'screen' && (
+          <button
+            type="button"
+            className="mt-tlm__today-btn"
+            onClick={state.scrollToToday}
+            data-testid="timeline-today-button"
+          >
+            {t('common.buttons.today')}
+          </button>
+        )}
       </div>
 
       {/* Frise scrollable : règle sticky + lanes compactes. */}

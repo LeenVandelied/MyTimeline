@@ -4,6 +4,8 @@ import { describe, expect, it, vi, afterEach } from 'vitest'
 import type { FullCalendarEvent } from '@/types/event'
 import type { Resource } from './lib'
 import { TimelineMobileLandscape } from './TimelineMobileLandscape'
+import { MOBILE_LANE_TRACK_OFFSET_PX } from './useTimelineMobileState'
+import { PIN_HALF_WIDTH_PX } from './zoom'
 import { TimelineResponsive } from './TimelineResponsive'
 
 /**
@@ -501,5 +503,42 @@ describe('#812 pastille grisée d’un événement passé (paysage)', () => {
         ?.querySelector('.mt-tlm__evt-dot')
     expect(dotOf(EVENTS[0].title)).toHaveClass('mt-evt--past')
     expect(dotOf('Livraison longue')).not.toHaveClass('mt-evt--past')
+  })
+})
+
+/**
+ * #727 — bouton « Aujourd'hui » de la barre d'outils (paysage).
+ * jsdom ne fait pas de layout : on pose la largeur visible à la main. L'oracle est
+ * la position de « aujourd'hui » dans le repère du rail (gouttière de piste incluse) :
+ * la journée d'aujourd'hui doit se poser une demi-pastille à droite de la colonne fixe des
+ * lanes (la pastille d'un événement ponctuel du jour touche la colonne sans passer dessous),
+ * soit `scrollLeft = todayInRail - MOBILE_LANE_TRACK_OFFSET_PX - PIN_HALF_WIDTH_PX`.
+ */
+describe('#727 — bouton Aujourd’hui (paysage)', () => {
+  it('recentersOnTodayWhenTodayButtonPressed', async () => {
+    const user = userEvent.setup()
+    renderLandscape()
+    const scroll = screen.getByTestId('timeline-scroll')
+    const visibleWidth = 844
+    Object.defineProperty(scroll, 'clientWidth', { configurable: true, value: visibleWidth })
+    const todayLeftPx = Number.parseFloat(
+      (document.querySelector('.mt-tlm__today') as HTMLElement).style.left,
+    )
+    const todayInRail = MOBILE_LANE_TRACK_OFFSET_PX + todayLeftPx
+    // Calage attendu : le jour une demi-pastille à droite de la colonne des lanes (et non au centre).
+    const expectedScrollLeft = todayInRail - MOBILE_LANE_TRACK_OFFSET_PX - PIN_HALF_WIDTH_PX
+    // Précondition : le calage n'est pas rabattu à 0 et diffère du centrage, sinon le test ne prouve rien.
+    expect(expectedScrollLeft).toBeGreaterThan(0)
+    expect(expectedScrollLeft).not.toBe(todayInRail - visibleWidth / 2)
+    expect(expectedScrollLeft).not.toBe(todayInRail - MOBILE_LANE_TRACK_OFFSET_PX)
+
+    // La frise est défilée loin de la date du jour.
+    act(() => {
+      scroll.scrollLeft = todayInRail + 900
+    })
+
+    await user.click(screen.getByRole('button', { name: 'common.buttons.today' }))
+
+    expect(scroll.scrollLeft).toBe(expectedScrollLeft)
   })
 })
