@@ -28,8 +28,8 @@ import {
  * RÉSERVE ESTIMÉE, SANS DOM.
  *  - largeur du texte = nombre de caractères × chasse moyenne de la police du libellé
  *    (Archivo semibold ; mesurée en navigateur le 2026-09-21 sur 12 titres fr/de/en/es :
- *    5,7 à 6,7 px/car. à 12 px, 5,9 à 7,0 à 12,5 px) — retenu ≈ 0,525 em, soit 6,3 px
- *    desktop (12 px) et 6,6 px mobile (12,5 px) ;
+ *    5,7 à 6,7 px/car. à 12 px, 5,9 à 7,0 à 12,5 px) — retenu à l'origine ≈ 0,525 em
+ *    (6,3 px desktop, 6,6 px mobile), relevé au #874 (voir plus bas) ;
  *  - #752 — seconde mesure (Chromium, 1440 px, 12 px, police réelle des libellés de pin) :
  *    le glyphe `↻ ` mesure 12,4 px, compté 18,9 px avec 3 caractères (+ 52 %, soit 34 %
  *    de trop sur la largeur comptée) ; 9 titres en capitales fr/de/en/es mesurent 7,0 à
@@ -41,10 +41,9 @@ import {
  *    chaque lettre capitale ajoute `UPPERCASE_EXTRA_CHARS` : une chasse globale plus haute
  *    surréserverait de près de 20 % les titres en minuscules (calibrage d'origine). Sur
  *    l'échantillon, la place estimée couvre chaque titre de 4 à 34 px (au moins 2 %) et
- *    dépasse la mesure de 9,1 % en moyenne (0,35 par capitale donnerait 10,5 %, au-delà du
+ *    dépasse la mesure de 9,1 % en moyenne (une surcharge plus haute dépasserait le
  *    seuil). Sous Linux (CI), les avances de glyphe arrondies à l'entier élargissent ces titres :
- *    0,34 par capitale couvre les deux rendus (voir `UPPERCASE_EXTRA_CHARS`). La chasse des
- *    minuscules (0,525 em, 6,3 / 6,6 px) n'a pas été remesurée.
+ *    la surcharge couvre les deux rendus (voir `UPPERCASE_EXTRA_CHARS`).
  *    Rejouable : `e2e/sprint-752-label-width-estimate.spec.ts` ;
  *  - LIMITES DE LA MESURE : faite sous Windows, recontrôlée sous Linux pour les capitales (le glyphe `↻` peut
  *    venir d'une police de repli qui varie selon la plateforme, donc sa largeur aussi) ;
@@ -67,22 +66,16 @@ import {
  * Conséquence assumée : davantage de rangées quand les titres sont longs.
  *
  * #874 — RECALIBRAGE DE LA CHASSE DES MINUSCULES (décision : option recalibrage, ni mesure en
- * direct ni ellipse acceptée). Mesure sous Linux (CI, image Playwright 1.61 noble, Chromium,
- * 12 px, `e2e/sprint-874-label-width-linux.spec.ts`) : « renouvellement assurance maison »
- * (31 caractères minuscules) mesure 204 px pour 196 px réservés (`ceil(31 × 6,3)`), coupé par
- * l'ellipse alors qu'il tient dans 240 px. Il faut au moins 204 / 31 = 6,58 px par caractère :
- * la chasse desktop passe à 6,6 px (205 px réservés, 1 px de marge), la mobile à 6,9 px
- * (même rapport 12,5 / 12). Choix du recalibrage : une mesure en direct romprait la pureté de
- * `layoutLane` (voir ci-dessus), et accepter l'ellipse laisserait un titre courant coupé alors
- * qu'il tient dans le plafond. Les constantes liées suivent, pour que rien d'autre ne bouge :
- * la capitale garde sa largeur réservée (`UPPERCASE_EXTRA_CHARS` 0,34 à 0,27, soit 1,34 × 6,3
- * ≈ 1,27 × 6,6 px) et le préfixe de série reste à 13,2 px comptés (2,0 × 6,6, contre 12,4
- * mesurés). Contrepartie assumée : les titres en minuscules réservent environ 4,8 % de plus
- * (rendu Mac compris, chasse non remesurée sur ce rendu) et un titre moyen prend une rangée
- * un peu plus tôt. Écart moyen réservé / mesuré des 9 capitales du #752 : 9,5 % sur les
- * mesures Windows (seuil 10 %) et 6,4 % sous Linux (spec #752). Marge nulle sous Linux sur
- * « STEUERERKLÄRUNG ABGEBEN » (192 px mesurés, 192 réservés) : 0,278 gagnerait 1 px mais ferait
- * passer l'écart Windows à 10,1 %.
+ * direct ni ellipse acceptée). Sous Linux (CI, image Playwright 1.61 noble, Chromium, 12 px,
+ * `e2e/sprint-874-label-width-linux.spec.ts`), « renouvellement assurance maison » (31
+ * caractères minuscules) mesure 204 px, coupé par l'ellipse alors qu'il tient dans 240 px.
+ * La chasse des minuscules monte donc (`LABEL_CHAR_WIDTH_PX`) et les constantes liées suivent
+ * pour que rien d'autre ne bouge : la capitale garde sa largeur réservée et le préfixe de
+ * série reste à environ 13 px comptés. Une mesure en direct romprait la pureté de
+ * `layoutLane` (voir ci-dessus), et accepter l'ellipse laisserait un titre courant coupé.
+ * Contrepartie assumée (tranchée au plan) : les titres en minuscules réservent environ 5 % de
+ * plus, rendu Mac compris (chasse non remesurée sur ce rendu), et un titre moyen prend une
+ * rangée un peu plus tôt. Garde du titre : `label-reserve.test.ts` (#874), sans navigateur.
  */
 
 /** Vue dont on estime les libellés (police et emprise plancher différentes). */
@@ -96,15 +89,15 @@ export const RECURRENCE_PREFIX_CHARS = 2.0
 
 /**
  * Surcharge par lettre capitale (en caractères moyens) : une capitale est plus large (#752).
- * #874 : 0,27 depuis que la chasse des minuscules passe à 6,6 px (une capitale reste réservée
- * à environ 8,4 px, comme avant).
- * Avant cela, 0,34 et non 0,33 : sous Linux, Chromium arrondit chaque avance de glyphe à l'entier
- * (sous Windows elle reste fractionnaire), ce qui élargit les titres en capitales de 2 à 5 % (CI,
- * image Playwright 1.61 noble : « STEUERERKLÄRUNG ABGEBEN » 192 px mesurés, 186,95 sans arrondi,
- * pour 191 px réservés à 0,33). 0,34 est la valeur la plus basse qui couvre les deux rendus :
- * marge d'au moins 1 px sous Linux (écart moyen 6,7 %), 9,8 % sous Windows (seuil 10 %).
+ * Sous Linux, Chromium arrondit chaque avance de glyphe à l'entier (sous Windows elle reste
+ * fractionnaire), ce qui élargit les titres en capitales de 2 à 5 % : la valeur desktop couvre
+ * les deux rendus, avec un écart moyen réservé / mesuré sous le seuil de 10 % (test #752).
+ * La marge Linux de « STEUERERKLÄRUNG ABGEBEN » est nulle : 1 px de plus exigerait 0,278, qui
+ * passe l'écart Windows à 10,1 %, et la chasse des minuscules est fixée par le titre #874.
+ * Mobile : surcharge propre, pour que la capitale ne soit pas réservée plus étroite qu'avant
+ * le #874 (8,84 px). Chasse mobile extrapolée de la desktop, non mesurée.
  */
-export const UPPERCASE_EXTRA_CHARS = 0.27
+export const UPPERCASE_EXTRA_CHARS = { desktop: 0.27, mobile: 0.282 } as const
 
 /** Départ du libellé d'un pin depuis la date : pin à `x − 5`, largeur 10, gap 6 ⇒ `x + 11`. */
 export const PIN_LABEL_OFFSET_PX = PIN_HALF_WIDTH_PX + 6
@@ -124,7 +117,7 @@ export function estimateLabelWidthPx(title: string, recurring: boolean, view: La
   const capitals = title.match(/\p{Lu}/gu)?.length ?? 0
   const chars =
     Array.from(title).length +
-    capitals * UPPERCASE_EXTRA_CHARS +
+    capitals * UPPERCASE_EXTRA_CHARS[view] +
     (recurring ? RECURRENCE_PREFIX_CHARS : 0)
   return Math.ceil(chars * LABEL_CHAR_WIDTH_PX[view])
 }

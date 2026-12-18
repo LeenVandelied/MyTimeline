@@ -381,3 +381,21 @@ describe('#752 estimation contre les largeurs mesurées dans le navigateur', () 
     expect(gaps.reduce((a, b) => a + b, 0) / gaps.length).toBeLessThanOrEqual(GAP)
   })
 })
+
+describe('#874 titre de 31 caractères en minuscules, mesure Linux', () => {
+  /** Mesuré sous Linux (Chromium, 12 px, image Playwright 1.61 noble), `e2e/sprint-874-label-width-linux.spec.ts`. */
+  const TITLE = 'renouvellement assurance maison'
+  const MEASURED_LINUX_PX = 204
+
+  it('la réserve desktop couvre la largeur mesurée sous Linux, quel que soit l’OS du test', () => {
+    expect(Array.from(TITLE)).toHaveLength(31)
+    expect(estimateLabelWidthPx(TITLE, false, 'desktop')).toBeGreaterThanOrEqual(MEASURED_LINUX_PX)
+    expect(pinLabelMaxPx(pinFootprintPx(TITLE, false, 'desktop'))).toBeGreaterThanOrEqual(
+      MEASURED_LINUX_PX,
+    )
+  })
+
+  it('mobile : une capitale n’est pas réservée plus étroite qu’avant le recalibrage (8,84 px)', () => {
+    expect(estimateLabelWidthPx('A'.repeat(100), false, 'mobile')).toBeGreaterThanOrEqual(884)
+  })
+})

@@ -456,9 +456,9 @@ const LABEL_CASES: ReadonlyArray<{
   centered?: boolean
   /**
    * Titre dont la largeur RENDUE dépend de la police au point de dépasser l'estimation
-   * #746 (6,3 px/car.) : le libellé peut alors être coupé par SA réserve (`--mt-label-max`,
-   * ellipse + `title`, DEC-S98), pas par le bord de piste. Mesuré au S117 : 188 px sur
-   * macOS, 205 px sur la CI Linux pour 196 réservés. La non-troncature n'est pas l'objet
+   * #746 (6,6 px/car. depuis #874) : le libellé peut alors être coupé par SA réserve
+   * (`--mt-label-max`, ellipse + `title`, DEC-S98), pas par le bord de piste. Mesuré au
+   * S117 : 188 px sur macOS, 204 px sur la CI Linux. La non-troncature n'est pas l'objet
    * de #804 : l'oracle porte alors sur la RÉSERVE entière dans la piste.
    */
   fontDependentWidth?: boolean
