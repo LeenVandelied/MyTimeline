@@ -44,13 +44,13 @@ n'a de default deviné : une variable manquante fait soit échouer le boot
 > (DKIM/DMARC), ou l'adresse validée comme expéditeur.
 
 > **`APP_FRONTEND_RESET_URL_BASE` — panne silencieuse la plus coûteuse du déploiement.**
-> `BrevoEmailService.java:68` porte le default `http://localhost:3000/{locale}/reset-password`, et
+> La propriété `app.frontend.reset-url-base` porte le default `http://localhost:3000/{locale}/reset-password`, et
 > `application-prod.properties` **ne le surcharge pas**. Sans cette variable, chaque email
 > de réinitialisation part en production avec un lien vers `localhost` : l'envoi réussit,
 > aucun log ne signale quoi que ce soit, et la fonctionnalité est simplement inutilisable.
 >
 > **Le préfixe de locale est obligatoire** : `https://<domaine>/{locale}/reset-password`, où
-> `{locale}` est remplacé par la langue de l'email (fr, en, es, de ; repli fr), pas
+> `{locale}` est remplacé par la langue de l'email (langues et repli : voir `PasswordResetEmailTemplate`), pas
 > `https://<domaine>/reset-password`. Le frontend est en `localePrefix: 'always'`, donc une
 > URL non préfixée dépend d'une redirection — et le garde canonique #322 **supprime la query
 > string** en redirigeant (comportement délibéré anti-open-redirect, épinglé par

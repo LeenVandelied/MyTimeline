@@ -109,11 +109,11 @@ services:
 
       # --- Lien de réinitialisation de mot de passe ---
       # ⚠ LE DÉFAUT DU CODE EST `http://localhost:3000/{locale}/reset-password`
-      # (BrevoEmailService.java:68) et application-prod.properties NE LE SURCHARGE PAS.
+      # (propriété app.frontend.reset-url-base) et application-prod.properties NE LE SURCHARGE PAS.
       # Sans cette ligne, tous les emails de reset partent en production avec un lien
       # vers localhost : la fonctionnalité est cassée SANS erreur ni log.
       # Le préfixe de locale est OBLIGATOIRE (`localePrefix: 'always'`) : `{locale}` est
-      # remplacé par la langue de l'email (fr, en, es, de). Une URL non
+      # remplacé par la langue de l'email (langues : voir PasswordResetEmailTemplate). Une URL non
       # préfixée dépend d'une redirection, et le garde canonique #322 SUPPRIME la query
       # string en redirigeant (middleware.test.ts:90) — le token serait perdu.
       APP_FRONTEND_RESET_URL_BASE: ${PUBLIC_ORIGIN:-https://matimeline.com}/{locale}/reset-password

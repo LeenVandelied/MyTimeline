@@ -74,6 +74,11 @@ public class BrevoEmailService implements EmailService {
         this.senderEmail = senderEmail;
         this.senderName = senderName;
         this.resetUrlBase = resetUrlBase;
+        if (!resetUrlBase.contains(LOCALE_PLACEHOLDER)) {
+            // Valeur de la base volontairement absente du message (config, pas de donnée du mail).
+            log.warn("app.frontend.reset-url-base ne contient pas {locale} : le lien de réinitialisation "
+                    + "gardera une langue figée, quelle que soit la langue de la demande.");
+        }
     }
 
     @Override

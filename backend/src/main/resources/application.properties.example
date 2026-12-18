@@ -55,7 +55,7 @@ BREVO_API_KEY=
 BREVO_SENDER_EMAIL=
 BREVO_SENDER_NAME=
 # Base de l'URL de reinitialisation cote front (#53). Le token est ajoute en ?token=...
-# {locale} est remplace par la langue de la demande (fr, en, es, de).
+# {locale} est remplace par la langue de la demande (langues : voir PasswordResetEmailTemplate).
 # Default dev : http://localhost:3000/{locale}/reset-password
 RESET_URL_BASE=
 # Duree de validite du token de reinitialisation en minutes (cadrage S8 : 15)
