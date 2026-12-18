@@ -309,11 +309,6 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
     if (active !== formRef.current && active !== document.body) return
     submit.focus({ preventScroll: true })
   }, [submitState, isOnline])
-  // #1130 — fermer le formulaire annule l'attente : pas de focus rendu à retardement à la réouverture.
-  const handleCancel = () => {
-    refocusSubmitPending.current = false
-    onCancel()
-  }
   // #300 — champs gouvernés par l'asymétrie du contrat create/update (cf. `EventFormMode`).
   const isCreate = mode === 'create'
 
@@ -525,7 +520,7 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
             'border-rule-emphasis text-ink-muted hover:bg-surface-2',
             TOUCH_TARGET_BUTTON,
           )}
-          onClick={handleCancel}
+          onClick={onCancel}
           disabled={submitting}
         >
           {tCommon('buttons.cancel')}

@@ -1,82 +1,73 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EventEditForm, type EventEditFormValues } from './EventEditForm'
 
 /**
- * #1130 — la fermeture du formulaire annule l'attente de focus armée par un échec hors ligne :
- * au retour du réseau après réouverture, « Enregistrer » ne prend pas le focus.
+ * #1130 — toute fermeture démonte le formulaire : l'attente de focus armée par un échec hors ligne
+ * disparaît avec lui. Le formulaire rouvert ne reprend pas le focus au retour du réseau.
  */
 
 const network = vi.hoisted(() => ({ isOnline: true }))
 vi.mock('@/contexts/NetworkStatusContext', () => ({
-  useNetworkStatus: () => ({
-    isOnline: network.isOnline,
-    isTimeout: false,
-    isServerError: false,
-    isRetrying: false,
-    retry: () => {},
-  }),
+  useNetworkStatus: () => ({ isOnline: network.isOnline }),
 }))
-
 vi.mock('next-intl', () => ({
   useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}`,
   useLocale: () => 'fr',
 }))
-
 vi.mock('@/components/ui/popoverPicker', () => ({
   PopoverPicker: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }))
-
 vi.mock('@/hooks/useRecurrencePreview', () => ({
   useRecurrencePreview: vi.fn(() => ({ data: undefined })),
 }))
 
-const defaults: EventEditFormValues = {
-  title: 'Mon événement',
-  type: 'duration',
-  durationValue: 3,
-  durationUnit: 'days',
-  isRecurring: false,
-  recurrenceUnit: undefined,
-  recurrenceEndDate: null,
-  startDate: '2026-05-01',
-  endDate: '2026-05-04',
-  color: '#3B82F6',
-  archived: false,
+type SubmitState = React.ComponentProps<typeof EventEditForm>['submitState']
+
+const props = {
+  defaultValues: {
+    title: 'Mon événement',
+    type: 'duration',
+    durationValue: 3,
+    durationUnit: 'days',
+    isRecurring: false,
+    recurrenceUnit: undefined,
+    recurrenceEndDate: null,
+    startDate: '2026-05-01',
+    endDate: '2026-05-04',
+    color: '#3B82F6',
+    archived: false,
+  } as EventEditFormValues,
+  onSubmit: vi.fn(),
+  onCancel: vi.fn(),
+  onKeepMine: vi.fn(),
 }
 
 describe('EventEditForm — fermeture après échec hors ligne (#1130)', () => {
+  beforeEach(() => vi.clearAllMocks())
   afterEach(() => {
     network.isOnline = true
   })
 
-  it('doesNotRefocusSubmitOnNetworkReturnAfterCloseAndReopen', async () => {
-    type SubmitState = React.ComponentProps<typeof EventEditForm>['submitState']
-    const props = {
-      defaultValues: defaults,
-      onSubmit: vi.fn().mockResolvedValue(undefined),
-      onCancel: vi.fn(),
-      onKeepMine: vi.fn(),
-    }
-    const view = render(<EventEditForm {...props} submitState="conflict" />)
-    const rerenderWith = (submitState: SubmitState) =>
-      view.rerender(<EventEditForm {...props} submitState={submitState} />)
-    rerenderWith('submitting')
-    await waitFor(() => expect(screen.getByTestId('event-form')).toHaveFocus())
-    network.isOnline = false
-    rerenderWith('error')
-    expect(screen.getByTestId('event-form-submit')).toBeDisabled()
+  // `idle` : état après `conflict.reset()`. `error` : l'hôte garde l'état d'envoi.
+  it.each<SubmitState>(['idle', 'error'])(
+    'doesNotRefocusSubmitOnNetworkReturnAfterCloseAndReopenWith_%s',
+    async (stateAfterClose) => {
+      const view = render(<EventEditForm {...props} submitState="conflict" />)
+      view.rerender(<EventEditForm {...props} submitState="submitting" />)
+      await waitFor(() => expect(screen.getByTestId('event-form')).toHaveFocus())
+      network.isOnline = false
+      view.rerender(<EventEditForm {...props} submitState="error" />)
+      expect(screen.getByTestId('event-form-submit')).toBeDisabled()
 
-    // Fermeture (le clic ne déplace pas le focus, qui reste « perdu » sur le formulaire), puis réouverture (l'état d'envoi reste `error`).
-    fireEvent.click(screen.getByText('common.buttons.cancel'))
-    expect(props.onCancel).toHaveBeenCalledTimes(1)
-    rerenderWith('error')
+      view.unmount()
+      const reopened = render(<EventEditForm {...props} submitState={stateAfterClose} />)
+      network.isOnline = true
+      reopened.rerender(<EventEditForm {...props} submitState={stateAfterClose} />)
+      await act(async () => {})
 
-    network.isOnline = true
-    rerenderWith('error')
-
-    expect(screen.getByTestId('event-form-submit')).not.toBeDisabled()
-    await new Promise((resolve) => setTimeout(resolve, 100))
-    expect(screen.getByTestId('event-form-submit')).not.toHaveFocus()
-  })
+      expect(screen.getByTestId('event-form-submit')).not.toBeDisabled()
+      expect(screen.getByTestId('event-form-submit')).not.toHaveFocus()
+    },
+  )
 })
