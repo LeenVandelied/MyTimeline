@@ -149,6 +149,11 @@ export const TimelineMobileLandscape: React.FC<TimelineMobileLandscapeProps> = (
           </button>
         </div>
 
+        {/* #727 — squelette : bouton « Aujourd'hui », sans comportement. */}
+        <button type="button" data-testid="timeline-today-button">
+          {t('common.buttons.today')}
+        </button>
+
         {/* Toggle minimap : masquable par l'utilisateur. Neutralisé (désactivé)
             si la hauteur force déjà le masquage (contrainte d'espace prime). */}
         <button

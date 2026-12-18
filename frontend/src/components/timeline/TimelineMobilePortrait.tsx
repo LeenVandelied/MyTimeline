@@ -142,6 +142,11 @@ export const TimelineMobilePortrait: React.FC<TimelineMobilePortraitProps> = ({
             <Plus size={14} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
+
+        {/* #727 — squelette : bouton « Aujourd'hui », sans comportement. */}
+        <button type="button" data-testid="timeline-today-button">
+          {t('common.buttons.today')}
+        </button>
       </div>
 
       {/* Frise scrollable : règle sticky + lanes compactes. */}
