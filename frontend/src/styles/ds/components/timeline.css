@@ -767,8 +767,10 @@
    déclippage, `.mt-zoom__btn:first-child`/`:last-child` portent l'arrondi pour tout le monde
    (plus haut, mêmes valeurs). Les garder ferait chercher une différence qui n'existe pas. */
 .mt-tlm .mt-zoom__btn::before{content:""; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:44px; height:44px;}
-/* #727 — « Aujourd'hui » : même hauteur que les boutons de zoom, boîte réelle de 44px (sans pseudo-hitbox). */
-.mt-tlm__today-btn{min-height:44px; padding:0 var(--space-3); background:var(--color-surface); border:1px solid var(--color-rule-emphasis); border-radius:var(--radius-md); color:var(--color-ink); font-family:var(--font-mono); font-size:11px; white-space:nowrap; cursor:pointer; transition:background var(--dur-micro);}
+/* #727 — « Aujourd'hui » : même hauteur que les boutons de zoom, boîte réelle de 44px (sans pseudo-hitbox).
+   Police mono 11px comme les autres contrôles de la barre mobile, alors que le bouton
+   ordinateur (`.mt-tlv__today-btn`) est en `--font-ui`. */
+.mt-tlm__today-btn{min-height:var(--space-11); padding:0 var(--space-3); background:var(--color-surface); border:1px solid var(--color-rule-emphasis); border-radius:var(--radius-md); color:var(--color-ink); font-family:var(--font-mono); font-size:11px; white-space:nowrap; cursor:pointer; transition:background var(--dur-micro);}
 .mt-tlm__today-btn:hover{background:var(--color-surface-2);}
 
 /* Frise scrollable horizontale. `touch-action:pan-x` : autorise le scroll

@@ -439,9 +439,9 @@ export function useTimelineMobileState(
   const scrollToToday = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
-    // #727 — pose la journée d'aujourd'hui une demi-pastille à droite de la colonne des lanes
-    // (la pastille d'un ponctuel du jour touche la colonne sans passer dessous). Repère rail :
-    // (gouttière + todayLeftPx) - gouttière - demi-pastille. Borne haute laissée au navigateur.
+    // #727 — cale la journée une demi-pastille à droite de la colonne des lanes (voulu, pas un
+    // centrage) : la pastille d'un ponctuel du jour touche la colonne sans passer dessous.
+    // La gouttière de piste s'annule entre repère rail et repère piste. Borne haute : navigateur.
     el.scrollLeft = Math.max(0, todayLeftPx - PIN_HALF_WIDTH_PX)
   }, [todayLeftPx])
 
@@ -525,7 +525,8 @@ export function useTimelineMobileState(
             ((saved.scrollLeft - MOBILE_LANE_TRACK_OFFSET_PX) / savedTrack) * track
           : saved.scrollLeft
     } else if (!anchoredRef.current) {
-      // #706 — repère RAIL + centrage (identique à `scrollToToday`).
+      // #706 — repère RAIL + centrage de l'ouverture (le bouton « Aujourd'hui », lui, cale le jour
+      // contre la colonne, cf. `scrollToToday`).
       node.scrollLeft = Math.max(
         0,
         MOBILE_LANE_TRACK_OFFSET_PX + todayLeftPxRef.current - node.clientWidth / 2,

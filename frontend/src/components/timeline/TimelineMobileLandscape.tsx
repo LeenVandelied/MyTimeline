@@ -61,6 +61,8 @@ export interface TimelineMobileLandscapeProps {
   resources: Resource[]
   locale: string
   today?: Date
+  /** #727 — contexte d'écran (DEC-S85-005) : le bouton « Aujourd'hui » n'existe qu'en `screen`. */
+  layout?: 'embedded' | 'screen'
   onEditEvent?: (event: PositionedEvent) => void
   onDeleteEvent?: (event: PositionedEvent) => void
   /** État partagé injecté par TimelineResponsive (sinon auto-instancié). */
@@ -80,6 +82,7 @@ export const TimelineMobileLandscape: React.FC<TimelineMobileLandscapeProps> = (
   resources,
   locale,
   today,
+  layout = 'screen',
   onEditEvent,
   onDeleteEvent,
   state: injectedState,
@@ -149,15 +152,17 @@ export const TimelineMobileLandscape: React.FC<TimelineMobileLandscapeProps> = (
           </button>
         </div>
 
-        {/* #727 — recentre sur aujourd'hui (gouttière de piste incluse, cf. `scrollToToday`). */}
-        <button
-          type="button"
-          className="mt-tlm__today-btn"
-          onClick={state.scrollToToday}
-          data-testid="timeline-today-button"
-        >
-          {t('common.buttons.today')}
-        </button>
+        {/* #727 — « Aujourd'hui », écran `/timeline` seulement (DEC-S85-005, comme sur ordinateur). */}
+        {layout === 'screen' && (
+          <button
+            type="button"
+            className="mt-tlm__today-btn"
+            onClick={state.scrollToToday}
+            data-testid="timeline-today-button"
+          >
+            {t('common.buttons.today')}
+          </button>
+        )}
 
         {/* Toggle minimap : masquable par l'utilisateur. Neutralisé (désactivé)
             si la hauteur force déjà le masquage (contrainte d'espace prime). */}
