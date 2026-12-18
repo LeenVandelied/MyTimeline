@@ -54,6 +54,8 @@ const DW = { in1: scaleAfterSteps(1), month: INITIAL_PX_PER_DAY, out1: scaleAfte
 const STEP = { month: 30, week: 14 } as const
 /** Aujourd'hui dans l'étendue : J−600 − 130 j de marge. */
 const TODAY_DAY = 730
+/** Position posée à la main avant `- T +` (niveau mois) : loin d'aujourd'hui (8760 px). */
+const MANUAL_SCROLL_PX = 3000
 
 function isoDay(offsetDays: number): string {
   const d = new Date()
@@ -222,11 +224,24 @@ test.describe('#805 — [ / ] enchaînés à + / - : pas de dérive du défileme
     // aujourd'hui au bord, juste après la colonne des lanes (#876).
     await page.keyboard.press('t')
     await expectAnchored(page, 'T', scaleReadout(DW.month), TODAY_DAY, DW.month)
+    // La vue est déplacée À LA MAIN (sans toucher `offsetDays`, qui vaut déjà aujourd'hui) :
+    // sans cela, `T` retomberait sur la position d'avant et la garde ci-dessous ne
+    // distinguerait rien (aujourd'hui au bord = la position posée par le `T` précédent).
+    const scrollRail = page.getByTestId('timeline-scroll')
+    await scrollRail.evaluate(
+      (el, left) => el.scrollTo({ left, behavior: 'instant' }),
+      MANUAL_SCROLL_PX,
+    )
+    const beforeSequence = await settledScroll(page)
+    expect(
+      Math.abs(beforeSequence.scrollLeft - TODAY_DAY * DW.month),
+      'prémisse : la vue posée à la main est loin d’aujourd’hui',
+    ).toBeGreaterThan(50)
     // `- T +` d'une traite. `offsetDays` vaut DÉJÀ aujourd'hui : l'effet #392 ne rejoue
     // rien et `T` se réduit à `scrollToToday`, qui pose aujourd'hui au bord (repère PISTE,
     // #876) à l'échelle dézoomée (8 px/j, #593). Le `+` qui suit doit re-projeter CETTE position
-    // (jour ancré = scrollLeft / 8), pas l'ancre d'avant `T` — ce que faisait l'écriture
-    // smooth.
+    // (jour ancré = scrollLeft / 8), pas l'ancre d'avant `T` (la position posée à la main) —
+    // ce que faisait l'écriture smooth.
     await pressAll(page, ['-', 't', '+'])
     await expect(page.getByTestId('timeline-zoom-level')).toHaveText(scaleReadout(DW.month))
     const after = await settledScroll(page)
@@ -265,5 +280,8 @@ test.describe('#805 — [ / ] enchaînés à + / - : pas de dérive du défileme
       Math.abs(after.scrollLeft - expected),
       `- T + : attendu ${expected} px (aujourd'hui au bord au Trimestre, re-projeté), lu ${after.scrollLeft} px`,
     ).toBeLessThanOrEqual(3)
+    // Et la position n'est PAS celle d'avant la séquence (la vue posée à la main) : sinon
+    // l'oracle ci-dessus ne distinguerait rien.
+    expect(Math.abs(after.scrollLeft - beforeSequence.scrollLeft)).toBeGreaterThan(50)
   })
 })

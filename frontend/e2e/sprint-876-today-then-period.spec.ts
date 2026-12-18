@@ -8,7 +8,7 @@ import { INITIAL_PX_PER_DAY, scaleReadout } from './support/timeline-zoom'
 /**
  * #876 — après `T`, `]` avance d'une période exacte et `[` recule d'une période exacte.
  *
- * `T` pose aujourd'hui AU BORD, juste après la colonne des lanes : la vue coïncide alors
+ * `T` (appuyé deux fois : le 2e est celui que le centrage faussait) pose aujourd'hui AU BORD, juste après la colonne des lanes : la vue coïncide alors
  * avec `offsetDays × dayWidth`, la position dont `[` / `]` partent. Avec un centrage de
  * `T`, la vue affichée était à une demi-largeur d'écran de cette position : `T` puis `[`
  * ne reculait que de quelques pixels et `T` puis `]` avançait de plus d'une période.
@@ -119,6 +119,9 @@ test.describe('#876 /timeline — [ et ] après T avancent d’une période exac
   ] as const) {
     test(`T puis ${key} : saut d'une période exacte (${sign * PERIOD_PX} px)`, async ({ page }) => {
       await gotoTimeline(page)
+      // DEUX appuis : le 1er `T` pose `offsetDays`, dont l'effet écrit déjà le bord. Seul le
+      // 2e (`offsetDays` inchangé, donc `scrollToToday` seul) montrait le défaut du centrage.
+      await pressAndSettle(page, 't')
       const afterT = await pressAndSettle(page, 't')
       expect(
         afterT.scrollLeft + PERIOD_PX,

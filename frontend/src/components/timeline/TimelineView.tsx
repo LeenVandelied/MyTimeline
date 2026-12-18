@@ -1309,6 +1309,11 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
    */
   const autoAnchorRef = useRef(0)
   /**
+   * #876 — Vrai quand la dernière ancre posée par le code est celle de `T` (aujourd'hui
+   * au bord) : un changement d'étendue la rejoue alors au bord, pas au centre d'ouverture.
+   */
+  const todayAtEdgeRef = useRef(false)
+  /**
    * #593 — Ancre du zoom à la molette : jour sous le curseur (en JOURS, #449) et
    * abscisse du curseur dans le conteneur. Posée par l'écouteur `wheel`, consommée
    * par la re-projection : le jour regardé reste sous le curseur, pas au bord gauche.
@@ -1458,6 +1463,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     el.scrollTo({ left: Math.max(0, target), behavior: 'instant' })
     recordScrollAnchor()
     autoAnchorRef.current = anchorDaysRef.current
+    todayAtEdgeRef.current = true
   }, [todayLeftPx, recordScrollAnchor])
 
   /**
@@ -1496,8 +1502,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     const el = scrollRef.current
     if (!el) return
     if (anchorDaysRef.current !== autoAnchorRef.current) return
-    // Repère RAIL + centrage (à l'ouverture seulement : `T` met aujourd'hui au bord, #876), cf. #392.
-    const target = Math.max(0, LANE_TRACK_OFFSET_PX + todayLeftPxRef.current - el.clientWidth / 2)
+    // Ouverture : repère RAIL + centrage (cf. #392). Après un `T` : aujourd'hui au bord,
+    // comme `scrollToToday` (#876).
+    const target = Math.max(
+      0,
+      todayAtEdgeRef.current
+        ? todayLeftPxRef.current
+        : LANE_TRACK_OFFSET_PX + todayLeftPxRef.current - el.clientWidth / 2,
+    )
     // `behavior:'instant'` NEUTRALISE le `scroll-behavior:smooth` du conteneur
     // (`ds/components/timeline.css:127`). Poser une position n'est pas naviguer :
     // animer 60 000 px au montage laisse la frise plusieurs centaines de ms sur
