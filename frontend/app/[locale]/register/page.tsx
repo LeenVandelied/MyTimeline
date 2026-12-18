@@ -19,6 +19,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { useAuth } from '@/hooks/useAuth'
+import { readRetryAfterSeconds } from '@/services/retryAfter'
 import { createRegisterFormSchema, type RegisterFormValues } from '@/lib/schemas/auth'
 import { AuthCornerControls } from '@/components/auth/AuthCornerControls'
 import { AuthSplitLayout } from '@/components/auth/AuthSplitLayout'
@@ -55,6 +56,13 @@ export default function RegisterPage({ params }: { params: Promise<{ locale: str
       if (axios.isAxiosError(error) && error.response?.status === 409) {
         // BR-AUT-001 : username déjà pris → message inline sous le champ username.
         form.setError('username', { message: t('common.register.errors.usernameTaken') })
+      } else if (axios.isAxiosError(error) && error.response?.status === 429) {
+        const seconds = readRetryAfterSeconds(error)
+        setServerError(
+          seconds
+            ? t('common.rateLimit.retryAfter', { seconds })
+            : t('common.register.errors.generic'),
+        )
       } else {
         setServerError(t('common.register.errors.generic'))
       }
