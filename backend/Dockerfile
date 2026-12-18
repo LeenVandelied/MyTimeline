@@ -21,6 +21,9 @@ RUN mvn -B -q clean package -DskipTests
 FROM eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b AS runtime
 WORKDIR /app
 
+# Zone du conteneur alignée sur la zone UTC fixée par l'application.
+ENV TZ=UTC
+
 # curl pour le HEALTHCHECK (image temurin-jre = base Ubuntu sans curl).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
