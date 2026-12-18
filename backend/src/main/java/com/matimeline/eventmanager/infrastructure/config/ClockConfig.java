@@ -1,8 +1,6 @@
 package com.matimeline.eventmanager.infrastructure.config;
 
 import java.time.Clock;
-import java.time.ZoneId;
-import java.util.TimeZone;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,11 +15,6 @@ public class ClockConfig {
 
     @Bean
     public Clock systemClock() {
-        return Clock.system(ZoneId.of("UTC"));
-    }
-
-    /** Fixe la zone par défaut de la JVM à UTC, quel que soit l'hôte (appelé par DefaultTimeZoneLock). */
-    public static void lockDefaultTimeZoneToUtc() {
-        TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+        return Clock.system(DefaultTimeZoneLock.UTC);
     }
 }
