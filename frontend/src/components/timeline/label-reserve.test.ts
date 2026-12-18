@@ -18,6 +18,7 @@ import {
   trailingLabelReservePx,
 } from './label-reserve'
 import {
+  DAY_WIDTH_PX,
   FIT_EDGE_AIR_PX,
   FIT_MARGINS_PX,
   PIN_FOOTPRINT_PX,
@@ -296,9 +297,9 @@ describe('#804 (suite) — réserve de queue du recadrage F', () => {
     expect(reserveAt([recurring], 9)).toBe(pinFootprintPx(MID, true, 'desktop'))
   })
 
-  it('seuls les événements du DERNIER jour comptent ; le plus large l’emporte', () => {
+  it('un pin antérieur compte par son dépassement à l’échelle la plus serrée ; le plus large l’emporte', () => {
     const events = [pin('l', '2026-07-05', LONG_DE), pin('s', '2026-07-10', SHORT)]
-    expect(reserveAt(events, 9)).toBe(PIN_FOOTPRINT_PX.desktop)
+    expect(reserveAt(events, 9)).toBe(240)
     const tie = [pin('s', '2026-07-10', SHORT), pin('m', '2026-07-10', MID)]
     expect(reserveAt(tie, 9)).toBe(pinFootprintPx(MID, false, 'desktop'))
   })
@@ -310,12 +311,12 @@ describe('#804 (suite) — réserve de queue du recadrage F', () => {
     expect(reserveAt([lowContrast], 9)).toBe(outsideLabelTrailPx(MID, false))
   })
 
-  it('ressource non affichée : ignorée ; rien au dernier jour : 0', () => {
+  it('ressource non affichée : ignorée ; pin court antérieur : son dépassement à l’échelle la plus serrée', () => {
     const hidden = { ...pin('h', '2026-07-10', LONG_DE), resourceId: 'r2' }
     expect(reserveAt([hidden, pin('s', '2026-07-10', SHORT)], 9, ['r1'])).toBe(
       PIN_FOOTPRINT_PX.desktop,
     )
-    expect(reserveAt([pin('s', '2026-07-05', SHORT)], 9)).toBe(0)
+    expect(reserveAt([pin('s', '2026-07-05', SHORT)], 9)).toBe(89)
     expect(fitMarginsForTrailReserve(0)).toEqual(FIT_MARGINS_PX.desktop)
   })
 
@@ -344,6 +345,28 @@ describe('#804 (suite) — réserve de queue du recadrage F', () => {
     // Réserve réelle ⇒ fin du libellé à 35 px du bord droit.
     expect(labelEndPx(fitMarginsForTrailReserve(reserve))).toBeLessThanOrEqual(
       824 - FIT_EDGE_AIR_PX + 1e-9,
+    )
+  })
+})
+
+describe('#875 réserve de queue : libellé d’un pin antérieur au dernier jour', () => {
+  // rangeStart = 01/07 : le 09/07 est le jour 8, le 10/07 le jour 9 (dernier jour).
+  const index = (events: FullCalendarEvent[]) => indexEventsByResource(events, rangeStart, now)
+  const pin = (id: string, day: string, title: string) =>
+    fcEvent(id, day, day, { type: 'single', title })
+  /** Titre de 31 caractères en minuscules (mesuré 204 px sous Linux, #874). */
+  const LONG_31 = 'renouvellement assurance maison'
+
+  it('trailing reserve counts a long pin placed one day before the last day', () => {
+    const events = [pin('s', '2026-07-10', SHORT), pin('l', '2026-07-09', LONG_31)]
+    const reserve = trailingLabelReservePx(index(events), ['r1'], 9)
+    // Partie du libellé de la veille au-delà du dernier jour, au niveau semaine (34 px/j).
+    const eveOverhangPx =
+      PIN_LABEL_OFFSET_PX + estimateLabelWidthPx(LONG_31, false, 'desktop') - DAY_WIDTH_PX.week
+    expect(eveOverhangPx).toBeGreaterThan(PIN_FOOTPRINT_PX.desktop)
+    expect(reserve).toBeGreaterThanOrEqual(eveOverhangPx)
+    expect(fitMarginsForTrailReserve(reserve).trailPx).toBeGreaterThanOrEqual(
+      eveOverhangPx + FIT_EDGE_AIR_PX,
     )
   })
 })

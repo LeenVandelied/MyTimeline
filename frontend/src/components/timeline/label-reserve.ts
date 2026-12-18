@@ -4,6 +4,7 @@ import {
   eventKind,
   FIT_EDGE_AIR_PX,
   FIT_MARGINS_PX,
+  FIT_MIN_PX_PER_DAY,
   PIN_FOOTPRINT_PX,
   PIN_HALF_WIDTH_PX,
   type EventGeometry,
@@ -179,19 +180,32 @@ export function applyLabelReserves(
 }
 
 /**
- * #804 (suite, Sprint 117) — RÉSERVE DE QUEUE d'un recadrage `F` : emprise (px) que le
- * libellé des événements finissant au DERNIER jour de l'étendue occupe après ce jour,
- * avec la même estimation que le rendu (`applyLabelReserves`, vue desktop : seule la
- * frise desktop recadre). Ponctuel : `pinFootprintPx` (plancher 100 px) ; barre à
- * libellé extérieur : `outsideLabelTrailPx` ; barre à libellé intérieur : 0. `0` si
- * aucun événement affiché ne finit à `endDay`.
+ * #804 (suite, Sprint 117) — RÉSERVE DE QUEUE d'un recadrage `F` : emprise (px) dont le
+ * libellé des événements affichés dépasse le dernier jour de l'étendue (`endDay`), avec la
+ * même estimation que le rendu (`applyLabelReserves`, vue desktop : seule la frise desktop
+ * recadre). Règle, par événement :
+ *  - ponctuel au dernier jour : `pinFootprintPx` entier (plancher 100 px) ;
+ *  - ponctuel antérieur (#875) : `pinFootprintPx` moins la distance à `endDay` en pixels,
+ *    à l'échelle `FIT_MIN_PX_PER_DAY` ; ignoré s'il ne dépasse pas ;
+ *  - barre à libellé extérieur finissant à `endDay` : `outsideLabelTrailPx` ;
+ *  - barre à libellé intérieur, barre ne finissant pas à `endDay`, ponctuel après
+ *    `endDay` : ignorés.
+ * Le plus grand l'emporte ; `0` si aucun événement ne dépasse `endDay`. Le plancher de
+ * 135 px de la marge droite n'est PAS appliqué ici : c'est `fitMarginsForTrailReserve`
+ * qui le pose.
  *
  * Vit ici et non dans `zoom.ts` : ce module importe `zoom.ts` (et évalue
  * `PIN_HALF_WIDTH_PX` au chargement) — l'inverse créerait un cycle avec TDZ (#804).
  *
- * LIMITE ASSUMÉE : seuls les événements du dernier jour comptent. Un pin un jour plus tôt
- * au libellé plus long peut, à forte échelle, dépasser davantage ; le cadrage dépendrait
- * alors du niveau qu'il sert à choisir (calcul circulaire), pour un cas marginal.
+ * #875 — Le niveau choisi par `computeFit` dépend de la marge (calcul circulaire) : le
+ * dépassement d'un pin antérieur se calcule donc à l'échelle la plus LARGE du recadrage
+ * (`FIT_MIN_PX_PER_DAY`, la « borne large » de `zoom.ts`, 2,2 px/jour), où un même écart en
+ * jours pèse le moins de pixels. C'est une borne haute, indépendante du niveau finalement
+ * retenu, sans seconde passe.
+ * Contrepartie assumée : à cette échelle, un pin long élargit la marge droite (au-delà du
+ * plancher 135 px) jusqu'à environ 68 jours avant la fin ((251 − 100) / 2,2, 251 étant
+ * l'emprise maximale), et la réserve ne retombe à 0 qu'au-delà d'environ 114 jours
+ * (251 / 2,2). Le cadrage laisse alors plus de marge à droite que nécessaire.
  */
 export function trailingLabelReservePx(
   indexed: ReadonlyMap<string, readonly EventGeometry[]>,
@@ -203,9 +217,12 @@ export function trailingLabelReservePx(
     for (const g of indexed.get(resourceId) ?? []) {
       const recurring = isRecurringSeries(g.event)
       if (eventKind(g.event) === 'single') {
-        if (g.dayOffset === endDay) {
-          reserve = Math.max(reserve, pinFootprintPx(g.event.title, recurring, 'desktop'))
-        }
+        if (g.dayOffset > endDay) continue
+        const distancePx = (endDay - g.dayOffset) * FIT_MIN_PX_PER_DAY
+        // Emprise maximale atteinte : le libellé ne dépasse plus, sans estimer sa largeur.
+        if (distancePx >= PIN_LABEL_OFFSET_PX + LABEL_MAX_WIDTH_PX) continue
+        const footprint = pinFootprintPx(g.event.title, recurring, 'desktop')
+        reserve = Math.max(reserve, footprint - distancePx)
         continue
       }
       if (g.dayOffset + g.spanDays !== endDay) continue

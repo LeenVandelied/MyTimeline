@@ -570,3 +570,55 @@ test.describe('#804 — touche F : libellé du pin de queue entier', () => {
     })
   })
 })
+
+/* ============================================================================
+ * #875 — après `F`, le libellé long d'un pin posé UN JOUR avant le dernier pin (court)
+ * est ENTIER : la marge droite ne protégeait que les libellés du dernier jour.
+ * Jeu serré au niveau semaine (34 px/j et plus) avec la marge que demande ce libellé ;
+ * oracle mesuré sur le rendu : fin du libellé dans la piste, texte non coupé.
+ * ========================================================================== */
+
+/** Titre de 31 caractères en minuscules, posé la veille du dernier pin. */
+const EVE_TITLE = 'renouvellement assurance maison'
+const EVE_RESERVE_PX = PIN_LABEL_OFFSET_PX + estimateLabelWidthPx(EVE_TITLE, false, 'desktop')
+const EVE_TRAIL_PX = Math.max(FIT_TRAIL_PX, EVE_RESERVE_PX + FIT_EDGE_AIR_PX)
+
+test.describe('#875 — touche F : libellé du pin de la veille entier', () => {
+  test('F keeps the long label of a pin one day before the last one fully visible at Week level', async ({
+    page,
+  }) => {
+    const usablePx = await gotoTimelineSized(page, (u) => {
+      const span = tightSpan(u, EVE_TRAIL_PX, DAY_WIDTH.week)
+      return [
+        fitProduct(1, [
+          { title: 'S875 Tête', start: 15 },
+          { title: EVE_TITLE, start: 15 + span - 1 },
+          { title: 'S875 Queue', start: 15 + span },
+        ]),
+      ]
+    })
+    expect(usablePx).toBeGreaterThan(0)
+    await page.keyboard.press('f')
+    await expect
+      .poll(async () => {
+        const f = await readLabelFrame(page, 'S875 Tête', EVE_TITLE)
+        return f.labelRight !== null && f.headLeft !== null && f.tailDate !== null
+      })
+      .toBe(true)
+    const eve = await readLabelFrame(page, 'S875 Tête', EVE_TITLE)
+    const last = await readLabelFrame(page, 'S875 Tête', 'S875 Queue')
+    // Prémisse : niveau semaine (un jour de 34 px ou plus, moins de 96 px).
+    const dayPx = (last.tailDate ?? 0) - (eve.tailDate ?? 0)
+    expect(dayPx, 'écart d’un jour entre les deux derniers pins').toBeGreaterThanOrEqual(34 - 0.5)
+    expect(dayPx).toBeLessThan(96)
+    const air = eve.trackRight - (eve.labelRight ?? Infinity)
+    expect(
+      air,
+      `libellé « ${EVE_TITLE} » à ${air} px du bord droit de la piste (négatif : coupé)`,
+    ).toBeGreaterThanOrEqual(0)
+    expect(
+      eve.labelScrollWidth ?? Infinity,
+      `libellé « ${EVE_TITLE} » non tronqué (scrollWidth ≤ clientWidth)`,
+    ).toBeLessThanOrEqual(eve.labelClientWidth ?? 0)
+  })
+})
