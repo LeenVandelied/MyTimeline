@@ -4,6 +4,7 @@ import {
   eventKind,
   FIT_EDGE_AIR_PX,
   FIT_MARGINS_PX,
+  FIT_MIN_PX_PER_DAY,
   PIN_FOOTPRINT_PX,
   PIN_HALF_WIDTH_PX,
   type EventGeometry,
@@ -189,9 +190,16 @@ export function applyLabelReserves(
  * Vit ici et non dans `zoom.ts` : ce module importe `zoom.ts` (et évalue
  * `PIN_HALF_WIDTH_PX` au chargement) — l'inverse créerait un cycle avec TDZ (#804).
  *
- * LIMITE ASSUMÉE : seuls les événements du dernier jour comptent. Un pin un jour plus tôt
- * au libellé plus long peut, à forte échelle, dépasser davantage ; le cadrage dépendrait
- * alors du niveau qu'il sert à choisir (calcul circulaire), pour un cas marginal.
+ * #875 — MARGE PRUDENTE : un pin antérieur au dernier jour compte aussi quand la fin
+ * estimée de son libellé dépasse ce jour. Le niveau choisi par `computeFit` dépend de la
+ * marge (calcul circulaire) : le dépassement se calcule donc à l'échelle la plus serrée
+ * du recadrage (`FIT_MIN_PX_PER_DAY`), où un même écart en jours pèse le moins de pixels.
+ * C'est une borne haute, indépendante du niveau finalement retenu, sans seconde passe.
+ * Contrepartie assumée : un pin long peu avant le dernier jour peut laisser plus de marge
+ * à droite que nécessaire. Le plancher #804 (100 px) reste le minimum.
+ *
+ * LIMITE ASSUMÉE : seuls les ponctuels débordent ainsi ; une barre à libellé extérieur
+ * ne compte que si elle finit au dernier jour.
  */
 export function trailingLabelReservePx(
   indexed: ReadonlyMap<string, readonly EventGeometry[]>,
@@ -203,9 +211,10 @@ export function trailingLabelReservePx(
     for (const g of indexed.get(resourceId) ?? []) {
       const recurring = isRecurringSeries(g.event)
       if (eventKind(g.event) === 'single') {
-        if (g.dayOffset === endDay) {
-          reserve = Math.max(reserve, pinFootprintPx(g.event.title, recurring, 'desktop'))
-        }
+        if (g.dayOffset > endDay) continue
+        const footprint = pinFootprintPx(g.event.title, recurring, 'desktop')
+        const overhang = footprint - (endDay - g.dayOffset) * FIT_MIN_PX_PER_DAY
+        reserve = Math.max(reserve, g.dayOffset === endDay ? footprint : overhang)
         continue
       }
       if (g.dayOffset + g.spanDays !== endDay) continue
