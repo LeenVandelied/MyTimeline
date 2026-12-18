@@ -191,6 +191,8 @@ describe('#804 (suite) — F : marge droite = réserve réelle du libellé de qu
   const LONG_TITLE = 'Kfz-Haftpflichtversicherungsbeitragserhöhung'
   const FIT_LONG_TAIL_SCALE = 498 / 16
   const FIT_LONG_TAIL_PX = 4006.25
+  const FIT_LONG_BEFORE_TAIL_SCALE = 533.2 / 16
+  const FIT_LONG_BEFORE_TAIL_PX = 4292.25
 
   it('titre long en queue : échelle plus large et avance recalculée', async () => {
     const events = EVENTS.map((e) => (e.id === 'c1' ? { ...e, title: LONG_TITLE } : e))
@@ -208,8 +210,8 @@ describe('#804 (suite) — F : marge droite = réserve réelle du libellé de qu
     const events = EVENTS.map((e) => (e.id === 'a1' ? { ...e, title: LONG_TITLE } : e))
     const { scroll } = setupScreen(events)
     fireEvent.keyDown(window, { key: 'f' })
-    await waitFor(() => expect(pxPerDay()).toBeCloseTo(533.2 / 16, 6))
-    expect(scroll.scrollLeft).toBeCloseTo(4292.25, 6)
+    await waitFor(() => expect(pxPerDay()).toBeCloseTo(FIT_LONG_BEFORE_TAIL_SCALE, 6))
+    expect(scroll.scrollLeft).toBeCloseTo(FIT_LONG_BEFORE_TAIL_PX, 6)
   })
 })
 
