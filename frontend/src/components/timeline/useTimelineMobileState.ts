@@ -33,6 +33,7 @@ import {
   positionEvents,
   DEFAULT_MIN_WIDTH_PX,
   PIN_FOOTPRINT_PX,
+  PIN_HALF_WIDTH_PX,
   zoomReducer,
   type PositionedEvent,
   type ZoomLevel,
@@ -438,9 +439,10 @@ export function useTimelineMobileState(
   const scrollToToday = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
-    // #706 — `todayLeftPx` est en repère PISTE → passage en repère rail.
-    const target = MOBILE_LANE_TRACK_OFFSET_PX + todayLeftPx - el.clientWidth / 2
-    el.scrollLeft = Math.max(0, target)
+    // #727 — pose la journée d'aujourd'hui une demi-pastille à droite de la colonne des lanes
+    // (la pastille d'un ponctuel du jour touche la colonne sans passer dessous). Repère rail :
+    // (gouttière + todayLeftPx) - gouttière - demi-pastille. Borne haute laissée au navigateur.
+    el.scrollLeft = Math.max(0, todayLeftPx - PIN_HALF_WIDTH_PX)
   }, [todayLeftPx])
 
   // #328 — Valeurs fraîches lisibles depuis `setScrollNode`, dont l'identité doit
