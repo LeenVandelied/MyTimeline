@@ -1,10 +1,13 @@
 package com.matimeline.eventmanager.infrastructure.adapters.controllers;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -19,10 +22,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.matimeline.eventmanager.domain.exceptions.CategoryNotFoundException;
 import com.matimeline.eventmanager.domain.exceptions.EventNotFoundException;
 import com.matimeline.eventmanager.domain.exceptions.EventQuotaExceededException;
+import com.matimeline.eventmanager.domain.exceptions.UserNotFoundException;
 import com.matimeline.eventmanager.domain.models.Event;
 import com.matimeline.eventmanager.domain.models.EventCreateCommand;
 import com.matimeline.eventmanager.domain.models.EventUpdateCommand;
@@ -88,6 +94,50 @@ class GlobalExceptionHandlerErrorCodeTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("not_found"))
                 .andExpect(jsonPath("$.message").value("Resource not found"));
+    }
+
+    @Test
+    void categoryNotFoundException_returns404_withoutLeakingId() throws Exception {
+        UUID categoryId = UUID.randomUUID();
+
+        performUpdateThrowing(new CategoryNotFoundException(categoryId))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("not_found"))
+                .andExpect(jsonPath("$.message").value("Resource not found"))
+                .andExpect(content().string(not(containsString(categoryId.toString()))));
+    }
+
+    @Test
+    void userNotFoundException_returns404_withoutLeakingId() throws Exception {
+        UUID userId = UUID.randomUUID();
+
+        performUpdateThrowing(new UserNotFoundException(userId))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("not_found"))
+                .andExpect(jsonPath("$.message").value("Resource not found"))
+                .andExpect(content().string(not(containsString(userId.toString()))));
+    }
+
+    // Même chaîne d'ownership que le cas EventNotFoundException, l'update service lève l'exception donnée.
+    private ResultActions performUpdateThrowing(RuntimeException toThrow) throws Exception {
+        UUID eventId = UUID.randomUUID();
+        UUID productId = UUID.randomUUID();
+        UUID callerId = UUID.randomUUID();
+
+        User caller = new User(callerId, "owner", "owner-username", "x", "USER", "owner@example.test");
+        Product product = new Product(productId, "p", null, caller, List.of());
+        Event event = new Event(eventId, "t", "single", null, null, false, null, null,
+                null, null, productId, null, null, false);
+
+        when(callerResolver.currentUser()).thenReturn(Optional.of(caller));
+        when(eventService.findEventById(eventId)).thenReturn(Optional.of(event));
+        when(productService.findDomainProductById(productId)).thenReturn(Optional.of(product));
+        when(eventService.updateEvent(eq(eventId), any(EventUpdateCommand.class))).thenThrow(toThrow);
+
+        return mockMvc.perform(patch("/api/events/{id}", eventId)
+                .cookie(new Cookie("jwt", "valid-token"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"title\":\"nouveau titre\"}"));
     }
 
     /**
