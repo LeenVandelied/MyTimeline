@@ -759,7 +759,7 @@ test.describe('#1070 — frise mobile PORTRAIT (390×844) : barre de durée', ()
   test('portrait duration bar hitbox stays inside its own lane', async ({ page }) => {
     await openPortrait(page, PORTRAIT_STACKED_PRODUCTS, PORTRAIT_BAR_LOWER)
     const m = await page.evaluate(
-      ({ upper, lower }) => {
+      ({ upper, lower, edge }) => {
         const find = (title: string): Element => {
           const el = document.querySelector(
             `[data-testid="timeline-event"][data-event-title="${title}"]`,
@@ -811,10 +811,17 @@ test.describe('#1070 — frise mobile PORTRAIT (390×844) : barre de durée', ()
           probed,
           upperCenter: inside(up, (u.top + u.bottom) / 2),
           lowerCenter: inside(low, (l.top + l.bottom) / 2),
+          // Juste à l'intérieur de chaque lane, côté du bord partagé : 1,5 px sous le bord
+          // haut de la lane du dessous, 1,5 px au-dessus du trait de séparation (1 px) de
+          // celle du dessus.
+          upperEdge: inside(up, upLane.bottom - 1 - edge),
+          lowerEdge: inside(low, lowLane.top + edge),
+          upperEdgeHit: describe(upLane.bottom - 1 - edge),
+          lowerEdgeHit: describe(lowLane.top + edge),
           strays,
         }
       },
-      { upper: PORTRAIT_BAR_UPPER, lower: PORTRAIT_BAR_LOWER },
+      { upper: PORTRAIT_BAR_UPPER, lower: PORTRAIT_BAR_LOWER, edge: 1.5 },
     )
     // Prémisses : barres à l'aplomb l'une de l'autre, lanes contiguës, centres touchés.
     expect(m.overlap, 'colonne commune aux deux barres').toBeGreaterThan(EPS)
@@ -823,6 +830,16 @@ test.describe('#1070 — frise mobile PORTRAIT (390×844) : barre de durée', ()
     expect(m.lowerCenter, 'le centre de la barre du dessous désigne la barre du dessous').toBe(true)
     expect(m.probed, 'points sondés').toBeGreaterThan(0)
     expect(m.strays, 'points qui désignent la barre de la lane voisine').toEqual([])
+    // Partie positive, symétrique : un toucher juste dans sa lane désigne la barre de cette
+    // lane (ou un descendant), pas le fond de lane.
+    expect(
+      m.lowerEdge,
+      `un toucher juste sous le bord haut de la lane du dessous désigne sa barre (reçu : ${m.lowerEdgeHit})`,
+    ).toBe(true)
+    expect(
+      m.upperEdge,
+      `un toucher juste au-dessus du bord bas de la lane du dessus désigne sa barre (reçu : ${m.upperEdgeHit})`,
+    ).toBe(true)
   })
 
   test('portrait more button and pin keep their 44px target next to a duration bar', async ({
