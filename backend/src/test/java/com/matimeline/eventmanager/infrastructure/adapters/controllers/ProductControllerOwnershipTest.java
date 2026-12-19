@@ -504,4 +504,55 @@ class ProductControllerOwnershipTest {
         verify(service).createProduct(captor.capture());
         org.assertj.core.api.Assertions.assertThat(captor.getValue().userId()).isEqualTo(callerId);
     }
+
+    // ---------------------------------------------------------------------
+    // GET /api/users/{userId}/products/{productId}/events : BR-PRO-008, un produit à soi sans
+    // événement rend 200 et une liste vide ; produit inconnu -> 404 ; produit d'autrui -> 403.
+    // ---------------------------------------------------------------------
+
+    /** BR-PRO-008 : produit possédé sans événement -> 200 avec une liste vide (le service rend []). */
+    @Test
+    void getEventsByProductId_ownProductWithoutEvents_returns200WithEmptyList() throws Exception {
+        User caller = new User(callerId, "Caller", "caller", "pwd", "ROLE_USER", "c@c.com");
+        Product ownProduct = new Product(productId, "mine", null, caller, List.of());
+
+        when(callerResolver.currentUser()).thenReturn(Optional.of(caller));
+        when(productService.findDomainProductById(productId)).thenReturn(Optional.of(ownProduct));
+        when(eventService.findDomainEventByProductId(productId)).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/users/" + callerId + "/products/" + productId + "/events"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    /** Produit inconnu -> 404, aucun événement lu. */
+    @Test
+    void getEventsByProductId_unknownProduct_returns404() throws Exception {
+        User caller = new User(callerId, "Caller", "caller", "pwd", "ROLE_USER", "c@c.com");
+
+        when(callerResolver.currentUser()).thenReturn(Optional.of(caller));
+        when(productService.findDomainProductById(productId)).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/api/users/" + callerId + "/products/" + productId + "/events"))
+                .andExpect(status().isNotFound());
+
+        verifyNoInteractions(eventService);
+    }
+
+    /** BR-PRO-004 : produit d'un autre user -> accès refusé (403, anti-IDOR), aucun événement lu. */
+    @Test
+    void getEventsByProductId_productOwnedByAnotherUser_isRefused() throws Exception {
+        User caller = new User(callerId, "Caller", "caller", "pwd", "ROLE_USER", "c@c.com");
+        User realOwner = new User(otherUserId, "Other", "other", "pwd", "ROLE_USER", "o@o.com");
+        Product foreignProduct = new Product(productId, "foreign", null, realOwner, List.of());
+
+        when(callerResolver.currentUser()).thenReturn(Optional.of(caller));
+        when(productService.findDomainProductById(productId)).thenReturn(Optional.of(foreignProduct));
+
+        mockMvc.perform(get("/api/users/" + callerId + "/products/" + productId + "/events"))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(eventService);
+    }
 }
