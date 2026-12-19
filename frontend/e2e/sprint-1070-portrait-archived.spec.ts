@@ -1,10 +1,11 @@
-import { type Locator, type Page, type Route } from '@playwright/test'
+import { type Locator, type Page } from '@playwright/test'
 import { expect, test } from './support/fixtures'
 import { SHARED } from './support/accounts'
 import { sessionState } from './support/session'
 import { ensureAuthenticated } from './support/auth'
 import { neutralizeDevToolingPointerEvents } from './support/dev-tooling'
-import { MIN_TARGET } from './support/touch-targets'
+import { stubProduct, stubProducts } from './support/timeline-stub'
+import { HIT_STEP, MIN_TARGET, measureHitSpan } from './support/touch-targets'
 
 /**
  * #1070 — BARRE DE DURÉE ARCHIVÉE EN PORTRAIT (390×844). Même défaut que #1069 en paysage :
@@ -13,7 +14,8 @@ import { MIN_TARGET } from './support/touch-targets'
  * toucher sur 44 px comme une barre active (spec `sprint-117-touch-targets`, #1070).
  *
  *  - T1 : même mesure `elementFromPoint` que #877, sur une barre archivée, avec une rangée
- *    en dessous (la lane s'allonge, la zone ne peut pas être rognée par la fin de la frise).
+ *    en dessous (la lane s'allonge).
+ *  - T1 bis : le cas RÉEL de la fiche produit, une lane, une barre archivée, rien dessous.
  *  - T2 : la barre reste grisée (`grayscale(1)` sur la barre ou un ancêtre) et garde son
  *    contour en pointillés, porté par un élément de même hauteur qu'avant (28 px, mesurée
  *    sur la base avant correctif), pas par un calque de zone tactile.
@@ -23,77 +25,31 @@ import { MIN_TARGET } from './support/touch-targets'
  * La frise globale masque les archivés : la barre se mesure sur la fiche du produit.
  */
 const BUDGET = 30_000
-const HIT_STEP = 0.5
-const HIT_RANGE = 40
 // Hauteur de la boîte visible d'une barre portrait, mesurée avant correction.
 const BAR_VISIBLE_HEIGHT = 28
-const PRODUCTS_LIST_RE = /\/api\/users\/[^/]+\/products(\?.*)?$/
 const ARCHIVED_TITLE =
   'S1070 Durée archivée au libellé volontairement très long pour être tronqué par la barre'
 
-function isoDay(offsetDays: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() + offsetDays)
-  const mm = String(d.getMonth() + 1).padStart(2, '0')
-  const dd = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${mm}-${dd}`
-}
-
-const uuid = (prefix: string, n: number) =>
-  `${prefix}-0000-4000-8000-${String(n).padStart(12, '0')}`
-
-const CAT = { id: uuid('10700000', 1), name: 'S1070 Cibles', color: '#1D4ED8' }
-const PRODUCT_ID = uuid('10710000', 41)
-
 // Deuxième événement : chevauche la fin de la barre testée, passe en rangée dessous et
 // reste à droite du centre de la barre mesurée.
-const EVENTS = [
-  { title: ARCHIVED_TITLE, offset: 20, days: 3 },
-  { title: 'S1070 Dessous', offset: 22, days: 3 },
-]
-
-const ARCHIVED_PRODUCTS = [
-  {
-    id: PRODUCT_ID,
-    name: 'S1070 Prod archivé',
-    color: null,
-    category: CAT,
-    events: EVENTS.map((event, i) => ({
-      id: uuid('10720000', 410 + i),
-      title: event.title,
-      type: 'duration',
-      startDate: isoDay(event.offset),
-      endDate: isoDay(event.offset + event.days),
-      productId: PRODUCT_ID,
-      color: '#1D4ED8',
-      archived: true,
-    })),
-  },
-]
-
-async function stubProducts(page: Page): Promise<void> {
-  await page.route(PRODUCTS_LIST_RE, async (route: Route) => {
-    if (route.request().method() !== 'GET') {
-      await route.continue()
-      return
-    }
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(ARCHIVED_PRODUCTS),
-    })
-  })
-}
+const STACKED = stubProduct(41, 'S1070 Prod archivé', [
+  { title: ARCHIVED_TITLE, type: 'duration', offset: 20, days: 3, archived: true },
+  { title: 'S1070 Dessous', type: 'duration', offset: 22, days: 3, archived: true },
+])
+// Cas réel de la fiche produit : une lane, une rangée, rien dessous.
+const ALONE = stubProduct(42, 'S1070 Prod archivé seul', [
+  { title: ARCHIVED_TITLE, type: 'duration', offset: 20, days: 3, archived: true },
+])
 
 test.describe('#1070 — frise mobile PORTRAIT (390×844) : barre de durée archivée', () => {
   test.use({ viewport: { width: 390, height: 844 }, storageState: sessionState(SHARED) })
 
-  async function openArchived(page: Page): Promise<Locator> {
+  async function openArchived(page: Page, prod: typeof STACKED): Promise<Locator> {
     await neutralizeDevToolingPointerEvents(page)
-    await stubProducts(page)
+    await stubProducts(page, [prod])
     await ensureAuthenticated(page)
     // Un archivé s'affiche sur la fiche produit, onglet « tous » (#307).
-    await page.goto(`/fr/products/${PRODUCT_ID}`, { waitUntil: 'domcontentloaded' })
+    await page.goto(`/fr/products/${prod.id}`, { waitUntil: 'domcontentloaded' })
     await page.getByTestId('product-detail-filter-all').click({ timeout: BUDGET })
     await expect(page.getByTestId('timeline-mobile-portrait')).toBeVisible({ timeout: BUDGET })
     const bar = page.locator(`[data-testid="timeline-event"][data-event-title="${ARCHIVED_TITLE}"]`)
@@ -109,38 +65,8 @@ test.describe('#1070 — frise mobile PORTRAIT (390×844) : barre de durée arch
   }
 
   test('portrait archived duration bar hitbox is at least 44px', async ({ page }) => {
-    const bar = await openArchived(page)
-    const m = await bar.evaluate(
-      (el, p) => {
-        const box = el.getBoundingClientRect()
-        const x = box.left + box.width / 2
-        const cy = box.top + box.height / 2
-        const hits = (y: number): boolean => {
-          const hit = document.elementFromPoint(x, y)
-          return hit !== null && (hit === el || el.contains(hit))
-        }
-        let top = cy
-        let bottom = cy
-        if (hits(cy)) {
-          while (top - p.step >= cy - p.range && hits(top - p.step)) top -= p.step
-          while (bottom + p.step <= cy + p.range && hits(bottom + p.step)) bottom += p.step
-        }
-        const describe = (y: number): string => {
-          const n = document.elementFromPoint(x, y)
-          return n ? `${n.tagName}.${(n.getAttribute('class') ?? '').slice(0, 40)}` : 'null'
-        }
-        const lane = el.closest('[data-testid="timeline-resource-row"]')
-        return {
-          box: `${box.width.toFixed(1)}x${box.height.toFixed(1)}`,
-          lane: lane ? lane.getBoundingClientRect().height : 0,
-          centerHit: hits(cy),
-          height: bottom - top + p.step,
-          above: describe(top - p.step),
-          below: describe(bottom + p.step),
-        }
-      },
-      { step: HIT_STEP, range: HIT_RANGE },
-    )
+    const bar = await openArchived(page, STACKED)
+    const m = await measureHitSpan(bar)
     console.log(
       `[#1070 hitbox barre archivée portrait] boîte=${m.box} lane=${m.lane}px zone touchable=${m.height}px (centre touché=${m.centerHit}) — au-dessus : ${m.above} ; au-dessous : ${m.below}`,
     )
@@ -153,8 +79,25 @@ test.describe('#1070 — frise mobile PORTRAIT (390×844) : barre de durée arch
     )
   })
 
+  test('portrait archived duration bar alone in its lane keeps a 44px hitbox', async ({ page }) => {
+    const bar = await openArchived(page, ALONE)
+    const m = await measureHitSpan(bar)
+    console.log(
+      `[#1070 hitbox barre archivée seule portrait] boîte=${m.box} lane=${m.lane}px zone touchable=${m.height}px (centre touché=${m.centerHit}) — au-dessus : ${m.above} ; au-dessous : ${m.below}`,
+    )
+    // Prémisse : une seule rangée, la lane garde sa hauteur de base.
+    expect(m.lane, 'hauteur de la lane (une seule rangée)').toBeCloseTo(44, 0)
+    expect(m.centerHit, 'le centre de la barre archivée désigne la barre').toBe(true)
+    // Seuil = 44 px exacts (88 points au demi-pixel). Le seuil « 44 + un pas » des autres
+    // cas demande un débordement sous la lane, que la frise rogne sous la dernière lane
+    // (au-dessous : `.mt-tlm__minimap`) : il ne peut pas tenir ici.
+    expect(m.height, 'hauteur de la zone qui réagit au toucher').toBeGreaterThanOrEqual(
+      MIN_TARGET,
+    )
+  })
+
   test('portrait archived duration bar stays greyed out', async ({ page }) => {
-    const bar = await openArchived(page)
+    const bar = await openArchived(page, STACKED)
     const m = await bar.evaluate(
       (el, p) => {
         // Le grisage peut être porté par la barre ou un ancêtre (jusqu'à la frise).
@@ -203,7 +146,7 @@ test.describe('#1070 — frise mobile PORTRAIT (390×844) : barre de durée arch
   test('portrait archived duration bar keeps its more button out of the grey filter', async ({
     page,
   }) => {
-    const bar = await openArchived(page)
+    const bar = await openArchived(page, STACKED)
     const more = page
       .locator('.mt-tlm__evt-wrap')
       .filter({ has: page.locator(`[data-event-title="${ARCHIVED_TITLE}"]`) })

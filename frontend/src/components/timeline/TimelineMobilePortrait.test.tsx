@@ -146,6 +146,25 @@ describe('TimelineMobilePortrait', () => {
     )
   })
 
+  // #1070 — seule la DERNIÈRE rangée d'une lane porte `--tail` : sa zone tactile dépasse sous
+  // la lane. Une rangée plus haute a la suivante dessous, dans la même lane.
+  it('#1070 — seul le wrap de la dernière rangée d’une lane porte --tail', () => {
+    renderPortrait({
+      events: [
+        EVENTS[0],
+        { ...EVENTS[0], id: 'e1-overlap', title: 'Chevauche e1' },
+        EVENTS[1],
+      ],
+    })
+    const wraps = screen
+      .getAllByTestId('timeline-event')
+      .map((el) => el.closest('.mt-tlm__evt-wrap') as HTMLElement)
+    // Ordre DOM = ordre des rangées : e1 (rangée 0), e1-overlap (rangée 1), e2 (autre lane).
+    expect(wraps[0]).not.toHaveClass('mt-tlm__evt-wrap--tail')
+    expect(wraps[1]).toHaveClass('mt-tlm__evt-wrap--tail')
+    expect(wraps[2]).toHaveClass('mt-tlm__evt-wrap--tail')
+  })
+
   it('#595 — ponctuel hebdomadaire non borné : « ↻ » + carrés fantômes coupés à l’étendue', () => {
     const { container } = renderPortrait({
       events: [
