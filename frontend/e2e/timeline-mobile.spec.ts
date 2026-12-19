@@ -64,7 +64,7 @@ interface SeededTimeline {
  * ouvre `/fr/timeline` et attend que la variante mobile attendue soit montée.
  *
  * L'event est daté d'aujourd'hui à dessein : la frise se centre sur « today » au
- * montage (`scrollToToday`), donc le bloc est visible sans scroll manuel — le
+ * montage (ancrage initial de `useTimelineMobileState`), donc le bloc est visible sans scroll manuel — le
  * compte PROD accumule les produits des autres specs et le rail peut être large.
  */
 async function seedAndOpenTimeline(

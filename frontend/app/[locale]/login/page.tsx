@@ -18,6 +18,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { useAuth } from '@/hooks/useAuth'
+import { rateLimitMessage } from '@/services/retryAfter'
 import { createLoginSchema, type LoginFormValues } from '@/lib/schemas/auth'
 import { AuthCornerControls } from '@/components/auth/AuthCornerControls'
 import { AuthSplitLayout } from '@/components/auth/AuthSplitLayout'
@@ -53,6 +54,8 @@ export default function LoginPage({ params }: { params: Promise<{ locale: string
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 401) {
         setServerError(t('common.login.errors.invalidCredentials'))
+      } else if (axios.isAxiosError(error) && error.response?.status === 429) {
+        setServerError(rateLimitMessage(error, t, 'common.login.errors.generic'))
       } else {
         setServerError(t('common.login.errors.generic'))
       }

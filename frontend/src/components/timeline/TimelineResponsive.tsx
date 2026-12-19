@@ -55,9 +55,9 @@ export const TimelineResponsive: React.FC<TimelineResponsiveProps> = ({
   onEditEvent,
   onDeleteEvent,
   // #592 (DEC-S85-004/005) — le contexte d'écran ne concerne que la frise
-  // DESKTOP : retenu ici pour que les variantes mobiles, inchangées, ne le
-  // reçoivent jamais (ni prop inconnue, ni comportement implicite).
-  layout,
+  // DESKTOP, sauf le bouton « Aujourd'hui » (#727) que les variantes mobiles
+  // réservent aussi à `screen`.
+  layout = 'embedded',
   onVisibleRangeChange,
   // #806 — marge d'étendue propre à la frise DESKTOP (les variantes mobiles gardent 30 jours).
   rangePadDays,
@@ -106,6 +106,7 @@ export const TimelineResponsive: React.FC<TimelineResponsiveProps> = ({
         {...props}
         onEditEvent={onEditEvent}
         onDeleteEvent={onDeleteEvent}
+        layout={layout}
         state={state}
         selection={selection}
         gestures={gestures}
@@ -120,6 +121,7 @@ export const TimelineResponsive: React.FC<TimelineResponsiveProps> = ({
         {...props}
         onEditEvent={onEditEvent}
         onDeleteEvent={onDeleteEvent}
+        layout={layout}
         state={state}
         selection={selection}
         gestures={gestures}
