@@ -874,15 +874,41 @@
    top = décalage de rangée, bottom = hauteur ajoutée − ce décalage. Rangée 0 d'une lane
    mono-rangée : `top:0; bottom:0`, exactement comme avant. */
 .mt-tlm__evt-wrap{position:absolute; top:var(--mt-row-y, 0px); bottom:calc(var(--mt-lane-extra, 0px) - var(--mt-row-y, 0px)); display:flex; align-items:center; gap:2px;}
-.mt-tlm__evt{position:relative; display:flex; align-items:center; gap:5px; height:28px; min-height:28px; padding:0 8px; border-radius:6px; font-size:11px; font-weight:var(--weight-semibold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; box-shadow:var(--shadow-sm); border:0;}
-/* Pseudo-élément : étend la zone tap à 44px de haut sans agrandir le visuel. */
-.mt-tlm__evt::before{content:""; position:absolute; top:-8px; bottom:-8px; left:0; right:0;}
+.mt-tlm__evt{position:static; display:flex; align-items:center; gap:5px; height:28px; min-height:28px; padding:0 8px; border-radius:6px; font-size:11px; font-weight:var(--weight-semibold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; box-shadow:var(--shadow-sm); border:0;}
+/* Zone tactile d'une barre de durée : 44 px de haut sans agrandir le visuel (#877 paysage,
+   #1070 portrait, partagé).
+   POURQUOI : la barre porte `overflow:hidden` (libellé tronqué). Un pseudo dont le bloc
+   conteneur est la barre est rogné à sa boîte (28 px en portrait, 24 en paysage).
+   COMMENT : la barre n'est PAS positionnée. Le bloc conteneur du pseudo devient
+   `.mt-tlm__evt-wrap` (absolu, une bande de lane de base) et `overflow` ne le rogne plus.
+   `::before` posé sur la bande (centré sur 44 px en paysage, voir plus bas), SANS z-index
+   (avec, il passerait par-dessus le bas du pin de la lane du dessus, `sprint-91-event-pin`).
+   Il couvre aussi la place du `⋯` (même wrap) : voir `.mt-tlm__evt-more` (z-index 1). Aucun
+   z-index sur le wrap (#837).
+   OBTENU en portrait : une zone de 44 px de haut, décalée de 0,5 px vers le bas (de 0,5 px
+   sous le haut de la lane de la barre à 0,5 px sous son bas). La lane de base fait 44 px,
+   filet du bas compris (`border-box`) : la bande du wrap n'en mesure que 43. `::before` =
+   `top:calc(50% - 21px)`, 43,5 px de haut, jusqu'au bas de la lane. `::after` (z-index 1,
+   comme le `⋯`) reprend 0,5 px sous la lane, que la lane suivante, peinte après, recouvre
+   sinon. Le décalage est voulu : mesuré en Chrome (`sprint-117-touch-targets`, 390 px), une
+   zone qui commence à moins de 0,25 px sous le haut de la lane désigne la barre du dessous
+   dans la dernière rangée de pixels de la lane du dessus, et un `::after` de 0,75 px ou plus
+   désigne la barre du dessus dans la première rangée de la lane du dessous. Marges de
+   0,25 px de chaque côté : relancer cette spec après tout changement de hauteur d'en-tête
+   de frise. Sous la DERNIÈRE lane de la frise (rien dessous), la même mesure donne 43,5 px.
+   LIMITES : (1) lane empilée : les zones de deux rangées se recouvrent de 9 px (pas de
+   35 px) ; là où deux barres se chevauchent en x, la barre de la rangée du dessous, peinte
+   après, prend les 9 px du bas de la zone de celle du dessus, qui garde 35 px.
+   (2) Barres archivées (`filter`) : le filtre refait de la barre le bloc conteneur du
+   pseudo, voir `.mt-tlm__evt-grey` (#1069, #1070) plus bas. */
+.mt-tlm__evt::before{content:""; position:absolute; top:calc(50% - 21px); height:43.5px; left:0; right:0;}
+.mt-tlm__evt:not(.mt-tlm__evt--pin)::after{content:""; position:absolute; top:calc(50% + 22.5px); height:.5px; left:0; right:0; z-index:1;}
 .mt-tlm__evt:focus-visible{outline:2px solid var(--color-focus); outline-offset:2px;}
 .mt-tlm__evt-dot{width:6px; height:6px; border-radius:50%; flex:0 0 auto; background:var(--mt-evt-status, var(--color-upcoming));}
 .mt-tlm__evt-title{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 /* #594 — ponctuel mobile : même règle que `.mt-tlv__evt--pin` (pin + libellé en encre
    de page, cible ≥ 44 × 44 portée par le bouton lui-même). Le pseudo-élément de
-   hitbox des barres est inutile ici ET inopérant (rogné par leur `overflow:hidden`).
+   hitbox des barres est inutile ici (le bouton fait déjà 44 px).
    Pin à la hauteur des barres mobiles de prod (28 px), libellé `12.5px` (maquette). */
 .mt-tlm__evt--pin{height:44px; min-height:44px; min-width:44px; padding:0; gap:6px; border-radius:var(--radius-sm); background:transparent; color:var(--color-ink); box-shadow:none; overflow:visible;}
 .mt-tlm__evt--pin::before{content:none;}
@@ -899,8 +925,12 @@
 /* Bouton `⋯` : alternative a11y visible au long-press, cible tap >= 44px.
    Encre de PAGE pour tous les événements (barre comme pin) : le `⋯` est posé À CÔTÉ
    de la barre, jamais dessus — l'encre calculée pour la couleur de la barre y tombait
-   à 1,07:1 (barre claire, sombre). `--color-ink` : même rendu que le pin (#594). */
-.mt-tlm__evt-more{display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; margin-left:-2px; background:transparent; border:0; border-radius:var(--radius-sm); color:var(--color-ink); cursor:pointer; flex:0 0 auto;}
+   à 1,07:1 (barre claire, sombre). `--color-ink` : même rendu que le pin (#594).
+   `z-index:1` (item flex, sans `position`) : le pseudo de zone tactile de la barre, frère
+   plus haut dans le même wrap, couvre sa place et le recouvrirait (#837, #1070). Aucun
+   z-index sur le wrap. Même étage (1) que le wrap du pin paysage : sous `--z-sticky` et
+   `--z-cursor`. */
+.mt-tlm__evt-more{z-index:1; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; margin-left:-2px; background:transparent; border:0; border-radius:var(--radius-sm); color:var(--color-ink); cursor:pointer; flex:0 0 auto;}
 .mt-tlm__evt-more:focus-visible{outline:2px solid var(--color-focus); outline-offset:2px;}
 
 /* Minimap compacte (hauteur réduite vs desktop, JS Minimap inchangé). */
@@ -978,37 +1008,36 @@
 .mt-tlm--landscape .mt-tlm__ruler{height:var(--ruler-height);}
 /* Bloc event compacté visuellement (24px) MAIS hitbox ≥ 44px conservée via le
    pseudo `::before` (touch target PRIME sur la densité — réserve ui-design #1).
-   #877 — POURQUOI : la barre porte `overflow:hidden` (libellé tronqué). Un pseudo dont le
-   bloc conteneur est la barre est rogné à ses 24 px, la zone réelle n'atteignait pas 44 px.
-   COMMENT : la barre n'est PAS positionnée en paysage. Le bloc conteneur du pseudo devient
-   `.mt-tlm__evt-wrap` (absolu, une bande de lane de base, 34 px) et `overflow` ne le rogne
-   plus. `::before` de 44 px centré sur la bande. La lane suivante, peinte après le wrap,
-   recouvre les 5 px sous la lane : `::after` (z-index 1, sans z-index sur le wrap donc au
-   niveau des lanes, comme le `⋯`) reprend cette bande. Le `::before` reste SANS z-index :
-   avec, il passerait par-dessus le bas du pin de la lane du dessus (cible de 44 px
-   débordant), `sprint-91-event-pin`.
+   #877 — mécanisme (barre statique, pseudo de 44 px centré sur le wrap) : voir
+   `.mt-tlm__evt::before` plus haut, partagé avec le portrait.
+   SPÉCIFIQUE AU PAYSAGE : la lane fait 34 px, la zone de 44 px en déborde de 5 px de part
+   et d'autre. La lane suivante, peinte après le wrap, recouvre les 5 px sous la lane :
+   `::after` (z-index 1, sans z-index sur le wrap donc au niveau des lanes, comme le `⋯`)
+   reprend cette bande.
    LIMITES : (1) quand deux barres de lanes voisines se chevauchent, la bande commune de
    5 px sous la lane du dessus ouvre la barre du dessus. La barre du dessous garde 34 px de
    zone tactile, contre 24 avant. (2) Les barres archivées (`filter`) : le filtre refait de
    la barre le bloc conteneur du pseudo, voir `.mt-tlm__evt-grey` (#1069) plus bas. */
-.mt-tlm--landscape .mt-tlm__evt{position:static; height:24px; min-height:24px; font-size:10.5px;}
-.mt-tlm--landscape .mt-tlm__evt::before{top:calc(50% - 22px); bottom:auto; height:44px;}
-.mt-tlm--landscape .mt-tlm__evt:not(.mt-tlm__evt--pin)::after{content:""; position:absolute; top:calc(50% + 12px); height:10px; left:0; right:0; z-index:1;}
-/* #1069 — barre de durée ARCHIVÉE en paysage : `filter` sur la barre en refait le bloc
-   conteneur du pseudo (même un `position:static`), que `overflow:hidden` rogne alors à 24 px.
+.mt-tlm--landscape .mt-tlm__evt{height:24px; min-height:24px; font-size:10.5px;}
+.mt-tlm--landscape .mt-tlm__evt::before{top:calc(50% - 22px); height:44px;}
+.mt-tlm--landscape .mt-tlm__evt:not(.mt-tlm__evt--pin)::after{top:calc(50% + 12px); height:10px;}
+/* #1069, #1070 — barre de durée ARCHIVÉE (paysage et portrait) : `filter` sur la barre en
+   refait le bloc conteneur du pseudo (même un `position:static`), que `overflow:hidden`
+   rogne alors à la boîte de la barre (24 px en paysage, 28 px en portrait).
    Le grisage (#230, même `grayscale(1)`) passe donc à `.mt-tlm__evt-grey`, un conteneur
    qui n'enveloppe que la barre (JSX, durée archivée seulement) : il devient le bloc
    conteneur du pseudo, sans `overflow`, et la barre garde sa découpe, son contour pointillé
    de 24 px et ses 24 px de boîte. Ni le `⋯` (frère de ce conteneur) ni son anneau de focus
    ne sont grisés. AUCUN z-index sur ce conteneur ni sur le wrap : un wrap de durée en
    z-index 1 couvrirait le débordement du pin ou de la barre de la lane du dessus (#837).
-   Le portrait, le desktop et les pins ne sont pas touchés.
-   LIMITE : le filtre fait de ce conteneur un contexte d'empilement, le `::after` (z-index 1)
-   n'y passe donc plus au-dessus de la lane suivante : si une lane suit, les 5 px sous la
-   lane de la barre archivée sont recouverts. La fiche produit, seul écran qui affiche des
-   archivés, n'a qu'une lane. */
+   Le desktop et les pins ne sont pas touchés.
+   LIMITE (paysage) : le filtre fait de ce conteneur un contexte d'empilement, le `::after`
+   (z-index 1) n'y passe donc plus au-dessus de la lane suivante : si une lane suit, les 5 px
+   sous la lane de la barre archivée sont recouverts. La fiche produit, seul écran qui
+   affiche des archivés, n'a qu'une lane. Le portrait n'a pas de `::after` : sa zone reste
+   dans la lane de la barre. */
 .mt-tlm__evt-grey{display:flex; filter:grayscale(1);}
-.mt-tlm--landscape .mt-tlm__evt-grey > .mt-tlm__evt--archived{filter:none;}
+.mt-tlm__evt-grey > .mt-tlm__evt--archived{filter:none;}
 /* #594 — pin en paysage : la lane dense (34 px) ne peut pas CONTENIR une cible de 44 px.
    Même arbitrage que la hitbox des barres ci-dessus (pseudo de 44 px centré sur le wrap,
    #877) : le bouton garde
