@@ -1,6 +1,7 @@
 import { test, expect } from './support/fixtures'
 import type { Page } from '@playwright/test'
-import { registerOnly, type E2eIdentity } from './support/auth'
+import { registerOnly } from './support/auth'
+import { loginViaForm } from './support/login-form'
 import { openCategoriesTab } from './support/products'
 
 /**
@@ -17,17 +18,6 @@ import { openCategoriesTab } from './support/products'
  *
  * Libellé attendu en français : « Véhicules » (liste fournie par le ticket).
  */
-
-/** Première navigation après une modification : `next dev` recompile (10-20 s). */
-const FIRST_NAV_BUDGET = 60_000
-
-async function loginViaForm(page: Page, identity: E2eIdentity): Promise<void> {
-  await expect(page.getByTestId('login-form')).toBeVisible({ timeout: FIRST_NAV_BUDGET })
-  await page.getByTestId('login-username').fill(identity.username)
-  await page.getByTestId('login-password').fill(identity.password)
-  await page.getByTestId('login-submit').click()
-  await expect(page.getByTestId('dashboard')).toBeVisible({ timeout: FIRST_NAV_BUDGET })
-}
 
 /** Noms des catégories du compte connecté, lus côté serveur (pas sur l'écran). */
 async function serverCategoryNames(page: Page): Promise<string[]> {
