@@ -188,16 +188,68 @@ function supportHelpers(supportDir: string, signature: Signature): Map<string, n
   return resolveFunctions(fns, signature)
 }
 
+/**
+ * #871 — vrai si la spec n'a QU'UN test et y intercepte `signature.apiPath` par `page.route`
+ * dont le gestionnaire répond lui-même (`fulfill`, ni `continue` ni `fallback`). Le serveur ne
+ * reçoit alors aucune émission par l'écran : un clic sur le bouton ou un helper qui le clique ne
+ * consomme pas de jeton. Un appel HTTP direct (`request.post`) ne passe pas par `page.route` et
+ * reste compté. ANGLE MORT ASSUMÉ : l'ordre n'est pas lu (une connexion réelle AVANT la pose de
+ * la route dans le même test serait exemptée), d'où la limite à un seul test par spec.
+ */
+function interceptsUiEmission(source: ts.SourceFile, signature: Signature): boolean {
+  if (signature.uiSubmit === undefined) return false
+  const escaped = signature.apiPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const matchesPath = new RegExp(`${escaped}(?![\\w-])`)
+  const called = (node: ts.Node): string[] => {
+    const names: string[] = []
+    const visit = (n: ts.Node): void => {
+      if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression))
+        names.push(n.expression.name.text)
+      ts.forEachChild(n, visit)
+    }
+    visit(node)
+    return names
+  }
+  let tests = 0
+  let intercepted = false
+  const visit = (n: ts.Node): void => {
+    if (ts.isCallExpression(n)) {
+      if (ts.isIdentifier(n.expression) && n.expression.text === 'test') tests += 1
+      if (ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'route') {
+        const path = literalText(n.arguments[0])
+        const handler = n.arguments[1]
+        if (path !== null && matchesPath.test(path) && handler) {
+          const names = called(handler)
+          if (
+            names.includes('fulfill') &&
+            !names.includes('continue') &&
+            !names.includes('fallback')
+          )
+            intercepted = true
+        }
+      }
+    }
+    ts.forEachChild(n, visit)
+  }
+  visit(source)
+  return intercepted && tests === 1
+}
+
 /** Émissions d'un fichier de spec : hors déclarations de fonctions, helpers résolus. */
 function countSpecSource(
   source: ts.SourceFile,
   signature: Signature,
   helpers: Map<string, number>,
+  directHelpers: () => Map<string, number>,
 ) {
-  const local = resolveFunctions(topLevelFunctions(source), signature, helpers)
+  // Écran intercepté : ne restent que les appels HTTP directs (signature sans bouton).
+  const [counted, known] = interceptsUiEmission(source, signature)
+    ? [{ apiPath: signature.apiPath }, directHelpers()]
+    : [signature, helpers]
+  const local = resolveFunctions(topLevelFunctions(source), counted, known)
   return source.statements
     .filter((statement) => !isFunctionStatement(statement))
-    .reduce((sum, statement) => sum + countIn(statement, signature, local), 0)
+    .reduce((sum, statement) => sum + countIn(statement, counted, local), 0)
 }
 
 function countSpecs(
@@ -207,10 +259,13 @@ function countSpecs(
 ): { perFile: Record<string, number>; helpers: string[] } {
   const signature = SIGNATURES[slot]
   const helpers = supportHelpers(supportDir, signature)
+  let direct: Map<string, number> | undefined
+  const directHelpers = () =>
+    (direct ??= supportHelpers(supportDir, { apiPath: signature.apiPath }))
   const perFile: Record<string, number> = {}
   for (const file of readdirSync(specDir)) {
     if (!file.endsWith('.spec.ts')) continue
-    const count = countSpecSource(parse(join(specDir, file)), signature, helpers)
+    const count = countSpecSource(parse(join(specDir, file)), signature, helpers, directHelpers)
     if (count > 0) perFile[file] = count
   }
   const emitting = [...helpers].filter(([, n]) => n > 0).map(([name]) => name)
@@ -870,15 +925,20 @@ describe(
     it('ancrages sur le dépôt : helpers de support ET helpers locaux de spec', () => {
       const register = countSpecs('register')
       expect(register.helpers).toEqual(['registerOnly'])
-      // #832 (S112) : AUCUN helper de support ne se connecte par le formulaire. Une spec
-      // authentifiée qui ne teste pas la connexion prend sa session par
+      // #832 (S112) : une spec authentifiée qui ne teste pas la connexion prend sa session par
       // `e2e/support/session.ts#sessionState` (0 jeton) ; `registerAndLogin`, qui invitait à
       // payer 3 jetons au pire cas pour rien, a été supprimé (zéro appelant).
+      // #871 : les seuls helpers de support qui se connectent par le formulaire sont
+      // `loginViaForm` et `submitLoginForm` (`support/login-form.ts`, sortis des specs #653 et
+      // #638 pour être corrigés une fois). Ils ne créent aucune connexion de plus : leurs
+      // appelants réels sont dans `perFile` ci-dessous, budget inchangé. Le test dédié #871
+      // appelle `submitLoginForm` sous une requête interceptée (`page.route` + `fulfill`) : il
+      // ne compte pas (voir `interceptsUiEmission`).
       expect(
         countSpecs('login').helpers,
-        'helper de connexion par formulaire réintroduit dans e2e/support/ : passer par ' +
+        'helper de connexion par formulaire inattendu dans e2e/support/ : passer par ' +
           'sessionState (support/session.ts), ou recompter le budget login et le justifier',
-      ).toEqual([])
+      ).toEqual(['loginViaForm', 'submitLoginForm'])
       expect(register.perFile).toMatchObject({
         'golden-path.spec.ts': 1,
         'forgot-password.spec.ts': 1,
@@ -898,7 +958,12 @@ describe(
         'sprint-111-theme-account-preference.spec.ts': 2,
         // #638 (S117) : `loginViaForm`, appelée une fois.
         'categories-suggestions.spec.ts': 1,
+        // #871 : `sprint-871-login-before-hydration.spec.ts` appelle `submitLoginForm` sous une
+        // route simulée : absent d'ici, et d'aucun `register` (compte fictif).
       })
+      expect(countSpecs('register').perFile).not.toHaveProperty(
+        'sprint-871-login-before-hydration.spec.ts',
+      )
       expect(countSpecs('reset-password').perFile).toEqual({
         'forgot-password.spec.ts': 1,
         'reset-password-failures.spec.ts': 3,
@@ -964,6 +1029,73 @@ describe('#547 — la détection, exercée sur des sources synthétiques', () =>
     })
     expect(countSpecs('register', specs, support).perFile['helper.spec.ts']).toBe(2)
     expect(countSpecs('login', specs, support).perFile['helper.spec.ts']).toBe(1)
+  })
+
+  describe('#871 — une connexion interceptée par page.route ne consomme pas de jeton', () => {
+    const FORM_HELPER = {
+      'form.ts': `export async function submitLoginForm(page) {\n  ${LOGIN}\n}\n`,
+    }
+    const route = (handler: string, path = '**/api/auth/login') =>
+      `await page.route('${path}', async (route) => { ${handler} })\n`
+    const spec = (body: string, extra = '') =>
+      `test('a', async ({ page }) => {\n${body}  await submitLoginForm(page)\n})\n${extra}`
+    const perFile = (specText: string, helpers = FORM_HELPER) => {
+      const [specs, support] = scratch({ specs: { 'mock.spec.ts': specText }, support: helpers })
+      return countSpecs('login', specs, support).perFile
+    }
+
+    it('ne compte pas l’aide qui clique le bouton sous une route qui répond', () => {
+      expect(perFile(spec(route('await route.fulfill({ status: 200 })')))).toEqual({})
+    })
+
+    it('compte la même aide sans interception', () => {
+      expect(perFile(spec(''))).toEqual({ 'mock.spec.ts': 1 })
+    })
+
+    it('compte une route qui laisse passer la requête (continue ou fallback)', () => {
+      expect(perFile(spec(route('await route.continue()')))).toEqual({ 'mock.spec.ts': 1 })
+      expect(perFile(spec(route('await route.fallback()')))).toEqual({ 'mock.spec.ts': 1 })
+      expect(
+        perFile(
+          spec(
+            route(
+              'if (x) { await route.fulfill({ status: 200 }) } else { await route.continue() }',
+            ),
+          ),
+        ),
+      ).toEqual({ 'mock.spec.ts': 1 })
+    })
+
+    it('compte une route posée sur un autre chemin, y compris un chemin voisin', () => {
+      const fulfill = 'await route.fulfill({ status: 200 })'
+      expect(perFile(spec(route(fulfill, '**/api/auth/refresh')))).toEqual({ 'mock.spec.ts': 1 })
+      expect(perFile(spec(route(fulfill, '**/api/auth/login-history')))).toEqual({
+        'mock.spec.ts': 1,
+      })
+    })
+
+    it('compte une spec qui a plusieurs tests : la route ne couvre pas tout', () => {
+      const second = `test('b', async ({ page }) => {\n  await submitLoginForm(page)\n})\n`
+      expect(perFile(spec(route('await route.fulfill({ status: 200 })'), second))).toEqual({
+        'mock.spec.ts': 2,
+      })
+    })
+
+    it('compte un appel HTTP direct, que page.route n’intercepte pas', () => {
+      const direct = `  await request.post('/api/auth/login', { data })\n`
+      expect(perFile(spec(route('await route.fulfill({ status: 200 })') + direct))).toEqual({
+        'mock.spec.ts': 1,
+      })
+    })
+
+    it('compte un appel HTTP direct fait par un helper de support, route posée', () => {
+      const helpers = {
+        ...FORM_HELPER,
+        'api.ts': `export async function apiLogin(request) {\n  await request.post('/api/auth/login', {})\n}\n`,
+      }
+      const body = route('await route.fulfill({ status: 200 })') + '  await apiLogin(request)\n'
+      expect(perFile(spec(body), helpers)).toEqual({ 'mock.spec.ts': 1 })
+    })
   })
 
   it('compte une fonction LOCALE de spec par appel — le trou de la détection #475', () => {
