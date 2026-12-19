@@ -189,17 +189,31 @@ function supportHelpers(supportDir: string, signature: Signature): Map<string, n
 }
 
 /**
- * #871 — vrai si la spec n'a QU'UN test et y intercepte `signature.apiPath` par `page.route`
- * dont le gestionnaire répond lui-même (`fulfill`, ni `continue` ni `fallback`). Le serveur ne
- * reçoit alors aucune émission par l'écran : un clic sur le bouton ou un helper qui le clique ne
- * consomme pas de jeton. Un appel HTTP direct (`request.post`) ne passe pas par `page.route` et
- * reste compté. ANGLE MORT ASSUMÉ : l'ordre n'est pas lu (une connexion réelle AVANT la pose de
- * la route dans le même test serait exemptée), d'où la limite à un seul test par spec.
+ * #871 — specs dont la connexion par formulaire ne consomme aucun jeton : la requête de
+ * connexion est interceptée et répond par une réponse simulée. Seules ces specs sont
+ * exemptées du budget login, et `interceptViolations` contrôle qu'elles le méritent encore.
  */
-function interceptsUiEmission(source: ts.SourceFile, signature: Signature): boolean {
-  if (signature.uiSubmit === undefined) return false
+const INTERCEPTED_LOGIN_SPECS: ReadonlySet<string> = new Set([
+  'sprint-871-login-before-hydration.spec.ts',
+])
+
+const TEST_HOOKS = new Set(['beforeEach', 'beforeAll', 'afterEach', 'afterAll'])
+const LOOP_CALLS = new Set(['forEach', 'map', 'flatMap'])
+
+/**
+ * #871 — conditions pour qu'une spec listée dans `INTERCEPTED_LOGIN_SPECS` reste exemptée.
+ * Retourne les raisons de refus (vide = exemption valide) : un seul test, route sur le chemin
+ * de connexion posée sur `page` ou `context` et répondue par `fulfill` (ni `continue`, `fallback`
+ * ni `fetch`, qui envoie la vraie requête), aucun hook `test.*`, aucun `unroute` / `unrouteAll`,
+ * aucun `newPage` / `newContext`, aucun `test(` dans une boucle. Un appel HTTP direct
+ * (`request.post`) ne passe pas par `page.route` et reste compté. ANGLES MORTS ASSUMÉS : l'ordre
+ * n'est pas lu (d'où un seul test et aucun hook), et seules les boucles `for`, `while`, `do` et
+ * les appels `forEach` / `map` / `flatMap` sont vues autour d'un `test(`.
+ */
+function interceptViolations(source: ts.SourceFile, signature: Signature): string[] {
   const escaped = signature.apiPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const matchesPath = new RegExp(`${escaped}(?![\\w-])`)
+  // Fin exacte du chemin : ni `login/`, ni `login.json`, ni `login-history`.
+  const matchesPath = new RegExp(`${escaped}$`)
   const called = (node: ts.Node): string[] => {
     const names: string[] = []
     const visit = (n: ts.Node): void => {
@@ -210,40 +224,88 @@ function interceptsUiEmission(source: ts.SourceFile, signature: Signature): bool
     visit(node)
     return names
   }
+  const violations = new Set<string>()
   let tests = 0
-  let intercepted = false
-  const visit = (n: ts.Node): void => {
+  let loginRoutes = 0
+  const visit = (n: ts.Node, inLoop: boolean): void => {
+    let loop = inLoop
+    if (
+      ts.isForStatement(n) ||
+      ts.isForInStatement(n) ||
+      ts.isForOfStatement(n) ||
+      ts.isWhileStatement(n) ||
+      ts.isDoStatement(n)
+    )
+      loop = true
     if (ts.isCallExpression(n)) {
-      if (ts.isIdentifier(n.expression) && n.expression.text === 'test') tests += 1
-      if (ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'route') {
-        const path = literalText(n.arguments[0])
-        const handler = n.arguments[1]
-        if (path !== null && matchesPath.test(path) && handler) {
-          const names = called(handler)
-          if (
-            names.includes('fulfill') &&
-            !names.includes('continue') &&
-            !names.includes('fallback')
-          )
-            intercepted = true
+      const callee = n.expression
+      if (ts.isIdentifier(callee) && callee.text === 'test') {
+        tests += 1
+        if (inLoop) violations.add('un `test(` est écrit dans une boucle')
+      }
+      if (ts.isPropertyAccessExpression(callee)) {
+        const name = callee.name.text
+        const target = ts.isIdentifier(callee.expression) ? callee.expression.text : null
+        if (target === 'test' && TEST_HOOKS.has(name))
+          violations.add(`le hook \`test.${name}\` est interdit`)
+        if (target === 'test' && name === 'only') tests += 1
+        if (name === 'unroute' || name === 'unrouteAll')
+          violations.add(`\`${name}\` est interdit (la route doit rester posée)`)
+        if (name === 'newPage' || name === 'newContext')
+          violations.add(`\`${name}\` est interdit (une page neuve échappe à la route)`)
+        if (LOOP_CALLS.has(name)) loop = true
+        if (name === 'route') {
+          const path = literalText(n.arguments[0])
+          const handler = n.arguments[1]
+          if (path !== null && matchesPath.test(path)) {
+            loginRoutes += 1
+            if (target !== 'page' && target !== 'context')
+              violations.add('l’objet de `.route` sur la connexion doit être `page` ou `context`')
+            const names = handler ? called(handler) : []
+            if (!names.includes('fulfill'))
+              violations.add('la route de connexion doit répondre par `fulfill`')
+            for (const forbidden of ['continue', 'fallback', 'fetch'])
+              if (names.includes(forbidden))
+                violations.add(`la route de connexion ne doit pas appeler \`${forbidden}\``)
+          }
         }
       }
     }
-    ts.forEachChild(n, visit)
+    ts.forEachChild(n, (child) => visit(child, loop))
   }
-  visit(source)
-  return intercepted && tests === 1
+  visit(source, false)
+  if (tests !== 1) violations.add(`un seul test est permis (${tests} trouvés)`)
+  if (loginRoutes === 0)
+    violations.add(`aucune route sur le chemin de connexion (fin exacte de ${signature.apiPath})`)
+  return [...violations]
+}
+
+/** Vrai si la spec est listée et respecte encore toutes les conditions d'interception. */
+function interceptsUiEmission(
+  file: string,
+  source: ts.SourceFile,
+  signature: Signature,
+  exempt: ReadonlySet<string>,
+): boolean {
+  return (
+    signature.uiSubmit !== undefined &&
+    signature.apiPath === SIGNATURES.login.apiPath &&
+    exempt.has(file) &&
+    interceptViolations(source, signature).length === 0
+  )
 }
 
 /** Émissions d'un fichier de spec : hors déclarations de fonctions, helpers résolus. */
 function countSpecSource(
+  file: string,
   source: ts.SourceFile,
   signature: Signature,
   helpers: Map<string, number>,
   directHelpers: () => Map<string, number>,
+  exempt: ReadonlySet<string>,
 ) {
-  // Écran intercepté : ne restent que les appels HTTP directs (signature sans bouton).
-  const [counted, known] = interceptsUiEmission(source, signature)
+  // Connexion interceptée : ne restent que les appels HTTP directs (signature sans bouton).
+  const [counted, known] = interceptsUiEmission(file, source, signature, exempt)
     ? [{ apiPath: signature.apiPath }, directHelpers()]
     : [signature, helpers]
   const local = resolveFunctions(topLevelFunctions(source), counted, known)
@@ -256,6 +318,7 @@ function countSpecs(
   slot: SlotName,
   specDir: string = E2E_DIR,
   supportDir: string = SUPPORT_DIR,
+  exempt: ReadonlySet<string> = INTERCEPTED_LOGIN_SPECS,
 ): { perFile: Record<string, number>; helpers: string[] } {
   const signature = SIGNATURES[slot]
   const helpers = supportHelpers(supportDir, signature)
@@ -265,7 +328,14 @@ function countSpecs(
   const perFile: Record<string, number> = {}
   for (const file of readdirSync(specDir)) {
     if (!file.endsWith('.spec.ts')) continue
-    const count = countSpecSource(parse(join(specDir, file)), signature, helpers, directHelpers)
+    const count = countSpecSource(
+      file,
+      parse(join(specDir, file)),
+      signature,
+      helpers,
+      directHelpers,
+      exempt,
+    )
     if (count > 0) perFile[file] = count
   }
   const emitting = [...helpers].filter(([, n]) => n > 0).map(([name]) => name)
@@ -922,18 +992,25 @@ describe(
       )
     })
 
+    it('#871 — chaque spec exemptée du budget login respecte encore les conditions', () => {
+      for (const file of INTERCEPTED_LOGIN_SPECS) {
+        const path = join(E2E_DIR, file)
+        expect(existsSync(path), `spec exemptée introuvable : e2e/${file}`).toBe(true)
+        expect(
+          interceptViolations(parse(path), SIGNATURES.login),
+          `e2e/${file} est listée dans INTERCEPTED_LOGIN_SPECS mais ne mérite plus l'exemption : ` +
+            'retirer la spec de la liste (elle sera comptée) ou rétablir les conditions',
+        ).toEqual([])
+      }
+    })
+
     it('ancrages sur le dépôt : helpers de support ET helpers locaux de spec', () => {
       const register = countSpecs('register')
       expect(register.helpers).toEqual(['registerOnly'])
       // #832 (S112) : une spec authentifiée qui ne teste pas la connexion prend sa session par
       // `e2e/support/session.ts#sessionState` (0 jeton) ; `registerAndLogin`, qui invitait à
       // payer 3 jetons au pire cas pour rien, a été supprimé (zéro appelant).
-      // #871 : les seuls helpers de support qui se connectent par le formulaire sont
-      // `loginViaForm` et `submitLoginForm` (`support/login-form.ts`, sortis des specs #653 et
-      // #638 pour être corrigés une fois). Ils ne créent aucune connexion de plus : leurs
-      // appelants réels sont dans `perFile` ci-dessous, budget inchangé. Le test dédié #871
-      // appelle `submitLoginForm` sous une requête interceptée (`page.route` + `fulfill`) : il
-      // ne compte pas (voir `interceptsUiEmission`).
+      // #871 : helpers de `support/login-form.ts`, exemption dans `INTERCEPTED_LOGIN_SPECS`.
       expect(
         countSpecs('login').helpers,
         'helper de connexion par formulaire inattendu dans e2e/support/ : passer par ' +
@@ -958,12 +1035,9 @@ describe(
         'sprint-111-theme-account-preference.spec.ts': 2,
         // #638 (S117) : `loginViaForm`, appelée une fois.
         'categories-suggestions.spec.ts': 1,
-        // #871 : `sprint-871-login-before-hydration.spec.ts` appelle `submitLoginForm` sous une
-        // route simulée : absent d'ici, et d'aucun `register` (compte fictif).
+        // #871 : spec exemptée (INTERCEPTED_LOGIN_SPECS), absente d'ici et de `register`.
       })
-      expect(countSpecs('register').perFile).not.toHaveProperty(
-        'sprint-871-login-before-hydration.spec.ts',
-      )
+      expect(register.perFile).not.toHaveProperty('sprint-871-login-before-hydration.spec.ts')
       expect(countSpecs('reset-password').perFile).toEqual({
         'forgot-password.spec.ts': 1,
         'reset-password-failures.spec.ts': 3,
@@ -1039,10 +1113,81 @@ describe('#547 — la détection, exercée sur des sources synthétiques', () =>
       `await page.route('${path}', async (route) => { ${handler} })\n`
     const spec = (body: string, extra = '') =>
       `test('a', async ({ page }) => {\n${body}  await submitLoginForm(page)\n})\n${extra}`
-    const perFile = (specText: string, helpers = FORM_HELPER) => {
+    const LISTED: ReadonlySet<string> = new Set(['mock.spec.ts'])
+    const perFile = (specText: string, helpers = FORM_HELPER, exempt = LISTED) => {
       const [specs, support] = scratch({ specs: { 'mock.spec.ts': specText }, support: helpers })
-      return countSpecs('login', specs, support).perFile
+      return countSpecs('login', specs, support, exempt).perFile
     }
+    const violations = (specText: string) =>
+      interceptViolations(parse('mock.spec.ts', specText), SIGNATURES.login)
+    const FULFILL = 'await route.fulfill({ status: 200 })'
+
+    it('ne compte pas une spec qui n’est pas listée, même si elle intercepte la connexion', () => {
+      expect(perFile(spec(route(FULFILL)), FORM_HELPER, new Set())).toEqual({ 'mock.spec.ts': 1 })
+      expect(perFile(spec(route(FULFILL)), FORM_HELPER, INTERCEPTED_LOGIN_SPECS)).toEqual({
+        'mock.spec.ts': 1,
+      })
+    })
+
+    it('accepte la spec listée qui respecte toutes les conditions', () => {
+      expect(violations(spec(route(FULFILL)))).toEqual([])
+      const viaContext = spec(
+        `await context.route('**/api/auth/login', async (route) => { ${FULFILL} })\n`,
+      )
+      expect(violations(viaContext)).toEqual([])
+    })
+
+    it('refuse une route qui envoie la vraie requête (route.fetch)', () => {
+      const text = spec(route(`const r = await route.fetch()\n${FULFILL}`))
+      expect(violations(text)).toEqual([expect.stringContaining('`fetch`')])
+      expect(perFile(text)).toEqual({ 'mock.spec.ts': 1 })
+    })
+
+    it('refuse un hook de test, quel qu’il soit', () => {
+      for (const hook of ['beforeEach', 'beforeAll', 'afterEach', 'afterAll']) {
+        const text = spec(route(FULFILL), `test.${hook}(async () => {})\n`)
+        expect(violations(text), hook).toEqual([expect.stringContaining(`test.${hook}`)])
+        expect(perFile(text), hook).toEqual({ 'mock.spec.ts': 1 })
+      }
+    })
+
+    it('refuse newPage et newContext : une page neuve échappe à la route', () => {
+      for (const call of ['browser.newPage()', 'browser.newContext()']) {
+        const text = spec(route(FULFILL) + `  await ${call}\n`)
+        expect(violations(text), call).toEqual([expect.stringContaining(call.slice(8, -2))])
+        expect(perFile(text), call).toEqual({ 'mock.spec.ts': 1 })
+      }
+    })
+
+    it('refuse unroute et unrouteAll', () => {
+      for (const call of ['unroute', 'unrouteAll']) {
+        const text = spec(route(FULFILL) + `  await page.${call}('**/api/auth/login')\n`)
+        expect(violations(text), call).toEqual([expect.stringContaining(`\`${call}\``)])
+        expect(perFile(text), call).toEqual({ 'mock.spec.ts': 1 })
+      }
+    })
+
+    it('refuse un objet de route autre que page ou context', () => {
+      const text = spec(`await other.route('**/api/auth/login', async (route) => { ${FULFILL} })\n`)
+      expect(violations(text)).toEqual([expect.stringContaining('`page` ou `context`')])
+      expect(perFile(text)).toEqual({ 'mock.spec.ts': 1 })
+    })
+
+    it('refuse un test écrit dans une boucle', () => {
+      const looped =
+        `for (const n of [1]) {\n` +
+        `  test('a', async ({ page }) => {\n${route(FULFILL)}  await submitLoginForm(page)\n  })\n}\n`
+      expect(violations(looped)).toEqual([expect.stringContaining('boucle')])
+      expect(perFile(looped)).toEqual({ 'mock.spec.ts': 1 })
+    })
+
+    it('n’accepte qu’une fin exacte du chemin : ni login/ ni login.json', () => {
+      for (const path of ['**/api/auth/login/', '**/api/auth/login.json']) {
+        const text = spec(route(FULFILL, path))
+        expect(violations(text), path).toEqual([expect.stringContaining('aucune route')])
+        expect(perFile(text), path).toEqual({ 'mock.spec.ts': 1 })
+      }
+    })
 
     it('ne compte pas l’aide qui clique le bouton sous une route qui répond', () => {
       expect(perFile(spec(route('await route.fulfill({ status: 200 })')))).toEqual({})
