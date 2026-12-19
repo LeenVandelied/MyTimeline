@@ -37,7 +37,7 @@ export function AuthSplitLayout({ children }: { children: ReactNode }) {
         {/* Pas d'ombre (#657) : le filet suffit, l'ombre est inerte en sombre. */}
         <div
           data-testid="auth-form-card"
-          className="bg-surface border-rule w-full max-md:mx-auto max-md:my-auto max-w-[380px] rounded-lg border px-6 py-4 md:py-6"
+          className="bg-surface border-rule w-full max-w-[380px] rounded-lg border px-6 py-4 max-md:mx-auto max-md:my-auto md:py-6"
         >
           {children}
         </div>
