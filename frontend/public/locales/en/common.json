@@ -9,6 +9,9 @@
     "productRestored": "Product unarchived",
     "categoryCreated": "Category created"
   },
+  "rateLimit": {
+    "retryAfter": "Try again in {seconds, plural, one {# second} other {# seconds}}"
+  },
   "login": {
     "title": "Login",
     "username": "Username",

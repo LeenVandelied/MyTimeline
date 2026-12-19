@@ -191,6 +191,8 @@ describe('#804 (suite) — F : marge droite = réserve réelle du libellé de qu
   const LONG_TITLE = 'Kfz-Haftpflichtversicherungsbeitragserhöhung'
   const FIT_LONG_TAIL_SCALE = 498 / 16
   const FIT_LONG_TAIL_PX = 4006.25
+  const FIT_LONG_BEFORE_TAIL_SCALE = 533.2 / 16
+  const FIT_LONG_BEFORE_TAIL_PX = 4292.25
 
   it('titre long en queue : échelle plus large et avance recalculée', async () => {
     const events = EVENTS.map((e) => (e.id === 'c1' ? { ...e, title: LONG_TITLE } : e))
@@ -200,12 +202,16 @@ describe('#804 (suite) — F : marge droite = réserve réelle du libellé de qu
     expect(scroll.scrollLeft).toBeCloseTo(FIT_LONG_TAIL_PX, 6)
   })
 
-  it('titre long hors queue : sans effet (plancher 135 px)', async () => {
+  // #875 — un titre long avant la queue compte par son dépassement à l'échelle la plus serrée
+  // (`FIT_MIN_PX_PER_DAY`, 2,2 px/j) : a1 est 16 j avant la fin, 251 − 16 × 2,2 = 215,8 px,
+  // `trailPx` = 250,8 ; piste utile 1000 − 176 − 40 − 250,8 = 533,2 px ⇒ 33,325 px/j,
+  // `scrollLeft` = 130 × 33,325 − 40 = 4292,25.
+  it('titre long avant la queue : marge élargie par son dépassement (#875)', async () => {
     const events = EVENTS.map((e) => (e.id === 'a1' ? { ...e, title: LONG_TITLE } : e))
     const { scroll } = setupScreen(events)
     fireEvent.keyDown(window, { key: 'f' })
-    await waitFor(() => expect(pxPerDay()).toBeCloseTo(FIT_ALL_SCALE, 6))
-    expect(scroll.scrollLeft).toBeCloseTo(FIT_ALL_PX, 6)
+    await waitFor(() => expect(pxPerDay()).toBeCloseTo(FIT_LONG_BEFORE_TAIL_SCALE, 6))
+    expect(scroll.scrollLeft).toBeCloseTo(FIT_LONG_BEFORE_TAIL_PX, 6)
   })
 })
 

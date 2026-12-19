@@ -40,11 +40,13 @@ import { revealSeededLane } from './support/timeline-lanes'
  * ─────────────────────────────────────────────────────────────────────────────
  * POURQUOI `scrollLeft = 0` SUFFIT À COUVRIR LE CRITÈRE « NAVIGATION »
  * ─────────────────────────────────────────────────────────────────────────────
- * Toute navigation mobile pose `scrollLeft = max(0, gouttière + x − largeur/2)`
- * (`useTimelineMobileState`, centrage initial et `scrollToToday`). Deux cas, deux
- * seulement :
- *  - la cible ne clampe pas → l'événement se retrouve à `largeur/2` du bord, soit
- *    195 px en portrait et 422 px en paysage, très au-delà des 120 px de colonne ;
+ * L'ouverture mobile pose `scrollLeft = max(0, gouttière + x − largeur/2)`
+ * (`useTimelineMobileState`, centrage initial) et le bouton « Aujourd'hui »
+ * (`scrollToToday`) cale le jour une demi-pastille à droite de la colonne. Deux cas,
+ * deux seulement :
+ *  - la cible ne clampe pas → l'événement se retrouve à `largeur/2` du bord à
+ *    l'ouverture (195 px en portrait, 422 px en paysage, très au-delà des 120 px de
+ *    colonne) ou contre la colonne après le bouton (voulu, jamais dessous) ;
  *  - la cible clampe à 0 → on est exactement dans l'état asserté ici.
  * Le pire cas est donc `scrollLeft = 0`, et c'est lui qu'on mesure. (Au zoom le
  * plus large, le rail entre souvent EN ENTIER dans la vue : `maxScroll` vaut 0 et

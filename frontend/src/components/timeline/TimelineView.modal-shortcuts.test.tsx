@@ -212,7 +212,7 @@ describe('#672 raccourcis de la frise sous le panneau de création du shell', ()
     // ] = NEXT_PERIOD : offset +30 j × 12 px au niveau `month`.
     fireEvent.keyDown(window, { key: ']' })
     await waitFor(() => expect(scroll.scrollLeft).toBe(360))
-    // T = GO_TO_TODAY : 135 j × 12 px (même repère que `TimelineView.test.tsx`).
+    // T = GO_TO_TODAY : 135 j × 12 px (même repère que `TimelineView.test.tsx`, #876).
     fireEvent.keyDown(window, { key: 't' })
     await waitFor(() => expect(scroll.scrollLeft).toBe(1620))
 

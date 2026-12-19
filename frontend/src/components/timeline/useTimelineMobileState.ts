@@ -33,6 +33,7 @@ import {
   positionEvents,
   DEFAULT_MIN_WIDTH_PX,
   PIN_FOOTPRINT_PX,
+  PIN_HALF_WIDTH_PX,
   zoomReducer,
   type PositionedEvent,
   type ZoomLevel,
@@ -438,9 +439,10 @@ export function useTimelineMobileState(
   const scrollToToday = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
-    // #706 — `todayLeftPx` est en repère PISTE → passage en repère rail.
-    const target = MOBILE_LANE_TRACK_OFFSET_PX + todayLeftPx - el.clientWidth / 2
-    el.scrollLeft = Math.max(0, target)
+    // #727 — cale la journée une demi-pastille à droite de la colonne des lanes (voulu, pas un
+    // centrage) : la pastille d'un ponctuel du jour touche la colonne sans passer dessous.
+    // La gouttière de piste s'annule entre repère rail et repère piste. Borne haute : navigateur.
+    el.scrollLeft = Math.max(0, todayLeftPx - PIN_HALF_WIDTH_PX)
   }, [todayLeftPx])
 
   // #328 — Valeurs fraîches lisibles depuis `setScrollNode`, dont l'identité doit
@@ -523,7 +525,8 @@ export function useTimelineMobileState(
             ((saved.scrollLeft - MOBILE_LANE_TRACK_OFFSET_PX) / savedTrack) * track
           : saved.scrollLeft
     } else if (!anchoredRef.current) {
-      // #706 — repère RAIL + centrage (identique à `scrollToToday`).
+      // #706 — repère RAIL + centrage de l'ouverture (le bouton « Aujourd'hui », lui, cale le jour
+      // contre la colonne, cf. `scrollToToday`).
       node.scrollLeft = Math.max(
         0,
         MOBILE_LANE_TRACK_OFFSET_PX + todayLeftPxRef.current - node.clientWidth / 2,
