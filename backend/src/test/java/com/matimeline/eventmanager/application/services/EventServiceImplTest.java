@@ -693,4 +693,12 @@ class EventServiceImplTest {
         assertThatThrownBy(() -> eventService.findEventById(eventId))
                 .isSameAs(boom);
     }
+
+    @Test
+    void findDomainEventByProductId_noEvents_returnsEmptyList() {
+        // BR-PRO-008 : un produit sans événement n'est pas une erreur.
+        when(eventRepository.findDomainEventByProductId(productId)).thenReturn(java.util.List.of());
+
+        assertThat(eventService.findDomainEventByProductId(productId)).isEmpty();
+    }
 }
