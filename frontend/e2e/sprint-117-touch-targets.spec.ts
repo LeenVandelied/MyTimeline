@@ -633,3 +633,218 @@ test.describe('#1069 — frise mobile PAYSAGE (844×390) : barre de durée archi
     ).toBe(true)
   })
 })
+
+/* ------------------------------------------------------------------------------- */
+
+/**
+ * #1070 — ZONE TACTILE DES BARRES DE DURÉE EN PORTRAIT (390×844). Même défaut que #877 en
+ * paysage : le `::before` de `.mt-tlm__evt` (top/bottom −8 px) vise 44 px, mais la barre
+ * porte `overflow:hidden` et ne mesure que 28 px, le pseudo est rogné à la boîte de la
+ * barre. La lane portrait fait 44 px : la zone tactile doit pouvoir la remplir sans en
+ * sortir.
+ *
+ *  - T1 : hauteur de la zone qui désigne la barre (balayage au demi-pixel autour du
+ *    centre) >= 44 px, même seuil que #877. Une lane existe au-dessus ET au-dessous.
+ *  - T2 : deux lanes qui se suivent, barres à la même date. Aucun point de la lane du
+ *    dessous ne désigne la barre du dessus, et inversement.
+ *  - T3 : un `⋯` de barre et un pin voisins de barres gardent leur cible de 44 px, sans
+ *    barre par-dessus (`expectClickableBox`). Le `⋯` est dans le même wrap que la barre :
+ *    un pseudo ancré sur le wrap le recouvrirait.
+ *
+ * Mesure par `elementFromPoint` (la boîte d'une barre ne dit rien de sa zone tactile).
+ * Listing produits STUBBÉ, aucune écriture sur le compte.
+ */
+const PORTRAIT_TAG = '#1070'
+const PORTRAIT_BAR = 'S1070 Durée'
+const PORTRAIT_BAR_UPPER = 'S1070 Durée dessus'
+const PORTRAIT_BAR_LOWER = 'S1070 Durée dessous'
+const PORTRAIT_PIN = 'S1070 Ponctuel'
+const PORTRAIT_BAR_ABOVE_PIN = 'S1070 Durée au-dessus du ponctuel'
+const PORTRAIT_BAR_BELOW_PIN = 'S1070 Durée sous le ponctuel'
+
+const PORTRAIT_SINGLE_PRODUCTS = [
+  product(31, 'S1070 Prod dessus', [
+    { title: 'S1070 Voisine dessus', type: 'duration', offset: -60, days: 1 },
+  ]),
+  product(32, 'S1070 Prod barre', [{ title: PORTRAIT_BAR, type: 'duration', offset: 20, days: 3 }]),
+  product(33, 'S1070 Prod dessous', [
+    { title: 'S1070 Voisine dessous', type: 'duration', offset: -60, days: 1 },
+  ]),
+]
+
+const PORTRAIT_STACKED_PRODUCTS = [
+  product(34, 'S1070 Prod haut', [
+    { title: PORTRAIT_BAR_UPPER, type: 'duration', offset: 20, days: 3 },
+  ]),
+  product(35, 'S1070 Prod bas', [
+    { title: PORTRAIT_BAR_LOWER, type: 'duration', offset: 20, days: 3 },
+  ]),
+]
+
+const PORTRAIT_PIN_PRODUCTS = [
+  product(36, 'S1070 Prod barre haut', [
+    { title: PORTRAIT_BAR_ABOVE_PIN, type: 'duration', offset: 18, days: 6 },
+  ]),
+  product(37, 'S1070 Prod pin', [{ title: PORTRAIT_PIN, type: 'single', offset: 20, days: 0 }]),
+  product(38, 'S1070 Prod barre bas', [
+    { title: PORTRAIT_BAR_BELOW_PIN, type: 'duration', offset: 18, days: 6 },
+  ]),
+]
+
+test.describe('#1070 — frise mobile PORTRAIT (390×844) : barre de durée', () => {
+  test.use({ viewport: { width: 390, height: 844 }, storageState: sessionState(SHARED) })
+
+  async function openPortrait(page: Page, products: unknown[], centerOn: string): Promise<Locator> {
+    await neutralizeDevToolingPointerEvents(page)
+    await stubProducts(page, products)
+    await ensureAuthenticated(page)
+    await page.goto('/fr/timeline', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByTestId('timeline-mobile-portrait')).toBeVisible({ timeout: BUDGET })
+    const target = page.locator(`[data-testid="timeline-event"][data-event-title="${centerOn}"]`)
+    await expect(target).toHaveCount(1)
+    await expect(target).toBeVisible({ timeout: BUDGET })
+    // Instant : pas de défilement animé pendant la mesure.
+    await target.evaluate((el) =>
+      el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }),
+    )
+    return target
+  }
+
+  test('portrait duration bar hitbox is at least 44px', async ({ page }) => {
+    const bar = await openPortrait(page, PORTRAIT_SINGLE_PRODUCTS, PORTRAIT_BAR)
+    const m = await bar.evaluate(
+      (el, p) => {
+        const box = el.getBoundingClientRect()
+        const x = box.left + box.width / 2
+        const cy = box.top + box.height / 2
+        const hits = (y: number): boolean => {
+          const hit = document.elementFromPoint(x, y)
+          return hit !== null && (hit === el || el.contains(hit))
+        }
+        let top = cy
+        let bottom = cy
+        if (hits(cy)) {
+          while (top - p.step >= cy - p.range && hits(top - p.step)) top -= p.step
+          while (bottom + p.step <= cy + p.range && hits(bottom + p.step)) bottom += p.step
+        }
+        const describe = (y: number): string => {
+          const n = document.elementFromPoint(x, y)
+          return n ? `${n.tagName}.${(n.getAttribute('class') ?? '').slice(0, 40)}` : 'null'
+        }
+        const lane = el.closest('[data-testid="timeline-resource-row"]')
+        return {
+          box: `${box.width.toFixed(1)}x${box.height.toFixed(1)}`,
+          lane: lane ? lane.getBoundingClientRect().height : 0,
+          centerHit: hits(cy),
+          // Zone touchable = étendue contiguë qui désigne la barre (un point = `step`).
+          height: bottom - top + p.step,
+          above: describe(top - p.step),
+          below: describe(bottom + p.step),
+        }
+      },
+      { step: HIT_STEP, range: HIT_RANGE },
+    )
+    console.log(
+      `[${PORTRAIT_TAG} hitbox barre portrait] boîte=${m.box} lane=${m.lane}px zone touchable=${m.height}px (centre touché=${m.centerHit}) — au-dessus : ${m.above} ; au-dessous : ${m.below}`,
+    )
+    // Prémisse : la lane portrait fait 44 px, la zone peut la remplir.
+    expect(m.lane, 'hauteur de la lane portrait').toBeCloseTo(44, 0)
+    expect(m.centerHit, 'le centre de la barre désigne la barre').toBe(true)
+    // Même convention des bords que #877 : seuil 44 + un pas.
+    expect(m.height, 'hauteur de la zone qui réagit au toucher').toBeGreaterThanOrEqual(
+      MIN_TARGET + HIT_STEP,
+    )
+  })
+
+  test('portrait duration bar hitbox stays inside its own lane', async ({ page }) => {
+    await openPortrait(page, PORTRAIT_STACKED_PRODUCTS, PORTRAIT_BAR_LOWER)
+    const m = await page.evaluate(
+      ({ upper, lower }) => {
+        const find = (title: string): Element => {
+          const el = document.querySelector(
+            `[data-testid="timeline-event"][data-event-title="${title}"]`,
+          )
+          if (!el) throw new Error(`barre introuvable : ${title}`)
+          return el
+        }
+        const laneOf = (el: Element): Element => {
+          const lane = el.closest('[data-testid="timeline-resource-row"]')
+          if (!lane) throw new Error('lane introuvable')
+          return lane
+        }
+        const up = find(upper)
+        const low = find(lower)
+        const u = up.getBoundingClientRect()
+        const l = low.getBoundingClientRect()
+        const upLane = laneOf(up).getBoundingClientRect()
+        const lowLane = laneOf(low).getBoundingClientRect()
+        // Colonne commune aux deux barres (mêmes dates).
+        const overlap = Math.min(u.right, l.right) - Math.max(u.left, l.left)
+        const x = (Math.max(u.left, l.left) + Math.min(u.right, l.right)) / 2
+        const describe = (y: number): string => {
+          const n = document.elementFromPoint(x, y)
+          return n
+            ? `${n.tagName}.${(n.getAttribute('class') ?? '').slice(0, 40)}[${n.getAttribute('data-event-title') ?? ''}]`
+            : 'null'
+        }
+        const inside = (host: Element, y: number): boolean => {
+          const hit = document.elementFromPoint(x, y)
+          return hit !== null && (hit === host || host.contains(hit))
+        }
+        const strays: string[] = []
+        let probed = 0
+        // Un point par pixel sur toute la hauteur de chaque lane : la lane du dessous ne
+        // doit jamais désigner la barre du dessus, ni la lane du dessus celle du dessous.
+        for (let y = lowLane.top + 0.5; y < lowLane.bottom; y += 1) {
+          probed += 1
+          if (inside(up, y))
+            strays.push(`lane du dessous y=${(y - lowLane.top).toFixed(1)}px : ${describe(y)}`)
+        }
+        for (let y = upLane.top + 0.5; y < upLane.bottom; y += 1) {
+          probed += 1
+          if (inside(low, y))
+            strays.push(`lane du dessus y=${(y - upLane.top).toFixed(1)}px : ${describe(y)}`)
+        }
+        return {
+          overlap,
+          gap: lowLane.top - upLane.bottom,
+          probed,
+          upperCenter: inside(up, (u.top + u.bottom) / 2),
+          lowerCenter: inside(low, (l.top + l.bottom) / 2),
+          strays,
+        }
+      },
+      { upper: PORTRAIT_BAR_UPPER, lower: PORTRAIT_BAR_LOWER },
+    )
+    // Prémisses : barres à l'aplomb l'une de l'autre, lanes contiguës, centres touchés.
+    expect(m.overlap, 'colonne commune aux deux barres').toBeGreaterThan(EPS)
+    expect(Math.abs(m.gap), 'écart entre les deux lanes').toBeLessThanOrEqual(2)
+    expect(m.upperCenter, 'le centre de la barre du dessus désigne la barre du dessus').toBe(true)
+    expect(m.lowerCenter, 'le centre de la barre du dessous désigne la barre du dessous').toBe(true)
+    expect(m.probed, 'points sondés').toBeGreaterThan(0)
+    expect(m.strays, 'points qui désignent la barre de la lane voisine').toEqual([])
+  })
+
+  test('portrait more button and pin keep their 44px target next to a duration bar', async ({
+    page,
+  }) => {
+    await openPortrait(page, PORTRAIT_PIN_PRODUCTS, PORTRAIT_PIN)
+    // Un ponctuel entre deux lanes de barres, et le `⋯` de chacune des barres : le `⋯`
+    // partage le wrap de sa barre, le pin est à l'aplomb de la barre du dessus.
+    await expectClickableBox(
+      'timeline-event-more (barre du dessus)',
+      eventMore(page, PORTRAIT_BAR_ABOVE_PIN),
+      { tag: PORTRAIT_TAG },
+    )
+    await expectClickableBox(
+      'timeline-event (ponctuel)',
+      page.locator(`[data-testid="timeline-event"][data-event-title="${PORTRAIT_PIN}"]`),
+      { tag: PORTRAIT_TAG },
+    )
+    await expectClickableBox(
+      'timeline-event-more (barre du dessous)',
+      eventMore(page, PORTRAIT_BAR_BELOW_PIN),
+      { tag: PORTRAIT_TAG },
+    )
+  })
+})
