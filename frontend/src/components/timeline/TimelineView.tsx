@@ -1295,8 +1295,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
    * REPÈRE : l'ancre est le jour de la PISTE qui affleure le bord droit de
    * l'en-tête de lane sticky, soit exactement `scrollLeft / dayWidth`. C'est le
    * même repère (et la même formule, à l'envers) que celui délibérément retenu
-   * par #392 quinze lignes plus bas pour `offsetDays` — pas le repère RAIL de
-   * `scrollToToday`, qui centre et ajoute `LANE_TRACK_OFFSET_PX`. Les deux ne
+   * par #392 quinze lignes plus bas pour `offsetDays` — pas le repère RAIL du
+   * centrage initial, qui ajoute `LANE_TRACK_OFFSET_PX`. Les deux ne
    * sont pas interchangeables ; réutiliser celui de #392 garantit qu'un jour
    * visible AVANT le zoom reste visible APRÈS, et jamais SOUS l'en-tête.
    * ========================================================================== */
@@ -1308,6 +1308,11 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
    * main et le recentrage automatique sur aujourd'hui reste légitime.
    */
   const autoAnchorRef = useRef(0)
+  /**
+   * #876 — Vrai quand la dernière ancre posée par le code est celle de `T` (aujourd'hui
+   * au bord) : un changement d'étendue la rejoue alors au bord, pas au centre d'ouverture.
+   */
+  const todayAtEdgeRef = useRef(false)
   /**
    * #593 — Ancre du zoom à la molette : jour sous le curseur (en JOURS, #449) et
    * abscisse du curseur dans le conteneur. Posée par l'écouteur `wheel`, consommée
@@ -1381,7 +1386,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     announceVisibleSpan(span)
   }, [announceVisibleSpan, scrollPx, clientPx, rangeStart, trackWidth, dayWidth])
 
-  // Applique offsetDays (raccourcis [ ] / T) au scroll horizontal.
+  // Applique offsetDays (raccourcis [ ] / T) au scroll horizontal. `T` pose aussi
+  // aujourd'hui au bord (`scrollToToday`), à la même position (#876).
   const lastOffsetRef = useRef(0)
   useEffect(() => {
     const el = scrollRef.current
@@ -1449,12 +1455,15 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   const scrollToToday = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
-    // `todayLeftPx` est en repère PISTE → passage en repère rail (#392).
-    const target = LANE_TRACK_OFFSET_PX + todayLeftPx - el.clientWidth / 2
+    // #876 — aujourd'hui AU BORD, juste après la colonne des lanes : `todayLeftPx` est
+    // déjà `offsetDays × dayWidth`, la position que l'effet `offsetDays` (#392) pose
+    // aussi. Premier et deuxième appui coïncident, et [ ] repartent de la vue affichée.
+    const target = todayLeftPx
     // #805 — instantané pour que l'ancre relevée juste après soit la position posée.
     el.scrollTo({ left: Math.max(0, target), behavior: 'instant' })
     recordScrollAnchor()
     autoAnchorRef.current = anchorDaysRef.current
+    todayAtEdgeRef.current = true
   }, [todayLeftPx, recordScrollAnchor])
 
   /**
@@ -1493,8 +1502,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     const el = scrollRef.current
     if (!el) return
     if (anchorDaysRef.current !== autoAnchorRef.current) return
-    // Repère RAIL + centrage (identique à `scrollToToday`), cf. #392.
-    const target = Math.max(0, LANE_TRACK_OFFSET_PX + todayLeftPxRef.current - el.clientWidth / 2)
+    // Ouverture : repère RAIL + centrage (cf. #392). Après un `T` : aujourd'hui au bord,
+    // comme `scrollToToday` (#876).
+    const target = Math.max(
+      0,
+      todayAtEdgeRef.current
+        ? todayLeftPxRef.current
+        : LANE_TRACK_OFFSET_PX + todayLeftPxRef.current - el.clientWidth / 2,
+    )
     // `behavior:'instant'` NEUTRALISE le `scroll-behavior:smooth` du conteneur
     // (`ds/components/timeline.css:127`). Poser une position n'est pas naviguer :
     // animer 60 000 px au montage laisse la frise plusieurs centaines de ms sur

@@ -37,11 +37,17 @@ class BrevoEmailServiceLocaleTest {
 
     private static final String API_KEY = "xkeysib-test-key";
     private static final String RESET_URL_BASE = "http://localhost:3000/reset-password";
+    // Base avec emplacement de langue (#563) : {locale} est remplacé par la langue du mail.
+    private static final String LOCALIZED_RESET_URL_BASE = "http://localhost:3000/{locale}/reset-password";
     private static final String TOKEN = "11111111-2222-3333-4444-555555555555";
 
     private final List<String> capturedBodies = new ArrayList<>();
 
     private BrevoEmailService serviceWith(String apiKey) {
+        return serviceWith(apiKey, RESET_URL_BASE);
+    }
+
+    private BrevoEmailService serviceWith(String apiKey, String resetUrlBase) {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         server.expect(requestTo("https://api.brevo.com/v3/smtp/email"))
@@ -49,12 +55,16 @@ class BrevoEmailServiceLocaleTest {
                 .andExpect(request -> capturedBodies.add(
                         new String(((MockClientHttpRequest) request).getBodyAsBytes(), StandardCharsets.UTF_8)))
                 .andRespond(withSuccess());
-        return new BrevoEmailService(builder, apiKey, "no-reply@mytimeline.app", "MyTimeline", RESET_URL_BASE);
+        return new BrevoEmailService(builder, apiKey, "no-reply@mytimeline.app", "MyTimeline", resetUrlBase);
     }
 
     /** Payload JSON réellement envoyé à Brevo, parsé (les assertions ciblent des champs précis). */
     private JsonNode sendAndCapturePayload(String locale, String recipientName) {
-        serviceWith(API_KEY).sendPasswordResetEmail("alice@example.com", recipientName, TOKEN, locale);
+        return sendAndCapturePayload(RESET_URL_BASE, locale, recipientName);
+    }
+
+    private JsonNode sendAndCapturePayload(String resetUrlBase, String locale, String recipientName) {
+        serviceWith(API_KEY, resetUrlBase).sendPasswordResetEmail("alice@example.com", recipientName, TOKEN, locale);
         assertThat(capturedBodies).hasSize(1);
         try {
             return new ObjectMapper().readTree(capturedBodies.get(0));
@@ -116,6 +126,36 @@ class BrevoEmailServiceLocaleTest {
         assertThatCode(() -> serviceWith(API_KEY)
                 .sendPasswordResetEmail("alice@example.com", "Alice", TOKEN, locale))
                 .doesNotThrowAnyException();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"fr", "en", "es", "de"})
+    void sendPasswordResetEmail_linkCarriesLocalePrefix_inEveryLocale(String locale) {
+        JsonNode payload = sendAndCapturePayload(LOCALIZED_RESET_URL_BASE, locale, "Alice");
+
+        assertThat(payload.get("htmlContent").asString())
+                .contains("http://localhost:3000/" + locale + "/reset-password?token=" + TOKEN);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   ", "zz", "klingon"})
+    void sendPasswordResetEmail_unknownLocale_linkFallsBackToFrench(String locale) {
+        JsonNode payload = sendAndCapturePayload(LOCALIZED_RESET_URL_BASE, locale, "Alice");
+
+        assertThat(payload.get("htmlContent").asString())
+                .contains("http://localhost:3000/fr/reset-password?token=" + TOKEN);
+        assertThat(payload.get("subject").asString())
+                .isEqualTo("Réinitialisation de votre mot de passe MyTimeline");
+    }
+
+    @Test
+    void sendPasswordResetEmail_baseWithoutLocalePlaceholder_isStillUsed() {
+        JsonNode payload = sendAndCapturePayload(RESET_URL_BASE, "es", "Alice");
+
+        assertThat(payload.get("htmlContent").asString())
+                .contains(RESET_URL_BASE + "?token=" + TOKEN)
+                .doesNotContain("/es/reset-password");
     }
 
     @Test

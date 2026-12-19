@@ -468,7 +468,7 @@ export interface FitMargins {
  * `mobile` est RÉSERVÉ, non branché : seul `TimelineView.fitToEvents` (touche F, desktop)
  * appelle `computeFit` ; les frises mobiles ne recadrent pas.
  * Le plancher `PIN_FOOTPRINT_PX` couvre un libellé d'environ 19 caractères avec l'air
- * (desktop : (135 − 11) / 6,3 px). Un libellé plus long (#746 : réserve jusqu'à 251 px)
+ * (desktop : (135 − 11) / 6,6 px). Un libellé plus long (#746 : réserve jusqu'à 251 px)
  * exige que l'appelant passe sa réserve réelle : `{ ...FIT_MARGINS_PX.desktop,
  * trailPx: Math.max(FIT_MARGINS_PX.desktop.trailPx, reservePx + FIT_EDGE_AIR_PX) }`.
  */

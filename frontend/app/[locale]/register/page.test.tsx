@@ -14,12 +14,15 @@ const registerMock = vi.fn()
 const pushMock = vi.fn()
 let loadingFlag = false
 
+// #872 — `t` renvoie la clé ; l'espion garde les valeurs pour lire le délai passé à la traduction.
+const tSpy = vi.hoisted(() => vi.fn((key: string) => key))
+
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ register: registerMock, loading: loadingFlag }),
 }))
 
 vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => tSpy,
   useLocale: () => 'fr',
 }))
 
@@ -34,6 +37,18 @@ vi.mock('next/navigation', async () => {
 })
 
 const params = Promise.resolve({ locale: 'fr' })
+
+const RATE_LIMIT_KEY = 'common.rateLimit.retryAfter'
+
+function make429(retryAfter?: string): AxiosError {
+  return new AxiosError('Too Many Requests', '429', undefined, undefined, {
+    status: 429,
+    data: {},
+    statusText: 'Too Many Requests',
+    headers: new AxiosHeaders(retryAfter === undefined ? {} : { 'Retry-After': retryAfter }),
+    config: { headers: new AxiosHeaders() },
+  })
+}
 
 function make409(): AxiosError {
   return new AxiosError('Conflict', '409', undefined, undefined, {
@@ -56,6 +71,7 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
 describe('RegisterPage', () => {
   beforeEach(() => {
     registerMock.mockReset()
+    tSpy.mockClear()
     pushMock.mockReset()
     loadingFlag = false
   })
@@ -103,6 +119,20 @@ describe('RegisterPage', () => {
       expect(screen.getByText('validation.password.min')).toBeInTheDocument()
     })
     expect(registerMock).not.toHaveBeenCalled()
+  })
+
+  it('shows retry delay on 429 with Retry-After', async () => {
+    registerMock.mockRejectedValue(make429('30'))
+    const user = userEvent.setup()
+    render(<RegisterPage params={params} />)
+
+    await fillValidForm(user)
+    await user.click(screen.getByTestId('register-submit'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('register-error')).toHaveTextContent(RATE_LIMIT_KEY)
+    })
+    expect(tSpy).toHaveBeenCalledWith(RATE_LIMIT_KEY, { seconds: 30 })
   })
 
   // #146 — garde-fou lisibilité clair/sombre : tokens Graphite theme-aware présents.

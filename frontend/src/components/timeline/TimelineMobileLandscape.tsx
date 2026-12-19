@@ -61,6 +61,8 @@ export interface TimelineMobileLandscapeProps {
   resources: Resource[]
   locale: string
   today?: Date
+  /** #727 — contexte d'écran (DEC-S85-005) : le bouton « Aujourd'hui » n'existe qu'en `screen`. */
+  layout?: 'embedded' | 'screen'
   onEditEvent?: (event: PositionedEvent) => void
   onDeleteEvent?: (event: PositionedEvent) => void
   /** État partagé injecté par TimelineResponsive (sinon auto-instancié). */
@@ -80,6 +82,7 @@ export const TimelineMobileLandscape: React.FC<TimelineMobileLandscapeProps> = (
   resources,
   locale,
   today,
+  layout = 'screen',
   onEditEvent,
   onDeleteEvent,
   state: injectedState,
@@ -148,6 +151,18 @@ export const TimelineMobileLandscape: React.FC<TimelineMobileLandscapeProps> = (
             <Plus size={14} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
+
+        {/* #727 — « Aujourd'hui », écran `/timeline` seulement (DEC-S85-005, comme sur ordinateur). */}
+        {layout === 'screen' && (
+          <button
+            type="button"
+            className="mt-tlm__today-btn"
+            onClick={state.scrollToToday}
+            data-testid="timeline-today-button"
+          >
+            {t('common.buttons.today')}
+          </button>
+        )}
 
         {/* Toggle minimap : masquable par l'utilisateur. Neutralisé (désactivé)
             si la hauteur force déjà le masquage (contrainte d'espace prime). */}
@@ -347,6 +362,65 @@ export const TimelineMobileLandscape: React.FC<TimelineMobileLandscapeProps> = (
                           // #594 — ponctuel = pin + libellé, MÊME règle que le portrait
                           // et le desktop (corps partagé `EventPinContent`).
                           const pin = eventKind(event) === 'single'
+                          const bar = (
+                            <button
+                              type="button"
+                              className={cn(
+                                'mt-tlm__evt',
+                                pin && 'mt-tlm__evt--pin',
+                                archived && 'mt-tlm__evt--archived',
+                              )}
+                              data-testid="timeline-event"
+                              data-event-title={event.title}
+                              data-event-kind={pin ? 'single' : 'duration'}
+                              data-archived={archived ? 'true' : undefined}
+                              aria-label={buildEventAriaLabel(event, locale, t)}
+                              onClick={gestures.onEvtClick(event)}
+                              onPointerDown={gestures.onEvtPointerDown(event)}
+                              onPointerMove={gestures.onEvtPointerMove}
+                              onPointerUp={gestures.clearLongPress}
+                              onPointerCancel={gestures.clearLongPress}
+                              style={
+                                pin
+                                  ? { ['--mt-evt' as string]: color }
+                                  : {
+                                      width: `${event.widthPx}px`,
+                                      background: color,
+                                      color: ink,
+                                      ['--mt-evt-status' as string]: statusToVar(event.status),
+                                    }
+                              }
+                            >
+                              {pin ? (
+                                <EventPinContent
+                                  title={event.title}
+                                  recurring={isRecurringSeries(event)}
+                                  labelMaxPx={pinLabelMaxPx(event.widthPx)}
+                                />
+                              ) : (
+                                <>
+                                  {/* #230 — `.mt-evt--archived` sur le seul décoratif
+                                      (opacité .45 interdite sur du texte, cf. #307). */}
+                                  <span
+                                    className={cn(
+                                      'mt-tlm__evt-dot',
+                                      archived && 'mt-evt--archived',
+                                      past && 'mt-evt--past',
+                                    )}
+                                    style={{ background: statusToVar(event.status) }}
+                                    aria-hidden="true"
+                                  />
+                                  {/* #595 — glyphe de série (décoratif, cf. `EventPill`). */}
+                                  {isRecurringSeries(event) && (
+                                    <span className="mt-evt-recur" aria-hidden="true">
+                                      ↻
+                                    </span>
+                                  )}
+                                  <span className="mt-tlm__evt-title">{event.title}</span>
+                                </>
+                              )}
+                            </button>
+                          )
                           return (
                             <div
                               key={event.id}
@@ -358,63 +432,14 @@ export const TimelineMobileLandscape: React.FC<TimelineMobileLandscapeProps> = (
                                   : null),
                               }}
                             >
-                              <button
-                                type="button"
-                                className={cn(
-                                  'mt-tlm__evt',
-                                  pin && 'mt-tlm__evt--pin',
-                                  archived && 'mt-tlm__evt--archived',
-                                )}
-                                data-testid="timeline-event"
-                                data-event-title={event.title}
-                                data-event-kind={pin ? 'single' : 'duration'}
-                                data-archived={archived ? 'true' : undefined}
-                                aria-label={buildEventAriaLabel(event, locale, t)}
-                                onClick={gestures.onEvtClick(event)}
-                                onPointerDown={gestures.onEvtPointerDown(event)}
-                                onPointerMove={gestures.onEvtPointerMove}
-                                onPointerUp={gestures.clearLongPress}
-                                onPointerCancel={gestures.clearLongPress}
-                                style={
-                                  pin
-                                    ? { ['--mt-evt' as string]: color }
-                                    : {
-                                        width: `${event.widthPx}px`,
-                                        background: color,
-                                        color: ink,
-                                        ['--mt-evt-status' as string]: statusToVar(event.status),
-                                      }
-                                }
-                              >
-                                {pin ? (
-                                  <EventPinContent
-                                    title={event.title}
-                                    recurring={isRecurringSeries(event)}
-                                    labelMaxPx={pinLabelMaxPx(event.widthPx)}
-                                  />
-                                ) : (
-                                  <>
-                                    {/* #230 — `.mt-evt--archived` sur le seul décoratif
-                                        (opacité .45 interdite sur du texte, cf. #307). */}
-                                    <span
-                                      className={cn(
-                                        'mt-tlm__evt-dot',
-                                        archived && 'mt-evt--archived',
-                                        past && 'mt-evt--past',
-                                      )}
-                                      style={{ background: statusToVar(event.status) }}
-                                      aria-hidden="true"
-                                    />
-                                    {/* #595 — glyphe de série (décoratif, cf. `EventPill`). */}
-                                    {isRecurringSeries(event) && (
-                                      <span className="mt-evt-recur" aria-hidden="true">
-                                        ↻
-                                      </span>
-                                    )}
-                                    <span className="mt-tlm__evt-title">{event.title}</span>
-                                  </>
-                                )}
-                              </button>
+                              {/* #1069 — durée archivée : le grisage (`filter`) passe à ce
+                                  conteneur, pas à la barre, pour ne pas rogner sa zone
+                                  tactile (cf. CSS `.mt-tlm__evt-grey`). */}
+                              {archived && !pin ? (
+                                <span className="mt-tlm__evt-grey">{bar}</span>
+                              ) : (
+                                bar
+                              )}
                               <button
                                 type="button"
                                 className="mt-tlm__evt-more"

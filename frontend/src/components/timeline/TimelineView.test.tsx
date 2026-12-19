@@ -693,6 +693,7 @@ describe('TimelineView', () => {
       fireEvent.keyDown(window, { key: ']' })
       await waitFor(() => expect(scroll.scrollLeft).toBe(360))
       // T = GO_TO_TODAY : offset = jours(rangeStart→today) = 135 (marge 130 j) → scrollLeft = 135 × 12 = 1620.
+      // #876 — aujourd'hui au bord (repère piste), comme [ ] : pas de gouttière ajoutée.
       await user.keyboard('t')
       await waitFor(() => expect(scroll.scrollLeft).toBe(1620))
     })
@@ -1196,7 +1197,7 @@ describe('TimelineView', () => {
       fireEvent.keyDown(window, { key: ']' })
       await waitFor(() => expect(scroll.scrollLeft).toBe(360))
       await user.click(screen.getByTestId('timeline-today-button'))
-      // Même valeur que le test « raccourci T » (#228) : 135 jours × 12 px.
+      // Même valeur que le test « raccourci T » (#228, #876) : 135 jours × 12 px.
       await waitFor(() => expect(scroll.scrollLeft).toBe(1620))
     })
 
@@ -1418,5 +1419,69 @@ describe('#593 TimelineView — zoom continu', () => {
     expect(pxPerDay()).toBeCloseTo(MIN_PX_PER_DAY, 6)
     expect(zoomOut).toBeDisabled()
     expect(zoomIn).toBeEnabled()
+  })
+})
+
+/**
+ * #876 — `T` pose aujourd'hui AU BORD (juste après la colonne des lanes), à chaque appui et
+ * après un changement d'étendue. L'ancrage initial à l'ouverture reste centré.
+ * jsdom : `clientWidth` vaut 0, donc le centrage se distingue du bord par la seule
+ * gouttière `LANE_TRACK_OFFSET_PX`.
+ */
+describe('#876 TimelineView — T au bord', () => {
+  const TODAY = new Date(2026, 6, 15)
+  const OLDER: FullCalendarEvent[] = [
+    ...EVENTS,
+    {
+      id: 'e0',
+      title: 'Ancien',
+      start: '2026-03-01',
+      end: '2026-03-02',
+      allDay: true,
+      resourceId: 'p1',
+      color: '#3B62D4',
+      extendedProps: {
+        productId: 'p1',
+        productName: 'Lait bio',
+        category: 'Frais',
+        type: 'single',
+      },
+    },
+  ]
+
+  function todayEdgePx(events: FullCalendarEvent[]): number {
+    const { rangeStart } = computeRange(events, TODAY, DESKTOP_RANGE_PAD_DAYS)
+    return Math.round((TODAY.getTime() - rangeStart.getTime()) / 86_400_000) * DAY_WIDTH_PX.month
+  }
+
+  function view(events: FullCalendarEvent[]) {
+    return <TimelineView events={events} resources={RESOURCES} locale="fr-FR" today={TODAY} />
+  }
+
+  it('T deux fois : même scrollLeft, aujourd’hui au bord', async () => {
+    render(view(EVENTS))
+    const scroll = screen.getByTestId('timeline-scroll')
+    fireEvent.keyDown(window, { key: 't' })
+    await waitFor(() => expect(scroll.scrollLeft).toBe(todayEdgePx(EVENTS)))
+    fireEvent.keyDown(window, { key: 't' })
+    expect(scroll.scrollLeft).toBe(todayEdgePx(EVENTS))
+  })
+
+  it('T puis changement d’étendue : aujourd’hui reste au bord', async () => {
+    const { rerender } = render(view(EVENTS))
+    const scroll = screen.getByTestId('timeline-scroll')
+    fireEvent.keyDown(window, { key: 't' })
+    await waitFor(() => expect(scroll.scrollLeft).toBe(todayEdgePx(EVENTS)))
+    rerender(view(OLDER))
+    expect(todayEdgePx(OLDER)).not.toBe(todayEdgePx(EVENTS))
+    await waitFor(() => expect(scroll.scrollLeft).toBe(todayEdgePx(OLDER)))
+  })
+
+  it('sans T, un changement d’étendue garde l’ancrage centré d’ouverture', async () => {
+    const { rerender } = render(view(EVENTS))
+    const scroll = screen.getByTestId('timeline-scroll')
+    expect(scroll.scrollLeft).toBe(LANE_TRACK_OFFSET_PX + todayEdgePx(EVENTS))
+    rerender(view(OLDER))
+    await waitFor(() => expect(scroll.scrollLeft).toBe(LANE_TRACK_OFFSET_PX + todayEdgePx(OLDER)))
   })
 })

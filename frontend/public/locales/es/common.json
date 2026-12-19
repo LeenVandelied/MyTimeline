@@ -9,6 +9,9 @@
     "productRestored": "Producto desarchivado",
     "categoryCreated": "Categoría creada"
   },
+  "rateLimit": {
+    "retryAfter": "Inténtalo de nuevo en {seconds, plural, one {# segundo} other {# segundos}}"
+  },
   "login": {
     "title": "Iniciar sesión",
     "username": "Nombre de usuario",

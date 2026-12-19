@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { AxiosError, AxiosHeaders } from 'axios'
 
 import ForgotPasswordPage from './page'
 
@@ -12,12 +13,15 @@ import ForgotPasswordPage from './page'
 
 const forgotPasswordMock = vi.fn()
 
+// #872 — `t` renvoie la clé ; l'espion garde les valeurs pour lire le délai passé à la traduction.
+const tSpy = vi.hoisted(() => vi.fn((key: string) => key))
+
 vi.mock('@/services/authService', () => ({
   forgotPassword: (...args: unknown[]) => forgotPasswordMock(...args),
 }))
 
 vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => tSpy,
   useLocale: () => 'fr',
 }))
 
@@ -28,9 +32,22 @@ vi.mock('react', async () => {
 
 const params = Promise.resolve({ locale: 'fr' })
 
+const RATE_LIMIT_KEY = 'common.rateLimit.retryAfter'
+
+function make429(retryAfter?: string): AxiosError {
+  return new AxiosError('Too Many Requests', '429', undefined, undefined, {
+    status: 429,
+    data: {},
+    statusText: 'Too Many Requests',
+    headers: new AxiosHeaders(retryAfter === undefined ? {} : { 'Retry-After': retryAfter }),
+    config: { headers: new AxiosHeaders() },
+  })
+}
+
 describe('ForgotPasswordPage', () => {
   beforeEach(() => {
     forgotPasswordMock.mockReset()
+    tSpy.mockClear()
   })
 
   it('affiche un message neutre après envoi (BR-AUT-012)', async () => {
@@ -62,6 +79,36 @@ describe('ForgotPasswordPage', () => {
       expect(screen.getByTestId('forgot-error')).toBeInTheDocument()
     })
     expect(screen.queryByTestId('forgot-neutral')).not.toBeInTheDocument()
+  })
+
+  it('shows retry delay on 429 with Retry-After', async () => {
+    forgotPasswordMock.mockRejectedValue(make429('30'))
+    const user = userEvent.setup()
+    render(<ForgotPasswordPage params={params} />)
+
+    await user.type(screen.getByTestId('forgot-email'), 'alice@example.com')
+    await user.click(screen.getByTestId('forgot-submit'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('forgot-error')).toHaveTextContent(RATE_LIMIT_KEY)
+    })
+    expect(tSpy).toHaveBeenCalledWith(RATE_LIMIT_KEY, { seconds: 30 })
+  })
+
+  it('keeps generic message on 429 without Retry-After', async () => {
+    forgotPasswordMock.mockRejectedValue(make429())
+    const user = userEvent.setup()
+    render(<ForgotPasswordPage params={params} />)
+
+    await user.type(screen.getByTestId('forgot-email'), 'alice@example.com')
+    await user.click(screen.getByTestId('forgot-submit'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('forgot-error')).toHaveTextContent(
+        'common.forgotPassword.errors.generic',
+      )
+    })
+    expect(tSpy).not.toHaveBeenCalledWith(RATE_LIMIT_KEY, expect.anything())
   })
 
   // #146 — garde-fou lisibilité clair/sombre : tokens Graphite theme-aware présents.

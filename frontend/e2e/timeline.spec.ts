@@ -2050,3 +2050,48 @@ test.describe('#477 /timeline — le zoom AVANT conserve le JOUR regardé', () =
     await expectDayStillAnchored(page, oracleTitle, targetDay, DAY_WIDTH_ONE_STEP_IN_PX)
   })
 })
+
+/* ============================================================================
+ * #876 — LE RACCOURCI « T » DONNE LE MÊME RÉSULTAT À CHAQUE APPUI
+ *
+ * Au premier appui après le chargement, aujourd'hui arrivait collé au bord de
+ * l'en-tête de lane, au deuxième il était centré. Le test appuie deux fois sur
+ * `T` et compare la position d'aujourd'hui, mesurée comme l'abscisse du badge
+ * `timeline-today` depuis le bord gauche du conteneur défilant. Le défilement
+ * est attendu stable (`settledScroll`) avant chaque mesure, comme pour #449.
+ * ========================================================================== */
+
+/** Écart toléré entre les deux positions, en pixels. */
+const TODAY_POSITION_TOLERANCE_PX = 1
+
+/** Abscisse du centre du badge « Aujourd'hui » depuis le bord gauche du conteneur défilant. */
+async function todayBadgeX(page: Page): Promise<{ x: number; scrollLeft: number }> {
+  const { scrollLeft } = await settledScroll(page)
+  const badgeBox = await page.getByTestId('timeline-today').boundingBox()
+  const scrollBox = await page.getByTestId('timeline-scroll').boundingBox()
+  expect(badgeBox, "le badge d'aujourd'hui doit être mesurable").not.toBeNull()
+  expect(scrollBox, 'le conteneur de scroll doit être mesurable').not.toBeNull()
+  return { x: badgeBox!.x + badgeBox!.width / 2 - scrollBox!.x, scrollLeft }
+}
+
+test.describe('#876 /timeline — le raccourci T donne toujours le même résultat', () => {
+  test('pressing T twice lands today at the same position', async ({ page }) => {
+    const productName = unique('Today Twice Prod')
+    await stubWideRangeFixture(page, productName)
+    await gotoTimeline(page)
+    await expect(page.getByTestId('timeline-host')).toBeVisible()
+    await expect(page.getByTestId('timeline-today')).toBeVisible()
+    await settledScroll(page)
+
+    await page.keyboard.press('t')
+    const first = await todayBadgeX(page)
+    await page.keyboard.press('t')
+    const second = await todayBadgeX(page)
+
+    expect(
+      Math.abs(second.x - first.x),
+      `T deux fois : aujourd'hui est à ${first.x}px (scrollLeft ${first.scrollLeft}) après le ` +
+        `premier appui et à ${second.x}px (scrollLeft ${second.scrollLeft}) après le deuxième`,
+    ).toBeLessThanOrEqual(TODAY_POSITION_TOLERANCE_PX)
+  })
+})
