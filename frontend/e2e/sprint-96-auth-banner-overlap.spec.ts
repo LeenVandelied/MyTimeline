@@ -316,3 +316,33 @@ for (const vp of TABLET_VIEWPORTS) {
     }
   })
 }
+
+/**
+ * #979 — profils téléphone : la marge haute de 64 px n'existe qu'à partir de `md`, la carte
+ * (l'inscription est la plus haute) peut donc remonter sous le coin thème et langue. Même
+ * mesure qu'à 768 et 1024 : boîtes disjointes, sans bannière. Les deux fenêtres couvrent un
+ * téléphone courant (390x844) et un petit écran bas (360x640).
+ */
+const PHONE_VIEWPORTS = [
+  { width: 390, height: 844 },
+  { width: 360, height: 640 },
+] as const
+
+for (const vp of PHONE_VIEWPORTS) {
+  test.describe(`#979 — carte vs coin thème et langue, téléphone (${vp.width}x${vp.height})`, () => {
+    test.use({ viewport: { width: vp.width, height: vp.height } })
+
+    for (const authPage of AUTH_PAGES) {
+      test(`${authPage.name} — carte sous le coin`, async ({ page }) => {
+        await page.goto(authPage.path)
+
+        const controls = await box(page, CONTROLS)
+        const card = await box(page, '[data-testid="auth-form-card"]')
+        expect(
+          card.y,
+          `la carte ${fmt(card)} passe sous le coin ${fmt(controls)}`,
+        ).toBeGreaterThanOrEqual(controls.y + controls.height - EPSILON)
+      })
+    }
+  })
+}
