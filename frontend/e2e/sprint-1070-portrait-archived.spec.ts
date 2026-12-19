@@ -91,9 +91,7 @@ test.describe('#1070 — frise mobile PORTRAIT (390×844) : barre de durée arch
     // Seuil = 44 px exacts (88 points au demi-pixel). Le seuil « 44 + un pas » des autres
     // cas demande un débordement sous la lane, que la frise rogne sous la dernière lane
     // (au-dessous : `.mt-tlm__minimap`) : il ne peut pas tenir ici.
-    expect(m.height, 'hauteur de la zone qui réagit au toucher').toBeGreaterThanOrEqual(
-      MIN_TARGET,
-    )
+    expect(m.height, 'hauteur de la zone qui réagit au toucher').toBeGreaterThanOrEqual(MIN_TARGET)
   })
 
   test('portrait archived duration bar stays greyed out', async ({ page }) => {

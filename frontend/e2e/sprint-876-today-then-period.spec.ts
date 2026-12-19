@@ -127,7 +127,9 @@ test.describe('#876 /timeline — [ et ] après T avancent d’une période exac
         afterT.scrollLeft + PERIOD_PX,
         `prémisse : T + une période reste dans le rail (maxScroll ${afterT.maxScroll} px)`,
       ).toBeLessThan(afterT.maxScroll)
-      expect(afterT.scrollLeft - PERIOD_PX, 'prémisse : T − une période reste > 0').toBeGreaterThan(0)
+      expect(afterT.scrollLeft - PERIOD_PX, 'prémisse : T − une période reste > 0').toBeGreaterThan(
+        0,
+      )
 
       const afterKey = await pressAndSettle(page, key)
       const delta = afterKey.scrollLeft - afterT.scrollLeft

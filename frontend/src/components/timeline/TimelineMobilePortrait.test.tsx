@@ -150,11 +150,7 @@ describe('TimelineMobilePortrait', () => {
   // la lane. Une rangée plus haute a la suivante dessous, dans la même lane.
   it('#1070 — seul le wrap de la dernière rangée d’une lane porte --tail', () => {
     renderPortrait({
-      events: [
-        EVENTS[0],
-        { ...EVENTS[0], id: 'e1-overlap', title: 'Chevauche e1' },
-        EVENTS[1],
-      ],
+      events: [EVENTS[0], { ...EVENTS[0], id: 'e1-overlap', title: 'Chevauche e1' }, EVENTS[1]],
     })
     const wraps = screen
       .getAllByTestId('timeline-event')
