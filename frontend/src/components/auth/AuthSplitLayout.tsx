@@ -7,7 +7,9 @@ import { AuthIdealDayTimeline } from './AuthIdealDayTimeline'
 // carte de 380 px au plus centrée à droite. Le panneau disparaît sous `md` (768 px) : la zone
 // prend alors toute la largeur, la carte restant à 380 px au plus. Le coin thème et langue
 // reste à la charge des pages : de `md` à `xl`, la zone garde une marge haute de 64 px pour que
-// la carte ne passe pas sous ce coin (haut 16 px, 36 px de haut).
+// la carte ne passe pas sous ce coin (haut 16 px, 36 px de haut). Sous `md`, la zone réserve 56 px
+// en haut et la carte (`my-auto`) reste centrée dans le reste (#979) ; ses marges intérieures
+// sont compactées sous `md` pour que l'inscription tienne (#656).
 export function AuthSplitLayout({ children }: { children: ReactNode }) {
   const t = useTranslations('auth')
 
@@ -30,12 +32,12 @@ export function AuthSplitLayout({ children }: { children: ReactNode }) {
 
       <div
         data-testid="auth-form-zone"
-        className="flex flex-1 items-center justify-center px-4 md:pt-16 xl:pt-0"
+        className="flex flex-1 flex-col px-4 pt-14 md:flex-row md:items-center md:justify-center md:pt-16 xl:pt-0"
       >
         {/* Pas d'ombre (#657) : le filet suffit, l'ombre est inerte en sombre. */}
         <div
           data-testid="auth-form-card"
-          className="bg-surface border-rule w-full max-w-[380px] rounded-lg border p-6"
+          className="bg-surface border-rule w-full max-w-[380px] rounded-lg border px-6 py-4 max-md:mx-auto max-md:my-auto md:py-6"
         >
           {children}
         </div>

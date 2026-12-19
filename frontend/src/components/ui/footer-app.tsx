@@ -3,13 +3,19 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useLocale } from 'next-intl'
+import { cn } from '@/lib/utils'
 
-export function AppFooter() {
+// `compact` : marge verticale réduite sous `md` (768 px), posée par les seuls écrans
+// d'authentification pour que l'inscription tienne sans défilement à 390×844 (#656).
+// Les écrans connectés gardent `py-4`.
+export function AppFooter({ compact = false }: { compact?: boolean }) {
   const t = useTranslations()
   const locale = useLocale()
 
   return (
-    <footer className="bg-surface text-ink-muted mt-auto py-4 text-sm">
+    <footer
+      className={cn('bg-surface text-ink-muted mt-auto py-4 text-sm', compact && 'max-md:py-2')}
+    >
       <div className="container mx-auto flex flex-col items-center justify-between px-4 md:flex-row">
         <div>
           <p>

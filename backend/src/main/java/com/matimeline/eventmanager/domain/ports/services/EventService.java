@@ -20,6 +20,7 @@ public interface EventService {
     Event updateEvent(UUID id, EventUpdateCommand command);
     Event save(Event event);
 
+    /** Rend une liste vide si le produit n'a aucun événement, ne lève pas. */
     List<Event> findDomainEventByProductId(UUID productId);
     Optional<Event> findEventById(UUID id);
 

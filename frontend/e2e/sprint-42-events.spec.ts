@@ -190,6 +190,7 @@ test.describe('#232 Events — conflit 409 comparatif + toggle archived', () => 
         categoryId: cat.id,
       })
       const [seededEvent] = await fetchProductEvents(pageA.request, userId, product.id)
+      expect(seededEvent?.id, 'événement semé requis').toBeTruthy()
 
       await openEventEditForm(pageA, product.id)
       await openEventEditForm(pageB, product.id)

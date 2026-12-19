@@ -138,7 +138,7 @@ export default function ForgotPasswordPage({ params }: { params: Promise<{ local
         </div>
       </AuthSplitLayout>
 
-      <AppFooter />
+      <AppFooter compact />
     </div>
   )
 }

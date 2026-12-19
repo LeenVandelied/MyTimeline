@@ -341,6 +341,7 @@ test.describe('#607 — séries récurrentes dans l’historique', () => {
 
     const eventsUrl = `${API}/users/${userId}/products/${productId}/events`
     const events = (await (await page.request.get(eventsUrl)).json()) as ApiEvent[]
+    expect(events[0]?.id, 'événement semé requis').toBeTruthy()
     const find = (title: string): ApiEvent => {
       const found = events.find((e) => e.title === title)
       expect(found, `event seedé « ${title} »`).toBeTruthy()

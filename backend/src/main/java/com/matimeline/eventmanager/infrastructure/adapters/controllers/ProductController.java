@@ -207,8 +207,7 @@ public class ProductController {
         return ResponseEntity.noContent().build();
     }
 
-    // BR-PRO-008 : la règle veut une liste vide en 200. Le 404 renvoyé plus bas sur liste vide
-    // la contredit. Comportement conservé ici (le frontend le reçoit) : un ticket de suivi doit en décider.
+    // BR-PRO-008 : un produit à soi sans événement rend 200 et une liste vide.
     @GetMapping("/users/{userId}/products/{productId}/events")
     public ResponseEntity<List<EventResponse>> getEventsByProductId(
             @PathVariable UUID userId,
@@ -227,9 +226,6 @@ public class ProductController {
         }
 
         List<Event> events = eventService.findDomainEventByProductId(productId);
-        if (events.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
         List<EventResponse> response = events.stream()
                 .map(EventResponse::fromDomain)
                 .toList();

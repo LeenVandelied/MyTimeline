@@ -98,10 +98,17 @@ class AuditingAndEqualityTest extends AbstractPostgresIntegrationTest {
         return category;
     }
 
+    private UserEntity persistUser() {
+        UserEntity user = newUser();
+        em.persist(user);
+        return user;
+    }
+
     private ProductEntity newProduct() {
         ProductEntity product = new ProductEntity();
         product.setName("audit-product-" + UUID.randomUUID());
         product.setCategory(persistCategory());
+        product.setUser(persistUser());
         return product;
     }
 
@@ -202,6 +209,7 @@ class AuditingAndEqualityTest extends AbstractPostgresIntegrationTest {
         int hashBefore = a.hashCode();
         a.setName("audit-product-" + UUID.randomUUID());
         a.setCategory(persistCategory());
+        a.setUser(persistUser());
         em.persist(a);
         em.flush();
         assertThat(a.hashCode()).isEqualTo(hashBefore);
