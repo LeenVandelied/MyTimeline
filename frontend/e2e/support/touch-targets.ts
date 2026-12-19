@@ -328,3 +328,102 @@ export async function expectClickableBox(
   expect.soft(m.height, `${label} : hauteur de la boîte`).toBeGreaterThanOrEqual(MIN_TARGET - EPS)
   expect.soft(m.missed, `${label} : points de bord qui ne désignent pas l'hôte`).toEqual([])
 }
+
+/** Pas (px) et portée (px) du balayage vertical de `measureHitSpan` (convention #877). */
+export const HIT_STEP = 0.5
+export const HIT_RANGE = 40
+
+export interface HitSpan {
+  /** Boîte rendue de la cible, `LxH`. */
+  box: string
+  /** Hauteur de la lane qui la porte (0 si hors lane). */
+  lane: number
+  /** Le centre de la cible désigne la cible. */
+  centerHit: boolean
+  /** Hauteur de l'étendue contiguë qui désigne la cible, un pas par point (44 px = 44 + un pas). */
+  height: number
+  /** Nœud touché juste au-dessus / au-dessous de l'étendue. */
+  above: string
+  below: string
+}
+
+/**
+ * Zone qui réagit au toucher, mesurée par `elementFromPoint` : balayage au demi-pixel
+ * autour du centre de la cible, à l'abscisse de son centre (ou de `x`, relatif au bord
+ * gauche de la boîte). Un seuil de 44 px s'écrit `MIN_TARGET + HIT_STEP` (un point = un pas).
+ * La boîte seule ne dit rien d'une zone tactile : un ancêtre `overflow:hidden` ou un
+ * `filter` peut rogner le pseudo (PIT-S41-001, #877, #1069).
+ */
+export async function measureHitSpan(target: Locator, x?: number): Promise<HitSpan> {
+  return target.evaluate(
+    (el, p) => {
+      const box = el.getBoundingClientRect()
+      const px = p.x === null ? box.left + box.width / 2 : box.left + p.x
+      const cy = box.top + box.height / 2
+      const hits = (y: number): boolean => {
+        const hit = document.elementFromPoint(px, y)
+        return hit !== null && (hit === el || el.contains(hit))
+      }
+      let top = cy
+      let bottom = cy
+      if (hits(cy)) {
+        while (top - p.step >= cy - p.range && hits(top - p.step)) top -= p.step
+        while (bottom + p.step <= cy + p.range && hits(bottom + p.step)) bottom += p.step
+      }
+      const describe = (y: number): string => {
+        const n = document.elementFromPoint(px, y)
+        return n ? `${n.tagName}.${(n.getAttribute('class') ?? '').slice(0, 40)}` : 'null'
+      }
+      const lane = el.closest('[data-testid="timeline-resource-row"]')
+      return {
+        box: `${box.width.toFixed(1)}x${box.height.toFixed(1)}`,
+        lane: lane ? lane.getBoundingClientRect().height : 0,
+        centerHit: hits(cy),
+        height: bottom - top + p.step,
+        above: describe(top - p.step),
+        below: describe(bottom + p.step),
+      }
+    },
+    { step: HIT_STEP, range: HIT_RANGE, x: x ?? null },
+  )
+}
+
+export interface BoxCoverage {
+  /** Largeur (px) de la colonne commune aux deux boîtes. */
+  overlap: number
+  probed: number
+  /** Points de la boîte de la cible qui désignent autre chose : `y relatif au haut de la boîte : nœud`. */
+  stolen: string[]
+}
+
+/**
+ * Une cible est-elle recouverte par une voisine ? Balaie toute la hauteur de la boîte de
+ * `target`, par pas de 0,25 px sauf le 0,5 px de chaque bord (arrondis de Chrome), à
+ * l'abscisse au milieu de la colonne commune avec `other`. Chaque point doit désigner
+ * `target` (ou un descendant).
+ */
+export async function measureBoxCoverage(target: Locator, other: Locator): Promise<BoxCoverage> {
+  const otherBox = await other.evaluate((el) => {
+    const b = el.getBoundingClientRect()
+    return { left: b.left, right: b.right }
+  })
+  return target.evaluate((el, o) => {
+    const box = el.getBoundingClientRect()
+    const left = Math.max(box.left, o.left)
+    const right = Math.min(box.right, o.right)
+    const x = (left + right) / 2
+    const stolen: string[] = []
+    let probed = 0
+    for (let y = box.top + 0.5; y <= box.bottom - 0.5; y += 0.25) {
+      probed += 1
+      const hit = document.elementFromPoint(x, y)
+      if (hit === null || !(hit === el || el.contains(hit))) {
+        const t = hit?.getAttribute('data-event-title')
+        stolen.push(
+          `${(y - box.top).toFixed(2)} : ${hit?.tagName}.${(hit?.getAttribute('class') ?? '').slice(0, 40)}${t ? `[${t}]` : ''}`,
+        )
+      }
+    }
+    return { overlap: right - left, probed, stolen }
+  }, otherBox)
+}

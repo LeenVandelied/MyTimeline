@@ -115,6 +115,56 @@ describe('TimelineMobilePortrait', () => {
     expect(events[1]).not.toHaveAttribute('data-archived')
   })
 
+  // #1070 — le grisage d'une durée archivée passe par un conteneur de la barre (sa zone
+  // tactile de 44 px n'est pas rognée) ; un pin archivé et une durée active n'en ont pas.
+  it('#1070 — seule une durée archivée est enveloppée du conteneur de grisage', () => {
+    renderPortrait({
+      events: [
+        {
+          ...EVENTS[0],
+          extendedProps: { ...EVENTS[0].extendedProps, type: 'duration', archived: true },
+        },
+        {
+          ...EVENTS[1],
+          extendedProps: { ...EVENTS[1].extendedProps, type: 'single', archived: true },
+        },
+        {
+          ...EVENTS[0],
+          id: 'evt-active-duration',
+          extendedProps: { ...EVENTS[0].extendedProps, type: 'duration', archived: false },
+        },
+      ],
+    })
+    const [archivedBar, archivedPin, activeBar] = screen.getAllByTestId('timeline-event')
+    expect(archivedBar.parentElement).toHaveClass('mt-tlm__evt-grey')
+    expect(archivedBar.parentElement?.parentElement).toHaveClass('mt-tlm__evt-wrap')
+    expect(archivedPin.parentElement).not.toHaveClass('mt-tlm__evt-grey')
+    expect(activeBar.parentElement).not.toHaveClass('mt-tlm__evt-grey')
+    // Le `⋯` reste frère du conteneur, donc hors du grisage.
+    expect(screen.getAllByTestId('timeline-event-more')[0].parentElement).toBe(
+      archivedBar.parentElement?.parentElement,
+    )
+  })
+
+  // #1070 — seule la DERNIÈRE rangée d'une lane porte `--tail` : sa zone tactile dépasse sous
+  // la lane. Une rangée plus haute a la suivante dessous, dans la même lane.
+  it('#1070 — seul le wrap de la dernière rangée d’une lane porte --tail', () => {
+    renderPortrait({
+      events: [
+        EVENTS[0],
+        { ...EVENTS[0], id: 'e1-overlap', title: 'Chevauche e1' },
+        EVENTS[1],
+      ],
+    })
+    const wraps = screen
+      .getAllByTestId('timeline-event')
+      .map((el) => el.closest('.mt-tlm__evt-wrap') as HTMLElement)
+    // Ordre DOM = ordre des rangées : e1 (rangée 0), e1-overlap (rangée 1), e2 (autre lane).
+    expect(wraps[0]).not.toHaveClass('mt-tlm__evt-wrap--tail')
+    expect(wraps[1]).toHaveClass('mt-tlm__evt-wrap--tail')
+    expect(wraps[2]).toHaveClass('mt-tlm__evt-wrap--tail')
+  })
+
   it('#595 — ponctuel hebdomadaire non borné : « ↻ » + carrés fantômes coupés à l’étendue', () => {
     const { container } = renderPortrait({
       events: [

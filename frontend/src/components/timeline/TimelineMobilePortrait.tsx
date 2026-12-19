@@ -354,10 +354,76 @@ export const TimelineMobilePortrait: React.FC<TimelineMobilePortraitProps> = ({
                           // date (`left − 5`), le bouton épouse pin + libellé (44 px
                           // de haut, CSS `.mt-tlm__evt--pin`) ; le `⋯` reste à côté.
                           const pin = eventKind(event) === 'single'
+                          const bar = (
+                            <button
+                              type="button"
+                              className={cn(
+                                'mt-tlm__evt',
+                                pin && 'mt-tlm__evt--pin',
+                                archived && 'mt-tlm__evt--archived',
+                              )}
+                              data-testid="timeline-event"
+                              data-event-title={event.title}
+                              data-event-kind={pin ? 'single' : 'duration'}
+                              data-archived={archived ? 'true' : undefined}
+                              aria-label={buildEventAriaLabel(event, locale, t)}
+                              onClick={gestures.onEvtClick(event)}
+                              onPointerDown={gestures.onEvtPointerDown(event)}
+                              onPointerMove={gestures.onEvtPointerMove}
+                              onPointerUp={gestures.clearLongPress}
+                              onPointerCancel={gestures.clearLongPress}
+                              style={
+                                pin
+                                  ? { ['--mt-evt' as string]: color }
+                                  : {
+                                      width: `${event.widthPx}px`,
+                                      background: color,
+                                      color: ink,
+                                      ['--mt-evt-status' as string]: statusToVar(event.status),
+                                    }
+                              }
+                            >
+                              {pin ? (
+                                <EventPinContent
+                                  title={event.title}
+                                  recurring={isRecurringSeries(event)}
+                                  labelMaxPx={pinLabelMaxPx(event.widthPx)}
+                                />
+                              ) : (
+                                <>
+                                  {/* #230 — `.mt-evt--archived` (opacity .45) réutilisée
+                                      sur le seul élément DÉCORATIF : sur la barre elle
+                                      ferait passer le titre sous AA (décision #307). */}
+                                  <span
+                                    className={cn(
+                                      'mt-tlm__evt-dot',
+                                      archived && 'mt-evt--archived',
+                                      past && 'mt-evt--past',
+                                    )}
+                                    style={{ background: statusToVar(event.status) }}
+                                    aria-hidden="true"
+                                  />
+                                  {/* #595 — glyphe de série (décoratif, cf. `EventPill`). */}
+                                  {isRecurringSeries(event) && (
+                                    <span className="mt-evt-recur" aria-hidden="true">
+                                      ↻
+                                    </span>
+                                  )}
+                                  <span className="mt-tlm__evt-title">{event.title}</span>
+                                </>
+                              )}
+                            </button>
+                          )
                           return (
                             <div
                               key={event.id}
-                              className={cn('mt-tlm__evt-wrap', pin && 'mt-tlm__evt-wrap--pin')}
+                              className={cn(
+                                'mt-tlm__evt-wrap',
+                                pin && 'mt-tlm__evt-wrap--pin',
+                                // #1070 — dernière rangée : sa zone tactile dépasse sous la lane
+                                // (CSS `.mt-tlm__evt::before`).
+                                row === layout.rows - 1 && 'mt-tlm__evt-wrap--tail',
+                              )}
                               style={{
                                 left: `${pin ? event.leftPx - PIN_HALF_WIDTH_PX : event.leftPx}px`,
                                 ...(row > 0
@@ -365,64 +431,14 @@ export const TimelineMobilePortrait: React.FC<TimelineMobilePortraitProps> = ({
                                   : null),
                               }}
                             >
-                              <button
-                                type="button"
-                                className={cn(
-                                  'mt-tlm__evt',
-                                  pin && 'mt-tlm__evt--pin',
-                                  archived && 'mt-tlm__evt--archived',
-                                )}
-                                data-testid="timeline-event"
-                                data-event-title={event.title}
-                                data-event-kind={pin ? 'single' : 'duration'}
-                                data-archived={archived ? 'true' : undefined}
-                                aria-label={buildEventAriaLabel(event, locale, t)}
-                                onClick={gestures.onEvtClick(event)}
-                                onPointerDown={gestures.onEvtPointerDown(event)}
-                                onPointerMove={gestures.onEvtPointerMove}
-                                onPointerUp={gestures.clearLongPress}
-                                onPointerCancel={gestures.clearLongPress}
-                                style={
-                                  pin
-                                    ? { ['--mt-evt' as string]: color }
-                                    : {
-                                        width: `${event.widthPx}px`,
-                                        background: color,
-                                        color: ink,
-                                        ['--mt-evt-status' as string]: statusToVar(event.status),
-                                      }
-                                }
-                              >
-                                {pin ? (
-                                  <EventPinContent
-                                    title={event.title}
-                                    recurring={isRecurringSeries(event)}
-                                    labelMaxPx={pinLabelMaxPx(event.widthPx)}
-                                  />
-                                ) : (
-                                  <>
-                                    {/* #230 — `.mt-evt--archived` (opacity .45) réutilisée
-                                        sur le seul élément DÉCORATIF : sur la barre elle
-                                        ferait passer le titre sous AA (décision #307). */}
-                                    <span
-                                      className={cn(
-                                        'mt-tlm__evt-dot',
-                                        archived && 'mt-evt--archived',
-                                        past && 'mt-evt--past',
-                                      )}
-                                      style={{ background: statusToVar(event.status) }}
-                                      aria-hidden="true"
-                                    />
-                                    {/* #595 — glyphe de série (décoratif, cf. `EventPill`). */}
-                                    {isRecurringSeries(event) && (
-                                      <span className="mt-evt-recur" aria-hidden="true">
-                                        ↻
-                                      </span>
-                                    )}
-                                    <span className="mt-tlm__evt-title">{event.title}</span>
-                                  </>
-                                )}
-                              </button>
+                              {/* #1070 — durée archivée : le grisage (`filter`) passe à ce
+                                  conteneur, pas à la barre, pour ne pas rogner sa zone
+                                  tactile (cf. CSS `.mt-tlm__evt-grey`). */}
+                              {archived && !pin ? (
+                                <span className="mt-tlm__evt-grey">{bar}</span>
+                              ) : (
+                                bar
+                              )}
                               <button
                                 type="button"
                                 className="mt-tlm__evt-more"
