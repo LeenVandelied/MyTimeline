@@ -14,6 +14,7 @@ import com.matimeline.eventmanager.infrastructure.entities.ProductEntity;
 import com.matimeline.eventmanager.support.AbstractPostgresIntegrationTest;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.JoinColumn;
 
 /**
  * #1045 — products.user_id obligatoire (PRO-003 appliquée jusqu'en base).
@@ -56,12 +57,15 @@ class ProductUserNotNullConstraintIntegrationTest extends AbstractPostgresIntegr
     }
 
     @Test
-    void productEntityUserMapping_isNotOptional() {
+    void productEntityUserMapping_isNotOptional() throws NoSuchFieldException {
         boolean optional = em.getMetamodel()
                 .entity(ProductEntity.class)
                 .getSingularAttribute("user")
                 .isOptional();
+        JoinColumn joinColumn = ProductEntity.class.getDeclaredField("user").getAnnotation(JoinColumn.class);
 
-        assertThat(optional).isFalse();
+        assertThat(optional).as("relation optional").isFalse();
+        assertThat(joinColumn).as("@JoinColumn on ProductEntity.user").isNotNull();
+        assertThat(joinColumn.nullable()).as("@JoinColumn(nullable)").isFalse();
     }
 }

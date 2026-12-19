@@ -78,34 +78,41 @@ class ProductUserNotNullMigrationIntegrationTest {
         return id;
     }
 
-    private static void insertProduct(Statement st, UUID categoryId, String userIdOrNull) throws SQLException {
+    private static UUID insertProduct(Statement st, UUID categoryId, String userIdOrNull) throws SQLException {
         String user = userIdOrNull == null ? "NULL" : "'" + userIdOrNull + "'";
+        UUID id = UUID.randomUUID();
         st.executeUpdate("INSERT INTO products (id, name, category_id, user_id) VALUES ('"
-                + UUID.randomUUID() + "', 'p', '" + categoryId + "', " + user + ")");
-    }
-
-    private static int countProducts(Statement st) throws SQLException {
-        try (ResultSet rs = st.executeQuery("SELECT count(*) FROM products")) {
-            rs.next();
-            return rs.getInt(1);
-        }
+                + id + "', 'p', '" + categoryId + "', " + user + ")");
+        return id;
     }
 
     @Test
     void migration_withOrphanProduct_abortsWithClearMessage_andKeepsData() throws SQLException {
+        UUID orphanId;
         try (Connection c = connect(); Statement st = c.createStatement()) {
-            insertProduct(st, insertCategory(st), null);
+            orphanId = insertProduct(st, insertCategory(st), null);
         }
 
         assertThatThrownBy(() -> flyway("latest").migrate())
                 .satisfies(e -> {
-                    String message = fullMessage(e).toLowerCase();
-                    assertThat(message).contains("products");
-                    assertThat(message).containsAnyOf("user_id", "utilisateur");
+                    String message = fullMessage(e);
+                    // Message propre à la migration, pas l'erreur brute de PostgreSQL.
+                    assertThat(message).contains("produit(s) sans utilisateur");
+                    assertThat(message).doesNotContain("contains null values");
+                    assertThat(message).doesNotContain("23502");
+                    for (Throwable t = e; t != null; t = t.getCause()) {
+                        if (t instanceof SQLException sql) {
+                            assertThat(sql.getSQLState()).isNotEqualTo("23502");
+                        }
+                    }
                 });
 
-        try (Connection c = connect(); Statement st = c.createStatement()) {
-            assertThat(countProducts(st)).isEqualTo(1);
+        try (Connection c = connect(); Statement st = c.createStatement();
+                ResultSet rs = st.executeQuery("SELECT id, user_id FROM products")) {
+            assertThat(rs.next()).isTrue();
+            assertThat(rs.getObject(1, UUID.class)).isEqualTo(orphanId);
+            assertThat(rs.getObject(2)).isNull();
+            assertThat(rs.next()).isFalse();
         }
     }
 
