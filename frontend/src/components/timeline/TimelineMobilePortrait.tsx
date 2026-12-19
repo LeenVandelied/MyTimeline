@@ -417,7 +417,13 @@ export const TimelineMobilePortrait: React.FC<TimelineMobilePortraitProps> = ({
                           return (
                             <div
                               key={event.id}
-                              className={cn('mt-tlm__evt-wrap', pin && 'mt-tlm__evt-wrap--pin')}
+                              className={cn(
+                                'mt-tlm__evt-wrap',
+                                pin && 'mt-tlm__evt-wrap--pin',
+                                // #1070 — dernière rangée : sa zone tactile dépasse sous la lane
+                                // (CSS `.mt-tlm__evt::before`).
+                                row === layout.rows - 1 && 'mt-tlm__evt-wrap--tail',
+                              )}
                               style={{
                                 left: `${pin ? event.leftPx - PIN_HALF_WIDTH_PX : event.leftPx}px`,
                                 ...(row > 0
