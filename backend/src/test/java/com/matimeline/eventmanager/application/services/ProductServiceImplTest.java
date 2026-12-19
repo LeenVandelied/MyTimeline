@@ -28,6 +28,7 @@ import com.matimeline.eventmanager.application.policy.PlanPolicy;
 import com.matimeline.eventmanager.domain.exceptions.CategoryNotFoundException;
 import com.matimeline.eventmanager.domain.exceptions.EventQuotaExceededException;
 import com.matimeline.eventmanager.domain.exceptions.ProductNotFoundException;
+import com.matimeline.eventmanager.domain.exceptions.UserNotFoundException;
 import com.matimeline.eventmanager.domain.models.Category;
 import com.matimeline.eventmanager.domain.models.Event;
 import com.matimeline.eventmanager.domain.models.EventCreateCommand;
@@ -104,6 +105,29 @@ class ProductServiceImplTest {
 
         assertThatThrownBy(() -> service.createProduct(creationCommand()))
                 .isInstanceOf(CategoryNotFoundException.class);
+
+        verify(productRepository, never()).save(any());
+    }
+
+    /** BR-CAT-005 : catégorie inconnue -> CategoryNotFoundException, aucun save. */
+    @Test
+    void createProduct_unknownCategory_throwsCategoryNotFound_andDoesNotSave_BR_CAT_005() {
+        when(userRepository.findDomainUserById(callerId)).thenReturn(Optional.of(caller));
+        when(categoryRepository.findDomainCategoryById(categoryId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.createProduct(creationCommand()))
+                .isInstanceOf(CategoryNotFoundException.class);
+
+        verify(productRepository, never()).save(any());
+    }
+
+    /** BR-PRO-003 : utilisateur absent -> UserNotFoundException, aucun save. */
+    @Test
+    void createProduct_unknownUser_throwsUserNotFound_andDoesNotSave_BR_PRO_003() {
+        when(userRepository.findDomainUserById(callerId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.createProduct(creationCommand()))
+                .isInstanceOf(UserNotFoundException.class);
 
         verify(productRepository, never()).save(any());
     }
