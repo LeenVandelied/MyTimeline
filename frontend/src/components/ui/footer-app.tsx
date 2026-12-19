@@ -9,7 +9,7 @@ export function AppFooter() {
   const locale = useLocale()
 
   return (
-    <footer className="bg-surface text-ink-muted mt-auto py-4 text-sm">
+    <footer className="bg-surface text-ink-muted mt-auto py-2 text-sm md:py-4">
       <div className="container mx-auto flex flex-col items-center justify-between px-4 md:flex-row">
         <div>
           <p>
