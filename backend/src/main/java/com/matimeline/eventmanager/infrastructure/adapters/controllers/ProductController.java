@@ -207,6 +207,7 @@ public class ProductController {
         return ResponseEntity.noContent().build();
     }
 
+    // BR-PRO-008 : un produit à soi sans événement rend 200 et une liste vide.
     @GetMapping("/users/{userId}/products/{productId}/events")
     public ResponseEntity<List<EventResponse>> getEventsByProductId(
             @PathVariable UUID userId,

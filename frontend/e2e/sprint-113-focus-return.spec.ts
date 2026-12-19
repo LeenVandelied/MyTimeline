@@ -236,6 +236,7 @@ test.describe('#836 — desktop : le focus revient au déclencheur', () => {
     // Écriture CONCURRENTE par API : la version chargée par le formulaire devient périmée.
     const list = await page.request.get(`/api/users/${userId}/products/${product.id}/events`)
     const [event] = (await list.json()) as { id: string; version: number }[]
+    expect(event?.id, 'événement semé requis').toBeTruthy()
     const bump = await page.request.patch(`/api/events/${event.id}`, {
       data: { title: unique('S113 Server'), version: event.version },
     })
