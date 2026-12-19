@@ -886,17 +886,19 @@
    (avec, il passerait par-dessus le bas du pin de la lane du dessus, `sprint-91-event-pin`).
    Il couvre aussi la place du `⋯` (même wrap) : voir `.mt-tlm__evt-more` (z-index 1). Aucun
    z-index sur le wrap d'une durée (#837).
-   OBTENU en portrait : une zone de 44 px de haut, décalée de 0,5 px vers le bas, de 0,5 px
-   sous le haut de la bande de la rangée à 0,5 px sous son bas (bande de 43 px dans une lane
-   de 44 px, filet du bas compris, `border-box`). `::before` = `top:calc(50% - 21px)`, 44 px
-   de haut. Sous la lane, la lane suivante (peinte après) le recouvre : `::after` (z-index 1,
+   OBTENU en portrait : une zone de 44 px de haut, décalée de 0,5 px vers le bas par rapport
+   à la lane : de 0,5 px sous le haut de la lane à 0,5 px sous son bas (filet compris). La
+   lane de base fait 44 px (`border-box`) : la bande du wrap va de 0 à 43 px, la zone de 0,5
+   à 44,5 px. `::before` = `top:calc(50% - 21px)`, 44 px de haut. Sous la lane, la lane
+   suivante (peinte après) le recouvre : `::after` (z-index 1,
    comme le `⋯`) reprend ces 0,5 px, et SEULEMENT pour la dernière rangée de la lane
    (`.mt-tlm__evt-wrap--tail`, posé par le JSX) : une rangée plus haute a la rangée suivante
    de sa propre lane dessous, que ce `::after` volerait sur 0,5 px. Le pin du wrap
    `.mt-tlm__evt-wrap--pin` (z-index 1, peint après) reprend le dessus sur un `::after` qui
-   le toucherait. Le décalage est voulu : mesuré en Chrome (`sprint-117-touch-targets`,
-   390 px), une zone qui commence à moins de 0,25 px sous le haut de la lane désigne la barre
-   dans la dernière rangée de pixels de la lane du dessus, et un `::after` de 0,75 px ou plus
+   le toucherait. Le décalage est voulu : mesuré en Chrome pendant le développement
+   (balayage au quart de pixel sous `sprint-117-touch-targets`, 390 px, seuils 0,25 et
+   0,75 px non figés par un test), une zone qui commence à moins de 0,25 px sous le haut de
+   la lane désigne la barre dans la dernière rangée de pixels de la lane du dessus, et un `::after` de 0,75 px ou plus
    désigne la barre du dessus dans la première rangée de la lane du dessous. Marges de 0,25 px
    de chaque côté : relancer ces specs après tout changement de hauteur d'en-tête de frise.
    LIMITES : (1) lane empilée : les zones de deux rangées se recouvrent de 9 px (zone de la
@@ -905,9 +907,13 @@
    barre du dessus garde 35 px. (2) Barres archivées (`filter`) : le filtre refait de la
    barre le bloc conteneur du pseudo et piège le `::after` dans son contexte d'empilement,
    voir `.mt-tlm__evt-grey` (#1069, #1070) plus bas. (3) Sous la DERNIÈRE lane de la frise,
-   la minimap rogne ce qui dépasse sous la lane : une barre archivée seule dans sa lane
-   (fiche produit) mesure 44 px au demi-pixel (`sprint-1070-portrait-archived`, au-dessous :
-   `.mt-tlm__minimap`), et non les 44,5 px d'une lane suivie d'une autre. */
+   la minimap rogne ce qui dépasse sous la lane. LIMITE CONNUE : une barre archivée seule
+   dans sa lane (fiche produit) a une zone de 43,5 px géométriques (de 0,5 à 44 px), les
+   0,5 px sous la lane sont perdus (au-dessous : `.mt-tlm__minimap`, spec
+   `sprint-1070-portrait-archived`). La sonde y compte 44 points de 0,5 px, soit 44,0. Les
+   44,5 de la sonde sur les autres cas correspondent à 44 px géométriques ; le cas comparé
+   est une rangée non finale d'une lane empilée, pas une lane suivie d'une autre (une barre
+   archivée suivie d'une lane perd aussi ces 0,5 px, voir `.mt-tlm__evt-grey`). */
 .mt-tlm__evt::before{content:""; position:absolute; top:calc(50% - 21px); height:44px; left:0; right:0;}
 .mt-tlm__evt-wrap--tail .mt-tlm__evt:not(.mt-tlm__evt--pin)::after{content:""; position:absolute; top:calc(50% + 22.5px); height:.5px; left:0; right:0; z-index:1;}
 .mt-tlm__evt:focus-visible{outline:2px solid var(--color-focus); outline-offset:2px;}
@@ -926,7 +932,8 @@
    (1) Paysage : le bouton de 44 px déborde de la lane de 34 px et la lane suivante (peinte
    après) recouvrait le bas du pin — mesuré en E2E : cible réelle ≈ 39 px.
    (2) Portrait (#1070) : dans une lane empilée, le `::before` d'une barre de la rangée 1,
-   peint après, couvrait les 8,5 px du bas d'un pin de la rangée 0 à l'aplomb, et le
+   peint après, couvrait les 8 px du bas d'un pin de la rangée 0 à l'aplomb (le pin va de
+   -0,5 à 43,5 px, la zone de la rangée 1 commence à 35,5 px), et le
    `::after` d'une barre de la lane du dessus en couvre le 0,5 px du haut. Ce wrap, peint
    après les deux, le leur reprend.
    Ce z-index n'est posé QUE sur le wrap d'un ponctuel : sur celui d'une durée, il couvrirait
