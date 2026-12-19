@@ -163,7 +163,7 @@ export default function LoginPage({ params }: { params: Promise<{ locale: string
         </div>
       </AuthSplitLayout>
 
-      <AppFooter />
+      <AppFooter compact />
     </div>
   )
 }

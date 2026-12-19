@@ -230,7 +230,7 @@ export default function RegisterPage({ params }: { params: Promise<{ locale: str
         </div>
       </AuthSplitLayout>
 
-      <AppFooter />
+      <AppFooter compact />
     </div>
   )
 }
