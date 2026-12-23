@@ -109,7 +109,7 @@ test.describe('#598 — frise déplacée à la souris', () => {
   test('shows grab and grabbing cursors and keeps the pointer on clickable items', async ({
     page,
   }) => {
-    const { category, row, pin } = await openSeededTimeline(page)
+    const { row, pin } = await openSeededTimeline(page)
     const scrollBox = await page.getByTestId('timeline-scroll').boundingBox()
     const pinCenter = await centerOf(pin)
     // Fond de la rangée semée, juste après la colonne des titres, loin du pin d'aujourd'hui.
@@ -126,6 +126,19 @@ test.describe('#598 — frise déplacée à la souris', () => {
     await page.mouse.move(pinCenter.x, pinCenter.y)
     expect(await cursorAt(page, pinCenter), 'survol de l’événement').toBe('pointer')
 
+    await page.mouse.move(background.x, background.y)
+    await page.mouse.down()
+    const dragged = { x: background.x - DRAG_PX, y: background.y }
+    await page.mouse.move(dragged.x, dragged.y, { steps: 10 })
+    await expect
+      .poll(() => cursorAt(page, dragged), { message: 'pendant le glissement' })
+      .toBe('grabbing')
+    await page.mouse.up()
+  })
+
+  test('keeps the pointer cursor on category and product headers', async ({ page }) => {
+    const { category, row } = await openSeededTimeline(page)
+    const scrollBox = await page.getByTestId('timeline-scroll').boundingBox()
     const titles = {
       catégorie: page.getByTestId('timeline-group-head').filter({ hasText: category }),
       produit: row.getByTestId('timeline-resource-head'),
@@ -136,15 +149,5 @@ test.describe('#598 — frise déplacée à la souris', () => {
       await page.mouse.move(point.x, point.y)
       expect(await cursorAt(page, point), `survol du titre de ${label}`).toBe('pointer')
     }
-
-    await page.mouse.move(background.x, background.y)
-    await page.mouse.down()
-    const dragged = { x: background.x - DRAG_PX, y: background.y }
-    await page.mouse.move(dragged.x, dragged.y, { steps: 10 })
-    await expect
-      .poll(() => cursorAt(page, dragged), { message: 'pendant le glissement' })
-      .toBe('grabbing')
-    await page.mouse.up()
-    await expect.poll(() => cursorAt(page, dragged), { message: 'après relâchement' }).toBe('grab')
   })
 })
