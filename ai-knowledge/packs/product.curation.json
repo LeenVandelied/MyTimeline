@@ -5,7 +5,7 @@
  "curator": "curate/1",
  "base_sha256": "40dc4e236e433cddabcd217ba6e7bdb0bac2d16e09fdeae318241cac1be07837",
  "pack_sha256_before": "36200d6b835b2d0d8b3b0eae653dda5ff404fdf9aab792d8b94f8644593bb10a",
- "pack_sha256_after": "a3a6c5c760e2542dd4522a5f357431a0e6d633755d4f58d27d9487272ecd13a7",
+ "pack_sha256_after": "ab345827b3d4bae5713c8641f32671318f67ef935cb584d68a3b290ecc3ce82b",
  "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
@@ -14,7 +14,7 @@
  "base_fingerprint": "ea428ba433fef247f9b9346d6004468ed8e6d7d29f990e801d80dafbbd80cbbb",
  "bytes": {
   "before": 14427,
-  "after": 14007,
+  "after": 12993,
   "by_section": {
    "activate": {
     "before": 180,
@@ -93,8 +93,8 @@
     ]
    ],
    "code_sha256": "1716c87bf864806e2bf96565b12ddc72a604c0abfaf67478c21701769ec319d1",
-   "verdict": "admit",
-   "reason": "admitted",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -118,10 +118,17 @@
    },
    "contrary": null,
    "placed": {
-    "pack_line": 28,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "ba904c6828de52ba67d0cea5aa58e1c069f202b24b94598b3dc1536feb88bce9",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/ProductEntity.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "product:lexicon:2",
@@ -199,8 +206,8 @@
     ]
    ],
    "code_sha256": "e182124a59aedbbcff79123dd24b16db62be081c4ecbf38cec9701fc7359bce8",
-   "verdict": "admit",
-   "reason": "admitted",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -224,10 +231,17 @@
    },
    "contrary": null,
    "placed": {
-    "pack_line": 30,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "903f7b38cc923e87cd4cc2abd582b0b0384279bca66316d7e0791211e5b59c26",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/ProductEntity.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "product:lexicon:4",
@@ -252,8 +266,8 @@
     ]
    ],
    "code_sha256": "c13240b03d4e24bd0031f2dca05905d9a959ff3cc027f0033b008614049ceb54",
-   "verdict": "admit",
-   "reason": "admitted",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -277,10 +291,17 @@
    },
    "contrary": null,
    "placed": {
-    "pack_line": 31,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "5463b47ff91fc7f3d8a5d734a66aed0a60f73f73d85287b7086d55d2292162bc",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/ProductEntity.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "product:lexicon:5",
@@ -1167,8 +1188,8 @@
     ]
    ],
    "code_sha256": "0697afefeabd8f2c8ae3f26935420ff346aad6739234cb1929fbaaf92305cb5f",
-   "verdict": "annex",
-   "reason": "deducible",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -1200,12 +1221,16 @@
    "contrary": null,
    "placed": {
     "pack_line": null,
-    "annex_table": {
-     "part": "product.details.md",
-     "row": 2
-    }
+    "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "annex",
+   "code_sha256_recheck": "c24052cea0da975bc3f70d63091e7c3250a25361f310bb9a7042bf7a0019ccdd",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "product:rules:10",
@@ -1489,8 +1514,8 @@
     ]
    ],
    "code_sha256": "da93d401a6c7a1c0b7ce0eb1b74244cbd5ad1f5dde4a8076f3532a9ef83543a8",
-   "verdict": "admit",
-   "reason": "rediscovered",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -1542,10 +1567,17 @@
    "contrary": null,
    "kept_for": "rediscovered",
    "placed": {
-    "pack_line": 82,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "ab5054ef82bf9211b5c91ff243a411af1db802ae7a3eb7998f4c4299151238ca",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "product:surface:2",
@@ -3753,8 +3785,8 @@
     ]
    ],
    "code_sha256": "f20ab560dfe7d5a5ae44c723437daf89127aad9591c47406f83979069dc30d94",
-   "verdict": "admit",
-   "reason": "admitted",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": {
@@ -3825,10 +3857,17 @@
    "contrary": null,
    "check": "guards",
    "placed": {
-    "pack_line": 137,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "60f500a7e3c313f403149ae6de9c3518c132c3c1f47ac295e56ee2585c1d017f",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "product:rules:p1",
@@ -3875,149 +3914,6 @@
     "annex_table": null
    },
    "uses": 0
-  },
-  {
-   "id": "product:rules:hold:b0c9baf6",
-   "section": "rules",
-   "rank": 1,
-   "text": "- Si le quota du palier est dépassé pour un rang du lot d'événements, la création lève EventQuotaExceededException et tout le produit est refusé. [#14ee1b6e889854a1-3] [#13fb3c2c79c3e4d4-1]",
-   "fact_text": "Si le quota du palier est dépassé pour un rang du lot d'événements, la création lève EventQuotaExceededException et tout le produit est refusé",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "product/14ee1b6e889854a1-3",
-    "product/13fb3c2c79c3e4d4-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java",
-    "backend:src/test/java/com/matimeline/eventmanager/application/services/ProductServiceImplTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java",
-     66,
-     73,
-     "07ca23f99452c120ce85114dab90028b09027475fe1508487b21276badf31489"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/application/services/ProductServiceImplTest.java",
-     184,
-     185,
-     "dc8ed1f1bce8afb46ff1d49784f8e9a53d527d26e420ea7cfab4ff5e316d73e9"
-    ]
-   ],
-   "code_sha256": "66e9fe06209e1920ff8e26f310d362ceda8be1134a9a7581ca68173d03264696",
-   "verdict": "hold",
-   "reason": "code_changed",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.667,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 9
-      }
-     },
-     "restatement": "Dans `createProduct`, si la commande contient des événements, le code compte les événements actifs de l'utilisateur, puis vérifie `canCreateEvent(user, owned + rank)` pour chaque rang du lot. Dès qu'un rang est refusé, il lève `EventQuotaExceededException` avant toute sauvegarde, donc un lot qui dépasse le quota est entièrement refusé. Le test associé ne vérifie que la levée de l'exception dans ce cas.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "words:tout",
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0,
-   "previous_verdict": "annex",
-   "code_sha256_recheck": "1885eac8fcf3191029b379620a08dd849ccfbbc79a665a62346cc318bc6c1077",
-   "rechecked_at": "2026-12-14T12:00:00+01:00",
-   "changed_files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java"
-   ],
-   "held_at": "2026-12-14T12:00:00+01:00",
-   "carried_from": "2026-11-25T15:00:00"
-  },
-  {
-   "id": "product:rules:hold:1aa46ea4",
-   "section": "rules",
-   "rank": 3,
-   "text": "- Le userId du chemin remplace celui du corps de la requête. [#c4061cf269f5a971-1] [#d0372783e048f94c-1]",
-   "fact_text": "Le userId du chemin remplace celui du corps de la requête",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "product/c4061cf269f5a971-1",
-    "product/d0372783e048f94c-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java",
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductController.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java",
-     484,
-     506,
-     "d8b9dd1789fca8a8372aeab9e46fcbf6333ee8837d5e712881f637c930b57662"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductController.java",
-     237,
-     246,
-     "0e3f090e4b960ae1b3ca018b5863861179dc1afe914c517c5cee415042777578"
-    ]
-   ],
-   "code_sha256": "ab809b3bc7476e892e9082edc03daee60937d469cb33cf521a88677fff9338af",
-   "verdict": "hold",
-   "reason": "code_changed",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.75,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 4
-      }
-     },
-     "restatement": "Le test createProduct_pathUserOverridesBodyUserId vérifie que, lorsque le corps de la requête POST contient un userId différent, la ProductCreateCommand transmise au service porte l'id de l'utilisateur du chemin (callerId) et non celui du corps. Le bloc ProductController.toCreateCommand reçoit ce userId en paramètre et le place dans la commande, sans lire request.getUserId().",
-     "confidence": "medium"
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0,
-   "previous_verdict": "annex",
-   "code_sha256_recheck": "fe825cc9230d053b42eb6841c96a090e6cad747e322458cea8fbb6ffdfc6ab62",
-   "rechecked_at": "2026-12-14T12:00:00+01:00",
-   "changed_files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductController.java"
-   ],
-   "held_at": "2026-12-14T12:00:00+01:00",
-   "carried_from": "2026-11-25T15:00:00"
   },
   {
    "id": "product:rules:hold:1b11d8be",
@@ -4084,147 +3980,6 @@
    "code_sha256_recheck": "8862b703f3d3e5193343ce8e8a7fa516dd372b46f069234ac53af258233c7497",
    "rechecked_at": "2026-12-14T12:00:00+01:00",
    "changed_files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java"
-   ],
-   "held_at": "2026-12-14T12:00:00+01:00",
-   "carried_from": "2026-11-25T15:00:00"
-  },
-  {
-   "id": "product:rules:hold:682e32b4",
-   "section": "rules",
-   "rank": 5,
-   "text": "- Un utilisateur ou une catégorie inconnus lèvent UserNotFoundException ou CategoryNotFoundException. [#8236045f458a8db1-2] [#a7578002a30f737a-1]",
-   "fact_text": "Un utilisateur ou une catégorie inconnus lèvent UserNotFoundException ou CategoryNotFoundException",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "product/8236045f458a8db1-2",
-    "product/a7578002a30f737a-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java",
-     56,
-     57,
-     "0177922995879b5300c5b816d619a5dfc3c0dffb91f5018198216e0dc768c96c"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java",
-     173,
-     174,
-     "0697afefeabd8f2c8ae3f26935420ff346aad6739234cb1929fbaaf92305cb5f"
-    ]
-   ],
-   "code_sha256": "14b6b260949c7c82dfb2a777d7a799ad5bdfd6cc794560914e37b1003e09ceec",
-   "verdict": "hold",
-   "reason": "code_changed",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 4
-      }
-     },
-     "restatement": "`createProduct` lève `UserNotFoundException` si `findDomainUserById` ne trouve pas l'utilisateur. `resolveAssignableCategory` lève `CategoryNotFoundException` si `findDomainCategoryById` ne trouve pas la catégorie.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0,
-   "previous_verdict": "annex",
-   "code_sha256_recheck": "ff149ae75b4f9f41abd1a211586089c787c5afd9057a76aa82b4fa7efaa05b01",
-   "rechecked_at": "2026-12-14T12:00:00+01:00",
-   "changed_files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java"
-   ],
-   "held_at": "2026-12-14T12:00:00+01:00",
-   "carried_from": "2026-11-25T15:00:00"
-  },
-  {
-   "id": "product:rules:hold:0b29fc64",
-   "section": "rules",
-   "rank": 8,
-   "text": "- Un DELETE archive le produit sans suppression physique. [#2077b9e4f37512c8-1] [#7e4b226aac0bc03f-1]",
-   "fact_text": "Un DELETE archive le produit sans suppression physique",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "product/2077b9e4f37512c8-1",
-    "product/7e4b226aac0bc03f-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java",
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java",
-     301,
-     313,
-     "723c4253ae825b35b3df234e0bb501475e06334b4d7b30408bd7256fe5ef70de"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java",
-     190,
-     195,
-     "1d7ee6f7f30be0c9815effe0d543b746c9062f45d043a74c9410d7581b9e535d"
-    ]
-   ],
-   "code_sha256": "17cf8841527137ea89a24070c8431a5a658300081aec3390f73229d75f60f841",
-   "verdict": "hold",
-   "reason": "code_changed",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.75,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 4
-      }
-     },
-     "restatement": "Le test deleteProduct_ownProduct_returns204 vérifie qu'un DELETE sur un produit appartenant à l'appelant renvoie 204 et appelle archiveById. ProductServiceImpl.archiveById cherche le produit (ProductNotFoundException si absent), appelle setArchived(true) puis save : il s'agit d'une archivage logique, pas d'une suppression physique.",
-     "confidence": "high"
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0,
-   "previous_verdict": "annex",
-   "code_sha256_recheck": "1095b9a4db191b00b6ceabfcc1bd9ffbcd783bf9a5d52bfd38b4ab929d70f074",
-   "rechecked_at": "2026-12-14T12:00:00+01:00",
-   "changed_files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java",
     "backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java"
    ],
    "held_at": "2026-12-14T12:00:00+01:00",
@@ -4473,75 +4228,6 @@
    ],
    "held_at": "2026-12-14T12:00:00+01:00",
    "carried_from": "2026-11-25T15:00:00"
-  },
-  {
-   "id": "product:tests:hold:39326648",
-   "section": "tests",
-   "rank": 6,
-   "text": "- Les tests fixent que les réponses produit n'exposent ni user, ni owner, ni ownerId, et que les archivés n'ont ni events ni archived. [#3d1c8f1b7951785a-1] [#94942f07db2a5e6b-2]",
-   "fact_text": "Les tests fixent que les réponses produit n'exposent ni user, ni owner, ni ownerId, et que les archivés n'ont ni events ni archived",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "product/3d1c8f1b7951785a-1",
-    "product/94942f07db2a5e6b-2"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java",
-     423,
-     449,
-     "b42702adc54e899e1dd1355760d604092dca3e323f57d09d1614bfe00e4fcfcd"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java",
-     342,
-     363,
-     "cb33bc50ddb9c6c7a27ccfdc90412238ea66347bfc1d2c6c0bff569c804fa455"
-    ]
-   ],
-   "code_sha256": "98d659de6bfe2fae654989ac97ecb2a47a9f92895468be7031df7ba0f7633133",
-   "verdict": "hold",
-   "reason": "code_changed",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.6,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 10
-      }
-     },
-     "restatement": "Le test getProductById_ownProduct_returnsResponseShape_withoutUserLeak vérifie que le GET d'un produit propre renvoie 200 avec id, name, category (id et name) et events (id et title). La réponse ne doit contenir ni user, ni owner, ni category.ownerId, ni category.description.",
-     "confidence": "high"
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0,
-   "previous_verdict": "annex",
-   "code_sha256_recheck": "7d48f30ee4850e02aa0282a3eb8ccf014cfeeeccb34ab9661771a9a61ef068f7",
-   "rechecked_at": "2026-12-14T12:00:00+01:00",
-   "changed_files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java"
-   ],
-   "held_at": "2026-12-14T12:00:00+01:00",
-   "carried_from": "2026-11-25T15:00:00"
   }
  ],
  "comment_facts": [
@@ -4579,11 +4265,7 @@
   }
  ],
  "facts_validated": [
-  "product/20889a4396f284ce-1",
-  "product/c4ef1fa41bcce10a-1",
   "product/4979ae4bbfdaa717-1",
-  "product/77a5ca7747268216-1",
-  "product/03a123b1e509bf2d-1",
   "product/415b00e234a6ac37-1",
   "product/ac90b7e3b9deb63d-1",
   "product/b912bc34cf89d67a-1",
@@ -4625,18 +4307,17 @@
   "integrations/bdb861ee54c6c577-1",
   "product/8071243914e1a748-1",
   "product/3272598cf02bb6fe-1",
-  "product/80aacdf81dad7441-2",
   "backend-core/d58358f7f920e99c-1"
  ],
  "counts": {
-  "units": 48,
-  "admit": 34,
-  "annex": 3,
+  "units": 43,
+  "admit": 29,
+  "annex": 2,
   "drop": 2,
-  "hold": 9,
+  "hold": 10,
   "pending": 0,
-  "hold_new": 0,
-  "hold_carried": 9,
+  "hold_new": 6,
+  "hold_carried": 4,
   "guard_unconfirmed": 1,
   "guard_kept": 0,
   "equivalence_sent": 14,
@@ -4690,9 +4371,20 @@
  "structure_rows_removed": [],
  "notes": [
   "règle promue depuis product:questions:3 : - Les éléments de ProductCreationRequest.events ne sont pas validés par Bean Validation, car le champ n'a pas @Valid et ProductController.toCreateCommand ne les contrôle pas [#backend-core/d58358f7f920e99c-1] `backend:src/main/java/com/matimeline/eventmanager/application/dtos/ProductCreationRequest.java:32`.",
-  "product:tests:3 : unité annex dont la ligne n'est plus dans l'annexe, non reportée"
+  "product:tests:3 : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
+  "recheck 2026-12-23T22:36:30 : libéré : product:rules:hold:b0c9baf6 (code_changed, hold depuis 2026-12-14T12:00:00+01:00)",
+  "recheck 2026-12-23T22:36:30 : libéré : product:rules:hold:1aa46ea4 (code_changed, hold depuis 2026-12-14T12:00:00+01:00)",
+  "recheck 2026-12-23T22:36:30 : libéré : product:rules:hold:682e32b4 (code_changed, hold depuis 2026-12-14T12:00:00+01:00)",
+  "recheck 2026-12-23T22:36:30 : libéré : product:rules:hold:0b29fc64 (code_changed, hold depuis 2026-12-14T12:00:00+01:00)",
+  "recheck 2026-12-23T22:36:30 : libéré : product:tests:hold:39326648 (code_changed, hold depuis 2026-12-14T12:00:00+01:00)",
+  "recheck 2026-12-23T22:36:30 : product:lexicon:5 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : product:tests:3 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : product:alerts:1 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : product:lexicon:5 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : product:tests:3 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : product:alerts:1 : unité en hold dans le rapport, pack non modifié"
  ],
- "base_sha256_after": "83956c863be2dbb16238ee5c3d3c963caefebddaff2633ae93724ee720ff1227",
+ "base_sha256_after": "d1554a8384793e5e3e7be37402d090cdec1efc3b1b789fbc6b9f89cef4c9dd44",
  "bases_touched": {
   "backend-core": {
    "fingerprint": "54df7b741bcda859c5656d6af66ce7fc9851f334024f4c05f2dfed233d5efd27",
@@ -4711,5 +4403,6 @@
   "ok": true,
   "errors": 0,
   "warnings": 0
- }
+ },
+ "rechecked_at": "2026-12-23T22:36:30"
 }

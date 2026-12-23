@@ -5,7 +5,7 @@
  "curator": "curate/1",
  "base_sha256": "e298d2708daab6929fec735931cc4ca17d96043162e3cd57c69b59ba315de580",
  "pack_sha256_before": "4a7160c5ad525a92150a114eb01ee3fc04e454b4c39d4eb361c6e821a8b6735d",
- "pack_sha256_after": "0a39bdd9ba0ff3b41849c1258cc3b98898ac312a2ca8857c021672577863200f",
+ "pack_sha256_after": "da388c80542bc34cf7f5b123618bcc4b03e4768cc01d9d2f60ef3b36b5ea8ecf",
  "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
@@ -14,7 +14,7 @@
  "base_fingerprint": "10406f9e43fd793741c612fb0b0d4b331a8511867cc5a1d9e75730c57d6081e0",
  "bytes": {
   "before": 14473,
-  "after": 13191,
+  "after": 13720,
   "by_section": {
    "activate": {
     "before": 287,
@@ -1502,8 +1502,8 @@
     ]
    ],
    "code_sha256": "dc43f77f47a466c4fe060e5407d02934d16981433420be099c71e514d24dc810",
-   "verdict": "admit",
-   "reason": "admitted",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -1570,10 +1570,17 @@
    ],
    "contrary": null,
    "placed": {
-    "pack_line": 80,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "dc80e3ae17727ebb649e7c1f8544c841b49ae9d085c363f233432770aa0c4d68",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/main/java/com/matimeline/eventmanager/application/services/EventServiceImpl.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "event:surface:5",
@@ -1693,8 +1700,8 @@
     ]
    ],
    "code_sha256": "aec51db267f55ead3c2eb108aeaad6cbd809be3c049b734dde5509816189d1ee",
-   "verdict": "admit",
-   "reason": "rediscovered",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -1746,10 +1753,17 @@
    "contrary": null,
    "kept_for": "rediscovered",
    "placed": {
-    "pack_line": 82,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "225cfd95785077826f83b50305f5b20e17747f0175e5196d801bbad74c67f1ea",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/main/java/com/matimeline/eventmanager/application/services/EventServiceImpl.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "event:surface:7",
@@ -2064,8 +2078,8 @@
     ]
    ],
    "code_sha256": "3796d6c6d3dd5ab11b5c39c430cccf1703425249a9f5d4fb60bb77af689f1fee",
-   "verdict": "annex",
-   "reason": "deducible",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -2096,12 +2110,16 @@
    "contrary": null,
    "placed": {
     "pack_line": null,
-    "annex_table": {
-     "part": "event.details.md",
-     "row": 2
-    }
+    "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "annex",
+   "code_sha256_recheck": "acefb89b5e71d74df9e95cf84a81bef0047c463f74532d17508ca204f1144dbf",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/test/java/com/matimeline/eventmanager/application/services/EventServiceImplTest.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "event:tests:2",
@@ -2218,8 +2236,8 @@
     ]
    ],
    "code_sha256": "3b3180c9ea9a1efb06669b79cf210e7260439dfd6a26d913bee3be86cf0dab56",
-   "verdict": "annex",
-   "reason": "deducible",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -2250,12 +2268,16 @@
    "contrary": null,
    "placed": {
     "pack_line": null,
-    "annex_table": {
-     "part": "event.details.md",
-     "row": 4
-    }
+    "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "annex",
+   "code_sha256_recheck": "e4e63f161312e40bee6d380ac9440c3f34f8b5d8168d67530c6bec328b8801d8",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/test/java/com/matimeline/eventmanager/application/services/EventServiceImplTest.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "event:tests:4",
@@ -4276,148 +4298,6 @@
    "uses": 0
   },
   {
-   "id": "event:rules:hold:c04e117a",
-   "section": "rules",
-   "rank": 4,
-   "text": "- Le conflit de version n'est levé que si les versions client et serveur sont non nulles et différentes, une version client absente désarme le contrôle. [#f429173d1849e6cf-2] [#77dd8c981ff18eea-1]",
-   "fact_text": "Le conflit de version n'est levé que si les versions client et serveur sont non nulles et différentes, une version client absente désarme le contrôle",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "event/f429173d1849e6cf-2",
-    "event/77dd8c981ff18eea-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/EventServiceImpl.java",
-    "backend:src/test/java/com/matimeline/eventmanager/application/services/EventServiceImplTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/EventServiceImpl.java",
-     231,
-     237,
-     "014931e5f8394d7bea8a772e677d92b493c8b5b2b11d0325f9bb946203eba921"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/application/services/EventServiceImplTest.java",
-     226,
-     240,
-     "6e4b4a3fe1cca7e3312be8e27f8365c9cee83c6ad11b62f5f801cbe5179462a1"
-    ]
-   ],
-   "code_sha256": "8bc1e431a0e681bf1ef34b0fa5d3e24236eda56c39ccb296e9c72dde4376eb0c",
-   "verdict": "hold",
-   "reason": "code_changed",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.7,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 10
-      }
-     },
-     "restatement": "EventServiceImpl.checkOptimisticVersion lève EventConflictException seulement si command.version et event.getVersion() sont non null et différents. Si la version client est null, le contrôle n'est pas armé et le PATCH est appliqué, comme le confirme le test updateEvent_nullClientVersion_skipsConflictCheck (color mis à jour malgré version serveur 9).",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0,
-   "previous_verdict": "annex",
-   "code_sha256_recheck": "e9f7de46a3101edf59cff1b42d17c8b9f044231cce4de46fb08e15040e9be99b",
-   "rechecked_at": "2026-12-12T16:00:00",
-   "changed_files": [
-    "backend:src/test/java/com/matimeline/eventmanager/application/services/EventServiceImplTest.java"
-   ],
-   "held_at": "2026-12-12T16:00:00",
-   "carried_from": "2026-11-25T15:00:00"
-  },
-  {
-   "id": "event:rules:hold:f2a150b2",
-   "section": "rules",
-   "rank": 6,
-   "text": "- Pour le type duration, endDate est recalculée depuis startDate et la durée et écrase un endDate explicite du payload. [#469d0ef9c8a70cdc-3] [#f73dd48a5b56fad3-1]",
-   "fact_text": "Pour le type duration, endDate est recalculée depuis startDate et la durée et écrase un endDate explicite du payload",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "event/469d0ef9c8a70cdc-3",
-    "event/f73dd48a5b56fad3-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/EventServiceImpl.java",
-    "backend:src/test/java/com/matimeline/eventmanager/application/services/EventServiceImplTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/EventServiceImpl.java",
-     188,
-     193,
-     "0ed39394c5b442e928a6c86a3a33c4a8bc3a76a10c66845d8dd01bf61564521f"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/application/services/EventServiceImplTest.java",
-     344,
-     368,
-     "4115c5d9c37e08222bf2348237f14047426819f7706ce86a8a17f08c277b376d"
-    ]
-   ],
-   "code_sha256": "29adc356bc464001af76f852bec627ecef45563b878fb293260458cb9037d7b9",
-   "verdict": "hold",
-   "reason": "code_changed",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.857,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 7
-      }
-     },
-     "restatement": "Dans updateEvent, pour type 'duration', endDate est recalculée via Utils.calculateEndDate à partir de durationValue, durationUnit et startDate, ce qui écrase toute endDate explicite fournie. Le test montre un déplacement de startDate au 2026-02-01 avec durée 5 jours donnant endDate 2026-02-06, la endDate 2099-12-31 étant ignorée.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0,
-   "previous_verdict": "annex",
-   "code_sha256_recheck": "377925f847b01930b46fe510bb030d790b1f166f6a6f8145bef901bc26374005",
-   "rechecked_at": "2026-12-12T16:00:00",
-   "changed_files": [
-    "backend:src/test/java/com/matimeline/eventmanager/application/services/EventServiceImplTest.java"
-   ],
-   "held_at": "2026-12-12T16:00:00",
-   "carried_from": "2026-11-25T15:00:00"
-  },
-  {
    "id": "event:rules:hold:881a3c86",
    "section": "rules",
    "rank": 11,
@@ -4493,71 +4373,6 @@
    ],
    "held_at": "2026-12-12T16:00:00",
    "carried_from": "2026-11-25T15:00:00"
-  },
-  {
-   "id": "event:rules:hold:a39b113a",
-   "section": "rules",
-   "rank": 12,
-   "text": "- Une suppression qui ne touche aucune ligne lève EventNotFoundException. [#bec625ceb1fa0d16-1]",
-   "fact_text": "Une suppression qui ne touche aucune ligne lève EventNotFoundException",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "event/bec625ceb1fa0d16-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/EventServiceImpl.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/EventServiceImpl.java",
-     259,
-     261,
-     "113517060cc295d4ba91905d767385262d3c23b64864be6e525217067c5d27a3"
-    ]
-   ],
-   "code_sha256": "113517060cc295d4ba91905d767385262d3c23b64864be6e525217067c5d27a3",
-   "verdict": "hold",
-   "reason": "code_changed",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 4
-      }
-     },
-     "restatement": "EventServiceImpl.deleteById lève EventNotFoundException(id) quand eventRepository.deleteByIdReturningRowCount(id) renvoie 0, c'est-à-dire quand aucune ligne n'a été supprimée.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "words:aucune",
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0,
-   "previous_verdict": "annex",
-   "code_sha256_recheck": "1c3ba7ce7e32e6050bc83eee820d887561da7c57cf95c2ae630c3fe857ed9a6c",
-   "rechecked_at": "2026-12-12T16:00:00",
-   "changed_files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/EventServiceImpl.java"
-   ],
-   "held_at": "2026-12-12T16:00:00",
-   "carried_from": "2026-11-25T15:00:00"
   }
  ],
  "comment_facts": [
@@ -4613,8 +4428,6 @@
   "event/f682242ac63c57d5-1",
   "event/69da93800195325a-1",
   "event/92ea5b8b1d75d1d3-1",
-  "event/98cf4b5faf0ea7a3-4",
-  "event/185e3db446432160-1",
   "event/2b0d742a9f9403eb-1",
   "event/ea1092bc6cc9c87e-1",
   "event/bd9bb17c5161f11b-1",
@@ -4641,14 +4454,14 @@
   "event/3055dde08fc376f6-1"
  ],
  "counts": {
-  "units": 48,
-  "admit": 35,
-  "annex": 3,
+  "units": 45,
+  "admit": 33,
+  "annex": 1,
   "drop": 4,
-  "hold": 6,
+  "hold": 7,
   "pending": 0,
-  "hold_new": 2,
-  "hold_carried": 4,
+  "hold_new": 6,
+  "hold_carried": 1,
   "guard_unconfirmed": 0,
   "guard_kept": 2,
   "equivalence_sent": 16,
@@ -4734,9 +4547,34 @@
   "recheck 2026-12-16T10:00:00Z : event:rules:7 : unité en hold dans le rapport, pack non modifié",
   "recheck 2026-12-16T10:00:00Z : event:surface:7 : unité en hold dans le rapport, pack non modifié",
   "recheck 2026-12-16T10:00:00Z : event:tests:5 : unité en hold dans le rapport, pack non modifié",
-  "recheck 2026-12-16T10:00:00Z : event:tests:6 : unité en hold dans le rapport, pack non modifié"
+  "recheck 2026-12-16T10:00:00Z : event:tests:6 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : libéré : event:rules:hold:c04e117a (code_changed, hold depuis 2026-12-12T16:00:00)",
+  "recheck 2026-12-23T22:36:30 : libéré : event:rules:hold:f2a150b2 (code_changed, hold depuis 2026-12-12T16:00:00)",
+  "recheck 2026-12-23T22:36:30 : libéré : event:rules:hold:a39b113a (code_changed, hold depuis 2026-12-12T16:00:00)",
+  "recheck 2026-12-23T22:36:30 : event:lexicon:1 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : event:rules:1 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : event:rules:4 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : event:rules:5 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : event:rules:7 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : event:surface:7 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : event:tests:4 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : event:tests:5 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : event:tests:6 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : event:tests:7 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : event:rules:p2 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : event:lexicon:1 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : event:rules:1 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : event:rules:4 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : event:rules:5 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : event:rules:7 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : event:surface:7 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : event:tests:4 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : event:tests:5 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : event:tests:6 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : event:tests:7 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : event:rules:p2 : unité en hold dans le rapport, pack non modifié"
  ],
- "base_sha256_after": "4984f676e08558a6d4ac5c4242064da6822d4182ce0bc2b75819f667b8eb8e2e",
+ "base_sha256_after": "cd36c27b031c56d11226368a00483f06316183be72940c8fa87c87b3b06f5ce6",
  "bases_touched": {
   "backend-core": {
    "fingerprint": "2b17a4f7c8fc80821264c12b703ce5d40417dd5e3f8db5fe2f2d1c6a64b08143",
@@ -4756,5 +4594,5 @@
   "errors": 0,
   "warnings": 0
  },
- "rechecked_at": "2026-12-16T10:00:00Z"
+ "rechecked_at": "2026-12-23T22:36:30"
 }

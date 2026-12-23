@@ -1,11 +1,11 @@
 {
  "pack": "category",
  "schema": 1,
- "curated_at": "2026-12-16T10:00:00Z",
+ "curated_at": "2026-12-23T22:36:30",
  "curator": "curate/1",
  "base_sha256": "b87530584d5353fe4a49701ad82f03333e9463a984d2809f6dfd3462fbd3a9c3",
- "pack_sha256_before": "1e7d081d8c4e1a270fce7a8450b1fd462eba047e6310057593cef640ad3f7bd5",
- "pack_sha256_after": "d1de7c358362f875caa7dff4e4dffb4dba34723d1fcd4d6c7274f1a0c0759714",
+ "pack_sha256_before": "d1de7c358362f875caa7dff4e4dffb4dba34723d1fcd4d6c7274f1a0c0759714",
+ "pack_sha256_after": "2232d50fa267cde569e194fc6acd5170a4b9a0d27ac86980505c218243616520",
  "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
@@ -13,8 +13,8 @@
  },
  "base_fingerprint": "c9b4021ff96e3adb429aff0571e6516ae8c599a7824789dd9dc3bdb3e676b940",
  "bytes": {
-  "before": 11978,
-  "after": 11973,
+  "before": 11973,
+  "after": 11972,
   "by_section": {
    "activate": {
     "before": 227,
@@ -108,7 +108,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -171,7 +171,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -234,7 +234,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -288,7 +288,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00",
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "negation_added"
      ]
@@ -313,7 +313,7 @@
      "job": "category:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_dtos_CategoryResponse.java:1",
      "answer": "CategoryServiceImpl.deleteCategory lève CategoryNotFoundException(id) si categoryRepository.existsById(id) est faux.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -330,7 +330,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -387,7 +387,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -409,7 +409,7 @@
      "job": "category:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_dtos_CategoryResponse.java:1",
      "answer": "Si productRepository.countByCategoryId(id) est supérieur à 0 et que reassignToCategoryId est null, le service lève CategoryInUseException(referencing), qui porte le nombre de produits (message « La catégorie est utilisée par N produits. Fournissez reassignToCategoryId. »).",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -463,7 +463,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -526,7 +526,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00",
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "negation_added"
      ]
@@ -552,7 +552,7 @@
      "answer": "Une cible égale à la catégorie supprimée lève CategoryReassignTargetInvalidException (id.equals(reassignToCategoryId)). Une cible inexistante (existsById faux) lève CategoryNotFoundException(reassignToCategoryId). Les deux contrôles précèdent updateCategoryForProducts.",
      "rank_in_lot": 1,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -561,7 +561,7 @@
      "reason": "Cible identique refusée par CategoryReassignTargetInvalidException, cible inexistante par CategoryNotFoundException, les deux présents.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -619,7 +619,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -641,7 +641,7 @@
      "job": "category:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_dtos_CategoryResponse.java:1",
      "answer": "Dans createCategory, categoryRepository.findByOwnerAndName(ownerId, name) présent déclenche CategoryNameConflictException(name). La contrainte DB UNIQUE(owner_id, name) sert de filet, mappée en même exception.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -658,7 +658,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -712,7 +712,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -734,7 +734,7 @@
      "job": "category:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_dtos_CategoryResponse.java:1",
      "answer": "Dans updateCategory, la vérification ne s'exécute que si !name.equals(existing.getName()). Elle cherche findByOwnerAndName(existing.getOwnerId(), name), filtre les autres catégories dont l'id diffère, et lève CategoryNameConflictException(name) en cas de conflit. Le save final est aussi mappé en CategoryNameConflictException.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -751,7 +751,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -804,7 +804,7 @@
      "restatement": "L'extrait ne contient qu'une ligne : le test `patchCategory_emptyName_returns400` attend un statut HTTP 400 (`isBadRequest()`) pour une requête PATCH dont le nom est vide. Le contexte de la validation n'est pas visible.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -826,7 +826,7 @@
      "job": "category:rediscover:backend_src_test_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_CategoryControllerTest.java:2",
      "answer": "Le DTO CategoryRequest porte @NotBlank sur name (et @Size(max = 255)), et le contrôleur POST /api/categories reçoit le corps avec @Valid avant tout appel au service (CategoryController.createCategory). Le Javadoc du DTO indique que la violation produit un 400 via GlobalExceptionHandler avant d'atteindre le service. Je n'ai pas relu GlobalExceptionHandler pour vérifier ce 400 lui-même.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -880,7 +880,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -943,7 +943,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -965,7 +965,7 @@
      "job": "category:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_dtos_CategoryResponse.java:1",
      "answer": "Dans CategoryResponse, productCount et archivedProductCount sont des Integer annotés @JsonInclude(NON_NULL), donc absents du JSON quand ils valent null (cas de fromDomain sans compteurs). system vaut category.getOwnerId() == null.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -982,7 +982,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1042,7 +1042,7 @@
      "restatement": "La constante `EXPECTED_STATUSES` contient les codes 403, 404 et 409. La fonction `logUnexpected` ne journalise rien pour ces statuts (retour anticipé) et, pour les autres, appelle `console.error` avec un message assaini via `safeErrorMessage`, sans jamais logger l'objet axios brut.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1065,7 +1065,7 @@
      "answer": "Côté catégories, categoryService.ts déclare EXPECTED_STATUSES = {403, 404, 409} et logUnexpected ne journalise pas ces statuts. Nuance : l'intercepteur de apiClient.ts journalise bien le 403 via console.error ('Erreur 403 - Accès refusé') avant le toast, donc l'affirmation n'est vraie que pour le service catégories, pas pour tout le frontend. 404 et 409 ne sont pas journalisés par cet intercepteur, d'après le code lu.",
      "rank_in_lot": 3,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1082,14 +1082,14 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "equivalence": {
      "equivalent": false,
      "reason": "La ligne pose une règle frontend générale (403, 404, 409 non journalisés), mais la réponse indique que l'intercepteur journalise le 403, ce qui réduit la portée à l'service catégories.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -1154,7 +1154,7 @@
      "confidence": "medium",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1177,7 +1177,7 @@
      "answer": "Les endpoints sont dans CategoryController, mappé sur /api/categories (POST, GET liste, GET /{id}, PATCH /{id}, DELETE /{id}). Le client front est frontend/src/services/categoryService.ts (getCategories, createCategory, updateCategory, deleteCategory, appels apiClient sur /categories).",
      "rank_in_lot": 2,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -1186,7 +1186,7 @@
      "reason": "Endpoints dans CategoryController et client categoryService.ts, les deux éléments se retrouvent.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1255,7 +1255,7 @@
      "confidence": "medium",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1277,7 +1277,7 @@
      "job": "category:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_dtos_CategoryResponse.java:1",
      "answer": "GET /{id} renvoie 404 pour une catégorie absente comme pour une catégorie d'autrui (filtre isVisibleTo, sans distinction). PATCH et DELETE renvoient 404 si la catégorie est absente (getCategoryById vide), puis 403 si elle appartient à un autre utilisateur (isOwnedBy faux).",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1294,7 +1294,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1355,7 +1355,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1377,7 +1377,7 @@
      "job": "category:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_dtos_CategoryResponse.java:1",
      "answer": "La lecture utilise isVisibleTo : ownerId == null (système) ou ownerId égal au caller. L'écriture utilise isOwnedBy : ownerId non null et égal au caller, donc une catégorie système n'est jamais possédée et renvoie 403 en PATCH ou DELETE.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1431,7 +1431,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1495,7 +1495,7 @@
      "confidence": "medium",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1517,7 +1517,7 @@
      "job": "category:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_dtos_CategoryResponse.java:1",
      "answer": "DELETE accepte reassignToCategoryId en paramètre optionnel. Si la cible est absente, le contrôleur renvoie 404 ; si elle appartient à un autre utilisateur, il renvoie 403. Ces contrôles précèdent categoryService.deleteCategory, donc rien n'est supprimé dans ces cas.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1534,7 +1534,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1596,7 +1596,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1619,7 +1619,7 @@
      "answer": "GET /api/categories renvoie getCategoriesForOwner(caller), soit les catégories du caller et les système (JPQL c.owner.id = :ownerId OR c.owner IS NULL). Les compteurs viennent de productRepository.countByCategoryForUser(callerId), donc scopés au caller, et une catégorie absente de la map reçoit CategoryProductCounts.EMPTY.",
      "rank_in_lot": 3,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00",
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "negation"
      ]
@@ -1639,7 +1639,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -1696,7 +1696,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1718,7 +1718,7 @@
      "job": "category:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_dtos_CategoryResponse.java:1",
      "answer": "Le filtre est une requête JPQL bindée : SELECT c FROM CategoryEntity c WHERE c.owner.id = :ownerId OR c.owner IS NULL, dans CategoryRepositoryJpaImpl.findByOwnerIdOrSystem.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1735,7 +1735,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1804,7 +1804,7 @@
      "confidence": "low",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1826,7 +1826,7 @@
      "job": "category:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_dtos_CategoryResponse.java:1",
      "answer": "Les cinq handlers (POST, GET liste, GET /{id}, PATCH, DELETE) appellent callerResolver.currentUser() et renvoient 401 si vide, avant tout appel au service. Le test getAllCategories_noJwt_returns401 vérifie que getCategoriesForOwner n'est jamais appelé. Je n'ai pas pu associer chaque placeholder de la question à un endpoint précis, la question étant ambiguë sur le cinquième.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1843,7 +1843,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1903,7 +1903,7 @@
      "restatement": "La fonction `deleteCategory` appelle `apiClient.delete` sur `/categories/{id}` avec les options fournies et le paramètre `reassignToCategoryId` seulement s'il est renseigné. En cas d'erreur, elle appelle `logUnexpected` avec un message en français puis relance l'erreur telle quelle (`throw error`).",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1926,7 +1926,7 @@
      "answer": "createCategory valide la réponse avec categorySchema.parse(response.data) (Zod) et relance l'erreur telle quelle (throw error) pour que l'appelant lise error.response.status et affiche le 409 en inline. updateCategory et deleteCategory suivent le même schéma de propagation.",
      "rank_in_lot": 2,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1943,14 +1943,14 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "equivalence": {
      "equivalent": false,
      "reason": "La réponse attribue la validation Zod à createCategory et ne dit pas que updateCategory valide la réponse PATCH avec categorySchema, la ligne l'affirme.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -2021,7 +2021,7 @@
      "restatement": "Le test vérifie que `deleteCategory(id, null)` sur une catégorie référencée par 5 produits lève `CategoryInUseException` avec `getProductCount()` égal à 5, sans appeler `deleteById` ni `updateCategoryForProducts`. Un second test d'intégration montre qu'une catégorie ne contenant que des produits archivés, sans réassignation, lève aussi `CategoryInUseException` (409 côté API) et garde le lien produit-catégorie en base.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00",
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "condition:si"
      ]
@@ -2047,7 +2047,7 @@
      "answer": "Le test deleteCategory_onlyArchivedProducts_withoutReassign_throws409_andKeepsCategory vérifie que la suppression sans cible lève CategoryInUseException si seuls des produits archivés existent, et que la catégorie survit. Le test deleteCategory_noProducts_deletes couvre la suppression directe d'une catégorie sans produit (ligne 262).",
      "rank_in_lot": 5,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -2056,7 +2056,7 @@
      "reason": "Suppression sans cible bloquée par CategoryInUseException même avec produits archivés seuls, et suppression directe sans produit, tous deux présents.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -2127,7 +2127,7 @@
      "restatement": "Le test vérifie que `deleteCategory(id, id)`, soit une réassignation vers la catégorie elle-même, lève `CategoryReassignTargetInvalidException` sans réassigner les produits ni supprimer la catégorie. Un autre test montre que si la cible est inconnue (`existsById(target)` renvoie false), `CategoryNotFoundException` est levée sans réassignation ni suppression.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2150,7 +2150,7 @@
      "answer": "Le test deleteCategory_reassignToSelf_throwsReassignTargetInvalid_andDoesNotReassignOrDelete vérifie qu'une cible identique lève CategoryReassignTargetInvalidException sans réassignation ni suppression. deleteCategory_reassignTargetUnknown_throwsNotFound_andDoesNotReassignOrDelete vérifie qu'une cible inconnue lève CategoryNotFoundException. deleteCategory_deleteFails_afterReassign_propagatesException vérifie qu'un échec de deleteById après réassignation remonte en RuntimeException.",
      "rank_in_lot": 4,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -2159,7 +2159,7 @@
      "reason": "Cible identique ou inconnue lève une exception sans réassignation ni suppression, et l'échec de deleteById remonte, tous présents.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2234,7 +2234,7 @@
      "restatement": "L'extrait ne montre qu'une assertion : la création d'une catégorie au nom déjà utilisé par le même utilisateur renvoie un corps JSON dont le champ `error` vaut `category_name_conflict`. Le code HTTP attendu (409 selon le nom du test) n'apparaît pas dans ce bloc.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2256,7 +2256,7 @@
      "job": "category:rediscover:backend_src_test_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_CategoryControllerTest.java:2",
      "answer": "GlobalExceptionHandler fixe 409 avec trois codes : CATEGORY_NAME_CONFLICT (category_name_conflict, nom déjà pris par l'utilisateur, CategoryNameConflictException), CATEGORY_IN_USE (category_in_use, CategoryInUseException) et CATEGORY_REASSIGN_TARGET_INVALID (category_reassign_target_invalid, cible de réassignation invalide). Les codes sont définis dans ErrorCode.java lignes 41 à 43.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2273,7 +2273,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2333,7 +2333,7 @@
      "restatement": "Le test `deleteOtherUsersCategory_returns403_andLeavesAllProductsUntouched` vérifie qu'un utilisateur qui supprime une catégorie d'autrui (avec une cible de réassignation qui lui appartient) reçoit un statut 403 et qu'aucun produit ni catégorie n'est modifié. Le test `reassignToOtherUsersCategory_returns403_andProductsKeepTheirCategory` vérifie qu'un utilisateur qui réassigne vers une catégorie d'autrui reçoit 403, que ses produits gardent leur catégorie et que la cible n'en reçoit aucun.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2356,7 +2356,7 @@
      "answer": "Le test deleteOtherUsersCategory_returns403_andLeavesAllProductsUntouched vérifie que DELETE sur la catégorie d'un autre utilisateur renvoie 403 et que les produits actifs (2) et archivés (1) restent intacts. Le test reassignToOtherUsersCategory_returns403 vérifie le même cas pour la cible de réassignation. Le contrôleur porte le 403 (CategoryController.deleteCategory, lignes 136 à 148).",
      "rank_in_lot": 1,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -2365,7 +2365,7 @@
      "reason": "Suppression ou cible d'une catégorie d'un autre utilisateur donne 403 et laisse les produits intacts, identique.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2433,7 +2433,7 @@
      "restatement": "Le test `countByCategoryForUser_separatesActiveFromArchived` vérifie que le comptage par utilisateur sépare les produits actifs et archivés, donnant `(2, 1)` pour une catégorie mixte et `(0, 1)` pour une catégorie contenant seulement un produit archivé. Une catégorie sans produit est absente de la map retournée, et non présente avec `(0, 0)`. Le second test `countByCategoryForUser_countsOnlyCallerProducts_onSharedSystemCategory` montre que, sur une catégorie système partagée, chaque utilisateur ne compte que ses propres produits.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2455,7 +2455,7 @@
      "job": "category:rediscover:backend_src_test_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_CategoryControllerTest.java:2",
      "answer": "countByCategoryForUser sépare les produits actifs et archivés (CategoryProductCounts(2, 1) pour une catégorie mixte, (0, 1) pour une catégorie uniquement archivée), ne compte que les produits de l'appelant sur les catégories système, et omet une catégorie sans produit. Il diffère de countByCategoryId, qui compte tous les utilisateurs (test countByCategoryForUser_isNotCountByCategoryId).",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2472,7 +2472,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2532,7 +2532,7 @@
      "restatement": "Le test `createCategory_omitsProductCounts` vérifie que le champ `productCount` est absent de la réponse JSON de création. Un second bloc, `createCategory_valid_returns201`, vérifie que le champ `ownerId` est absent de la réponse 201.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2554,7 +2554,7 @@
      "job": "category:rediscover:backend_src_test_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_CategoryControllerTest.java:2",
      "answer": "Le GET par identifiant (getCategoryById) renvoie CategoryResponse.fromDomain(c) sans compteurs, alors que le listing GET /api/categories joint les compteurs via CategoryResponse.fromDomain(category, counts). Je n'ai pas identifié le second élément manquant de la phrase masquée, donc la réponse est partielle.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2571,7 +2571,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2624,7 +2624,7 @@
      "restatement": "L'extrait ne contient que des commentaires Javadoc : le listing des produits ne peut pas afficher les produits archivés à cause de `@SQLRestriction` (ticket PIT-S79-006), et le test doit s'exécuter contre un vrai PostgreSQL car `count(*) FILTER (...)` est du SQL natif qu'un mock ne validerait pas. Aucun code exécutable n'est visible.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2646,7 +2646,7 @@
      "job": "category:rediscover:backend_src_test_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_CategoryControllerTest.java:2",
      "answer": "Le Javadoc de CategoryDeleteReassignIntegrationTest indique que la classe vérifie le comportement contre un vrai Postgres jetable (Flyway V1..V8). Le Javadoc de countByCategoryForUser précise que count(*) FILTER est du SQL natif, qu'un mock ne prouverait rien, et qu'il faut un vrai Postgres.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [
      {
@@ -2668,7 +2668,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2795,7 +2795,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2853,7 +2853,7 @@
      "consigne_supported": true,
      "reason": "Le constat est porté par les faits pour la partie mocks, propagation de l'exception et absence de contrôle du rollback, et pour l'atomicité javadoc couverte par le test nominal. Mais « seulement sur le cas nominal » est une exclusivité que les faits cités ne démontrent pas, car aucun fait n'établit l'absence d'autre test d'intégration sur le cas d'échec. La consigne découle du fait 1 (le test mocké ne vérifie pas le rollback) et s'appuie sur l'existence du test d'intégration cité, donc elle est soutenue. Aucun motif suspicious n'a été relevé.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "deduce": null,
     "rediscover": null,
@@ -2918,7 +2918,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2999,7 +2999,7 @@
     }
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00"
+   "carried_from": "2026-12-16T10:00:00Z"
   },
   {
    "id": "category:rules:annex:8e758a4e",
@@ -3063,7 +3063,7 @@
     }
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00"
+   "carried_from": "2026-12-16T10:00:00Z"
   },
   {
    "id": "category:rules:annex:3c4224e3",
@@ -3126,7 +3126,7 @@
     }
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00"
+   "carried_from": "2026-12-16T10:00:00Z"
   },
   {
    "id": "category:tests:annex:def66c50",
@@ -3196,7 +3196,7 @@
     }
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00"
+   "carried_from": "2026-12-16T10:00:00Z"
   },
   {
    "id": "category:tests:annex:d034e389",
@@ -3273,7 +3273,7 @@
     }
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00"
+   "carried_from": "2026-12-16T10:00:00Z"
   },
   {
    "id": "category:tests:annex:117e3b2e",
@@ -3336,7 +3336,7 @@
     }
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00"
+   "carried_from": "2026-12-16T10:00:00Z"
   },
   {
    "id": "category:questions:hold:67c3cb2e",
@@ -3401,7 +3401,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00"
+   "carried_from": "2026-12-16T10:00:00Z"
   },
   {
    "id": "category:surface:hold:cbbe83d0",
@@ -3472,7 +3472,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "622177e9f27156bcb43aa69c0ffdf46b7694177a7ba93b0a00d8a4b4fba179be",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -3536,7 +3536,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "590b773df93f86179fd3f11690b80c0f3520f6eed667913284af7d6ad26d911b",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -3599,7 +3599,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "0b5b0a27d162ee23a8f744a120473966f5045507a44eb2007e2ebb8f3e502e7e",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -3668,7 +3668,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "161ef1d433bede6f918fd4f499cb9ab55220d2b72f1991fcd59c657ffe50445e",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -3751,7 +3751,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "c401d42bd780ef8830c65162019cadd4484214d79d777fd8574ba2c55c707b26",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -3774,7 +3774,7 @@
    "invalid": false,
    "cache_digest": "2d65530e1c89ace9d381ed462c0187069e2ad91de0a585bde77e3005cc21dc4e",
    "reused": true,
-   "reused_from": "2026-12-14T12:00:00+01:00",
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "category:tests:7"
    ],
@@ -3792,7 +3792,7 @@
    "invalid": false,
    "cache_digest": "c85b875cdd5b1f640fbe0177eec597e564900e1865a922738198a259c9adf7c5",
    "reused": true,
-   "reused_from": "2026-12-14T12:00:00+01:00",
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "category:alerts:1"
    ],
@@ -3810,7 +3810,7 @@
    "invalid": false,
    "cache_digest": "3ec2114911a326ed923298adc6859b9c5e4696e411815415383848da040dc076",
    "reused": true,
-   "reused_from": "2026-12-14T12:00:00+01:00",
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "category:alerts:1"
    ],
@@ -3828,7 +3828,7 @@
    "invalid": false,
    "cache_digest": "d506e8035a18fb304ac2949b70492312ffe36296407495f63f50920cfcfa8e11",
    "reused": true,
-   "reused_from": "2026-12-14T12:00:00+01:00",
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "category:alerts:2"
    ],
@@ -3846,7 +3846,7 @@
    "invalid": false,
    "cache_digest": "c8af094a03ef42e2b4aa7993e64c83b1304c240e9a4fd26790b44a1c77828b99",
    "reused": true,
-   "reused_from": "2026-12-14T12:00:00+01:00",
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "category:alerts:2"
    ],
@@ -3936,16 +3936,16 @@
  "base_sha256_after": "b87530584d5353fe4a49701ad82f03333e9463a984d2809f6dfd3462fbd3a9c3",
  "bases_touched": {
   "backend-core": {
-   "fingerprint": "54df7b741bcda859c5656d6af66ce7fc9851f334024f4c05f2dfed233d5efd27",
-   "sha256_after": "c99108f10fdf7c56e59d6007eec9f5d1aa91de8d25e53ed0a07a79a7934184b9"
+   "fingerprint": "1d0889297d6d20afeaae6317ac3de9e0f4583fe268eb06825575de8d99d700b7",
+   "sha256_after": "768628cf89c62ae5b1317699e7a1811aac7b682db77a527cef1fcc84baec86b7"
   },
   "category": {
    "fingerprint": "c9b4021ff96e3adb429aff0571e6516ae8c599a7824789dd9dc3bdb3e676b940",
    "sha256_after": "b87530584d5353fe4a49701ad82f03333e9463a984d2809f6dfd3462fbd3a9c3"
   },
   "integrations": {
-   "fingerprint": "10ada0b4ae2590e022ec27d4960b9cd1dec710ce83e0400f8f975437c3ee79c4",
-   "sha256_after": "c1bc105075ed9c05711c88c469712979c4a41dbec91dcf6450dcef728cdca57e"
+   "fingerprint": "a819b6342fecb9840eaa669e2d538036bf43c6b7c33a08624924cd93dacdb9f0",
+   "sha256_after": "81f07030918c8660bc3e07c5cba4c8b5c2423fc2be59648253274542031667ca"
   }
  },
  "lint": {

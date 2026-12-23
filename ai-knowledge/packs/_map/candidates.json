@@ -230,6 +230,7 @@
   "backend:src/main/resources/db/migration/V15__password_reset_tokens_version.sql": "PasswordResetToken",
   "backend:src/main/resources/db/migration/V16__user_theme_preference.sql": "User",
   "backend:src/main/resources/db/migration/V17__user_tier.sql": "User",
+  "backend:src/main/resources/db/migration/V18__products_user_id_not_null.sql": "Product",
   "backend:src/main/resources/db/migration/V4__reconcile_events_constraints.sql": "Event",
   "backend:src/main/resources/db/migration/V6__create_password_reset_tokens.sql": "PasswordResetToken",
   "backend:src/main/resources/db/migration/V8__category_ownership.sql": "Category",
@@ -267,6 +268,7 @@
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/PasswordResetEndpointsIntegrationTest.java": "User",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductArchivedDetailIntegrationTest.java": "Product",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerCommandMappingTest.java": "Product",
+  "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerEventsListTest.java": "Event",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java": "Product",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerPathOwnershipMatrixTest.java": "Product",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductPathOwnershipIntegrationTest.java": "Product",
@@ -286,6 +288,9 @@
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventPatchAndRecurrenceIntegrationTest.java": "Event",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductArchivedFilterIntegrationTest.java": "Product",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductEventCreationIntegrationTest.java": "Event",
+  "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullConstraintIntegrationTest.java": "Product",
+  "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullMigrationIntegrationTest.java": "Product",
+  "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullMigrationRerunIntegrationTest.java": "Product",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/UserRoleConstraintIntegrationTest.java": "User",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/EventQuotaCountIntegrationTest.java": "Event",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/EventQuotaCountScopeIntegrationTest.java": "Event",
@@ -303,6 +308,7 @@
   "frontend:services/authService.test.ts": "User",
   "frontend:services/authService.ts": "User",
   "frontend:services/categoryService.ts": "Category",
+  "frontend:services/eventService.test.ts": "Event",
   "frontend:services/eventService.ts": "Event",
   "frontend:services/productService.test.ts": "Product",
   "frontend:services/productService.ts": "Product",
@@ -499,6 +505,7 @@
   "backend:src/main/resources/db/migration/V15__password_reset_tokens_version.sql": "name",
   "backend:src/main/resources/db/migration/V16__user_theme_preference.sql": "name",
   "backend:src/main/resources/db/migration/V17__user_tier.sql": "name",
+  "backend:src/main/resources/db/migration/V18__products_user_id_not_null.sql": "name",
   "backend:src/main/resources/db/migration/V4__reconcile_events_constraints.sql": "name",
   "backend:src/main/resources/db/migration/V6__create_password_reset_tokens.sql": "name",
   "backend:src/main/resources/db/migration/V8__category_ownership.sql": "name",
@@ -536,6 +543,7 @@
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/PasswordResetEndpointsIntegrationTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductArchivedDetailIntegrationTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerCommandMappingTest.java": "name",
+  "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerEventsListTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerPathOwnershipMatrixTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductPathOwnershipIntegrationTest.java": "name",
@@ -555,6 +563,9 @@
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventPatchAndRecurrenceIntegrationTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductArchivedFilterIntegrationTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductEventCreationIntegrationTest.java": "name",
+  "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullConstraintIntegrationTest.java": "name",
+  "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullMigrationIntegrationTest.java": "name",
+  "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullMigrationRerunIntegrationTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/UserRoleConstraintIntegrationTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/EventQuotaCountIntegrationTest.java": "name",
   "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/EventQuotaCountScopeIntegrationTest.java": "name",
@@ -572,6 +583,7 @@
   "frontend:services/authService.test.ts": "name",
   "frontend:services/authService.ts": "name",
   "frontend:services/categoryService.ts": "name",
+  "frontend:services/eventService.test.ts": "name",
   "frontend:services/eventService.ts": "name",
   "frontend:services/productService.test.ts": "name",
   "frontend:services/productService.ts": "name",
@@ -686,17 +698,18 @@
     "ProductEntity"
    ],
    "seed_folders": [],
-   "n_files": 31,
-   "bytes": 189424,
+   "n_files": 35,
+   "bytes": 208004,
    "by_repo": {
-    "backend": 29,
+    "backend": 33,
     "frontend": 2
    },
    "by_layer": {
-    "backend/infrastructure": 12,
+    "backend/infrastructure": 15,
     "backend/application": 10,
     "backend/domain": 7,
-    "frontend/services/services": 2
+    "frontend/services/services": 2,
+    "backend/db": 1
    },
    "controllers": [
     "ProductController"
@@ -717,18 +730,18 @@
     "backend:infrastructure.adapters.controllers",
     "backend:application.dtos",
     "backend:domain.models",
+    "backend:infrastructure.adapters.repositories",
     "backend:application.services",
     "frontend:services",
     "backend:application.mappers",
-    "backend:domain.exceptions",
-    "backend:domain.ports.repositories"
+    "backend:domain.exceptions"
    ],
    "overlay_hits": {
-    "integrations": 54,
+    "integrations": 69,
     "authorization": 14
    },
    "how": {
-    "name": 28,
+    "name": 32,
     "fanin": 2,
     "imports": 1
    },
@@ -751,6 +764,7 @@
     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/ProductRepositoryJpaImpl.java",
     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/ProductEntity.java",
     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/CallerResolver.java",
+    "backend:src/main/resources/db/migration/V18__products_user_id_not_null.sql",
     "backend:src/test/java/com/matimeline/eventmanager/application/services/ProductServiceImplQuotaBatchTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/application/services/ProductServiceImplTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/domain/models/ProductCommandsTest.java",
@@ -762,6 +776,9 @@
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductPathOwnershipIntegrationTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductRestoreIntegrationTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductArchivedFilterIntegrationTest.java",
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullConstraintIntegrationTest.java",
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullMigrationIntegrationTest.java",
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullMigrationRerunIntegrationTest.java",
     "frontend:services/productService.test.ts",
     "frontend:services/productService.ts"
    ]
@@ -776,7 +793,7 @@
    ],
    "seed_folders": [],
    "n_files": 78,
-   "bytes": 389090,
+   "bytes": 390340,
    "by_repo": {
     "backend": 72,
     "frontend": 6
@@ -1013,20 +1030,20 @@
     "PasswordResetTokenEntity"
    ],
    "seed_folders": [],
-   "n_files": 72,
-   "bytes": 346394,
+   "n_files": 74,
+   "bytes": 353001,
    "by_repo": {
-    "backend": 70,
-    "frontend": 2
+    "backend": 71,
+    "frontend": 3
    },
    "by_layer": {
-    "backend/infrastructure": 27,
+    "backend/infrastructure": 28,
     "backend/domain": 21,
     "backend/application": 15,
     "backend/db": 5,
+    "frontend/services/services": 2,
     "backend/utils": 2,
-    "frontend/i18n/i18n": 1,
-    "frontend/services/services": 1
+    "frontend/i18n/i18n": 1
    },
    "controllers": [
     "EventController",
@@ -1047,8 +1064,8 @@
    ],
    "selectors": [],
    "top_folders": [
-    "backend:domain.exceptions",
     "backend:infrastructure.adapters.controllers",
+    "backend:domain.exceptions",
     "backend:application.dtos",
     "backend:application.services",
     "backend:domain.models",
@@ -1059,11 +1076,11 @@
    "overlay_hits": {
     "state-machine": 3,
     "authorization": 7,
-    "integrations": 128,
+    "integrations": 133,
     "batch": 10
    },
    "how": {
-    "name": 60,
+    "name": 62,
     "fanin": 4,
     "imports": 8
    },
@@ -1126,6 +1143,7 @@
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/GlobalExceptionHandlerContractTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/GlobalExceptionHandlerErrorCodeTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/GlobalExceptionHandlerOptimisticLockTest.java",
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerEventsListTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/RecurrencePreviewControllerTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventConditionalCheckConstraintIntegrationTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventDeleteStatisticsIntegrationTest.java",
@@ -1139,6 +1157,7 @@
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenEndpointIntegrationTest.java",
     "backend:src/test/java/com/matimeline/eventmanager/utils/UtilsTest.java",
     "frontend:i18n/former-event-content-keys.test.ts",
+    "frontend:services/eventService.test.ts",
     "frontend:services/eventService.ts"
    ]
   },
@@ -1332,7 +1351,7 @@
   {
    "from": "Event",
    "to": "Product",
-   "n": 35
+   "n": 38
   },
   {
    "from": "Product",
@@ -1342,12 +1361,12 @@
   {
    "from": "Event",
    "to": "User",
-   "n": 26
+   "n": 28
   },
   {
    "from": "Product",
    "to": "User",
-   "n": 20
+   "n": 21
   },
   {
    "from": "Product",
@@ -1367,7 +1386,7 @@
   {
    "from": "Event",
    "to": "Category",
-   "n": 13
+   "n": 14
   },
   {
    "from": "User",
@@ -1526,7 +1545,7 @@
   },
   {
    "id": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/ClockConfig.java",
-   "bytes": 598,
+   "bytes": 617,
    "layer": "backend/infrastructure",
    "test": false,
    "fanin_groups": [],
@@ -1534,6 +1553,21 @@
    "tokens": [
     "clock",
     "config"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/DefaultTimeZoneLock.java",
+   "bytes": 1091,
+   "layer": "backend/infrastructure",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "default",
+    "time",
+    "zone",
+    "lock"
    ],
    "candidates": null
   },
@@ -1739,8 +1773,27 @@
    "candidates": null
   },
   {
+   "id": "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceHostileLocaleTest.java",
+   "bytes": 3215,
+   "layer": "backend/infrastructure",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {
+    "integrations": 5
+   },
+   "tokens": [
+    "brevo",
+    "email",
+    "service",
+    "hostile",
+    "locale",
+    "test"
+   ],
+   "candidates": null
+  },
+  {
    "id": "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java",
-   "bytes": 6425,
+   "bytes": 8300,
    "layer": "backend/infrastructure",
    "test": true,
    "fanin_groups": [],
@@ -1753,6 +1806,25 @@
     "service",
     "locale",
     "test"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceResetUrlBaseConfigTest.java",
+   "bytes": 5133,
+   "layer": "backend/infrastructure",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {
+    "integrations": 5
+   },
+   "tokens": [
+    "brevo",
+    "email",
+    "service",
+    "reset",
+    "url",
+    "base"
    ],
    "candidates": null
   },
@@ -1813,6 +1885,20 @@
    "candidates": null
   },
   {
+   "id": "backend:src/test/java/com/matimeline/eventmanager/infrastructure/config/ClockConfigTest.java",
+   "bytes": 1702,
+   "layer": "backend/infrastructure",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "clock",
+    "config",
+    "test"
+   ],
+   "candidates": null
+  },
+  {
    "id": "backend:src/test/java/com/matimeline/eventmanager/infrastructure/config/DevCorsStartupLoggerTest.java",
    "bytes": 6357,
    "layer": "backend/infrastructure",
@@ -1861,7 +1947,7 @@
   },
   {
    "id": "backend:src/test/java/com/matimeline/eventmanager/infrastructure/entities/AuditingAndEqualityTest.java",
-   "bytes": 7996,
+   "bytes": 8200,
    "layer": "backend/infrastructure",
    "test": true,
    "fanin_groups": [],
@@ -2230,7 +2316,7 @@
   },
   {
    "id": "frontend:__tests__/e2e-rate-limit-budget.test.ts",
-   "bytes": 76530,
+   "bytes": 89134,
    "layer": "frontend/__tests__/__tests__",
    "test": true,
    "fanin_groups": [],
@@ -2530,6 +2616,22 @@
    "candidates": null
   },
   {
+   "id": "frontend:components/EventEditForm.offline-close.test.tsx",
+   "bytes": 2717,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "event",
+    "edit",
+    "form",
+    "offline",
+    "close"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:components/EventEditForm.recurrenceHint.intl.test.tsx",
    "bytes": 5329,
    "layer": "frontend/components/components",
@@ -2548,7 +2650,7 @@
   },
   {
    "id": "frontend:components/EventEditForm.test.tsx",
-   "bytes": 42846,
+   "bytes": 45443,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -2562,7 +2664,7 @@
   },
   {
    "id": "frontend:components/EventEditForm.tsx",
-   "bytes": 54694,
+   "bytes": 54902,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -2662,7 +2764,7 @@
   },
   {
    "id": "frontend:components/auth/AuthSplitLayout.tsx",
-   "bytes": 1759,
+   "bytes": 2035,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -5064,7 +5166,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineMobileLandscape.test.tsx",
-   "bytes": 18844,
+   "bytes": 22187,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -5078,7 +5180,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineMobileLandscape.tsx",
-   "bytes": 22102,
+   "bytes": 23119,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -5107,7 +5209,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineMobilePortrait.test.tsx",
-   "bytes": 19366,
+   "bytes": 23457,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -5121,7 +5223,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineMobilePortrait.tsx",
-   "bytes": 21894,
+   "bytes": 23259,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -5148,8 +5250,23 @@
    "candidates": null
   },
   {
+   "id": "frontend:components/timeline/TimelineResponsive.today-button.test.tsx",
+   "bytes": 2570,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "timeline",
+    "responsive",
+    "today",
+    "button"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:components/timeline/TimelineResponsive.tsx",
-   "bytes": 6154,
+   "bytes": 6183,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -5245,7 +5362,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineView.fit-shortcut.test.tsx",
-   "bytes": 14143,
+   "bytes": 14621,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -5275,7 +5392,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineView.modal-shortcuts.test.tsx",
-   "bytes": 15857,
+   "bytes": 15863,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -5305,7 +5422,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineView.test.tsx",
-   "bytes": 60702,
+   "bytes": 63241,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -5318,7 +5435,7 @@
   },
   {
    "id": "frontend:components/timeline/TimelineView.tsx",
-   "bytes": 104169,
+   "bytes": 104810,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -5415,8 +5532,23 @@
    "candidates": null
   },
   {
+   "id": "frontend:components/timeline/label-reserve.far-pin.test.ts",
+   "bytes": 2040,
+   "layer": "frontend/components/components",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {},
+   "tokens": [
+    "label",
+    "reserve",
+    "far",
+    "pin"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:components/timeline/label-reserve.test.ts",
-   "bytes": 15941,
+   "bytes": 18121,
    "layer": "frontend/components/components",
    "test": true,
    "fanin_groups": [],
@@ -5429,7 +5561,7 @@
   },
   {
    "id": "frontend:components/timeline/label-reserve.ts",
-   "bytes": 11295,
+   "bytes": 13734,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -5620,7 +5752,7 @@
   },
   {
    "id": "frontend:components/timeline/useTimelineMobileState.ts",
-   "bytes": 25634,
+   "bytes": 25893,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -5942,7 +6074,7 @@
   },
   {
    "id": "frontend:components/ui/footer-app.tsx",
-   "bytes": 2018,
+   "bytes": 2356,
    "layer": "frontend/components/components",
    "test": false,
    "fanin_groups": [],
@@ -8061,6 +8193,52 @@
    "candidates": null
   },
   {
+   "id": "frontend:services/retryAfter.ceiling.test.ts",
+   "bytes": 2292,
+   "layer": "frontend/services/services",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {
+    "integrations": 1
+   },
+   "tokens": [
+    "retry",
+    "after",
+    "ceiling"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:services/retryAfter.test.ts",
+   "bytes": 1423,
+   "layer": "frontend/services/services",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {
+    "integrations": 1
+   },
+   "tokens": [
+    "retry",
+    "after"
+   ],
+   "candidates": null
+  },
+  {
+   "id": "frontend:services/retryAfter.ts",
+   "bytes": 1465,
+   "layer": "frontend/services/services",
+   "test": false,
+   "fanin_groups": [],
+   "overlay": {
+    "integrations": 3
+   },
+   "tokens": [
+    "retry",
+    "after"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend:styles/__tests__/base-layer.test.ts",
    "bytes": 27030,
    "layer": "frontend/styles/styles",
@@ -9028,11 +9206,13 @@
   },
   {
    "id": "frontend-app:[locale]/forgot-password/page.test.tsx",
-   "bytes": 4047,
+   "bytes": 5786,
    "layer": "frontend-app/[locale]",
    "test": true,
    "fanin_groups": [],
-   "overlay": {},
+   "overlay": {
+    "integrations": 1
+   },
    "tokens": [
     "page"
    ],
@@ -9040,11 +9220,13 @@
   },
   {
    "id": "frontend-app:[locale]/forgot-password/page.tsx",
-   "bytes": 4768,
+   "bytes": 5035,
    "layer": "frontend-app/[locale]",
    "test": false,
    "fanin_groups": [],
-   "overlay": {},
+   "overlay": {
+    "integrations": 3
+   },
    "tokens": [
     "page"
    ],
@@ -9078,7 +9260,7 @@
   },
   {
    "id": "frontend-app:[locale]/login/page.test.tsx",
-   "bytes": 5108,
+   "bytes": 6854,
    "layer": "frontend-app/[locale]",
    "test": true,
    "fanin_groups": [],
@@ -9092,12 +9274,12 @@
   },
   {
    "id": "frontend-app:[locale]/login/page.tsx",
-   "bytes": 5426,
+   "bytes": 5653,
    "layer": "frontend-app/[locale]",
    "test": false,
    "fanin_groups": [],
    "overlay": {
-    "integrations": 3
+    "integrations": 4
    },
    "tokens": [
     "page"
@@ -9141,8 +9323,24 @@
    "candidates": null
   },
   {
+   "id": "frontend-app:[locale]/rate-limit-generic.test.tsx",
+   "bytes": 3573,
+   "layer": "frontend-app/[locale]",
+   "test": true,
+   "fanin_groups": [],
+   "overlay": {
+    "integrations": 1
+   },
+   "tokens": [
+    "rate",
+    "limit",
+    "generic"
+   ],
+   "candidates": null
+  },
+  {
    "id": "frontend-app:[locale]/register/page.test.tsx",
-   "bytes": 5491,
+   "bytes": 6540,
    "layer": "frontend-app/[locale]",
    "test": true,
    "fanin_groups": [],
@@ -9156,12 +9354,12 @@
   },
   {
    "id": "frontend-app:[locale]/register/page.tsx",
-   "bytes": 7821,
+   "bytes": 8067,
    "layer": "frontend-app/[locale]",
    "test": false,
    "fanin_groups": [],
    "overlay": {
-    "integrations": 3
+    "integrations": 4
    },
    "tokens": [
     "page"
@@ -9170,7 +9368,7 @@
   },
   {
    "id": "frontend-app:[locale]/reset-password/page.test.tsx",
-   "bytes": 5014,
+   "bytes": 6185,
    "layer": "frontend-app/[locale]",
    "test": true,
    "fanin_groups": [],
@@ -9184,12 +9382,12 @@
   },
   {
    "id": "frontend-app:[locale]/reset-password/page.tsx",
-   "bytes": 6430,
+   "bytes": 6665,
    "layer": "frontend-app/[locale]",
    "test": false,
    "fanin_groups": [],
    "overlay": {
-    "integrations": 3
+    "integrations": 4
    },
    "tokens": [
     "page"
@@ -9386,7 +9584,7 @@
    }
   },
   "integrations": {
-   "n_files": 114,
+   "n_files": 122,
    "n_files_10plus": 5,
    "top": [
     {
@@ -9516,11 +9714,11 @@
     }
    ],
    "by_group": {
-    "(tech/non rattaché)": 29,
-    "Event": 25,
+    "(tech/non rattaché)": 33,
+    "Event": 26,
     "User": 24,
+    "Product": 14,
     "ExportJob": 13,
-    "Product": 11,
     "Session": 7,
     "Category": 5
    }
@@ -9584,12 +9782,12 @@
   }
  },
  "metrics": {
-  "files": 822,
-  "bytes": 5290347,
+  "files": 839,
+  "bytes": 5387193,
   "by_repo": {
-   "backend": 307,
-   "frontend": 470,
-   "frontend-app": 45
+   "backend": 316,
+   "frontend": 477,
+   "frontend-app": 46
   },
   "entities": 7,
   "seeds": 7,
@@ -9603,20 +9801,20 @@
   "folders_on_entity_seeds": [],
   "groups": 6,
   "groups_with_files": 6,
-  "labelled": 267,
+  "labelled": 273,
   "by_how": {
-   "name": 203,
+   "name": 209,
    "fanin": 23,
    "imports": 41
   },
-  "tech": 504,
+  "tech": 514,
   "transversal_home": 0,
   "ambiguous": 0,
-  "unassigned": 51,
+  "unassigned": 52,
   "unassigned_rate": 0.062,
-  "unassigned_bytes_rate": 0.0424,
+  "unassigned_bytes_rate": 0.0435,
   "edges_source": "regex",
-  "file_edges": 1947,
+  "file_edges": 1973,
   "graphify": {},
   "motifs": [
    "authorization",
@@ -9625,7 +9823,7 @@
    "state-machine"
   ],
   "notes": [],
-  "duration_s": 4.05
+  "duration_s": 3.19
  },
  "aliases": [
   {

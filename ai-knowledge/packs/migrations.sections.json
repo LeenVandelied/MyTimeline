@@ -3,14 +3,14 @@
  "schema": 1,
  "kind": "technical",
  "lang": "fr",
- "generated_at": "2026-12-16T10:00:00Z",
- "base_sha256": "df2bb252a5d439422e1db210d0faaa8cb5f218af0a3faf377cfc7439debbc0fa",
- "pack_bytes": 5044,
+ "generated_at": "2026-12-23T22:36:30",
+ "base_sha256": "ece15869582ef6dd8606fca200e2a1fdb18cab62ecde03ddcb2d61d4556460a5",
+ "pack_bytes": 4812,
  "pack_budget_bytes": 26000,
  "details": [
   {
    "file": "migrations.details.md",
-   "bytes": 8845
+   "bytes": 11557
   }
  ],
  "sections": [
@@ -67,8 +67,8 @@
    "title": "Conventions",
    "heading": "## 3. Conventions {#rules}",
    "line_start": 28,
-   "line_end": 47,
-   "bytes": 2105,
+   "line_end": 46,
+   "bytes": 1753,
    "budget_bytes": 2500,
    "cut_lines": 0,
    "writer": "agent",
@@ -78,42 +78,42 @@
     "business_rule",
     "validation"
    ],
-   "facts_available": 23,
+   "facts_available": 25,
    "facts_cited": [
     "e4bbf5c299b5cff5-2",
+    "c65a2bda050cb41b-1",
     "8fb5ac9e1a1bd779-1",
+    "d26fba164d91807a-1",
     "e4bbf5c299b5cff5-1",
     "bbce7f6d84146283-1",
-    "454fff3fc53fa747-1",
-    "13fb68686a3b86a7-1",
+    "a33a26eefece2755-1",
     "a90b094c8792fdd0-1",
+    "13fb68686a3b86a7-1",
     "67278f77aca4c76f-1",
-    "40c035e935fae1d6-1",
-    "d9c47a5d258e4ce3-1",
-    "20d423176902d752-1",
-    "eef63b6f4bcf88bc-1",
     "23e6ccafd3906cf1-1",
-    "a56e52c557fc0098-1",
-    "86e64cf2e82b78f8-1"
+    "f577509d29c8efd4-1",
+    "d9c47a5d258e4ce3-1",
+    "eef63b6f4bcf88bc-1",
+    "20d423176902d752-1"
    ],
    "lots": 1,
    "merged": false,
    "review": {
-    "lines": 20,
-    "kept": 20,
+    "lines": 19,
+    "kept": 19,
     "rejected": 0,
     "unreviewed": 4
    },
    "never_truncate": false,
-   "copied": true
+   "copied": false
   },
   {
    "id": "structure",
    "order": 4,
    "title": "Structure",
    "heading": "## 4. Structure {#structure}",
-   "line_start": 48,
-   "line_end": 51,
+   "line_start": 47,
+   "line_end": 50,
    "bytes": 82,
    "budget_bytes": 2000,
    "cut_lines": 0,
@@ -138,8 +138,8 @@
    "order": 5,
    "title": "Points d'entrée du socle",
    "heading": "## 5. Points d'entrée du socle {#surface}",
-   "line_start": 52,
-   "line_end": 55,
+   "line_start": 51,
+   "line_end": 54,
    "bytes": 96,
    "budget_bytes": 4000,
    "cut_lines": 0,
@@ -173,9 +173,9 @@
    "order": 6,
    "title": "Fichiers critiques",
    "heading": "## 6. Fichiers critiques {#files}",
-   "line_start": 56,
+   "line_start": 55,
    "line_end": 68,
-   "bytes": 856,
+   "bytes": 978,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "script",
@@ -313,11 +313,11 @@
   }
  ],
  "dedup": {
-  "base": 28,
+  "base": 37,
   "taken_in": 0,
   "out_of_scope": 0,
-  "pool_before": 28,
-  "pool_after": 28,
+  "pool_before": 37,
+  "pool_after": 37,
   "related_pairs": 0
  },
  "lint": {
@@ -327,12 +327,13 @@
  },
  "refresh": {
   "mode": "only-changed",
-  "at": "2026-12-16T10:00:00Z",
-  "rewritten": [],
+  "at": "2026-12-23T22:36:30",
+  "rewritten": [
+   "rules"
+  ],
   "patched": [],
   "copied": [
    "lexicon",
-   "rules",
    "surface",
    "tests",
    "questions",

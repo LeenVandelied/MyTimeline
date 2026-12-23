@@ -5,7 +5,7 @@
  "curator": "curate/1",
  "base_sha256": "2d5dd01c38a58034ea9c601e0e0f973122ac068ffb9438f0c031032a95609631",
  "pack_sha256_before": "34310fa46dc7a5e20648ee524aba4bce25d79338b482d01f0cf4508fcd9221c9",
- "pack_sha256_after": "f086ebe298ae569e0481c7e541174971a6b0da006601a147a1663d5080971411",
+ "pack_sha256_after": "88404ea945be75972f8028e1629daa42479ac43070244f0c364107245f1bcfc0",
  "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
@@ -14,7 +14,7 @@
  "base_fingerprint": "10ada0b4ae2590e022ec27d4960b9cd1dec710ce83e0400f8f975437c3ee79c4",
  "bytes": {
   "before": 13226,
-  "after": 11867,
+  "after": 13141,
   "by_section": {
    "activate": {
     "before": 412,
@@ -318,8 +318,8 @@
     ]
    ],
    "code_sha256": "ddb2258f961e9a207cb7e73c4da8583d3b9126fae93716a24de873f3f6bf2961",
-   "verdict": "admit",
-   "reason": "admitted",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -415,10 +415,17 @@
    "check": "scope",
    "general": "pattern_pack",
    "placed": {
-    "pack_line": 32,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "b51380fc3cc79f7b21b6670450faa15768417bbf50eb5e6512de3d5db384645c",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "integrations:rules:4",
@@ -1396,8 +1403,8 @@
     ]
    ],
    "code_sha256": "8cc0ad75036d446e503db3b2e54c4d56558a1b94affc965d53439bc9b7cb97ae",
-   "verdict": "admit",
-   "reason": "rediscovered",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -1450,10 +1457,17 @@
    "general": "pattern_pack",
    "kept_for": "rediscovered",
    "placed": {
-    "pack_line": 42,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "9e9f4d1572d10af15594eb9d91dee78541e0c2e9db9c59fc15979c5031eff854",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "integrations:rules:14",
@@ -2675,8 +2689,8 @@
     ]
    ],
    "code_sha256": "328efcd05c02a64e956da24b9c2c87edbd9aa1ac3c4cb82f99fa639c1f174cec",
-   "verdict": "annex",
-   "reason": "deducible",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -2707,12 +2721,16 @@
    "contrary": null,
    "placed": {
     "pack_line": null,
-    "annex_table": {
-     "part": "integrations.details.md",
-     "row": 8
-    }
+    "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "annex",
+   "code_sha256_recheck": "8fba937a8d4a49b8de4008fdb3916ba083051bb2d0431a49ea13d8f3ac753572",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "integrations:tests:7",
@@ -3645,7 +3663,6 @@
   "integrations/25504d1bcaa2eac3-1",
   "integrations/37647c145151234c-2",
   "integrations/178a2c7117dea14c-1",
-  "integrations/825c5740d504fe2d-2",
   "integrations/68cad5d7a30c3ac4-1",
   "integrations/68cad5d7a30c3ac4-2",
   "integrations/21f8db5b50957ec3-1",
@@ -3683,12 +3700,12 @@
  ],
  "counts": {
   "units": 35,
-  "admit": 24,
-  "annex": 8,
+  "admit": 22,
+  "annex": 7,
   "drop": 0,
-  "hold": 3,
+  "hold": 6,
   "pending": 0,
-  "hold_new": 0,
+  "hold_new": 3,
   "hold_carried": 3,
   "guard_unconfirmed": 0,
   "guard_kept": 3,
@@ -3719,9 +3736,11 @@
   "integrations:rules:annex:ced829d8 : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
   "integrations:rules:annex:289a9789 : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
   "integrations:tests:annex:4e826415 : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
-  "integrations:tests:annex:9a4b562d : unité annex dont la ligne n'est plus dans l'annexe, non reportée"
+  "integrations:tests:annex:9a4b562d : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
+  "recheck 2026-12-23T22:36:30 : integrations:rules:2 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : integrations:rules:2 : unité en hold dans le rapport, pack non modifié"
  ],
- "base_sha256_after": "c1bc105075ed9c05711c88c469712979c4a41dbec91dcf6450dcef728cdca57e",
+ "base_sha256_after": "37439217ab11ac2d2fc8f8c7713b99f23aefc8e31dc0ff17747ce2f4253f8f66",
  "bases_touched": {
   "integrations": {
    "fingerprint": "10ada0b4ae2590e022ec27d4960b9cd1dec710ce83e0400f8f975437c3ee79c4",
@@ -3732,5 +3751,6 @@
   "ok": true,
   "errors": 0,
   "warnings": 1
- }
+ },
+ "rechecked_at": "2026-12-23T22:36:30"
 }

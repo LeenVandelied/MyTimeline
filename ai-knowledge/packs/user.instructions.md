@@ -2,12 +2,12 @@
 pack: user
 kind: domain
 name: Utilisateur et authentification
-generated_at: 2026-12-16T10:00:00Z
+generated_at: 2026-12-23T22:36:30
 generator: synth/1
-base_sha256: d6b554a841763ef6ce0fba34e4f34e107648c0ff783c4decb9b380899ccbb744
-facts_in_base: 581
-facts_in_pool: 715
-facts_cited: 97
+base_sha256: 23d3c93ee15767b046a12f0b5af4eb3f7c4c84faccce11ed4866c050e4b107d5
+facts_in_base: 586
+facts_in_pool: 734
+facts_cited: 94
 sections: user.sections.json
 details: [user.details.md]
 lang: fr
@@ -34,26 +34,27 @@ Ce pack s'active quand la demande ou le code touche l'un de ces éléments.
 
 ## 3. Règles {#rules}
 
-### Réinitialisation du mot de passe
-- Le token de reset expire à maintenant plus tokenValidity (15 minutes dans le test du service), et il n'est utilisable que s'il n'est pas consommé et si expiresAt est strictement postérieur à now. [#8d2a9c9d767afb41-2] [#f7cc1db7ea1eb15f-2] [#c030f2a7fb2f14fb-1]
-- resetPassword lève la même InvalidPasswordResetTokenException pour un token non UUID, expiré, déjà consommé, au compte disparu ou en conflit de verrou optimiste, sans révéler la cause. [#f161b00db820f46b-1] [#ff14c981b945f4fa-3] [#ff14c981b945f4fa-2] [#ff14c981b945f4fa-1]
-- requestReset sur un email inconnu ne crée ni token ni email et ne lève rien, et sans clé API Brevo l'envoi est ignoré sans erreur. [#8d2a9c9d767afb41-1] [#4db21754de87e441-1]
-- La purge planifiée tourne en fixedDelay (24 h, premier passage après 5 min par défaut) et supprime les tokens consommés ou expirés avant now moins la rétention. [#batch/99a2df300c170ed7-1] [#a2feb23931e84982-2]
-### Politique de mot de passe
-- StrongPassword exige 8 à 100 caractères, une majuscule et un chiffre, et accepte null. [#e2385a30ad2b3acd-1] [#bd040f4c8fa54886-2]
-- Elle s'applique à l'inscription, au newPassword du changement et du reset, mais pas au login ni à oldPassword. [#b73146529462ac20-1] [#3f255ce5de6bd69b-1] [#8fc6b2aa851360e4-1] [#aebf5f8226e56be2-1] [#7ab4a75c001b5f4a-2]
-- changePassword vérifie d'abord l'ancien mot de passe (InvalidCredentialsException), puis refuse un nouveau identique (SamePasswordException). [#6d9644d06bc8f672-3] [#6d9644d06bc8f672-2]
-### Connexion et sessions
-- /me renvoie 401 si le jti n'est plus actif ou si l'utilisateur n'existe plus. [#badc1ab0e710d816-1] [#72fdae6a021c1eda-1]
-- Le refresh refuse un token invalide ou au jti révoqué, puis révoque l'ancien jti et enregistre le nouveau. [#502d18fb990a7103-1] [#502d18fb990a7103-2] [#authorization/1b96ea31a014d92e-1]
-### Compte et préférences
-- Un username ou email en doublon à l'inscription renvoie 409 conflict, y compris sur la course concurrente. [#85963bd8c274bb03-1] [#85963bd8c274bb03-2]
-- La mise à jour du profil ne contrôle l'unicité du username que s'il change, et renvoie 409 s'il est pris. [#f1e8c7982ae29cba-1] [#f5db57cd5ddb27bd-1]
-- deleteAccount refuse avec AccountDeletionMismatchException un username de confirmation nul ou différent, avant toute écriture. [#0ec9a144d275a5ac-2]
-- La sauvegarde d'un utilisateur existant ne recopie ni themePreference ni tier, voir `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/UserRepositoryJpaImpl.java:122-129`. [#ed054f1d39bfd793-1]
-- PUT /api/me/preferences est limité à 30 requêtes par minute et par utilisateur, avec 429 et Retry-After au-delà. [#f4e96f1b78ded9c0-1] [#2c92a4e81594cd94-2]
-### Vérifié dans le code
-- users.username est protégé par la contrainte uq_users_username (V2) en plus du contrôle applicatif de UserController.updateCurrentUser [#migrations/51d3cbc0f484b438-1] `backend:src/main/resources/db/migration/V2__unique_constraints.sql:14`.
+### Mot de passe et réinitialisation
+- `StrongPassword` exige 8 à 100 caractères, une majuscule et un chiffre, mais ni la connexion ni l'ancien mot de passe n'y sont soumis. [#e2385a30ad2b3acd-1] [#bd040f4c8fa54886-2] [#aebf5f8226e56be2-1] [#7ab4a75c001b5f4a-2]
+- Un token de reset mal formé, expiré, consommé, orphelin ou en conflit de version lève la même `InvalidPasswordResetTokenException`. [#f161b00db820f46b-1] [#ff14c981b945f4fa-3] [#ff14c981b945f4fa-2] [#ff14c981b945f4fa-1]
+- Le changement refuse un ancien mot de passe faux, puis un nouveau identique à l'actuel. [#6d9644d06bc8f672-3] [#6d9644d06bc8f672-2]
+- Une demande de reset pour un email inconnu ne crée ni token ni email et ne lève rien. [#8d2a9c9d767afb41-1]
+### Sessions
+- Le refresh refuse en 401 un token invalide ou un `jti` inactif, sinon il révoque l'ancien `jti` et enregistre le nouveau. [#502d18fb990a7103-1] [#502d18fb990a7103-2] [#authorization/1b96ea31a014d92e-1]
+- `/me` répond 401 si le compte a disparu ou si la session est inactive. [#72fdae6a021c1eda-1] [#badc1ab0e710d816-1]
+- La connexion ne distingue pas identifiant inconnu et mot de passe faux. [#06585e8b4c5db0af-2]
+### Compte et profil
+- `save` sur un compte existant ne recopie ni `themePreference` ni `tier`. [#ed054f1d39bfd793-1]
+- La suppression de compte exige la saisie exacte du username, vérifiée avant toute écriture. [#0ec9a144d275a5ac-2]
+- Un username déjà pris donne 409, et la mise à jour du profil ne le contrôle que s'il change. [#85963bd8c274bb03-1] [#f1e8c7982ae29cba-1] [#f5db57cd5ddb27bd-1]
+- Le thème vaut exactement `light`, `dark` ou `system`, et une valeur inconnue relue en base n'a pas de repli. [#bf3a08573de2927d-1] [#09759702ba200ff8-1]
+### Limites de débit
+- `PUT /api/me/preferences` est limité à 30 requêtes par minute et par utilisateur, puis répond 429 avec `Retry-After`. [#f4e96f1b78ded9c0-1] [#2c92a4e81594cd94-2]
+- Après cinq tentatives sur un même token de reset, même depuis des IP différentes, la suivante reçoit 429. [#88a85dda0a092a9a-1]
+### Données personnelles et emails
+- La session garde une IP anonymisée et un User-Agent tronqué à 255 caractères. [#72fdae6a021c1eda-2] [#ffbb44fdcc63f923-1]
+- La purge des tokens, quotidienne par défaut, supprime les consommés et les expirés au-delà de la rétention. [#batch/99a2df300c170ed7-1] [#integrations/a48db1e25ff46d3d-1] [#a2feb23931e84982-2]
+- Sans clé API Brevo, ou sur une `RestClientException`, l'envoi du mail de reset ne remonte aucune erreur. [#4db21754de87e441-1] [#4db21754de87e441-2]
 
 ## 4. Structure {#structure}
 
@@ -90,7 +91,7 @@ Ce pack s'active quand la demande ou le code touche l'un de ces éléments.
 - Le login pose le JWT uniquement dans le cookie jwt, et le corps de réponse ne contient qu'un message de succès. [#06585e8b4c5db0af-1]
 - Le profil courant existe sous deux routes, GET /api/auth/me (lue par le front dans getUserProfile) et GET /api/me. [#13fb544c823637c3-1] [#98a5f01006883445-1] [#569886aa8c83bc9b-1]
 - POST /api/auth/forgot-password répond 200 avec le même message neutre pour toute requête au corps valide, que l'e-mail corresponde à un compte ou non, un corps malformé donnant 400 [#fc21364fe89b1478-1] [#integrations/20c09aee2ec1f179-1]
-- L'envoi du mail de réinitialisation passe par Brevo, et une RestClientException est journalisée sans être propagée, donc un échec d'envoi ne remonte ni à requestReset ni à l'utilisateur. [#integrations/825c5740d504fe2d-2] [#726fc97ea7d3c5a5-1]
+- Le client Brevo est construit avec sa seule URL de base, et son constructeur ne configure aucun timeout, voir `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:72`. [#integrations/422854ae40cf9c80-1]
 - DELETE /api/me valide le body, puis le service révoque les sessions et supprime événements, produits, catégories et utilisateur dans une seule transaction. Le contrôleur efface ensuite le cookie jwt et renvoie 204. [#4b311aa3577f75bf-1] [#c65286231ca612ed-1]
 - Côté front, deleteAccount envoie le username dans le corps de la requête DELETE (clé data). [#b173896ffc2c5373-1]
 - GET /api/test-support/password-reset-token renvoie le token de réinitialisation exploitable le plus récent pour un e-mail, ou 404 sans corps, et sert de canal aux tests E2E. [#8fb84ca2abcae011-1] [#c2ce208d813f5636-1]
@@ -104,11 +105,11 @@ Fichiers du pool au poids le plus élevé (11 sur 88), le poids étant la somme 
 
 | Fichier | Faits | Sortes dominantes |
 |---|---|---|
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthController.java` | 36 | business_rule 11, endpoint 8, other 4 |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthController.java` | 44 | business_rule 11, convention 11, endpoint 8 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/UserController.java` | 24 | endpoint 8, validation 6, business_rule 4 |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java` | 25 | business_rule 5, convention 5, external_call 5 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/UserRepositoryJpaImpl.java` | 24 | convention 13, persistence_query 5, other 2 |
 | `backend:src/main/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImpl.java` | 14 | validation 4, business_rule 3, convention 2 |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java` | 19 | business_rule 4, other 4, config 3 |
 | `frontend:services/userService.ts` | 18 | service_method 6, validation 4, convention 3 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/UserControllerTest.java` | 34 | test_case 27, convention 3, business_rule 2 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthControllerLegacyPasswordLoginTest.java` | 15 | business_rule 4, test_case 3, convention 2 |
@@ -122,15 +123,17 @@ Packs liés par des faits repris, des faits équivalents écartés à la dédupl
 
 | Pack | Faits repris | Faits équivalents | Catalogue |
 |---|---|---|---|
-| backend-core | 75 | 26 |  |
-| authorization | 46 | 39 |  |
-| integrations | 31 | 19 |  |
+| backend-core | 94 | 35 |  |
+| authorization | 45 | 40 |  |
+| integrations | 32 | 22 |  |
 | frontend-core | 13 | 5 |  |
 | batch | 7 | 5 |  |
 
 ## 8. Tests attendus {#tests}
 
-- Les tests fixent que resetPassword refuse un token inexistant, expiré, consommé, mal formé ou à expiration exacte [#703d8aa3fdffff7e-1] [#2494870e3d79be57-1] [#888702910ac3f2b4-1] [#69d90637268b646a-1] [#9d473c35f25d3e61-1].
+- Les tests fixent que requestReset, pour un email connu, crée un token au nom de l'utilisateur, non consommé et expirant 15 minutes plus tard [#ff1feb975bc5d316-1] [#f7cc1db7ea1eb15f-2].
+- Les tests fixent que la locale de la demande (de, es) est transmise telle quelle à sendPasswordResetEmail [#ff1feb975bc5d316-2] [#90e4d1d23d5f6c7d-1].
+- Un test de requestReset construit le service par l'utilitaire newService() de la classe de test avant d'appeler la méthode [#backend-core/19c303cc45c30a91-1].
 - Les tests fixent que le plafond de PUT /api/me/preferences est par utilisateur, compte les variantes de chemin et refuse en 401 un principal inattendu [#authorization/7766521a36087fc7-1] [#dc88c640b363c231-2] [#authorization/525f7db1c48296a2-1].
 - Les tests fixent qu'un cookie jwt vide sur /api/auth/me renvoie 401 unauthorized et non 500, jwtService levant alors une MalformedJwtException [#bb1f5ddbfd93b4c9-1] [#authorization/6f069449c511560e-2].
 - Les tests fixent que register renvoie 201 avec un User sans id préassigné, et 409 conflict quand createUser lève une DataIntegrityViolationException [#d9c94c8802d88e06-1] [#7647d870d6273f0e-1].
@@ -142,7 +145,6 @@ Packs liés par des faits repris, des faits équivalents écartés à la dédupl
 
 ## 10. Alertes {#alerts}
 
-- Le catch de requestReset avale toute RuntimeException et ne journalise que le nom de classe [#a25ca47659aef3f2-2]. Sans clé API Brevo, l'envoi est ignoré avec un simple warning, y compris hors dev [#755445cce62d61e8-1] [#4db21754de87e441-1], donc un mail non parti ne produit aucune erreur côté appelant, et il faut lire les logs et vérifier la clé.
 - registerUser retourne la promesse d'apiClient.post sans await dans le try . Le catch ne capte pas un rejet asynchrone, donc il ne faut pas y compter pour gérer l'erreur [#775e9e7033a036d2-2]
 - Le mapping de themePreference et tier se fait après userMapper.toDomain, hors UserMapper, car selon la javadoc ArchitectureTest gèle déjà la dépendance application vers infrastructure [#backend-core/c80d27d6b30ff41c-1] [#backend-core/8e02cfb568502cc0-1]. PasswordResetTokenMapper importe déjà une entité JPA [#backend-core/4f2220ade3e1f28a-1], donc ne déplace pas ce mapping dans le mapper et n'ajoute pas d'autre import infrastructure.
 - Les contraintes name, username et email sont dupliquées entre UserUpdateRequest et RegisterRequest, sans base commune [#backend-core/b37dcc376a256425-1]. Modifier une règle dans un seul DTO crée un écart, donc il faut changer les deux, et les messages d'AuthRequest restent en anglais alors que celui de StrongPassword est en français [#backend-core/7b325878a35f1cd9-1].
@@ -153,7 +155,7 @@ Packs liés par des faits repris, des faits équivalents écartés à la dédupl
 ## 11. Couverture {#coverage}
 
 - Fichiers du pack : 87 ; avec au moins un fait en base : 87 ; sans fait après remise en file : 0.
-- Faits en base : 581, repris d'autres packs : +266, hors périmètre : -0, doublons écartés à la déduplication : -132, soit 715 dans le pool.
-- Faits du pool venus d'un autre pack : 172 (par pack : section Relations).
-- Destination des 715 faits du pool : Lexique 13 ; Règles 102 ; Endpoints et écrans 64 ; Tests attendus 234 ; Alertes / Questions ouvertes 57 ; annexe seule 174 ; écartés (sorte `other` ou inconnue) 71.
-- Base : sha256 d6b554a84176…, générée le 2026-12-16.
+- Faits en base : 586, repris d'autres packs : +298, hors périmètre : -0, doublons écartés à la déduplication : -150, soit 734 dans le pool.
+- Faits du pool venus d'un autre pack : 191 (par pack : section Relations).
+- Destination des 734 faits du pool : Lexique 13 ; Règles 101 ; Endpoints et écrans 67 ; Tests attendus 240 ; Alertes / Questions ouvertes 59 ; annexe seule 184 ; écartés (sorte `other` ou inconnue) 70.
+- Base : sha256 23d3c93ee157…, générée le 2026-12-23.

@@ -11,7 +11,7 @@ facts_cited: 29
 sections: batch.sections.json
 details: [batch.details.md]
 lang: fr
-curated_at: 2026-12-16T10:00:00Z
+curated_at: 2026-12-23T22:36:30
 curation: batch.curation.json
 ---
 ## 1. Quand activer {#activate}

@@ -3,14 +3,14 @@
  "schema": 1,
  "kind": "domain",
  "lang": "fr",
- "generated_at": "2026-12-16T10:00:00Z",
- "base_sha256": "d6b554a841763ef6ce0fba34e4f34e107648c0ff783c4decb9b380899ccbb744",
- "pack_bytes": 17335,
- "pack_budget_bytes": 29030,
+ "generated_at": "2026-12-23T22:36:30",
+ "base_sha256": "23d3c93ee15767b046a12f0b5af4eb3f7c4c84faccce11ed4866c050e4b107d5",
+ "pack_bytes": 16769,
+ "pack_budget_bytes": 28995,
  "details": [
   {
    "file": "user.details.md",
-   "bytes": 119576
+   "bytes": 123610
   }
  ],
  "sections": [
@@ -76,9 +76,9 @@
    "title": "Règles",
    "heading": "## 3. Règles {#rules}",
    "line_start": 35,
-   "line_end": 57,
-   "bytes": 3098,
-   "budget_bytes": 3570,
+   "line_end": 58,
+   "bytes": 2595,
+   "budget_bytes": 3535,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
@@ -87,61 +87,61 @@
     "state_transition",
     "batch_job"
    ],
-   "facts_available": 102,
+   "facts_available": 101,
    "facts_cited": [
-    "8d2a9c9d767afb41-2",
-    "f7cc1db7ea1eb15f-2",
-    "c030f2a7fb2f14fb-1",
+    "e2385a30ad2b3acd-1",
+    "bd040f4c8fa54886-2",
+    "aebf5f8226e56be2-1",
+    "7ab4a75c001b5f4a-2",
     "f161b00db820f46b-1",
     "ff14c981b945f4fa-3",
     "ff14c981b945f4fa-2",
     "ff14c981b945f4fa-1",
-    "8d2a9c9d767afb41-1",
-    "4db21754de87e441-1",
-    "batch/99a2df300c170ed7-1",
-    "a2feb23931e84982-2",
-    "e2385a30ad2b3acd-1",
-    "bd040f4c8fa54886-2",
-    "b73146529462ac20-1",
-    "3f255ce5de6bd69b-1",
-    "8fc6b2aa851360e4-1",
-    "aebf5f8226e56be2-1",
-    "7ab4a75c001b5f4a-2",
     "6d9644d06bc8f672-3",
     "6d9644d06bc8f672-2",
-    "badc1ab0e710d816-1",
-    "72fdae6a021c1eda-1",
+    "8d2a9c9d767afb41-1",
     "502d18fb990a7103-1",
     "502d18fb990a7103-2",
     "authorization/1b96ea31a014d92e-1",
+    "72fdae6a021c1eda-1",
+    "badc1ab0e710d816-1",
+    "06585e8b4c5db0af-2",
+    "ed054f1d39bfd793-1",
+    "0ec9a144d275a5ac-2",
     "85963bd8c274bb03-1",
-    "85963bd8c274bb03-2",
     "f1e8c7982ae29cba-1",
     "f5db57cd5ddb27bd-1",
-    "0ec9a144d275a5ac-2",
-    "ed054f1d39bfd793-1",
+    "bf3a08573de2927d-1",
+    "09759702ba200ff8-1",
     "f4e96f1b78ded9c0-1",
     "2c92a4e81594cd94-2",
-    "migrations/51d3cbc0f484b438-1"
+    "88a85dda0a092a9a-1",
+    "72fdae6a021c1eda-2",
+    "ffbb44fdcc63f923-1",
+    "batch/99a2df300c170ed7-1",
+    "integrations/a48db1e25ff46d3d-1",
+    "a2feb23931e84982-2",
+    "4db21754de87e441-1",
+    "4db21754de87e441-2"
    ],
    "lots": 1,
    "merged": false,
    "review": {
-    "lines": 20,
-    "kept": 19,
-    "rejected": 1,
-    "unreviewed": 4
+    "lines": 21,
+    "kept": 21,
+    "rejected": 0,
+    "unreviewed": 5
    },
    "never_truncate": false,
-   "copied": true
+   "copied": false
   },
   {
    "id": "structure",
    "order": 4,
    "title": "Structure",
    "heading": "## 4. Structure {#structure}",
-   "line_start": 58,
-   "line_end": 87,
+   "line_start": 59,
+   "line_end": 88,
    "bytes": 3874,
    "budget_bytes": 3960,
    "cut_lines": 0,
@@ -185,9 +185,9 @@
    "order": 5,
    "title": "Endpoints et écrans",
    "heading": "## 5. Endpoints et écrans {#surface}",
-   "line_start": 88,
-   "line_end": 100,
-   "bytes": 2142,
+   "line_start": 89,
+   "line_end": 101,
+   "bytes": 2145,
    "budget_bytes": 4000,
    "cut_lines": 0,
    "writer": "agent",
@@ -200,7 +200,7 @@
     "persistence_query",
     "service_method"
    ],
-   "facts_available": 64,
+   "facts_available": 67,
    "facts_cited": [
     "06585e8b4c5db0af-1",
     "13fb544c823637c3-1",
@@ -208,8 +208,7 @@
     "569886aa8c83bc9b-1",
     "fc21364fe89b1478-1",
     "integrations/20c09aee2ec1f179-1",
-    "integrations/825c5740d504fe2d-2",
-    "726fc97ea7d3c5a5-1",
+    "integrations/422854ae40cf9c80-1",
     "4b311aa3577f75bf-1",
     "c65286231ca612ed-1",
     "b173896ffc2c5373-1",
@@ -222,15 +221,15 @@
    "lots": 0,
    "merged": false,
    "review": {
-    "lines": 12,
-    "kept": 10,
+    "lines": 13,
+    "kept": 11,
     "rejected": 2,
     "unreviewed": 0
    },
    "never_truncate": false,
    "copied": false,
    "mode": "lines",
-   "lines_kept": 9,
+   "lines_kept": 10,
    "lines_replaced": 0,
    "lines_added": 1,
    "lines_removed": 0,
@@ -242,9 +241,9 @@
    "order": 6,
    "title": "Fichiers critiques",
    "heading": "## 6. Fichiers critiques {#files}",
-   "line_start": 101,
-   "line_end": 118,
-   "bytes": 1961,
+   "line_start": 102,
+   "line_end": 119,
+   "bytes": 1979,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "script",
@@ -262,8 +261,8 @@
    "order": 7,
    "title": "Relations avec d'autres packs",
    "heading": "## 7. Relations avec d'autres packs {#relations}",
-   "line_start": 119,
-   "line_end": 130,
+   "line_start": 120,
+   "line_end": 131,
    "bytes": 374,
    "budget_bytes": 1500,
    "cut_lines": 0,
@@ -282,22 +281,22 @@
    "order": 8,
    "title": "Tests attendus",
    "heading": "## 8. Tests attendus {#tests}",
-   "line_start": 131,
-   "line_end": 137,
-   "bytes": 914,
+   "line_start": 132,
+   "line_end": 140,
+   "bytes": 1189,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
     "test_case"
    ],
-   "facts_available": 234,
+   "facts_available": 240,
    "facts_cited": [
-    "703d8aa3fdffff7e-1",
-    "2494870e3d79be57-1",
-    "888702910ac3f2b4-1",
-    "69d90637268b646a-1",
-    "9d473c35f25d3e61-1",
+    "ff1feb975bc5d316-1",
+    "f7cc1db7ea1eb15f-2",
+    "ff1feb975bc5d316-2",
+    "90e4d1d23d5f6c7d-1",
+    "backend-core/19c303cc45c30a91-1",
     "authorization/7766521a36087fc7-1",
     "dc88c640b363c231-2",
     "authorization/525f7db1c48296a2-1",
@@ -309,17 +308,17 @@
    "lots": 0,
    "merged": false,
    "review": {
-    "lines": 10,
-    "kept": 7,
+    "lines": 13,
+    "kept": 10,
     "rejected": 3,
     "unreviewed": 0
    },
    "never_truncate": false,
    "copied": false,
    "mode": "lines",
-   "lines_kept": 5,
+   "lines_kept": 4,
    "lines_replaced": 0,
-   "lines_added": 2,
+   "lines_added": 3,
    "lines_removed": 0,
    "patch_failed": false,
    "rejected_patch": []
@@ -329,8 +328,8 @@
    "order": 9,
    "title": "Questions ouvertes",
    "heading": "## 9. Questions ouvertes {#questions}",
-   "line_start": 138,
-   "line_end": 142,
+   "line_start": 141,
+   "line_end": 145,
    "bytes": 472,
    "budget_bytes": 1500,
    "cut_lines": 0,
@@ -338,13 +337,13 @@
    "kinds": [
     "suspicious"
    ],
-   "facts_available": 57,
+   "facts_available": 59,
    "facts_cited": [
     "95c9f387250b23ad-1",
     "e2385a30ad2b3acd-1",
     "67dae526ac0f015c-1"
    ],
-   "lots": 1,
+   "lots": 0,
    "merged": false,
    "review": {
     "lines": 4,
@@ -353,27 +352,31 @@
     "unreviewed": 0
    },
    "never_truncate": false,
-   "copied": false
+   "copied": false,
+   "mode": "lines",
+   "lines_kept": 2,
+   "lines_replaced": 0,
+   "lines_added": 0,
+   "lines_removed": 0,
+   "patch_failed": false,
+   "rejected_patch": []
   },
   {
    "id": "alerts",
    "order": 10,
    "title": "Alertes",
    "heading": "## 10. Alertes {#alerts}",
-   "line_start": 143,
-   "line_end": 152,
-   "bytes": 2216,
+   "line_start": 146,
+   "line_end": 154,
+   "bytes": 1858,
    "budget_bytes": 4000,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
     "suspicious"
    ],
-   "facts_available": 57,
+   "facts_available": 59,
    "facts_cited": [
-    "a25ca47659aef3f2-2",
-    "755445cce62d61e8-1",
-    "4db21754de87e441-1",
     "775e9e7033a036d2-2",
     "backend-core/c80d27d6b30ff41c-1",
     "backend-core/8e02cfb568502cc0-1",
@@ -387,24 +390,31 @@
     "b16bd0bce0346990-1",
     "3d1628e53d4b29db-1"
    ],
-   "lots": 1,
+   "lots": 0,
    "merged": false,
    "review": {
-    "lines": 7,
+    "lines": 8,
     "kept": 7,
-    "rejected": 0,
+    "rejected": 1,
     "unreviewed": 0
    },
    "never_truncate": true,
-   "copied": false
+   "copied": false,
+   "mode": "lines",
+   "lines_kept": 7,
+   "lines_replaced": 0,
+   "lines_added": 0,
+   "lines_removed": 0,
+   "patch_failed": false,
+   "rejected_patch": []
   },
   {
    "id": "coverage",
    "order": 11,
    "title": "Couverture",
    "heading": "## 11. Couverture {#coverage}",
-   "line_start": 153,
-   "line_end": 159,
+   "line_start": 155,
+   "line_end": 161,
    "bytes": 620,
    "budget_bytes": 1500,
    "cut_lines": 0,
@@ -420,12 +430,12 @@
   }
  ],
  "dedup": {
-  "base": 581,
-  "taken_in": 266,
+  "base": 586,
+  "taken_in": 298,
   "out_of_scope": 0,
-  "pool_before": 847,
-  "pool_after": 715,
-  "related_pairs": 132
+  "pool_before": 884,
+  "pool_after": 734,
+  "related_pairs": 150
  },
  "lint": {
   "ok": true,
@@ -434,18 +444,18 @@
  },
  "refresh": {
   "mode": "only-changed",
-  "at": "2026-12-16T10:00:00Z",
+  "at": "2026-12-23T22:36:30",
   "rewritten": [
-   "questions",
-   "alerts"
+   "rules"
   ],
   "patched": [
    "surface",
-   "tests"
+   "tests",
+   "questions",
+   "alerts"
   ],
   "copied": [
-   "lexicon",
-   "rules"
+   "lexicon"
   ]
  }
 }

@@ -5,7 +5,7 @@
  "curator": "curate/1",
  "base_sha256": "ffecbe2047cd21cbfa0ada64e81274778cde053f70c558b15bdfb8943426bc5a",
  "pack_sha256_before": "1957d9394df164a69715a89a030cf99b7fb2304f80cb4c55f495d2813c7aa5e1",
- "pack_sha256_after": "3d513160259faf2877c20faffb9d9c5f4f1e2e0c91974066a381e60cc7c48a2a",
+ "pack_sha256_after": "cb3171946c2c40c9b154de11bcb4b8458352d2911708049831e0f22fe2fdb45d",
  "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
@@ -14,7 +14,7 @@
  "base_fingerprint": "37b8f9b9f92ab7a82a9d0d189048a900c6f57a93841ce675165be1928249fe48",
  "bytes": {
   "before": 16364,
-  "after": 15954,
+  "after": 13563,
   "by_section": {
    "activate": {
     "before": 167,
@@ -2165,102 +2165,6 @@
    "uses": 0
   },
   {
-   "id": "frontend-core:rules:22",
-   "section": "rules",
-   "rank": 22,
-   "text": "- Les dates se traitent en jours civils locaux, avec civilDaysBetween, isValid et toLocalIsoDate. La date du jour est injectée (today ou now) avec repli sur new Date(), et les tests la fixent. [#1b5bcc93b5259271-1] [#a485057af9de9967-1] [#61ce9f1c68773f47-2] [#858f242a1530a2cf-2] [#2aa1003a827592c9-1] [#dd96f50d488b5db6-1] [#534ac6f3ca84f4e8-1]",
-   "fact_text": "Les dates se traitent en jours civils locaux, avec civilDaysBetween, isValid et toLocalIsoDate. La date du jour est injectée (today ou now) avec repli sur new Date(), et les tests la fixent",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "frontend-core/1b5bcc93b5259271-1",
-    "frontend-core/a485057af9de9967-1",
-    "frontend-core/61ce9f1c68773f47-2",
-    "frontend-core/858f242a1530a2cf-2",
-    "frontend-core/2aa1003a827592c9-1",
-    "frontend-core/dd96f50d488b5db6-1",
-    "frontend-core/534ac6f3ca84f4e8-1"
-   ],
-   "files": [
-    "frontend:components/dashboard/kpis.ts",
-    "frontend:components/events/EventPreviewTimeline.tsx",
-    "frontend:components/timeline/EventDrawer.tsx",
-    "frontend:components/dashboard/DensityRibbon.tsx",
-    "frontend:components/timeline/EventPill.tsx",
-    "frontend:components/dashboard/dashboard-components.test.tsx"
-   ],
-   "ranges": [
-    [
-     "frontend:components/dashboard/kpis.ts",
-     51,
-     56,
-     "45055a423007ee22e837bfe52af2342216c94a1a95ed9472cdde5b48073cab8f"
-    ],
-    [
-     "frontend:components/dashboard/kpis.ts",
-     48,
-     48,
-     "5ee935d25e1be39af0d1a9118be86b140145c149b787519d2780a8893944f041"
-    ],
-    [
-     "frontend:components/events/EventPreviewTimeline.tsx",
-     242,
-     247,
-     "8f0c5d13c16e6766c2ecccea51663d4211183fa3a8e23a6f09a0545e2631a8da"
-    ],
-    [
-     "frontend:components/timeline/EventDrawer.tsx",
-     87,
-     92,
-     "49e2d8dc7af10ad76224d11bfc2568bfac6bbd737dcf9cd3d36e445f798207d8"
-    ],
-    [
-     "frontend:components/dashboard/DensityRibbon.tsx",
-     127,
-     127,
-     "fb9329e4b0c2f2afb60d30c9d363db8c40c37540388a2be4c5d11952150b3d48"
-    ],
-    [
-     "frontend:components/timeline/EventPill.tsx",
-     105,
-     105,
-     "2d4703996a3814b72549ecba5c9e83cdcdd3bc336f269909e7b5aaa501146e7a"
-    ],
-    [
-     "frontend:components/dashboard/dashboard-components.test.tsx",
-     21,
-     22,
-     "fd5a9da3d0f25dbb994577578ac6a9ee56329ae60a8d7f70218c3bb9c75a84ca"
-    ]
-   ],
-   "code_sha256": "8197972dfab4e2cb8d05ff34c1f283dc07cb734e757e083be504a7f4bad51313",
-   "verdict": "hold",
-   "reason": "code_changed",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0,
-   "previous_verdict": "annex",
-   "code_sha256_recheck": "f32d4f9801d633f7f56f823aaa5a6e1e68ea8e7b03c1501ade4712cbfcd7ce0d",
-   "rechecked_at": "2026-12-16T10:00:00Z",
-   "changed_files": [
-    "frontend:components/dashboard/kpis.ts"
-   ],
-   "held_at": "2026-12-16T10:00:00Z"
-  },
-  {
    "id": "frontend-core:rules:23",
    "section": "rules",
    "rank": 23,
@@ -2404,8 +2308,8 @@
     ]
    ],
    "code_sha256": "8be7bbacd3a9d5d0b570506f321dcec52e9a917b3af2061c750da385b42c2972",
-   "verdict": "annex",
-   "reason": "framework",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -2419,12 +2323,16 @@
    "general": "pattern_pack",
    "placed": {
     "pack_line": null,
-    "annex_table": {
-     "part": "frontend-core.details.md",
-     "row": 13
-    }
+    "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "annex",
+   "code_sha256_recheck": "31b6022776c6978353c3220890194574078ebb6899dd85422cbec02573658c03",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "frontend:components/timeline/TimelineMobilePortrait.tsx"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "frontend-core:rules:25",
@@ -2480,8 +2388,8 @@
     ]
    ],
    "code_sha256": "e68cf91fa5f1048572cc300d9dc6bdbf339e314e33f7b1f3c4b0c0bfbd5974cb",
-   "verdict": "annex",
-   "reason": "framework",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -2495,12 +2403,16 @@
    "general": "pattern_pack",
    "placed": {
     "pack_line": null,
-    "annex_table": {
-     "part": "frontend-core.details.md",
-     "row": 14
-    }
+    "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "annex",
+   "code_sha256_recheck": "5f5f043b8adfe42ea26922c2e90e0bd6460222a8c435577051d6b393f2035d63",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "frontend:components/timeline/TimelineMobilePortrait.tsx"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "frontend-core:rules:26",
@@ -2852,8 +2764,8 @@
     ]
    ],
    "code_sha256": "9ec9a1517afa9084809880ff281c92b5e41473106dc8eb4f8885c24fe0e63c31",
-   "verdict": "annex",
-   "reason": "framework",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -2867,12 +2779,17 @@
    "general": "pattern_pack",
    "placed": {
     "pack_line": null,
-    "annex_table": {
-     "part": "frontend-core.details.md",
-     "row": 18
-    }
+    "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "annex",
+   "code_sha256_recheck": "9f621dcab099ba023245f83f37829c1c03dc544edb3637a06d42c8eea802521c",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "frontend:components/timeline/TimelineMobilePortrait.tsx",
+    "frontend:components/timeline/TimelineMobileLandscape.tsx"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "frontend-core:rules:31",
@@ -4092,121 +4009,6 @@
    "uses": 0
   },
   {
-   "id": "frontend-core:questions:2",
-   "section": "questions",
-   "rank": 2,
-   "text": "- La javadoc de projectDensityEvents dit que l'écart avec la frise (fin de durée incluse ici, exclue dans timeline/recurrence-marks.ts) est volontaire, mais aucun fait de code ne le confirme. `frontend:components/dashboard/densityOccurrences.ts:18-20` [#5f97f13eaf4db6b0-1] [#d697539834b17a2f-4]",
-   "fact_text": "La javadoc de projectDensityEvents dit que l'écart avec la frise (fin de durée incluse ici, exclue dans timeline/recurrence-marks.ts) est volontaire, mais aucun fait de code ne le confirme. densityOccurrences.ts",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "frontend-core/5f97f13eaf4db6b0-1",
-    "frontend-core/d697539834b17a2f-4"
-   ],
-   "files": [
-    "frontend:components/dashboard/densityOccurrences.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:components/dashboard/densityOccurrences.ts",
-     18,
-     20,
-     "5c27a309befda1d1bbbb05d3a7ed04eb2e6286ed29dae2adc4da2e50ad1889fb"
-    ],
-    [
-     "frontend:components/dashboard/densityOccurrences.ts",
-     23,
-     27,
-     "7b6a9ed9d541d889b82176ffd479b377e3b93220dd61f14609f5bf0def0a21b2"
-    ]
-   ],
-   "code_sha256": "3918728c581911ff19ef5438ebbc8eec2b65abe623a2ab13049a85b1cbcb6ae3",
-   "verdict": "hold",
-   "reason": "code_changed",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [
-     {
-      "id": "frontend-core/5f97f13eaf4db6b0-1",
-      "verdict": "confirmed"
-     }
-    ],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "Seul le commentaire de densityOccurrences.ts L18-20 affirme que l'écart est voulu. recurrence-marks.ts ne confirme pas l'exclusion de la fin de durée (seule la fin de série y est dite incluse, L90). Un commentaire ne tranche pas.",
-      "Le commentaire L20 affirme l'écart volontaire. recurrence-marks.ts L90 dit « fin de série INCLUSE » pour les séries, ce qui ne tranche pas la question de la fin de durée. Le code ne confirme pas l'intention.",
-      "Seul le commentaire affirme que l'écart est volontaire. recurrence-marks.ts ne tranche pas clairement l'exclusion de la fin de durée (daysBetween L123)."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "open",
-     "searched": true,
-     "search": {
-      "check": "answer",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "inclus|exclu dans timeline/recurrence-marks.ts",
-         "found": "une seule occurrence (L90), sur la fin de série incluse, pas sur la fin de durée"
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "exclu|isBefore|< end dans recurrence-marks.ts",
-         "found": "aucun résultat"
-        },
-        {
-         "tool": "Grep",
-         "target": "end|fin dans recurrence-marks.ts",
-         "found": "L90 fin de série INCLUSE (recurrenceEndDate), rien sur la fin de durée"
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "exclu|inclu|end dans recurrence-marks.ts",
-         "found": "fin de série incluse L90, rien de net sur la fin de durée exclue"
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     }
-    }
-   },
-   "contrary": null,
-   "check": "answer",
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0,
-   "previous_verdict": "admit",
-   "code_sha256_recheck": "4f62815250fc10d05258e7c092c55992203c592bb2c7698d3c5661242eea30ea",
-   "rechecked_at": "2026-12-16T10:00:00Z",
-   "changed_files": [
-    "frontend:components/dashboard/densityOccurrences.ts"
-   ],
-   "held_at": "2026-12-16T10:00:00Z"
-  },
-  {
    "id": "frontend-core:questions:3",
    "section": "questions",
    "rank": 3,
@@ -4758,8 +4560,8 @@
     ]
    ],
    "code_sha256": "451dd440e71c590bd32cc2863e0b732318a52dd3a4cacf0b331b352bbe77d517",
-   "verdict": "admit",
-   "reason": "admitted",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -4821,10 +4623,17 @@
    "contrary": null,
    "check": "guards",
    "placed": {
-    "pack_line": 107,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "711cc626601735fdcc95fc1c1895d3040a6e10dd43ca04ee27b548b5b5d6be39",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "frontend:components/timeline/TimelineMobileLandscape.tsx"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "frontend-core:alerts:6",
@@ -5667,20 +5476,19 @@
   "frontend-core/46fd71e61415be33-1",
   "frontend-core/3d145358e8989a38-1",
   "frontend-core/3dc1d62b86db7d75-1",
-  "frontend-core/387b7a54c0d1c577-1",
   "frontend-core/2619b9fadd533bab-1",
   "frontend-core/f4fbafa5c7a12958-1",
   "frontend-core/6a2bcbdb525af722-1",
   "frontend-core/4d7231b87df11baa-1"
  ],
  "counts": {
-  "units": 59,
-  "admit": 29,
-  "annex": 17,
+  "units": 57,
+  "admit": 28,
+  "annex": 14,
   "drop": 2,
-  "hold": 11,
+  "hold": 13,
   "pending": 0,
-  "hold_new": 6,
+  "hold_new": 8,
   "hold_carried": 5,
   "guard_unconfirmed": 0,
   "guard_kept": 4,
@@ -5750,9 +5558,23 @@
   "recheck 2026-12-16T10:00:00Z : frontend-core:tests:1 : unité en hold dans le rapport, pack non modifié",
   "recheck 2026-12-16T10:00:00Z : frontend-core:tests:2 : unité en hold dans le rapport, pack non modifié",
   "recheck 2026-12-16T10:00:00Z : frontend-core:questions:1 : unité en hold dans le rapport, pack non modifié",
-  "recheck 2026-12-16T10:00:00Z : frontend-core:alerts:4 : unité en hold dans le rapport, pack non modifié"
+  "recheck 2026-12-16T10:00:00Z : frontend-core:alerts:4 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : libéré : frontend-core:rules:22 (code_changed, hold depuis 2026-12-16T10:00:00Z)",
+  "recheck 2026-12-23T22:36:30 : libéré : frontend-core:questions:2 (code_changed, hold depuis 2026-12-16T10:00:00Z)",
+  "recheck 2026-12-23T22:36:30 : frontend-core:rules:8 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : frontend-core:rules:26 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : frontend-core:tests:1 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : frontend-core:tests:2 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : frontend-core:questions:1 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : frontend-core:alerts:4 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : frontend-core:rules:8 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : frontend-core:rules:26 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : frontend-core:tests:1 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : frontend-core:tests:2 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : frontend-core:questions:1 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : frontend-core:alerts:4 : unité en hold dans le rapport, pack non modifié"
  ],
- "base_sha256_after": "fb80e29e0085fc299c322dcfc6b502faff2405949be0ab43080bd95ee555dc44",
+ "base_sha256_after": "7eb92fd44825bc8307b842eb0a2cbeb4e3a1e3f7ec4ba61dd67df5e30957ca9f",
  "bases_touched": {
   "frontend-core": {
    "fingerprint": "37b8f9b9f92ab7a82a9d0d189048a900c6f57a93841ce675165be1928249fe48",
@@ -5764,5 +5586,5 @@
   "errors": 0,
   "warnings": 10
  },
- "rechecked_at": "2026-12-16T10:00:00Z"
+ "rechecked_at": "2026-12-23T22:36:30"
 }

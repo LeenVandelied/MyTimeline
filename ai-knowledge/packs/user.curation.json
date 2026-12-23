@@ -5,7 +5,7 @@
  "curator": "curate/1",
  "base_sha256": "d6b554a841763ef6ce0fba34e4f34e107648c0ff783c4decb9b380899ccbb744",
  "pack_sha256_before": "fcd9de24ac5a6e7b92d971bab216b827601a4121b71307a3c5d909eedfcdc200",
- "pack_sha256_after": "f4106c4872f5026f8b327c46ac6830e895b9c937661d5832777b66a98897c8d2",
+ "pack_sha256_after": "97ce8ac2cbcd2553a19f74ce937df5f7fe9f0a08cf850a6be55f139411906361",
  "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
@@ -14,7 +14,7 @@
  "base_fingerprint": "a26be21a1f1bcf53698cbaa08afac49c98a546547dd86059d91ebf1524c45d0d",
  "bytes": {
   "before": 18096,
-  "after": 17335,
+  "after": 16769,
   "by_section": {
    "activate": {
     "before": 380,
@@ -2248,8 +2248,8 @@
     ]
    ],
    "code_sha256": "81d389ed81813abf2bb0ccdb7d18515405bf1646e505e7d4e1c018a08127d456",
-   "verdict": "admit",
-   "reason": "admitted",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -2310,10 +2310,17 @@
    },
    "contrary": null,
    "placed": {
-    "pack_line": 93,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "9b103dd8fdf8e723c8794b2197155139474afd87737713d6eb9d68d9df73e758",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "user:surface:5",
@@ -2911,8 +2918,8 @@
     ]
    ],
    "code_sha256": "1308ae047405bcb6030dcddaf2d469bbf462f289a72546a835b3941a9150f4e0",
-   "verdict": "admit",
-   "reason": "admitted",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -2975,10 +2982,17 @@
    ],
    "contrary": null,
    "placed": {
-    "pack_line": 133,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "09c303bbe4bac6b38fade613450335248380ba5814e2e127b953283e1680a4bf",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImplTest.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "user:tests:2",
@@ -3265,8 +3279,8 @@
     ]
    ],
    "code_sha256": "11b3c696f44d6cfbc0faccd1ffaa3c836347db8be99003c03782d95afadd4e5c",
-   "verdict": "annex",
-   "reason": "deducible",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -3297,12 +3311,16 @@
    "contrary": null,
    "placed": {
     "pack_line": null,
-    "annex_table": {
-     "part": "user.details.md",
-     "row": 4
-    }
+    "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "annex",
+   "code_sha256_recheck": "efe6e60db2a1a13b2ef7fa01ea7bfa2f90907479d4ea1e278e6e73b0df6910bf",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImplTest.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "user:tests:6",
@@ -3902,8 +3920,8 @@
     ]
    ],
    "code_sha256": "3ae89be18fee0142503efb86f89521bdeb45bee3cb6b1a0a09e49bb0ba1c0fa0",
-   "verdict": "admit",
-   "reason": "admitted",
+   "verdict": "hold",
+   "reason": "code_changed",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -3980,10 +3998,17 @@
    "contrary": null,
    "check": "guards",
    "placed": {
-    "pack_line": 145,
+    "pack_line": null,
     "annex_table": null
    },
-   "uses": 0
+   "uses": 0,
+   "previous_verdict": "admit",
+   "code_sha256_recheck": "4efa364f07e220db6a0dee77bf7a33287bcba748d76cd1fb15a83316de6aaed5",
+   "rechecked_at": "2026-12-23T22:36:30",
+   "changed_files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java"
+   ],
+   "held_at": "2026-12-23T22:36:30"
   },
   {
    "id": "user:alerts:2",
@@ -5424,77 +5449,6 @@
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthControllerProdProfileCookieTest.java"
    ],
    "held_at": "2026-12-16T10:00:00Z"
-  },
-  {
-   "id": "user:tests:hold:32506cdf",
-   "section": "tests",
-   "rank": 7,
-   "text": "- Un token expire à 15 minutes, et la purge garde un expiré depuis 30 minutes [#f7cc1db7ea1eb15f-1] [#ef17e7c4ed981d32-1].",
-   "fact_text": "Un token expire à 15 minutes, et la purge garde un expiré depuis 30 minutes",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "user/f7cc1db7ea1eb15f-1",
-    "user/ef17e7c4ed981d32-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImplTest.java",
-    "backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeSchedulerIntegrationTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImplTest.java",
-     84,
-     104,
-     "8421bb1d7270d2a04642aa037de1f56a496d2a266870e8ffed598c562a57bf94"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeSchedulerIntegrationTest.java",
-     88,
-     116,
-     "da25b2ac30bcfaf9f34f044ae754e4d8960005c627279e38cd030779ac9b7948"
-    ]
-   ],
-   "code_sha256": "5a4e6ecb5b1992f294ec11578b79620d3157b718d0e9aac6a9961e6ce9ece9e5",
-   "verdict": "hold",
-   "reason": "code_changed",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": null,
-      "values": 1.0,
-      "terms": 0.6,
-      "n": {
-       "identifiers": 0,
-       "values": 2,
-       "terms": 5
-      }
-     },
-     "restatement": "Le test requestReset_knownEmail_persistsToken_andSendsEmail vérifie que, pour un email connu, requestReset passe par tokenRepository.create (INSERT pur) sans appeler markConsumed, que le token a userId correct, usedAt null et expiresAt égal à now plus 15 minutes, et que la locale \"de\" est transmise telle quelle à sendPasswordResetEmail. Le second bloc, purge_removesConsumedAndStaleExpired_keepsValidAndRecentlyExpired, montre que purgeConsumedAndExpired supprime les tokens consommés et les tokens expirés depuis plus de la rétention (48 h expirés supprimés), mais conserve les tokens valides non expirés et ceux expirés depuis 30 minutes (dans la rétention de 24 h).",
-     "confidence": "high"
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0,
-   "carried_from": "2026-11-25T15:00:00",
-   "previous_verdict": "annex",
-   "code_sha256_recheck": "46b418d0d03815aa22e5e879f9dfc0fda898b857c10e5b68f6987c6575b62958",
-   "rechecked_at": "2026-12-14T12:00:00+01:00",
-   "changed_files": [
-    "backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImplTest.java",
-    "backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetTokenPurgeSchedulerIntegrationTest.java"
-   ],
-   "held_at": "2026-12-14T12:00:00+01:00"
   }
  ],
  "comment_facts": [
@@ -5634,18 +5588,12 @@
   "user/fc21364fe89b1478-1",
   "integrations/20c09aee2ec1f179-1",
   "integrations/825c5740d504fe2d-2",
-  "user/726fc97ea7d3c5a5-1",
   "user/4b311aa3577f75bf-1",
   "user/c65286231ca612ed-1",
   "user/8fb84ca2abcae011-1",
   "user/c2ce208d813f5636-1",
   "user/d9c15c94a5cf4b16-1",
   "user/ad74d0967649e535-1",
-  "user/703d8aa3fdffff7e-1",
-  "user/2494870e3d79be57-1",
-  "user/888702910ac3f2b4-1",
-  "user/69d90637268b646a-1",
-  "user/9d473c35f25d3e61-1",
   "authorization/7766521a36087fc7-1",
   "user/dc88c640b363c231-2",
   "authorization/525f7db1c48296a2-1",
@@ -5655,8 +5603,6 @@
   "user/7647d870d6273f0e-1",
   "user/95c9f387250b23ad-1",
   "user/67dae526ac0f015c-1",
-  "user/a25ca47659aef3f2-2",
-  "user/755445cce62d61e8-1",
   "user/4db21754de87e441-1",
   "user/775e9e7033a036d2-2",
   "backend-core/c80d27d6b30ff41c-1",
@@ -5673,14 +5619,14 @@
   "migrations/51d3cbc0f484b438-1"
  ],
  "counts": {
-  "units": 58,
-  "admit": 43,
-  "annex": 4,
+  "units": 57,
+  "admit": 40,
+  "annex": 3,
   "drop": 1,
-  "hold": 10,
+  "hold": 13,
   "pending": 0,
-  "hold_new": 0,
-  "hold_carried": 10,
+  "hold_new": 4,
+  "hold_carried": 9,
   "guard_unconfirmed": 2,
   "guard_kept": 6,
   "equivalence_sent": 11,
@@ -5724,9 +5670,14 @@
   "user:rules:annex:84a842bf : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
   "user:rules:annex:2cae395c : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
   "user:rules:annex:d3e0d630 : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
-  "user:tests:annex:252db10a : unité annex dont la ligne n'est plus dans l'annexe, non reportée"
+  "user:tests:annex:252db10a : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
+  "recheck 2026-12-23T22:36:30 : libéré : user:tests:hold:32506cdf (code_changed, hold depuis 2026-12-14T12:00:00+01:00)",
+  "recheck 2026-12-23T22:36:30 : user:rules:1 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : user:rules:3 : ligne non retrouvée dans le pack courant, laissée",
+  "recheck 2026-12-23T22:36:30 : user:rules:1 : unité en hold dans le rapport, pack non modifié",
+  "recheck 2026-12-23T22:36:30 : user:rules:3 : unité en hold dans le rapport, pack non modifié"
  ],
- "base_sha256_after": "a585293648f6dbd76dbd49801a79fd2aaf4051cc183f1bbb7a505db34eb3258a",
+ "base_sha256_after": "7407f068e9c9b7fbc6da3f6d1072532ba0f163336c8d1b64bef59408fe151c95",
  "bases_touched": {
   "authorization": {
    "fingerprint": "52cbf43f73c195772c81b556704b581ba276e2e490f8d4e06a613c60f2c92e6c",
@@ -5757,5 +5708,6 @@
   "ok": true,
   "errors": 0,
   "warnings": 0
- }
+ },
+ "rechecked_at": "2026-12-23T22:36:30"
 }

@@ -50,6 +50,7 @@
 | tests | - Les tests fixent qu'un jeton HS256 forgé avec la clé publique, un jeton none ou un kid inconnu est refusé, même signé par la clé précédente. [#24de4698d7f1bcdb-2] [#5621feee827ec7d0-2] [#768160f3bbc9b294-1] | deducible |
 | tests | - Le token d'export est refusé s'il est altéré, mal signé ou sans uid ni sub, et il n'est pas interchangeable avec le jeton d'authentification. [#e335961fc15aad08-1] [#b9f3b5c0b8e5b4c3-1] [#5822862f5a0bc9b4-1] [#fb56934486522018-1] | deducible |
 | tests | - Le plafond de préférences est par utilisateur et non par IP, avec Retry-After sur le 429, et un principal étranger reçoit un 401. [#a6ccf2b05e781477-1] [#7766521a36087fc7-1] [#525f7db1c48296a2-1] | deducible |
+| rules | - JwtService.parseClaims refuse un jeton null ou blanc par une MalformedJwtException. [#006c110809de4e75-1] | deducible |
 
 ## Validations {#t-validation}
 

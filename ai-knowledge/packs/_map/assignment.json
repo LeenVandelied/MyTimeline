@@ -591,6 +591,10 @@
 "pack": "backend-core",
 "how": "path_rule:tech"
 },
+"backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/DefaultTimeZoneLock.java": {
+"pack": "backend-core",
+"how": "path_rule:tech"
+},
 "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/DevCorsStartupLogger.java": {
 "pack": "session",
 "how": "seed"
@@ -728,6 +732,10 @@
 "how": "path_rule:R12"
 },
 "backend:src/main/resources/db/migration/V17__user_tier.sql": {
+"pack": "migrations",
+"how": "path_rule:R12"
+},
+"backend:src/main/resources/db/migration/V18__products_user_id_not_null.sql": {
 "pack": "migrations",
 "how": "path_rule:R12"
 },
@@ -987,6 +995,10 @@
 "pack": "product",
 "how": "seed"
 },
+"backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerEventsListTest.java": {
+"pack": "event",
+"how": "seed"
+},
 "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java": {
 "pack": "product",
 "how": "seed"
@@ -1035,7 +1047,15 @@
 "pack": "backend-core",
 "how": "path_rule:tech"
 },
+"backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceHostileLocaleTest.java": {
+"pack": "backend-core",
+"how": "path_rule:tech"
+},
 "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java": {
+"pack": "backend-core",
+"how": "path_rule:tech"
+},
+"backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceResetUrlBaseConfigTest.java": {
 "pack": "backend-core",
 "how": "path_rule:tech"
 },
@@ -1083,6 +1103,18 @@
 "pack": "event",
 "how": "seed"
 },
+"backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullConstraintIntegrationTest.java": {
+"pack": "product",
+"how": "seed"
+},
+"backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullMigrationIntegrationTest.java": {
+"pack": "product",
+"how": "seed"
+},
+"backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullMigrationRerunIntegrationTest.java": {
+"pack": "product",
+"how": "seed"
+},
 "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/UserRoleConstraintIntegrationTest.java": {
 "pack": "user",
 "how": "seed"
@@ -1118,6 +1150,10 @@
 "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eTestSupportProfileTest.java": {
 "pack": "user",
 "how": "seed"
+},
+"backend:src/test/java/com/matimeline/eventmanager/infrastructure/config/ClockConfigTest.java": {
+"pack": "backend-core",
+"how": "path_rule:tech"
 },
 "backend:src/test/java/com/matimeline/eventmanager/infrastructure/config/DevCorsStartupLoggerTest.java": {
 "pack": "backend-core",
@@ -1351,6 +1387,10 @@
 "pack": "frontend-app",
 "how": "path_rule:unassigned"
 },
+"frontend-app:[locale]/rate-limit-generic.test.tsx": {
+"pack": "frontend-app",
+"how": "path_rule:unassigned"
+},
 "frontend-app:[locale]/register/page.test.tsx": {
 "pack": "frontend-app",
 "how": "path_rule:unassigned"
@@ -1524,6 +1564,10 @@
 "how": "path_rule:tech"
 },
 "frontend:components/EventEditForm.debounce.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/EventEditForm.offline-close.test.tsx": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
@@ -2287,6 +2331,10 @@
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
+"frontend:components/timeline/TimelineResponsive.today-button.test.tsx": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
 "frontend:components/timeline/TimelineResponsive.tsx": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
@@ -2360,6 +2408,10 @@
 "how": "path_rule:tech"
 },
 "frontend:components/timeline/index.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:components/timeline/label-reserve.far-pin.test.ts": {
 "pack": "frontend-core",
 "how": "path_rule:tech"
 },
@@ -3135,6 +3187,10 @@
 "pack": "category",
 "how": "seed"
 },
+"frontend:services/eventService.test.ts": {
+"pack": "event",
+"how": "seed"
+},
 "frontend:services/eventService.ts": {
 "pack": "event",
 "how": "seed"
@@ -3166,6 +3222,18 @@
 "frontend:services/productService.ts": {
 "pack": "product",
 "how": "seed"
+},
+"frontend:services/retryAfter.ceiling.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:services/retryAfter.test.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
+},
+"frontend:services/retryAfter.ts": {
+"pack": "frontend-core",
+"how": "path_rule:tech"
 },
 "frontend:services/sessionService.ts": {
 "pack": "session",

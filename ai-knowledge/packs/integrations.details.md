@@ -6,9 +6,10 @@
 |---|---|---|
 | `frontend:services/apiClient.ts` | 19 | convention 14, config 1, external_call 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java` | 15 | convention 6, validation 3, config 2 |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java` | 15 | external_call 7, convention 5, config 3 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/ExportRenderersTest.java` | 12 | test_case 8, convention 2, other 2 |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java` | 11 | convention 5, external_call 3, config 2 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductRestoreIntegrationTest.java` | 11 | other 5, convention 3, test_case 3 |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java` | 9 | test_case 6, external_call 2, convention 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenEndpointIntegrationTest.java` | 9 | convention 3, test_case 3, endpoint 2 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/ZipExportRenderer.java` | 8 | convention 7, suspicious 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/JsonExportRendererGoldenTest.java` | 8 | convention 3, test_case 3, other 1 |
@@ -22,17 +23,18 @@
 | `frontend:services/productService.ts` | 6 | convention 5, suspicious 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/application/services/ExportRendererRegistry.java` | 5 | convention 3, other 1, validation 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java` | 5 | test_case 4, config 1 |
-| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java` | 5 | test_case 3, external_call 2 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/CategoryDeleteReassignIntegrationTest.java` | 5 | other 2, test_case 2, convention 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicator.java` | 4 | convention 4 |
 | `backend:src/test/java/com/matimeline/eventmanager/application/services/AsyncExportRunnerTest.java` | 4 | test_case 3, convention 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/EventQuotaDefaultsIntegrationTest.java` | 4 | config 1, convention 1, external_call 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/UserTierProfilePatchIntegrationTest.java` | 4 | convention 3, test_case 1 |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceResetUrlBaseConfigTest.java` | 4 | test_case 3, config 1 |
 | `frontend:services/categoryService.ts` | 4 | convention 4 |
 | `backend:src/main/java/com/matimeline/eventmanager/domain/ports/services/ExportRenderer.java` | 3 | convention 3 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/JsonExportRenderer.java` | 3 | convention 3 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/StorageConfig.java` | 3 | config 2, convention 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/PasswordResetEndpointsIntegrationTest.java` | 3 | endpoint 1, external_call 1, test_case 1 |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceHostileLocaleTest.java` | 3 | test_case 2, convention 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicatorTest.java` | 3 | test_case 3 |
 | `frontend:services/apiClient.multipart.test.ts` | 3 | test_case 3 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenFinderJpaAdapter.java` | 2 | convention 1, persistence_query 1 |
@@ -42,8 +44,8 @@
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/PasswordResetEmailTemplateTest.java` | 2 | other 1, test_case 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventConditionalCheckConstraintIntegrationTest.java` | 2 | convention 1, suspicious 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/UserRoleConstraintIntegrationTest.java` | 2 | convention 1, suspicious 1 |
-| `frontend-app:[locale]/login/page.tsx` | 2 | convention 1, other 1 |
-| `frontend-app:[locale]/register/page.tsx` | 2 | convention 1, other 1 |
+| `frontend-app:[locale]/login/page.tsx` | 2 | external_call 1, other 1 |
+| `frontend-app:[locale]/register/page.tsx` | 2 | external_call 1, other 1 |
 | `frontend-app:[locale]/reset-password/page.tsx` | 2 | convention 1, external_call 1 |
 | `frontend:components/categories/CategoryDrawer.forbidden.test.tsx` | 2 | other 1, test_case 1 |
 | `frontend:services/inlineErrorHandling.test.ts` | 2 | test_case 2 |
@@ -52,6 +54,7 @@
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/ExportJobRepositoryJpaImpl.java` | 1 | convention 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java` | 1 | other 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductArchivedFilterIntegrationTest.java` | 1 | convention 1 |
+| `frontend-app:[locale]/forgot-password/page.tsx` | 1 | external_call 1 |
 | `frontend-app:global-not-found.test.tsx` | 1 | test_case 1 |
 | `frontend:components/categories/CategorySuggestions.feedback.test.tsx` | 1 | convention 1 |
 | `frontend:components/products/ProductDrawer.forbidden.test.tsx` | 1 | test_case 1 |
@@ -59,6 +62,7 @@
 | `frontend:components/shared/DeleteConfirmDialog.forbidden.test.tsx` | 1 | test_case 1 |
 | `frontend:components/shared/DeleteConfirmDialog.tsx` | 1 | convention 1 |
 | `frontend:components/timeline/TimelineEditHost.forbidden.test.tsx` | 1 | test_case 1 |
+| `frontend:services/retryAfter.ts` | 1 | convention 1 |
 
 ## Lignes rétrogradées {#t-demoted_lines}
 
@@ -69,9 +73,6 @@
 | rules | - Le registre retient le premier renderer dont supports est vrai, sinon ExportFormatNotSupportedException. [#93753e4c74dda84a-1] [#2159cc39fc42ef57-1] | deducible |
 | rules | - renderTo lève UnsupportedOperationException par défaut, et CSV et ZIP n'y ferment pas le flux reçu. [#843a28542ebccbed-1] [#d82e6031e51f2e2f-1] [#90c612d7305f2c56-2] | deducible |
 | rules | - Ne jamais journaliser l'objet axios brut, seulement un message assaini. [#0d952a09524edf62-1] [#bdb861ee54c6c577-2] | deducible |
-| tests | - Les tests fixent que le JWKS ne publie que les champs publics, y compris avec une clé précédente [#1a4b52a04a5ce838-1] [#5049264d01165a15-1], et un modulus de 256 octets sans octet de signe [#b4948134aa5100d5-1]. | deducible |
-| tests | - Les tests fixent qu'après rotation, le refresh émet un cookie signé par la clé courante [#a76028b650713dd2-1] et qu'un jeton de l'ancienne clé sans session active reçoit 401 [#2d73c7817bef6558-1]. | deducible |
-| tests | - Les tests fixent que Brevo échappe le nom dans le HTML mais laisse to.name brut [#d1466f3125d055e6-1], reste sans effet sans clé API [#09a37a45eae01aae-1] et ne fuit jamais la clé dans le health [#d0b0e4666b224c10-1]. | deducible |
 
 ## Validations {#t-validation}
 
@@ -94,7 +95,6 @@
 | Pointeur | Énoncé | Fait |
 |---|---|---|
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java:114-115` | Selon le commentaire, un fichier .part reste après un arrêt brutal du processus, la purge ne balayant pas le dossier. | [#07eef995a0be2c70-1] |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:69` | Le RestClient est construit à partir du builder injecté sans configuration de timeout dans ce constructeur. | [#422854ae40cf9c80-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/ZipExportRenderer.java:60` | Contrairement à render(), renderTo() ne capture pas l'IOException et la laisse propager via throws IOException. | [#dc0e1fd9e7723d09-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java:67-70` | Un commentaire indique que si ce test renvoie 401, la whitelist de SecurityConfig a sauté et la découverte de clé du middleware Next boucle sur elle-même, et qu'il ne faut pas modifier l'assertion. | [#f3b5f265303d01f1-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventConditionalCheckConstraintIntegrationTest.java:91-98` | Le test de rejet par CHECK n'attend pas une erreur de contrainte précise mais n'importe quelle Exception, donc il ne distingue pas un rejet par ck_events_duration_unit_required d'une autre erreur. | [#4fbf396f6a3e1bc6-1] |
@@ -115,15 +115,22 @@
 |---|---|---|
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java:57` | En cas d'IOException à l'écriture, store lève une UncheckedIOException au message stockage indisponible. | [#b7c7165d3a6fcdda-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java:91` | load renvoie un Optional vide si le fichier est absent. | [#2dff3849dfa0b56d-1] |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:91-98` | L'envoi appelle en POST l'API Brevo via RestClient, avec l'en-tête api-key et un corps JSON, puis ne lit que la réponse sans corps. | [#825c5740d504fe2d-1] |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:99-105` | En cas de RestClientException, l'erreur d'envoi est journalisée par nom de classe sans token ni clé, et n'est pas propagée à l'appelant. | [#825c5740d504fe2d-2] |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:129-133` | Le corps envoyé à Brevo contient les clés sender, to, subject et htmlContent. | [#11d4aa8f36e6fb68-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:55` | L'URL de l'API d'envoi Brevo est fixée dans la constante BREVO_ENDPOINT. | [#6e099f05854af74d-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:72` | Le RestClient est construit à partir du builder injecté, avec la seule baseUrl BREVO_ENDPOINT, sans timeout configuré dans ce constructeur. | [#422854ae40cf9c80-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:87` | Si la clé API est nulle ou vide, sendPasswordResetEmail retourne avant tout appel HTTP. | [#25504d1bcaa2eac3-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:103-107` | L'envoi est une requête POST via RestClient avec un corps JSON (payload) et un Content-Type application/json. | [#825c5740d504fe2d-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:104` | L'en-tête api-key de la requête Brevo est renseigné avec la clé API lue depuis la configuration. | [#825c5740d504fe2d-3] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:110` | En cas de RestClientException, l'erreur d'envoi est journalisée par nom de classe sans token ni clé, et n'est pas propagée à l'appelant. | [#825c5740d504fe2d-2] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:141` | Le corps envoyé à Brevo contient les clés sender, to, subject et htmlContent. | [#11d4aa8f36e6fb68-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/CsvExportRenderer.java:40-41` | Commentaire : Selon le commentaire, l'IOException capturée dans render() ne peut pas survenir avec un StringBuilder, et elle est relancée en UncheckedIOException. | [#8ddf25354c905fa9-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/EventQuotaDefaultsIntegrationTest.java:106-118` | Le helper login envoie POST /api/auth/login avec l'adresse distante dédiée, attend 200 et lit le cookie jwt de la réponse. | [#659eb50455e125e8-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/PasswordResetEndpointsIntegrationTest.java:24-26` | Javadoc : Selon la javadoc, en test l'envoi d'e-mail passe par BrevoEmailService, qui ne fait rien (no-op avec avertissement) si BREVO_API_KEY est absente. | [#5e693f5f9e89e505-1] |
-| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java:44-53` | Le test intercepte l'appel HTTP d'envoi d'e-mail vers l'URL Brevo de l'API SMTP via MockRestServiceServer, en POST, sans appel réseau réel. | [#f579b806f254c425-1] |
-| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java:113-119` | L'envoi de l'e-mail de réinitialisation via Brevo ne propage aucune exception, quelle que soit la locale fournie, locale nulle, vide ou inconnue comprise. | [#d1ec0fa0c1cb7fa1-1] |
-| `frontend-app:[locale]/reset-password/page.tsx:54` | En cas d'erreur de l'appel, le code distingue une erreur axios de statut 400, affichée comme jeton invalide, de toute autre erreur, affichée comme erreur générique. | [#f7b19726a0e51c6f-2] |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java:53` | Le test intercepte l'appel HTTP d'envoi d'e-mail vers l'URL Brevo de l'API SMTP via MockRestServiceServer, en POST, sans appel réseau réel. | [#f579b806f254c425-1] |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java:126` | L'envoi de l'e-mail de réinitialisation via Brevo ne propage aucune exception, quelle que soit la locale fournie, locale nulle, vide ou inconnue comprise. | [#d1ec0fa0c1cb7fa1-1] |
+| `frontend-app:[locale]/forgot-password/page.tsx:49-54` | En cas d'erreur, onSubmit associe une réponse axios 429 à rateLimitMessage avec le message generic en repli, et toute autre erreur au message generic. | [#2c5ae1e753045878-2] |
+| `frontend-app:[locale]/login/page.tsx:55-58` | onSubmit associe une réponse axios 401 au message invalidCredentials, une réponse 429 à rateLimitMessage avec le message generic en repli, et toute autre erreur au message generic. | [#1fd3e0d06da4af39-1] |
+| `frontend-app:[locale]/register/page.tsx:56-62` | onSubmit associe une réponse axios 409 à une erreur inline sur le champ username, une réponse 429 à rateLimitMessage, et toute autre erreur au message generic. | [#020410921b3a9085-1] |
+| `frontend-app:[locale]/reset-password/page.tsx:55-58` | En cas d'erreur, onSubmit associe une réponse axios 400 au message invalidToken, une réponse 429 à rateLimitMessage, et toute autre erreur au message generic. | [#f7b19726a0e51c6f-2] |
 | `frontend:components/settings/ProfileSection.tsx:61-67` | Une erreur axios de statut 409 est traduite en erreur de champ username, toute autre erreur en erreur racine du formulaire. | [#2ee23f34653d601f-2] |
 | `frontend:services/apiClient.ts:81` | Un rafraîchissement périodique du token appelle refreshToken toutes les 6 heures, uniquement lorsque le code tourne dans le navigateur. | [#9bce6d27ef674db6-1] |
 
@@ -139,14 +146,16 @@
 |---|---|---|
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java:20` | Javadoc : Selon la javadoc, chaque usage de stockage (avatars, exports) a sa propre clé de répertoire de base distincte. | [#74e2f13b9e1f877d-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java:42` | Le constructeur transforme basePath en chemin absolu normalisé, utilisé comme répertoire de base de tous les blobs. | [#c3af4a7f185fd775-1] |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:65` | La clé API est lue depuis la propriété brevo.api.key, avec une valeur vide par défaut. | [#34158f5b5cd49dab-2] |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:66-68` | L'expéditeur et l'URL de base du lien de réinitialisation sont lus depuis des propriétés avec valeurs par défaut. | [#9f0dbb480dac20fb-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:68` | La clé API est lue depuis la propriété brevo.api.key, avec une valeur vide par défaut. | [#34158f5b5cd49dab-2] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:69` | L'adresse expéditeur est lue depuis la propriété brevo.sender.email, avec la valeur par défaut no-reply@mytimeline.app. | [#9f0dbb480dac20fb-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:77-81` | Le constructeur journalise un warning si app.frontend.reset-url-base ne contient pas le placeholder {locale}. | [#34158f5b5cd49dab-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/StorageConfig.java:33-36` | Le bean avatarStorage instancie LocalStorageAdapter sur le chemin lu dans app.storage.avatar-path. | [#c18dfab551049351-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/StorageConfig.java:43-46` | Le bean exportStorage instancie LocalStorageAdapter sur le chemin lu dans app.storage.export-path, distinct de celui des avatars. | [#9629f63163105d82-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/EventQuotaDefaultsIntegrationTest.java:34-35` | Javadoc : Selon la javadoc, sans propriété app.monetization.*, la monétisation est désactivée et un compte gratuit au-dessus du plafond peut créer un événement (201). | [#a27e8e6ff73cf965-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/EventQuotaExceededIntegrationTest.java:40-43` | Le test active app.monetization.enabled et fixe app.monetization.free-limit à 0, uniquement dans ce contexte de test. | [#fa850b9768ba5ffd-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java:152-155` | Le contexte imbriqué injecte la propriété jwt.previous-public-key avec une clé publique RSA générée en mémoire. | [#7891d7a3559d006c-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java:62-68` | Le contexte de test injecte la clé privée courante via jwt.private-key et la clé publique précédente via jwt.previous-public-key, générées en mémoire. | [#77b8779d7cc86940-1] |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceResetUrlBaseConfigTest.java:104-110` | Le helper injectedBase charge les vrais application*.properties via ConfigDataApplicationContextInitializer, avec le profil test, et n'enregistre que BrevoEmailService comme bean utilisateur. | [#b8ade5123cbb6e21-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventDeleteStatisticsIntegrationTest.java:169` | Javadoc : Selon la javadoc, spring.jpa.open-in-view est actif, et le contrôleur et le service partagent alors le même contexte de persistance sur une requête HTTP. | [#3decbad8f1653486-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenEndpointIntegrationTest.java:43` | La classe active le profil e2e, qui s'ajoute au profil test hérité de AbstractPostgresIntegrationTest. | [#44932808c858ddf9-1] |
 | `frontend:services/apiClient.ts:18` | La base URL de l'instance axios est lue depuis la variable d'environnement NEXT_PUBLIC_API_URL. | [#ea71f19e662939cc-1] |
@@ -167,11 +176,11 @@
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java:76` | storeStreaming écrit dans un fichier .part puis le renomme vers la cible par Files.move en ATOMIC_MOVE. | [#21f8db5b50957ec3-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java:81-83` | Si le déplacement n'a pas abouti, storeStreaming supprime le fichier temporaire via deleteQuietly. | [#21f8db5b50957ec3-2] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java:111-115` | deleteQuietly ignore toute IOException levée par deleteIfExists. | [#51c3167dbb97172c-1] |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:45-48` | Javadoc : Selon la javadoc, une locale inconnue retombe sur le français et la sélection du gabarit ne lève pas d'exception. | [#37058764e7c3f146-2] |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:51` | L'adaptateur d'envoi d'email Brevo implémente le port domaine EmailService, selon le pattern hexagonal du projet. | [#37058764e7c3f146-3] |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:79-84` | Si la clé API est vide ou absente, l'envoi est ignoré sans appel HTTP et un warning est journalisé. | [#25504d1bcaa2eac3-1] |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:88` | Le gabarit de l'email est choisi par PasswordResetEmailTemplate.resolve(locale) à partir de la locale reçue. | [#5051ad54cf7f58e0-1] |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:120-127` | Le nom du destinataire et le lien de réinitialisation sont échappés en HTML avant insertion dans htmlContent, alors que le champ to.name reçoit la valeur brute. | [#d01536aff913607e-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:47` | Javadoc : Selon la javadoc, une locale inconnue retombe sur le français et la sélection du gabarit ne lève pas d'exception. | [#37058764e7c3f146-2] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:51` | La classe BrevoEmailService implémente le port domaine EmailService. | [#37058764e7c3f146-3] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:95` | Le gabarit de l'email est choisi par PasswordResetEmailTemplate.resolve(locale) à partir de la locale reçue. | [#5051ad54cf7f58e0-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:98-99` | Le placeholder {locale} de la base d'URL est remplacé par le languageTag du gabarit résolu, puis le token est ajouté en paramètre. | [#5051ad54cf7f58e0-2] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:131` | Le nom du destinataire et le lien de réinitialisation sont échappés en HTML avant insertion dans htmlContent, alors que le champ to.name reçoit la valeur brute. | [#d01536aff913607e-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicator.java:17` | Javadoc : Selon la javadoc, le bean n'existe pas hors profil prod, ce qui évite un DOWN injustifié en dev et en test. | [#43756596a0176dbe-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicator.java:21` | Javadoc : Selon la javadoc, la valeur de la clé n'est jamais loggée ni exposée dans le détail du health, seule sa présence est reportée. | [#4b57f02866d02453-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicator.java:25-27` | Le HealthIndicator Brevo est un composant Spring activé uniquement sous le profil prod. | [#178a2c7117dea14c-1] |
@@ -207,6 +216,8 @@
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/UserTierProfilePatchIntegrationTest.java:33-36` | Javadoc : Selon la javadoc, le palier n'est écrit que par un chemin dédié, et un PATCH /api/me qui reconstruit un User ne doit pas le rabaisser. | [#ce506e20ee10b824-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/UserTierProfilePatchIntegrationTest.java:53-59` | Commentaire : La classe génère une IP 10.190.x.y distincte par appel via nextIp, avec le même mécanisme que les autres tests d'intégration du motif. | [#a3ff44ee97725d81-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/UserTierProfilePatchIntegrationTest.java:89-101` | Le helper login appelle /api/auth/login avec une IP dédiée puis lit le cookie jwt de la réponse. | [#af890e68672969ec-1] |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceHostileLocaleTest.java:50-63` | Le helper sendAndCaptureHtml intercepte le POST vers l'URL Brevo de l'API SMTP via MockRestServiceServer et lit le champ htmlContent du payload JSON. | [#10634eb0d0a29b5b-1] |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java:41` | La constante LOCALIZED_RESET_URL_BASE porte un emplacement {locale} dans l'URL de réinitialisation, utilisé par les tests de lien localisé. | [#481101114b5a0291-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/ExportRenderersTest.java:199` | Chaque renderer d'export déclare le format qu'il prend en charge via supports, le renderer JSON ne prenant que ExportFormat.JSON et le ZIP que ExportFormat.ZIP. | [#9ee3206a436d828a-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/ExportRenderersTest.java:244-246` | Commentaire : Selon le commentaire, render() sert de référence et ne doit pas déléguer à renderTo(). | [#9c69cd0c239686fd-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/JsonExportRendererGoldenTest.java:46-48` | Les identifiants de la fixture partagent le préfixe fixe 00000000-0000-4000-8000- défini par la constante SYNTHETIC_ID_PREFIX. | [#ad990cb8cd04cb9a-1] |
@@ -224,8 +235,6 @@
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenEndpointIntegrationTest.java:63-64` | Les dates de référence des tokens sont calculées à partir du bean Clock injecté, et non via LocalDateTime.now() sans argument. | [#9fab6efb3012109b-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenEndpointIntegrationTest.java:115` | Commentaire : Selon le commentaire, l'id d'un User créé reste null, car @GeneratedValue refuse un id pré-assigné au persist. | [#9f4165a4a9055c11-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenEndpointIntegrationTest.java:126-129` | Commentaire : Selon le commentaire, seedToken reproduit la construction de PasswordResetServiceImpl, avec un id UUID assigné applicativement. | [#1fc3552c7ac7fc5a-1] |
-| `frontend-app:[locale]/login/page.tsx:54` | onSubmit de la page de connexion associe une réponse axios 401 au message invalidCredentials et toute autre erreur au message generic. | [#1fd3e0d06da4af39-1] |
-| `frontend-app:[locale]/register/page.tsx:55` | onSubmit de la page d'inscription associe une réponse axios 409 à une erreur inline sur le champ username et toute autre erreur au message generic. | [#020410921b3a9085-1] |
 | `frontend-app:[locale]/reset-password/page.tsx:8` | La page importe directement axios pour tester les erreurs HTTP, alors que l'appel réseau lui-même passe par le service authService. | [#73741e56cb4b6d82-1] |
 | `frontend:components/categories/CategorySuggestions.feedback.test.tsx:54-62` | Le beforeEach remplace l'adaptateur HTTP de apiClient par un handler factice, et le afterEach restaure l'adaptateur d'origine. | [#2ceba8d3bc1ffd0c-1] |
 | `frontend:components/shared/DeleteConfirmDialog.tsx:202` | Le statut HTTP de l'erreur rejetée par onConfirm est extrait par la fonction httpStatusOf, qui lit error.response.status sans dépendre du type axios. | [#b23223d4166066d6-2] |
@@ -254,3 +263,4 @@
 | `frontend:services/productService.ts:39` | Le corps du POST est enrichi du userId issu du chemin, et l'objet options est transmis en configuration axios. | [#bb0850e84ca1be19-1] |
 | `frontend:services/productService.ts:69` | La méthode transmet options en troisième argument de apiClient.patch. | [#0f7befc796712e2e-1] |
 | `frontend:services/productService.ts:104` | La méthode transmet options directement en configuration de apiClient.delete, sans encapsulation. | [#38fe9f77232a7cff-1] |
+| `frontend:services/retryAfter.ts:16` | readRetryAfterSeconds lit l'en-tête retry-after via AxiosHeaders.from puis la méthode get. | [#e20cf4bcb54cb0d9-1] |

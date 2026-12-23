@@ -1,11 +1,11 @@
 {
  "pack": "session",
  "schema": 1,
- "curated_at": "2026-12-16T10:00:00Z",
+ "curated_at": "2026-12-23T22:36:30",
  "curator": "curate/1",
- "base_sha256": "75e111cb18cbf72f78d7d4d0c5058da00adee3c49b288dcd6f4769eb0663c00b",
- "pack_sha256_before": "38225e8a0cd8dd18d2327ac6a0cd165b632f4d6d6164b506a07eae131c4ea6a7",
- "pack_sha256_after": "4ea39a5e74358066f136fab735d189e285b1a53d89dc0bb5ea4ff07915e36333",
+ "base_sha256": "7d687e9879951c30affd6949b27b062788d026312ea65f7ac71ea0c2e8e32518",
+ "pack_sha256_before": "4ea39a5e74358066f136fab735d189e285b1a53d89dc0bb5ea4ff07915e36333",
+ "pack_sha256_after": "de272c6b376899e00e0aadda15baab8266766a94a08ce1cdc533f7f908fcccc2",
  "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
@@ -13,8 +13,8 @@
  },
  "base_fingerprint": "206adcfcc46a99695e2b05a37ab6780d4ab92bdbe5452f70b25cbf5d436fcd7f",
  "bytes": {
-  "before": 12190,
-  "after": 11116,
+  "before": 11116,
+  "after": 11115,
   "by_section": {
    "activate": {
     "before": 213,
@@ -25,7 +25,7 @@
     "after": 354
    },
    "rules": {
-    "before": 1750,
+    "before": 1502,
     "after": 1502
    },
    "structure": {
@@ -33,7 +33,7 @@
     "after": 1973
    },
    "surface": {
-    "before": 992,
+    "before": 901,
     "after": 901
    },
    "files": {
@@ -45,7 +45,7 @@
     "after": 351
    },
    "tests": {
-    "before": 1841,
+    "before": 1411,
     "after": 1411
    },
    "questions": {
@@ -53,7 +53,7 @@
     "after": 578
    },
    "alerts": {
-    "before": 1232,
+    "before": 862,
     "after": 862
    },
    "coverage": {
@@ -114,7 +114,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -167,7 +169,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -225,7 +229,9 @@
       }
      },
      "restatement": "Dans `JwtFilter`, l'authentification n'est posée dans le `SecurityContext` que si `jwtService.validateToken` est vrai ET `sessionService.isSessionActive(extractJti(token))` est vrai. Un jeton valide mais dont la session est révoquée est donc rejeté.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -245,7 +251,9 @@
       }
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
-     "answer": "JwtFilter authentifie seulement si jwtService.validateToken(token, userDetails) et sessionService.isSessionActive(jti) sont vrais. Un token sans jti passe ce contrôle car isSessionActive(null) renvoie true."
+     "answer": "JwtFilter authentifie seulement si jwtService.validateToken(token, userDetails) et sessionService.isSessionActive(jti) sont vrais. Un token sans jti passe ce contrôle car isSessionActive(null) renvoie true.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -260,7 +268,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -311,7 +321,9 @@
       }
      },
      "restatement": "`SessionServiceImpl.isSessionActive` retourne `true` seulement si `findByJti(jti)` trouve la session, que `expiresAt` est nul ou postérieur à `LocalDateTime.now()`, et que `Session::isActive` est vrai ; sinon `false`.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -332,14 +344,18 @@
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
      "answer": "isSessionActive renvoie false pour un jti inconnu (Optional.orElse(false)). Pour un jti connu, la session est active si expiresAt est null ou postérieur à now, et si Session.isActive() (revokedAt == null) est vrai. Un jti null renvoie true.",
-     "rank_in_lot": 1
+     "rank_in_lot": 1,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
     "equivalence": {
      "equivalent": true,
      "reason": "Tous les éléments se retrouvent : jti inconnu donne false, expiration absente ou future, revokedAt nul. La réponse ajoute le cas jti null, sans contredire la ligne.",
-     "demote": "rediscovered"
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -354,130 +370,6 @@
    "id": "session:rules:3",
    "section": "rules",
    "rank": 3,
-   "text": "- Le modèle Session.isActive ne regarde que revokedAt, sans l'expiration. [#3f43cda45ff96445-1]",
-   "fact_text": "Le modèle Session.isActive ne regarde que revokedAt, sans l'expiration",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "session/3f43cda45ff96445-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/domain/models/Session.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/domain/models/Session.java",
-     86,
-     89,
-     "928a241ed145367c887d3af205a154b08e4d4ea2e08512f7ec15e7481e33a12c"
-    ]
-   ],
-   "code_sha256": "928a241ed145367c887d3af205a154b08e4d4ea2e08512f7ec15e7481e33a12c",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 4
-      }
-     },
-     "restatement": "`Session.isActive()` renvoie `true` uniquement si `revokedAt` est nul. Le contrôle d'expiration n'est pas fait ici.",
-     "confidence": "high"
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null,
-    "equivalence": {
-     "equivalent": true,
-     "reason": "La réponse dit que Session.isActive ne regarde que revokedAt et ne fait pas le contrôle d'expiration, ce qui reprend la ligne.",
-     "demote": "deducible"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "session.details.md",
-     "row": 1
-    }
-   },
-   "uses": 0
-  },
-  {
-   "id": "session:rules:4",
-   "section": "rules",
-   "rank": 4,
-   "text": "- Le filtre ignore les chemins qui commencent par /api/auth. [#fdd139bf8bd1a5f1-1]",
-   "fact_text": "Le filtre ignore les chemins qui commencent par /api/auth",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "session/fdd139bf8bd1a5f1-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtFilter.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtFilter.java",
-     106,
-     108,
-     "f61120e4221bef924bd637dab802c5fcbe63bfbc11fab8b9b57eb57afd257a3a"
-    ]
-   ],
-   "code_sha256": "f61120e4221bef924bd637dab802c5fcbe63bfbc11fab8b9b57eb57afd257a3a",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.6,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 5
-      }
-     },
-     "restatement": "`JwtFilter.shouldNotFilter` exclut du filtre toutes les requêtes dont le chemin servlet commence par `/api/auth`.",
-     "confidence": "high"
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null,
-    "equivalence": {
-     "equivalent": true,
-     "reason": "Les chemins commençant par /api/auth sont exclus du filtre dans les deux textes.",
-     "demote": "deducible"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "session.details.md",
-     "row": 2
-    }
-   },
-   "uses": 0
-  },
-  {
-   "id": "session:rules:5",
-   "section": "rules",
-   "rank": 5,
    "text": "- Les révocations par id ou par jti ne touchent que les sessions dont revokedAt est null, donc elles sont idempotentes. [#1c55879186386ba2-1] [#integrations/62340bc039986dfd-1]",
    "fact_text": "Les révocations par id ou par jti ne touchent que les sessions dont revokedAt est null, donc elles sont idempotentes",
    "consigne": null,
@@ -522,7 +414,9 @@
       }
      },
      "restatement": "`revokeById` et `revokeByJti` exécutent un `UPDATE SessionEntity` qui pose `revokedAt = now` uniquement sur les lignes dont `revokedAt IS NULL` (idempotent). `revokeByJti` cible le champ `jti`, `revokeById` le champ `id`.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -542,7 +436,9 @@
       }
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
-     "answer": "revokeByJti et revokeById sont des UPDATE JPQL qui ne modifient que les lignes avec revokedAt IS NULL (WHERE ... AND s.revokedAt IS NULL). Un second appel ne change donc rien, ce qui les rend idempotentes."
+     "answer": "revokeByJti et revokeById sont des UPDATE JPQL qui ne modifient que les lignes avec revokedAt IS NULL (WHERE ... AND s.revokedAt IS NULL). Un second appel ne change donc rien, ce qui les rend idempotentes.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -557,7 +453,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -568,71 +466,9 @@
    "uses": 0
   },
   {
-   "id": "session:rules:6",
+   "id": "session:rules:4",
    "section": "rules",
-   "rank": 6,
-   "text": "- La révocation des autres sessions d'un user épargne exceptJti s'il est fourni et renvoie le nombre de lignes modifiées. [#bc24459718a8de0e-2]",
-   "fact_text": "La révocation des autres sessions d'un user épargne exceptJti s'il est fourni et renvoie le nombre de lignes modifiées",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "session/bc24459718a8de0e-2"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/SessionRepositoryJpaImpl.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/SessionRepositoryJpaImpl.java",
-     111,
-     130,
-     "1fab74991d40db419abdeed467f5ba3219238eb0d921102089c5f0584dc4eab3"
-    ]
-   ],
-   "code_sha256": "1fab74991d40db419abdeed467f5ba3219238eb0d921102089c5f0584dc4eab3",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.556,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 9
-      }
-     },
-     "restatement": "`revokeAllByUserIdExcept` : si `exceptJti` est `null`, révoque toutes les sessions actives du user ; sinon révoque les sessions actives du user dont `jti <> exceptJti`, en épargnant la session courante. Retourne le nombre de lignes modifiées.",
-     "confidence": "high"
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null,
-    "equivalence": {
-     "equivalent": true,
-     "reason": "La réponse couvre l'épargne de exceptJti, le cas null qui révoque tout, et le retour du nombre de lignes modifiées.",
-     "demote": "deducible"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "session.details.md",
-     "row": 3
-    }
-   },
-   "uses": 0
-  },
-  {
-   "id": "session:rules:7",
-   "section": "rules",
-   "rank": 7,
+   "rank": 4,
    "text": "- Si cookie jwt et header Bearer coexistent, le jti du cookie sert à révoquer les autres sessions. [#923691090fc40de0-1]",
    "fact_text": "Si cookie jwt et header Bearer coexistent, le jti du cookie sert à révoquer les autres sessions",
    "consigne": null,
@@ -671,7 +507,9 @@
      },
      "restatement": "Quand DELETE /api/sessions/others reçoit à la fois un cookie jwt et un en-tête Authorization Bearer, le code retient le jti extrait du cookie (\"jti-cookie\") et le passe à sessionService.revokeOtherSessions, avec une réponse 204. Le cookie prime donc sur le Bearer.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -691,7 +529,9 @@
       }
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
-     "answer": "Le jti courant est résolu cookie d'abord (cookie jwt non vide), puis header Authorization Bearer en repli, comme JwtFilter. Le jti révoquant les autres sessions vient de ce token résolu."
+     "answer": "Le jti courant est résolu cookie d'abord (cookie jwt non vide), puis header Authorization Bearer en repli, comme JwtFilter. Le jti révoquant les autres sessions vient de ce token résolu.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -706,7 +546,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -717,143 +559,9 @@
    "uses": 0
   },
   {
-   "id": "session:rules:8",
+   "id": "session:rules:5",
    "section": "rules",
-   "rank": 8,
-   "text": "- Un refresh avec un jti révoqué répond 401 avec error valant unauthorized. [#6a766398da9796d2-1]",
-   "fact_text": "Un refresh avec un jti révoqué répond 401 avec error valant unauthorized",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "session/6a766398da9796d2-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/SessionRevocationIntegrationTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/SessionRevocationIntegrationTest.java",
-     272,
-     276,
-     "fd7b15bc00610d4202d4eeb4df0a3b0954b294b8220807afc22107670bed8670"
-    ]
-   ],
-   "code_sha256": "fd7b15bc00610d4202d4eeb4df0a3b0954b294b8220807afc22107670bed8670",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": null,
-      "values": 1.0,
-      "terms": 0.667,
-      "n": {
-       "identifiers": 0,
-       "values": 1,
-       "terms": 6
-      }
-     },
-     "restatement": "Après POST /api/auth/logout, un POST /api/auth/refresh avec le même jeton, dont le jti est révoqué, renvoie 401 avec le corps JSON dont le champ error vaut \"unauthorized\".",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null,
-    "equivalence": {
-     "equivalent": true,
-     "reason": "Un refresh avec un jti révoqué renvoie 401 avec error égal à unauthorized, dans les deux textes.",
-     "demote": "deducible"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "session.details.md",
-     "row": 4
-    }
-   },
-   "uses": 0
-  },
-  {
-   "id": "session:rules:9",
-   "section": "rules",
-   "rank": 9,
-   "text": "- Tout algorithme d'en-tête autre que RS256 est refusé, et un jeton null ou blanc est refusé. [#f1306e305069dfd4-1] [#8c65c6d6ba12890e-1]",
-   "fact_text": "Tout algorithme d'en-tête autre que RS256 est refusé, et un jeton null ou blanc est refusé",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "session/f1306e305069dfd4-1",
-    "session/8c65c6d6ba12890e-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-     286,
-     291,
-     "5e39599302b9443e8fbae9c3a0870a55b225ef019e34bfc56571577b93d24f00"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-     280,
-     283,
-     "eda5eba763ed42badfccdedcccd6dd6177b7a5a6d1dee13d0d34d4a52e454387"
-    ]
-   ],
-   "code_sha256": "e77962baddc0910a6f0e09256724d135372616504db52ca21f9e6aea8f4660b8",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.667,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 6
-      }
-     },
-     "restatement": "`JwtService.parseClaims` rejette avec `MalformedJwtException` un token null ou blanc. Un extrait du bloc suivant impose que l'algorithme d'en-tête soit exactement `RS256`, sinon `UnsupportedJwtException`.",
-     "confidence": "high"
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null,
-    "equivalence": {
-     "equivalent": true,
-     "reason": "La réponse dit qu'un token null ou blanc est rejeté et que l'algorithme doit être exactement RS256, ce qui couvre le refus des autres algorithmes. Elle ajoute les types d'exception.",
-     "demote": "deducible"
-    }
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "words:tout",
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "session.details.md",
-     "row": 5
-    }
-   },
-   "uses": 0
-  },
-  {
-   "id": "session:rules:10",
-   "section": "rules",
-   "rank": 10,
+   "rank": 5,
    "text": "- Un jeton vérifié par la clé précédente doit avoir jti, iat et exp, et une durée au plus égale à TOKEN_VALIDITY_MS. [#a01b1edabe5a3e57-2]",
    "fact_text": "Un jeton vérifié par la clé précédente doit avoir jti, iat et exp, et une durée au plus égale à TOKEN_VALIDITY_MS",
    "consigne": null,
@@ -891,7 +599,9 @@
       }
      },
      "restatement": "`assertBoundedPreviousKeyToken` refuse (`MissingClaimException`) un jeton de l'ancienne clé sans `jti`, sans `iat` ou sans `exp`, et (`IncorrectClaimException`) un jeton dont `exp - iat` dépasse `TOKEN_VALIDITY_MS`.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -911,7 +621,9 @@
       }
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
-     "answer": "TOKEN_VALIDITY_MS vaut 1000 * 60 * 60 * 24 * 2, soit 2 jours (172 800 000 ms). assertBoundedPreviousKeyToken refuse un jeton de la clé précédente dont exp - iat dépasse cette valeur, ou qui n'a pas de jti, iat ou exp."
+     "answer": "TOKEN_VALIDITY_MS vaut 1000 * 60 * 60 * 24 * 2, soit 2 jours (172 800 000 ms). assertBoundedPreviousKeyToken refuse un jeton de la clé précédente dont exp - iat dépasse cette valeur, ou qui n'a pas de jti, iat ou exp.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -926,7 +638,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -937,9 +651,9 @@
    "uses": 0
   },
   {
-   "id": "session:rules:11",
+   "id": "session:rules:6",
    "section": "rules",
-   "rank": 11,
+   "rank": 6,
    "text": "- Au démarrage, une clé privée vide donne une paire RSA éphémère. [#6769c7a7beb96ee0-2]",
    "fact_text": "Au démarrage, une clé privée vide donne une paire RSA éphémère",
    "consigne": null,
@@ -977,7 +691,9 @@
       }
      },
      "restatement": "`initKeyMaterial` choisit la paire de clés : si `privateKeyMaterial` est null ou blanc, elle génère une paire éphémère via `ephemeralKeyPair()`, sinon elle charge la paire configurée via `configuredKeyPair()`.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -998,14 +714,18 @@
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
      "answer": "Si jwt.private-key est vide, initKeyMaterial appelle ephemeralKeyPair(), qui génère une paire RSA éphémère via RsaKeyMaterial.generateEphemeral() (EPHEMERAL_KEY_BITS = 2048) et journalise un WARN. Les jetons sont invalidés au redémarrage.",
-     "rank_in_lot": 3
+     "rank_in_lot": 3,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
     "equivalence": {
      "equivalent": true,
      "reason": "La réponse reprend la clé éphémère pour une clé privée vide, avec le WARN et l'invalidation au redémarrage, qui est une conséquence cohérente.",
-     "demote": "rediscovered"
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1017,9 +737,9 @@
    "uses": 0
   },
   {
-   "id": "session:rules:12",
+   "id": "session:rules:7",
    "section": "rules",
-   "rank": 12,
+   "rank": 7,
    "text": "- Une clé précédente de moins de 2048 bits, ou une clé privée collée à sa place, fait échouer le démarrage. [#authorization/c6230b4b8d33fca0-1] [#authorization/587ab2d0fa63dd26-1]",
    "fact_text": "Une clé précédente de moins de 2048 bits, ou une clé privée collée à sa place, fait échouer le démarrage",
    "consigne": null,
@@ -1066,6 +786,8 @@
      "restatement": "Si la clé précédente jwt.previous-public-key fait moins de 2048 bits, initKeyMaterial lève IllegalStateException. Le message cite jwt.previous-public-key et 2048 sans reprendre la valeur de la clé, et l'exception n'a pas de cause. Le test initKeyMaterial_privateKeyPastedAsPreviousKey_failsWithoutTheValue applique le même principe à une clé privée PKCS#8 collée par erreur.",
      "confidence": "high",
      "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "negation_added"
      ]
@@ -1088,7 +810,9 @@
       }
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
-     "answer": "loadPreviousKey lève IllegalStateException si jwt.previous-public-key n'est pas une clé publique SPKI valide, ce qui couvre une clé privée collée à sa place. Le seuil de 2048 bits est MIN_MODULUS_BITS dans RsaKeyMaterial, et le contrôle de taille dans publicFromSpki n'a pas été lu directement (le message d'erreur l'indique)."
+     "answer": "loadPreviousKey lève IllegalStateException si jwt.previous-public-key n'est pas une clé publique SPKI valide, ce qui couvre une clé privée collée à sa place. Le seuil de 2048 bits est MIN_MODULUS_BITS dans RsaKeyMaterial, et le contrôle de taille dans publicFromSpki n'a pas été lu directement (le message d'erreur l'indique).",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1103,7 +827,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -1112,6 +838,100 @@
    "contrary": null,
    "placed": {
     "pack_line": 43,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "session:rules:8",
+   "section": "rules",
+   "rank": 8,
+   "text": "- En cas de 401 sur le test JWKS, rétablir permitAll sur JwksController.JWKS_PATH dans SecurityConfig sans toucher à l'assertion [#authorization/6bf025d08b434efd-1] [#ca4e294476944c3f-3] `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java:171-176`.",
+   "fact_text": "En cas de 401 sur le test JWKS, rétablir permitAll sur JwksController.JWKS_PATH dans SecurityConfig sans toucher à l'assertion SecurityConfig.java",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "authorization/6bf025d08b434efd-1",
+    "session/ca4e294476944c3f-3"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
+     176,
+     176,
+     "8def13660d671ca0dfda3bc5e4b6b712f689c87d8634385e7fe83195fdc12925"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
+     176,
+     176,
+     "8def13660d671ca0dfda3bc5e4b6b712f689c87d8634385e7fe83195fdc12925"
+    ]
+   ],
+   "code_sha256": "703d367f6b00b06c2d749a10b77e87ce5bfc7027c76aa0b7f4d4d82f81f5c7f3",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": 0.0,
+      "terms": 0.0,
+      "n": {
+       "identifiers": 5,
+       "values": 1,
+       "terms": 4
+      }
+     },
+     "restatement": "Dans `SecurityConfig.securityFilterChain` (L176), la règle `requestMatchers(JwksController.JWKS_PATH).permitAll()` autorise l'accès anonyme au chemin JWKS, sans authentification JWT. L'extrait ne montre que cette ligne, répétée deux fois, donc il ne dit rien sur l'ordre des autres règles ni sur le contenu exact de `JWKS_PATH`.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": false,
+     "cost": 6,
+     "within_budget": true,
+     "covered": false,
+     "file": "",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": 0.0,
+      "terms": 0.0,
+      "n": {
+       "identifiers": 5,
+       "values": 1,
+       "terms": 4
+      }
+     },
+     "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_security_SecurityConfig.java:1",
+     "answer": ""
+    },
+    "comment": [],
+    "refute": {
+     "votes": 1,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "SecurityConfig.securityFilterChain déclare bien `.requestMatchers(JwksController.JWKS_PATH).permitAll()` (ligne 176) et le commentaire des lignes 171-175 indique que protéger ce chemin produirait des 401, ce que rien dans le fichier lu ne contredit (le test JWKS lui-même et JwtFilter n'ont pas été lus)."
+     ],
+     "evidence": [
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": false
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": 45,
     "annex_table": null
    },
    "uses": 0
@@ -1165,7 +985,9 @@
       }
      },
      "restatement": "`revokeSession` filtre la session par `userId` du caller et lève `SessionNotFoundException` si la session est absente ou appartient à un autre user, puis appelle `revokeById`. Le test d'intégration `deleteSession_ofAnotherUser_returns404_antiEnumeration` vérifie qu'un intrus reçoit 404 (jamais 403) et que la session du propriétaire reste utilisable.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1185,7 +1007,9 @@
       }
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
-     "answer": "revokeSession filtre la session par propriétaire (s.getUserId().equals(userId)) et lève SessionNotFoundException si la session est inconnue ou appartient à autrui, sans révoquer. Le test d'intégration confirme 404 pour l'intrus et 200 sur GET /api/sessions pour le propriétaire. Le mapping exception vers 404 (GlobalExceptionHandler) n'a pas été lu directement, seul le test le confirme."
+     "answer": "revokeSession filtre la session par propriétaire (s.getUserId().equals(userId)) et lève SessionNotFoundException si la session est inconnue ou appartient à autrui, sans révoquer. Le test d'intégration confirme 404 pour l'intrus et 200 sur GET /api/sessions pour le propriétaire. Le mapping exception vers 404 (GlobalExceptionHandler) n'a pas été lu directement, seul le test le confirme.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1200,7 +1024,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1259,7 +1085,9 @@
       }
      },
      "restatement": "`DELETE /others` résout l'utilisateur appelant, renvoie 401 si absent, puis extrait le jti courant en lisant le cookie `jwt` puis l'en-tête Bearer (`resolveToken`), et appelle `revokeOtherSessions(userId, currentJti)` avant de répondre 204. Le commentaire précise que ne pas résoudre le Bearer ferait `currentJti` null et révoquerait toutes les sessions.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1280,14 +1108,18 @@
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
      "answer": "DELETE /api/sessions/others appelle revokeOtherSessions(userId, currentJti) et épargne le jti courant. revokeAllSessions(userId) passe exceptJti à null au repository (revokeAllByUserIdExcept), ce qui révoque toutes les sessions actives de l'utilisateur.",
-     "rank_in_lot": 2
+     "rank_in_lot": 2,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
     "equivalence": {
      "equivalent": true,
      "reason": "DELETE /api/sessions/others épargne le jti courant, et revokeAllSessions passe null et révoque tout, comme dans la ligne.",
-     "demote": "rediscovered"
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1304,68 +1136,6 @@
    "id": "session:surface:3",
    "section": "surface",
    "rank": 3,
-   "text": "- revokeCurrentSession ne fait rien si le jti est null, sans erreur [#2df1b0746c9671ed-1].",
-   "fact_text": "revokeCurrentSession ne fait rien si le jti est null, sans erreur",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "session/2df1b0746c9671ed-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/application/services/SessionServiceImpl.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/application/services/SessionServiceImpl.java",
-     79,
-     84,
-     "91bfd3e9be33dadea5d6a169de5f21b25b6b4f12fd98bc50dda9b3c15f59bc7b"
-    ]
-   ],
-   "code_sha256": "91bfd3e9be33dadea5d6a169de5f21b25b6b4f12fd98bc50dda9b3c15f59bc7b",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 2
-      }
-     },
-     "restatement": "`revokeCurrentSession(jti)` ne fait rien si `jti` est `null` (token legacy sans jti), sinon appelle `sessionRepository.revokeByJti(jti)`.",
-     "confidence": "high"
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null,
-    "equivalence": {
-     "equivalent": true,
-     "reason": "Un jti null ne fait rien, sans erreur, dans les deux textes.",
-     "demote": "deducible"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "session.details.md",
-     "row": 6
-    }
-   },
-   "uses": 0
-  },
-  {
-   "id": "session:surface:4",
-   "section": "surface",
-   "rank": 4,
    "text": "- GET /api/sessions ne renvoie que les sessions non révoquées et non expirées, triées par dernière activité décroissante, avec current calculé sur le jti du token courant [#7ea75b50e37269a6-1] [#7ea75b50e37269a6-2] [#5b71784eb4015ed1-1].",
    "fact_text": "GET /api/sessions ne renvoie que les sessions non révoquées et non expirées, triées par dernière activité décroissante, avec current calculé sur le jti du token courant",
    "consigne": null,
@@ -1418,7 +1188,9 @@
       }
      },
      "restatement": "`findActiveByUserId` ne retourne que les sessions du user avec `revokedAt IS NULL` et `expiresAt > now`, triées par `lastActivity` décroissant, mappées en domaine. `getActiveSessions` (GET) construit ensuite la liste de `SessionResponse` en marquant la session courante via le jti extrait du cookie ou du Bearer.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1438,7 +1210,9 @@
       }
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
-     "answer": "findActiveByUserId ne renvoie que les sessions avec revokedAt IS NULL et expiresAt > now, triées par lastActivity DESC. Le flag current est calculé ailleurs, dans SessionResponse.fromDomain (Objects.equals(session.getJti(), currentJti)), et le jti n'est pas exposé dans le DTO."
+     "answer": "findActiveByUserId ne renvoie que les sessions avec revokedAt IS NULL et expiresAt > now, triées par lastActivity DESC. Le flag current est calculé ailleurs, dans SessionResponse.fromDomain (Objects.equals(session.getJti(), currentJti)), et le jti n'est pas exposé dans le DTO.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1453,7 +1227,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1464,9 +1240,9 @@
    "uses": 0
   },
   {
-   "id": "session:surface:5",
+   "id": "session:surface:4",
    "section": "surface",
-   "rank": 5,
+   "rank": 4,
    "text": "- Le test d'intégration attend du JWKS un cache max-age=300 et une seule clé RSA RS256 de signature [#3118c08c3daf1a98-1].",
    "fact_text": "Le test d'intégration attend du JWKS un cache max-age=300 et une seule clé RSA RS256 de signature",
    "consigne": null,
@@ -1504,7 +1280,9 @@
       }
      },
      "restatement": "Le test `jwks_isReachableAnonymously_andExposesOneRs256SigningKey` vérifie que l'endpoint JWKS répond 200 sans authentification, avec `Cache-Control` contenant `max-age=300`, et expose exactement une clé RSA de `use` sig, `alg` RS256, avec `kid`, `n` et `e` non vides.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1525,14 +1303,18 @@
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
      "answer": "Le test JwksEndpointIntegrationTest attend un Cache-Control contenant max-age=300 (constante CACHE_MAX_AGE = 5 minutes dans JwksController) et un seul élément dans keys, avec kty RSA, use sig et alg RS256.",
-     "rank_in_lot": 4
+     "rank_in_lot": 4,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
     "equivalence": {
      "equivalent": true,
      "reason": "Le test attend max-age=300 et une seule clé RSA RS256 de signature, dans les deux textes.",
-     "demote": "rediscovered"
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1544,9 +1326,9 @@
    "uses": 0
   },
   {
-   "id": "session:surface:6",
+   "id": "session:surface:5",
    "section": "surface",
-   "rank": 6,
+   "rank": 5,
    "text": "- Côté front, getActiveSessions valide la réponse avec SessionListSchema.parse avant de la renvoyer [#495f2c265c65c644-1].",
    "fact_text": "Côté front, getActiveSessions valide la réponse avec SessionListSchema.parse avant de la renvoyer",
    "consigne": null,
@@ -1585,7 +1367,9 @@
      },
      "restatement": "La fonction frontend getActiveSessions appelle apiClient.get('/sessions') et renvoie response.data validé par SessionListSchema.parse, qui lève une erreur si la forme de la réponse ne correspond pas au schéma Zod.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1606,14 +1390,18 @@
      },
      "job": "session:rediscover:backend_src_test_java_com_matimeline_eventmanager_infrastructure_security_JwtServiceKeyRotationTest.java:2",
      "answer": "Côté front, getActiveSessions valide la réponse avec le schéma Zod SessionListSchema.parse(response.data) avant de la renvoyer. Le schéma est défini par z.array(SessionSchema) dans types/settings.ts.",
-     "rank_in_lot": 3
+     "rank_in_lot": 3,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
     "equivalence": {
      "equivalent": true,
      "reason": "getActiveSessions valide la réponse avec SessionListSchema.parse avant de la renvoyer, dans les deux textes.",
-     "demote": "rediscovered"
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1680,7 +1468,9 @@
      },
      "restatement": "extractUsername accepte un jeton dont le kid désigne la clé précédente et qui est signé par cette clé précédente, et renvoie le sujet \"alice\".",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1702,6 +1492,8 @@
      "job": "session:rediscover:backend_src_test_java_com_matimeline_eventmanager_infrastructure_security_JwtServiceKeyRotationTest.java:2",
      "answer": "Un jeton signé par la clé précédente et dont le kid désigne la clé précédente est accepté (test extractUsername_kidOfPreviousKey_signedByPreviousKey_isAccepted). Si le kid désigne la clé courante, la clé précédente n'est pas essayée et le jeton est refusé par SignatureException. Un kid inconnu est aussi refusé par SignatureException, même si le jeton est signé par la clé précédente.",
      "rank_in_lot": 1,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "negation_added"
      ]
@@ -1719,7 +1511,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -1736,83 +1530,6 @@
    "id": "session:tests:2",
    "section": "tests",
    "rank": 2,
-   "text": "- Les tests fixent que la clé précédente exige jti et iat (MissingClaimException) [#483e95c36697e19d-1] [#d9421fd5495545ab-1], alors qu'un jeton de la clé courante sans jti passe [#1a5bbfd246169d56-1].",
-   "fact_text": "Les tests fixent que la clé précédente exige jti et iat (MissingClaimException), alors qu'un jeton de la clé courante sans jti passe",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "session/483e95c36697e19d-1",
-    "session/d9421fd5495545ab-1",
-    "session/1a5bbfd246169d56-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java",
-     201,
-     209,
-     "226b690df800446197f165141caaffcb01fcf066e4cf50ee1d681b37a09830b5"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java",
-     220,
-     228,
-     "0e2ab6d4f49c7e87dc2595e6b40ae9bd6a8a8448fa390e54def9c537fc0e686f"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java",
-     211,
-     218,
-     "db23d5e6e8618b9e6b30c18db0f51be89d629ff8b41ae3a132bda42f3ec74aa8"
-    ]
-   ],
-   "code_sha256": "777d31d731f2775f2202cb88b7231f250fbdd0c2be567258e4ba25dbee20cb74",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.571,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 7
-      }
-     },
-     "restatement": "Pour un jeton signé par la clé précédente, extractUsername lève MissingClaimException (message contenant \"jti\" ou \"iat\") si le claim jti ou iat est absent. Le test de contrôle extractUsername_currentKeyTokenWithoutJti_keepsCurrentControls montre qu'un jeton sans jti signé par la clé courante est accepté, donc la règle ne vise que la clé précédente.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null,
-    "equivalence": {
-     "equivalent": true,
-     "reason": "La clé précédente exige jti et iat (MissingClaimException), et un jeton de la clé courante sans jti passe, dans les deux textes.",
-     "demote": "deducible"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "session.details.md",
-     "row": 7
-    }
-   },
-   "uses": 0
-  },
-  {
-   "id": "session:tests:3",
-   "section": "tests",
-   "rank": 3,
    "text": "- Les tests fixent le refus des jetons alg none et HS256 signés avec la clé publiée [#eb16c532f38fe3b1-1] [#authorization/46f022e81a701cfb-1], et l'expiration reste ExpiredJwtException [#16fcb6c5e53b7fc3-1].",
    "fact_text": "Les tests fixent le refus des jetons alg none et HS256 signés avec la clé publiée, et l'expiration reste ExpiredJwtException",
    "consigne": null,
@@ -1865,7 +1582,9 @@
      },
      "restatement": "Avec une clé précédente configurée, extractUsername rejette un jeton d'algorithme none (JwtException), et rejette un HMAC HS256 signé avec les octets de la clé publique précédente, avec ou sans kid (JwtException). Un jeton de la clé précédente expiré lève ExpiredJwtException.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1885,7 +1604,9 @@
       }
      },
      "job": "session:rediscover:backend_src_test_java_com_matimeline_eventmanager_infrastructure_security_JwtServiceKeyRotationTest.java:2",
-     "answer": "Les jetons alg none et HS256 signés avec les octets de la clé publique précédente sont refusés, avec JwtException (tests lignes 258-286). L'expiration des jetons de la clé précédente est bornée par JwtService.TOKEN_VALIDITY_MS, défini comme 1000L * 60 * 60 * 24 * 2, soit 2 jours (172 800 000 ms) : un jeton qui vit plus longtemps est refusé par IncorrectClaimException (test lignes 231-241)."
+     "answer": "Les jetons alg none et HS256 signés avec les octets de la clé publique précédente sont refusés, avec JwtException (tests lignes 258-286). L'expiration des jetons de la clé précédente est bornée par JwtService.TOKEN_VALIDITY_MS, défini comme 1000L * 60 * 60 * 24 * 2, soit 2 jours (172 800 000 ms) : un jeton qui vit plus longtemps est refusé par IncorrectClaimException (test lignes 231-241).",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1900,7 +1621,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1911,79 +1634,9 @@
    "uses": 0
   },
   {
-   "id": "session:tests:4",
+   "id": "session:tests:3",
    "section": "tests",
-   "rank": 4,
-   "text": "- Les tests fixent qu'un refresh avec la clé précédente émet un cookie de la clé courante et que l'ancien cookie reçoit 401 [#0977872d236ba2f3-1], et que sans session active ce jeton reçoit 401 [#280e551beab3ee36-1].",
-   "fact_text": "Les tests fixent qu'un refresh avec la clé précédente émet un cookie de la clé courante et que l'ancien cookie reçoit 401, et que sans session active ce jeton reçoit 401",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "session/0977872d236ba2f3-1",
-    "session/280e551beab3ee36-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java",
-     162,
-     191,
-     "77f3676cbdeadc44c3f466de3fbdcd2dc45938fbb63014fc0a6e8ac7c859644c"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java",
-     193,
-     207,
-     "2d73ed5d9ff3da28defc2fbea1277063fc13eb761a03316261a6a2c3bd477174"
-    ]
-   ],
-   "code_sha256": "2f6dfa80d0b76f729bb4bd012a100dae1551ac664ea67f73bafefae626e8fae8",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": null,
-      "values": 1.0,
-      "terms": 0.833,
-      "n": {
-       "identifiers": 0,
-       "values": 1,
-       "terms": 12
-      }
-     },
-     "restatement": "Le test refresh_withTokenOfPreviousKey_issuesCookieSignedByCurrentKey attend que POST /api/auth/refresh avec un cookie jwt signé par l'ancienne clé renvoie 200 et un nouveau cookie jwt signé par la clé courante, porteur d'un jti non vide. Il vérifie aussi que le nouveau cookie ouvre GET /api/sessions (200) et que l'ancien cookie y reçoit 401. Le test protectedRoute_withTokenOfPreviousKey_withoutActiveSession_returns401 montre qu'un jeton signé par la clé précédente, avec jti et non expiré, reçoit 401 sur /api/sessions sans session active.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null,
-    "equivalence": {
-     "equivalent": true,
-     "reason": "Refresh avec la clé précédente émet un cookie de la clé courante, l'ancien cookie reçoit 401, et sans session active le jeton reçoit 401. Tous les éléments se retrouvent.",
-     "demote": "deducible"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "session.details.md",
-     "row": 8
-    }
-   },
-   "uses": 0
-  },
-  {
-   "id": "session:tests:5",
-   "section": "tests",
-   "rank": 5,
+   "rank": 3,
    "text": "- Les tests fixent qu'une session révoquée (DELETE, logout) rend le cookie inutilisable en 401 sur sessions, me et refresh [#e8702e2e8b84b510-1] [#974887b2ab9e5056-1] [#45ca44ddedec74ce-1].",
    "fact_text": "Les tests fixent qu'une session révoquée (DELETE, logout) rend le cookie inutilisable en 401 sur sessions, me et refresh",
    "consigne": null,
@@ -2036,7 +1689,9 @@
      },
      "restatement": "Le test protectedRequest_withValidToken_succeeds_thenRevoked_returns401 montre que, après DELETE /api/sessions/{id} sur la session courante (204), le même jeton reçoit 401 sur GET /api/sessions. Le test me_afterRevocation_returns401_revokedJtiRejected montre que GET /api/auth/me renvoie 200 avant la révocation puis 401 après, car /api/auth/** contourne JwtFilter et /me vérifie donc lui-même le jti révoqué.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2056,7 +1711,9 @@
       }
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
-     "answer": "SessionRevocationIntegrationTest vérifie qu'après DELETE de la session (ou logout), le même cookie renvoie 401 sur GET /api/sessions, GET /api/auth/me et POST /api/auth/refresh (avec error unauthorized pour refresh)."
+     "answer": "SessionRevocationIntegrationTest vérifie qu'après DELETE de la session (ou logout), le même cookie renvoie 401 sur GET /api/sessions, GET /api/auth/me et POST /api/auth/refresh (avec error unauthorized pour refresh).",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2071,7 +1728,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2082,9 +1741,9 @@
    "uses": 0
   },
   {
-   "id": "session:tests:6",
+   "id": "session:tests:4",
    "section": "tests",
-   "rank": 6,
+   "rank": 4,
    "text": "- Les tests fixent que revokeSession d'une session d'autrui lève SessionNotFoundException sans révoquer [#cc657e2c785c1f7b-1], et que le jti n'est jamais sérialisé [#1f74ef3f450205c2-1].",
    "fact_text": "Les tests fixent que revokeSession d'une session d'autrui lève SessionNotFoundException sans révoquer, et que le jti n'est jamais sérialisé",
    "consigne": null,
@@ -2130,7 +1789,9 @@
       }
      },
      "restatement": "Le test unitaire `revokeSession_ownedByOther_throws404_andDoesNotRevoke` vérifie qu'un `revokeSession` par un autre user que le propriétaire lève `SessionNotFoundException` et que `revokeById` n'est jamais appelé. Le test d'intégration `getSessions_listsOnlyCallerSessions_ownership` vérifie que GET /api/sessions ne renvoie que les sessions du caller (taille 1) et que le champ `jti` n'apparaît pas dans le JSON.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2151,14 +1812,18 @@
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
      "answer": "Le test SessionServiceImplTest vérifie que revokeSession sur une session d'autrui lève SessionNotFoundException (assertThrows) et que revokeById n'est jamais appelé (verify never). Le test SessionRevocationIntegrationTest vérifie que la réponse JSON ne contient pas la chaîne \"jti\".",
-     "rank_in_lot": 5
+     "rank_in_lot": 5,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
     "equivalence": {
      "equivalent": true,
      "reason": "Revoke d'une session d'autrui lève SessionNotFoundException sans révoquer, et le jti n'apparaît pas dans le JSON. Les deux points se retrouvent.",
-     "demote": "rediscovered"
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2170,9 +1835,9 @@
    "uses": 0
   },
   {
-   "id": "session:tests:7",
+   "id": "session:tests:5",
    "section": "tests",
-   "rank": 7,
+   "rank": 5,
    "text": "- Les tests fixent que DELETE /api/sessions/others garde la session courante [#b8f1900ebbd8769a-1], avec un jti pris du Bearer ou du cookie [#5762506a39094d45-1] [#ac879a4ffcbc1f3e-1].",
    "fact_text": "Les tests fixent que DELETE /api/sessions/others garde la session courante, avec un jti pris du Bearer ou du cookie",
    "consigne": null,
@@ -2226,7 +1891,9 @@
      },
      "restatement": "Le test deleteOthers_revokesAllButCurrent vérifie que DELETE /api/sessions/others (204) révoque les autres sessions : la session \"first\" reçoit 401 sur GET /api/sessions, tandis que la session courante reste en 200 et ne voit qu'une seule entrée, marquée current à true.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2246,7 +1913,9 @@
       }
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
-     "answer": "SessionControllerTest vérifie que DELETE /api/sessions/others transmet à revokeOtherSessions le jti \"jti-current\" résolu depuis le Bearer (sans cookie) et \"jti-cookie\" résolu depuis le cookie. Le cookie prime si les deux sont présents."
+     "answer": "SessionControllerTest vérifie que DELETE /api/sessions/others transmet à revokeOtherSessions le jti \"jti-current\" résolu depuis le Bearer (sans cookie) et \"jti-cookie\" résolu depuis le cookie. Le cookie prime si les deux sont présents.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2261,7 +1930,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2272,9 +1943,9 @@
    "uses": 0
   },
   {
-   "id": "session:tests:8",
+   "id": "session:tests:6",
    "section": "tests",
-   "rank": 8,
+   "rank": 6,
    "text": "- Les tests fixent que le JWKS ne publie que kty, use, alg, kid, n et e, deux clés si une précédente existe [#781ac327fdc9ffe0-1] [#db09f49800002a25-1].",
    "fact_text": "Les tests fixent que le JWKS ne publie que kty, use, alg, kid, n et e, deux clés si une précédente existe",
    "consigne": null,
@@ -2321,6 +1992,8 @@
      "restatement": "Le test jwks_neverExposesPrivateKeyParameters vérifie que la première clé du JWKS ne expose que les propriétés kty, use, alg, kid, n et e, sans paramètres privés. La variante jwks_withPreviousKey_neverExposesPrivateKeyParameters exige deux clés publiées (courante et précédente) et applique le même contrôle à chacune.",
      "confidence": "high",
      "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "condition:si"
      ]
@@ -2343,7 +2016,9 @@
       }
      },
      "job": "session:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_SessionServiceImpl.java:1",
-     "answer": "Le test JwksEndpointIntegrationTest vérifie que chaque clé publiée ne porte que kty, use, alg, kid, n et e (containsExactlyInAnyOrder). Avec une clé précédente configurée, le test attend deux clés (jwt.previous-public-key)."
+     "answer": "Le test JwksEndpointIntegrationTest vérifie que chaque clé publiée ne porte que kty, use, alg, kid, n et e (containsExactlyInAnyOrder). Avec une clé précédente configurée, le test attend deux clés (jwt.previous-public-key).",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2358,7 +2033,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -2372,9 +2049,9 @@
    "uses": 0
   },
   {
-   "id": "session:tests:9",
+   "id": "session:tests:7",
    "section": "tests",
-   "rank": 9,
+   "rank": 7,
    "text": "- Les tests fixent le WARN de rotation avec le kid précédent, sans la valeur publique [#952ce4acdaa32882-1], et l'absence de requête anonyme créant une HttpSession [#7cb3ad7cd9d81378-1].",
    "fact_text": "Les tests fixent le WARN de rotation avec le kid précédent, sans la valeur publique, et l'absence de requête anonyme créant une HttpSession",
    "consigne": null,
@@ -2421,7 +2098,9 @@
      },
      "restatement": "Au démarrage avec une clé précédente, initKeyMaterial journalise un avertissement de rotation contenant le mot \"Rotation\", le kid de la clé précédente et la mention \"48 h\", sans y inclure la valeur SPKI de la clé.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2442,14 +2121,18 @@
      },
      "job": "session:rediscover:backend_src_test_java_com_matimeline_eventmanager_infrastructure_security_JwtServiceKeyRotationTest.java:2",
      "answer": "Le test fixe le WARN de rotation émis avec le kid de la clé précédente, la mention « 48 h », et sans la valeur publique (le log.warn de JwtService est aux lignes 86-88). L'absence de requête anonyme créant une session est fixée par StatelessSessionGuardTest : une requête anonyme ne crée ni HttpSession ni cookie JSESSIONID (lignes 44-52), la policy étant STATELESS.",
-     "rank_in_lot": 2
+     "rank_in_lot": 2,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
     "equivalence": {
      "equivalent": true,
      "reason": "Le WARN de rotation avec le kid précédent, sans la valeur publique, et l'absence de HttpSession pour une requête anonyme sont couverts. La réponse ajoute la mention 48 h.",
-     "demote": "rediscovered"
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2566,7 +2249,9 @@
       "over_budget": 0,
       "unproven": 0,
       "contradicted": 3
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2677,7 +2362,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2788,7 +2475,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2920,13 +2609,17 @@
        "line_end": 118,
        "evidence": "String jwtToken = jwtService.generateToken(authentication);"
       }
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "confirm": {
      "confirmed": false,
      "guard": -1,
      "reason": "L'invariant absent est que tout jeton accepté par le filtre porte un jti révocable. Le garde-fou montre seulement que le login utilise la variante Authentication, il n'empêche ni l'émission par generateToken(String) ni l'acceptation d'un jeton sans jti par le filtre, et ne corrige pas la javadoc.",
-     "guards_sent": 1
+     "guards_sent": 1,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -2941,237 +2634,541 @@
    "uses": 0
   },
   {
-   "id": "session:alerts:3",
-   "section": "alerts",
-   "rank": 3,
-   "text": "- Selon la javadoc de `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java:64-70`, un 401 sur ce test signale que la whitelist de SecurityConfig a sauté [#e0b547f9c3a392c8-1]. Le test attend bien un 200 sans authentification [#3118c08c3daf1a98-1]. Corriger la whitelist et ne pas modifier l'assertion.",
-   "fact_text": "Selon la javadoc de JwksEndpointIntegrationTest.java, un 401 sur ce test signale que la whitelist de SecurityConfig a sauté. Le test attend bien un 200 sans authentification",
-   "consigne": "Corriger la whitelist et ne pas modifier l'assertion",
-   "consigne_dropped": false,
-   "cites": [
-    "session/e0b547f9c3a392c8-1",
-    "session/3118c08c3daf1a98-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java",
-     64,
-     70,
-     "e41a8f569581607e46265b498808d7abfa9afad00040b706ad1496c368fb2006"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java",
-     71,
-     84,
-     "c5854880fb8f1646e81129968feed78996df41f26cba5bfb9eaeebdaca98ccb0"
-    ]
-   ],
-   "code_sha256": "d14a9045f42f42f3b68e58a5e574b3bc6bc2e724b1c0abb9e3ed4ec5509cc471",
-   "verdict": "drop",
-   "reason": "guarded_elsewhere",
-   "final": true,
-   "measures": {
-    "fidelity": {
-     "fact_supported": true,
-     "consigne_supported": true,
-     "reason": "Le constat est porté par le fait session/e0b547f9c3a392c8-1 (la javadoc associe un 401 à une whitelist cassée) et par le fait session/3118c08c3daf1a98-1 (le test attend un 200 anonyme) ; la consigne de corriger la whitelist découle de la javadoc citée, qui désigne la whitelist comme cause, et l'interdiction de modifier l'assertion y figure aussi."
-    },
-    "deduce": null,
-    "rediscover": null,
-    "comment": [
-     {
-      "id": "session/e0b547f9c3a392c8-1",
-      "verdict": "unverifiable"
-     }
-    ],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "Le test attend bien 200 (L74) et la javadoc L67-70 renvoie à la whitelist de SecurityConfig. La consigne est cohérente : SecurityConfig L176 contient permitAll pour JwksController.JWKS_PATH.",
-      "SecurityConfig L176 déclare bien la whitelist de JWKS_PATH en permitAll. Le test attend un 200 anonyme (L73-74), donc la consigne de corriger la whitelist sans toucher l'assertion est cohérente avec le code.",
-      "JwksEndpointIntegrationTest attend bien un 200 anonyme (L73-74). SecurityConfig L176 porte la whitelist de JwksController.JWKS_PATH, donc la consigne de corriger la whitelist plutôt que l'assertion est cohérente avec le code."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "supported",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "guards",
-      "outcome": "guarded",
-      "votes": 3,
-      "supporters": 2,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "jwks|well-known (backend/src)",
-         "found": "JwksController.JWKS_PATH, SecurityConfig L176 permitAll, test d'intégration."
-        },
-        {
-         "tool": "Read",
-         "target": "SecurityConfig.java L168-177",
-         "found": "Commentaire et permitAll sur JWKS_PATH."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "jwks dans infrastructure/*Security*.java",
-         "found": "SecurityConfig L171-176 : .requestMatchers(JwksController.JWKS_PATH).permitAll()."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "well-known|permitAll (infrastructure/security)",
-         "found": "SecurityConfig L176 : .requestMatchers(JwksController.JWKS_PATH).permitAll()."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0,
-      "evidence": [
-       {
-        "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-        "line_start": 171,
-        "line_end": 176,
-        "evidence": ".requestMatchers(JwksController.JWKS_PATH).permitAll()",
-        "evidence_check": "exact",
-        "kind": "security",
-        "effect": "Le chemin JWKS est whitelisté, donc accessible sans authentification."
-       },
-       {
-        "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-        "line_start": 176,
-        "line_end": 176,
-        "evidence": ".requestMatchers(JwksController.JWKS_PATH).permitAll()",
-        "evidence_check": "exact",
-        "kind": "security",
-        "effect": "JWKS_PATH est ouvert sans authentification dans la chaîne de sécurité, ce que le test anonyme vérifie."
-       }
-      ],
-      "promote": {
-       "text": "En cas de 401 sur le test JWKS, rétablir permitAll sur JwksController.JWKS_PATH dans SecurityConfig sans toucher à l'assertion.",
-       "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-       "line_start": 171,
-       "line_end": 176,
-       "evidence": ".requestMatchers(JwksController.JWKS_PATH).permitAll()",
-       "cites": [
-        "authorization/6bf025d08b434efd-1",
-        "session/ca4e294476944c3f-3"
-       ]
-      }
-     }
-    },
-    "confirm": {
-     "confirmed": true,
-     "guard": 0,
-     "reason": "L'invariant est que JWKS_PATH est accessible anonymement via la whitelist de SecurityConfig. La ligne permitAll() sur JwksController.JWKS_PATH, avec son commentaire, garantit cela, donc la javadoc (401 signifie whitelist sautée) est cohérente avec le test qui attend 200.",
-     "guards_sent": 2
-    }
-   },
-   "contrary": null,
-   "check": "guards",
-   "guard": [
-    {
-     "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-     "line_start": 171,
-     "line_end": 176,
-     "evidence": ".requestMatchers(JwksController.JWKS_PATH).permitAll()",
-     "evidence_check": "exact",
-     "kind": "security",
-     "effect": "Le chemin JWKS est whitelisté, donc accessible sans authentification."
-    },
-    {
-     "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-     "line_start": 176,
-     "line_end": 176,
-     "evidence": ".requestMatchers(JwksController.JWKS_PATH).permitAll()",
-     "evidence_check": "exact",
-     "kind": "security",
-     "effect": "JWKS_PATH est ouvert sans authentification dans la chaîne de sécurité, ce que le test anonyme vérifie."
-    }
-   ],
-   "promote": {
-    "text": "En cas de 401 sur le test JWKS, rétablir permitAll sur JwksController.JWKS_PATH dans SecurityConfig sans toucher à l'assertion.",
-    "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-    "line_start": 171,
-    "line_end": 176,
-    "evidence": ".requestMatchers(JwksController.JWKS_PATH).permitAll()",
-    "cites": [
-     "authorization/6bf025d08b434efd-1",
-     "session/ca4e294476944c3f-3"
-    ]
-   },
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "session:rules:p1",
+   "id": "session:rules:annex:f6f51be9",
    "section": "rules",
-   "rank": 0,
-   "text": "- En cas de 401 sur le test JWKS, rétablir permitAll sur JwksController.JWKS_PATH dans SecurityConfig sans toucher à l'assertion [#authorization/6bf025d08b434efd-1] [#ca4e294476944c3f-3] `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java:171-176`.",
-   "fact_text": "En cas de 401 sur le test JWKS, rétablir permitAll sur JwksController.JWKS_PATH dans SecurityConfig sans toucher à l'assertion SecurityConfig.java",
+   "rank": 3,
+   "text": "- Le modèle Session.isActive ne regarde que revokedAt, sans l'expiration. [#3f43cda45ff96445-1]",
+   "fact_text": "Le modèle Session.isActive ne regarde que revokedAt, sans l'expiration",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "authorization/6bf025d08b434efd-1",
-    "session/ca4e294476944c3f-3"
+    "session/3f43cda45ff96445-1"
    ],
    "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java"
+    "backend:src/main/java/com/matimeline/eventmanager/domain/models/Session.java"
    ],
    "ranges": [
     [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-     176,
-     176,
-     "8def13660d671ca0dfda3bc5e4b6b712f689c87d8634385e7fe83195fdc12925"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-     176,
-     176,
-     "8def13660d671ca0dfda3bc5e4b6b712f689c87d8634385e7fe83195fdc12925"
+     "backend:src/main/java/com/matimeline/eventmanager/domain/models/Session.java",
+     86,
+     89,
+     "928a241ed145367c887d3af205a154b08e4d4ea2e08512f7ec15e7481e33a12c"
     ]
    ],
-   "code_sha256": "703d367f6b00b06c2d749a10b77e87ce5bfc7027c76aa0b7f4d4d82f81f5c7f3",
-   "verdict": "admit",
-   "reason": "promoted",
+   "code_sha256": "928a241ed145367c887d3af205a154b08e4d4ea2e08512f7ec15e7481e33a12c",
+   "verdict": "annex",
+   "reason": "deducible",
    "final": true,
    "measures": {
     "fidelity": null,
-    "deduce": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.5,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 4
+      }
+     },
+     "restatement": "`Session.isActive()` renvoie `true` uniquement si `revokedAt` est nul. Le contrôle d'expiration n'est pas fait ici.",
+     "confidence": "high"
+    },
     "rediscover": null,
     "comment": [],
-    "refute": null
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La réponse dit que Session.isActive ne regarde que revokedAt et ne fait pas le contrôle d'expiration, ce qui reprend la ligne.",
+     "demote": "deducible"
+    }
    },
    "contrary": null,
-   "promoted_from": "session:alerts:3",
-   "guard_range": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-    171,
-    176
-   ],
    "placed": {
-    "pack_line": 45,
-    "annex_table": null
+    "pack_line": null,
+    "annex_table": {
+     "part": "session.details.md",
+     "row": 1
+    }
    },
-   "uses": 0
+   "uses": 0,
+   "carried_from": "2026-12-16T10:00:00Z"
+  },
+  {
+   "id": "session:rules:annex:ad0c1863",
+   "section": "rules",
+   "rank": 4,
+   "text": "- Le filtre ignore les chemins qui commencent par /api/auth. [#fdd139bf8bd1a5f1-1]",
+   "fact_text": "Le filtre ignore les chemins qui commencent par /api/auth",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "session/fdd139bf8bd1a5f1-1"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtFilter.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtFilter.java",
+     106,
+     108,
+     "f61120e4221bef924bd637dab802c5fcbe63bfbc11fab8b9b57eb57afd257a3a"
+    ]
+   ],
+   "code_sha256": "f61120e4221bef924bd637dab802c5fcbe63bfbc11fab8b9b57eb57afd257a3a",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": null,
+      "values": null,
+      "terms": 0.6,
+      "n": {
+       "identifiers": 0,
+       "values": 0,
+       "terms": 5
+      }
+     },
+     "restatement": "`JwtFilter.shouldNotFilter` exclut du filtre toutes les requêtes dont le chemin servlet commence par `/api/auth`.",
+     "confidence": "high"
+    },
+    "rediscover": null,
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Les chemins commençant par /api/auth sont exclus du filtre dans les deux textes.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "session.details.md",
+     "row": 2
+    }
+   },
+   "uses": 0,
+   "carried_from": "2026-12-16T10:00:00Z"
+  },
+  {
+   "id": "session:rules:annex:1d6708d5",
+   "section": "rules",
+   "rank": 6,
+   "text": "- La révocation des autres sessions d'un user épargne exceptJti s'il est fourni et renvoie le nombre de lignes modifiées. [#bc24459718a8de0e-2]",
+   "fact_text": "La révocation des autres sessions d'un user épargne exceptJti s'il est fourni et renvoie le nombre de lignes modifiées",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "session/bc24459718a8de0e-2"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/SessionRepositoryJpaImpl.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/SessionRepositoryJpaImpl.java",
+     111,
+     130,
+     "1fab74991d40db419abdeed467f5ba3219238eb0d921102089c5f0584dc4eab3"
+    ]
+   ],
+   "code_sha256": "1fab74991d40db419abdeed467f5ba3219238eb0d921102089c5f0584dc4eab3",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.556,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 9
+      }
+     },
+     "restatement": "`revokeAllByUserIdExcept` : si `exceptJti` est `null`, révoque toutes les sessions actives du user ; sinon révoque les sessions actives du user dont `jti <> exceptJti`, en épargnant la session courante. Retourne le nombre de lignes modifiées.",
+     "confidence": "high"
+    },
+    "rediscover": null,
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La réponse couvre l'épargne de exceptJti, le cas null qui révoque tout, et le retour du nombre de lignes modifiées.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "session.details.md",
+     "row": 3
+    }
+   },
+   "uses": 0,
+   "carried_from": "2026-12-16T10:00:00Z"
+  },
+  {
+   "id": "session:rules:annex:ee1d6807",
+   "section": "rules",
+   "rank": 8,
+   "text": "- Un refresh avec un jti révoqué répond 401 avec error valant unauthorized. [#6a766398da9796d2-1]",
+   "fact_text": "Un refresh avec un jti révoqué répond 401 avec error valant unauthorized",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "session/6a766398da9796d2-1"
+   ],
+   "files": [
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/SessionRevocationIntegrationTest.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/SessionRevocationIntegrationTest.java",
+     272,
+     276,
+     "fd7b15bc00610d4202d4eeb4df0a3b0954b294b8220807afc22107670bed8670"
+    ]
+   ],
+   "code_sha256": "fd7b15bc00610d4202d4eeb4df0a3b0954b294b8220807afc22107670bed8670",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": null,
+      "values": 1.0,
+      "terms": 0.667,
+      "n": {
+       "identifiers": 0,
+       "values": 1,
+       "terms": 6
+      }
+     },
+     "restatement": "Après POST /api/auth/logout, un POST /api/auth/refresh avec le même jeton, dont le jti est révoqué, renvoie 401 avec le corps JSON dont le champ error vaut \"unauthorized\".",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": null,
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Un refresh avec un jti révoqué renvoie 401 avec error égal à unauthorized, dans les deux textes.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "session.details.md",
+     "row": 4
+    }
+   },
+   "uses": 0,
+   "carried_from": "2026-12-16T10:00:00Z"
+  },
+  {
+   "id": "session:rules:annex:14c2964b",
+   "section": "rules",
+   "rank": 9,
+   "text": "- Tout algorithme d'en-tête autre que RS256 est refusé, et un jeton null ou blanc est refusé. [#f1306e305069dfd4-1] [#8c65c6d6ba12890e-1]",
+   "fact_text": "Tout algorithme d'en-tête autre que RS256 est refusé, et un jeton null ou blanc est refusé",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "session/f1306e305069dfd4-1",
+    "session/8c65c6d6ba12890e-1"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
+     286,
+     291,
+     "5e39599302b9443e8fbae9c3a0870a55b225ef019e34bfc56571577b93d24f00"
+    ],
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
+     280,
+     283,
+     "eda5eba763ed42badfccdedcccd6dd6177b7a5a6d1dee13d0d34d4a52e454387"
+    ]
+   ],
+   "code_sha256": "e77962baddc0910a6f0e09256724d135372616504db52ca21f9e6aea8f4660b8",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.667,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 6
+      }
+     },
+     "restatement": "`JwtService.parseClaims` rejette avec `MalformedJwtException` un token null ou blanc. Un extrait du bloc suivant impose que l'algorithme d'en-tête soit exactement `RS256`, sinon `UnsupportedJwtException`.",
+     "confidence": "high"
+    },
+    "rediscover": null,
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La réponse dit qu'un token null ou blanc est rejeté et que l'algorithme doit être exactement RS256, ce qui couvre le refus des autres algorithmes. Elle ajoute les types d'exception.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "words:tout",
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "session.details.md",
+     "row": 5
+    }
+   },
+   "uses": 0,
+   "carried_from": "2026-12-16T10:00:00Z"
+  },
+  {
+   "id": "session:surface:annex:c733e4ba",
+   "section": "surface",
+   "rank": 3,
+   "text": "- revokeCurrentSession ne fait rien si le jti est null, sans erreur [#2df1b0746c9671ed-1].",
+   "fact_text": "revokeCurrentSession ne fait rien si le jti est null, sans erreur",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "session/2df1b0746c9671ed-1"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/application/services/SessionServiceImpl.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/application/services/SessionServiceImpl.java",
+     79,
+     84,
+     "91bfd3e9be33dadea5d6a169de5f21b25b6b4f12fd98bc50dda9b3c15f59bc7b"
+    ]
+   ],
+   "code_sha256": "91bfd3e9be33dadea5d6a169de5f21b25b6b4f12fd98bc50dda9b3c15f59bc7b",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.5,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 2
+      }
+     },
+     "restatement": "`revokeCurrentSession(jti)` ne fait rien si `jti` est `null` (token legacy sans jti), sinon appelle `sessionRepository.revokeByJti(jti)`.",
+     "confidence": "high"
+    },
+    "rediscover": null,
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Un jti null ne fait rien, sans erreur, dans les deux textes.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "session.details.md",
+     "row": 6
+    }
+   },
+   "uses": 0,
+   "carried_from": "2026-12-16T10:00:00Z"
+  },
+  {
+   "id": "session:tests:annex:3111dd81",
+   "section": "tests",
+   "rank": 2,
+   "text": "- Les tests fixent que la clé précédente exige jti et iat (MissingClaimException) [#483e95c36697e19d-1] [#d9421fd5495545ab-1], alors qu'un jeton de la clé courante sans jti passe [#1a5bbfd246169d56-1].",
+   "fact_text": "Les tests fixent que la clé précédente exige jti et iat (MissingClaimException), alors qu'un jeton de la clé courante sans jti passe",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "session/483e95c36697e19d-1",
+    "session/d9421fd5495545ab-1",
+    "session/1a5bbfd246169d56-1"
+   ],
+   "files": [
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java",
+     201,
+     209,
+     "226b690df800446197f165141caaffcb01fcf066e4cf50ee1d681b37a09830b5"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java",
+     220,
+     228,
+     "0e2ab6d4f49c7e87dc2595e6b40ae9bd6a8a8448fa390e54def9c537fc0e686f"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java",
+     211,
+     218,
+     "db23d5e6e8618b9e6b30c18db0f51be89d629ff8b41ae3a132bda42f3ec74aa8"
+    ]
+   ],
+   "code_sha256": "777d31d731f2775f2202cb88b7231f250fbdd0c2be567258e4ba25dbee20cb74",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.571,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 7
+      }
+     },
+     "restatement": "Pour un jeton signé par la clé précédente, extractUsername lève MissingClaimException (message contenant \"jti\" ou \"iat\") si le claim jti ou iat est absent. Le test de contrôle extractUsername_currentKeyTokenWithoutJti_keepsCurrentControls montre qu'un jeton sans jti signé par la clé courante est accepté, donc la règle ne vise que la clé précédente.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": null,
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La clé précédente exige jti et iat (MissingClaimException), et un jeton de la clé courante sans jti passe, dans les deux textes.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "session.details.md",
+     "row": 7
+    }
+   },
+   "uses": 0,
+   "carried_from": "2026-12-16T10:00:00Z"
+  },
+  {
+   "id": "session:tests:annex:016b2611",
+   "section": "tests",
+   "rank": 4,
+   "text": "- Les tests fixent qu'un refresh avec la clé précédente émet un cookie de la clé courante et que l'ancien cookie reçoit 401 [#0977872d236ba2f3-1], et que sans session active ce jeton reçoit 401 [#280e551beab3ee36-1].",
+   "fact_text": "Les tests fixent qu'un refresh avec la clé précédente émet un cookie de la clé courante et que l'ancien cookie reçoit 401, et que sans session active ce jeton reçoit 401",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "session/0977872d236ba2f3-1",
+    "session/280e551beab3ee36-1"
+   ],
+   "files": [
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java",
+     162,
+     191,
+     "77f3676cbdeadc44c3f466de3fbdcd2dc45938fbb63014fc0a6e8ac7c859644c"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/KeyRotationSessionIntegrationTest.java",
+     193,
+     207,
+     "2d73ed5d9ff3da28defc2fbea1277063fc13eb761a03316261a6a2c3bd477174"
+    ]
+   ],
+   "code_sha256": "2f6dfa80d0b76f729bb4bd012a100dae1551ac664ea67f73bafefae626e8fae8",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": null,
+      "values": 1.0,
+      "terms": 0.833,
+      "n": {
+       "identifiers": 0,
+       "values": 1,
+       "terms": 12
+      }
+     },
+     "restatement": "Le test refresh_withTokenOfPreviousKey_issuesCookieSignedByCurrentKey attend que POST /api/auth/refresh avec un cookie jwt signé par l'ancienne clé renvoie 200 et un nouveau cookie jwt signé par la clé courante, porteur d'un jti non vide. Il vérifie aussi que le nouveau cookie ouvre GET /api/sessions (200) et que l'ancien cookie y reçoit 401. Le test protectedRoute_withTokenOfPreviousKey_withoutActiveSession_returns401 montre qu'un jeton signé par la clé précédente, avec jti et non expiré, reçoit 401 sur /api/sessions sans session active.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": null,
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Refresh avec la clé précédente émet un cookie de la clé courante, l'ancien cookie reçoit 401, et sans session active le jeton reçoit 401. Tous les éléments se retrouvent.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "session.details.md",
+     "row": 8
+    }
+   },
+   "uses": 0,
+   "carried_from": "2026-12-16T10:00:00Z"
   },
   {
    "id": "session:rules:hold:0dac718e",
@@ -3242,7 +3239,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-25T15:00:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "e4bbc2c8106ffe60b2b0805bb52729d7501bbd93b6fd1c526c68d4ed2fa85a35",
    "rechecked_at": "2026-12-14T12:00:00+01:00",
@@ -3320,7 +3317,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-25T15:00:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "0dc2ea1c3db6dd96203e36cea89c448a8b02475839497d68ef15d56808d5f8ff",
    "rechecked_at": "2026-12-14T12:00:00+01:00",
@@ -3390,7 +3387,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-25T15:00:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "0783c4a0c8ee2d3f6df4747ba90b8c22d39a51003d5f89bec7bc1e099a9dac7a",
    "rechecked_at": "2026-12-14T12:00:00+01:00",
@@ -3468,7 +3465,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-25T15:00:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "9997af0e60e2b6720f72df0bf374fa0bc49b1642d1f4b16b10dcfa3f3afba982",
    "rechecked_at": "2026-12-14T12:00:00+01:00",
@@ -3492,6 +3489,8 @@
    "code_file": "",
    "invalid": false,
    "cache_digest": "929212170b348e3ec9874bfbb8f1aa2a71502c745d31b6615ac37ad2c80ccea0",
+   "reused": true,
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "session:questions:1"
    ],
@@ -3508,24 +3507,10 @@
    "code_file": "",
    "invalid": false,
    "cache_digest": "f6dc382af9a805a1460694178423ff47e6dc783d948fbeb875e353f447bea78e",
+   "reused": true,
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "session:questions:2"
-   ],
-   "structure_rows_removed": []
-  },
-  {
-   "id": "session/e0b547f9c3a392c8-1",
-   "verdict": "unverifiable",
-   "code_says": "Le test jwks_isReachableAnonymously_andExposesOneRs256SigningKey effectue une requête GET anonyme sur JwksController.JWKS_PATH et attend un 200 avec Cache-Control max-age=300 et une seule clé RS256. Le fichier ne contient ni configuration de SecurityConfig ni lien causal entre un 401 et la whitelist.",
-   "code_line_start": 0,
-   "code_line_end": 0,
-   "code_evidence": "",
-   "evidence_check": null,
-   "code_file": "",
-   "invalid": false,
-   "cache_digest": "43e7b8bcb8bc1dbb2371317fe60c209d5c3b6969fd983def0cd6e640611234b5",
-   "cited_by": [
-    "session:alerts:3"
    ],
    "structure_rows_removed": []
   }
@@ -3542,6 +3527,8 @@
   "session/a01b1edabe5a3e57-2",
   "authorization/c6230b4b8d33fca0-1",
   "authorization/587ab2d0fa63dd26-1",
+  "authorization/6bf025d08b434efd-1",
+  "session/ca4e294476944c3f-3",
   "session/b02b89ecab5f6e75-1",
   "session/a91119d810dc7730-1",
   "session/7ea75b50e37269a6-1",
@@ -3564,33 +3551,31 @@
   "session/006947cc53eba39f-1",
   "session/2731b3f667dbf6bb-1",
   "session/aadbb406fc45f69a-1",
-  "session/18ac6a4eeb2d5d37-1",
-  "authorization/6bf025d08b434efd-1",
-  "session/ca4e294476944c3f-3"
+  "session/18ac6a4eeb2d5d37-1"
  ],
  "counts": {
-  "units": 39,
+  "units": 38,
   "admit": 26,
   "annex": 8,
-  "drop": 1,
+  "drop": 0,
   "hold": 4,
   "pending": 0,
   "hold_new": 0,
   "hold_carried": 4,
   "guard_unconfirmed": 1,
   "guard_kept": 3,
-  "equivalence_sent": 15,
-  "equivalence_confirmed": 15,
+  "equivalence_sent": 0,
+  "equivalence_confirmed": 7,
   "equivalence_kept": 0,
   "consigne_before_unsupported": 0,
   "consigne_after_dropped": 0,
   "structure_rows_removed": 0,
   "framework": 0,
-  "guarded_elsewhere": 1,
+  "guarded_elsewhere": 0,
   "resolved": 0,
   "restricted": 0,
   "counterexample": 0,
-  "promoted": 1,
+  "promoted": 0,
   "kept_for": {
    "rediscovered": 7
   },
@@ -3601,19 +3586,16 @@
  "answers": [],
  "budget_cut": [],
  "structure_rows_removed": [],
- "notes": [
-  "règle promue depuis session:alerts:3 : - En cas de 401 sur le test JWKS, rétablir permitAll sur JwksController.JWKS_PATH dans SecurityConfig sans toucher à l'assertion [#authorization/6bf025d08b434efd-1] [#ca4e294476944c3f-3] `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java:171-176`.",
-  "session:rules:annex:077bc7c2 : unité annex dont la ligne n'est plus dans l'annexe, non reportée"
- ],
+ "notes": [],
  "base_sha256_after": "7d687e9879951c30affd6949b27b062788d026312ea65f7ac71ea0c2e8e32518",
  "bases_touched": {
   "authorization": {
    "fingerprint": "52cbf43f73c195772c81b556704b581ba276e2e490f8d4e06a613c60f2c92e6c",
-   "sha256_after": "6154c17e68b1cd6c455464c9053081d03f9ac5dd8e26effde632ad9d4b1b3fbe"
+   "sha256_after": "4e820b8bc26c2ca74a4b764ebbd53488444b2cad4635e450366c5c7602cb13c6"
   },
   "integrations": {
-   "fingerprint": "10ada0b4ae2590e022ec27d4960b9cd1dec710ce83e0400f8f975437c3ee79c4",
-   "sha256_after": "c1bc105075ed9c05711c88c469712979c4a41dbec91dcf6450dcef728cdca57e"
+   "fingerprint": "a819b6342fecb9840eaa669e2d538036bf43c6b7c33a08624924cd93dacdb9f0",
+   "sha256_after": "81f07030918c8660bc3e07c5cba4c8b5c2423fc2be59648253274542031667ca"
   },
   "session": {
    "fingerprint": "206adcfcc46a99695e2b05a37ab6780d4ab92bdbe5452f70b25cbf5d436fcd7f",
