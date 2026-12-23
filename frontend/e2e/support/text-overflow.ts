@@ -10,9 +10,10 @@ import { expect, type Page } from '@playwright/test'
  *      (`scrollWidth - clientWidth <= 1`) ET sa boîte tient dans la fenêtre. La sonde 2
  *      voit ce que la 1 rate : un `h1` qui déborde sur sa voisine sans élargir la page,
  *      ou un débordement masqué par un ancêtre `overflow:hidden`.
- * Limite assumée de la sonde 2 (#867) : seuls les éléments dont `clientWidth > 0` sont
- * mesurés pour le contenu. Un élément `display: inline` a `clientWidth` à 0 : son
- * débordement interne n'est pas vu (sa boîte reste contrôlée par rapport à la fenêtre).
+ * Le contenu n'est mesurable que si `clientWidth > 0`, ce qui n'est pas le cas d'un élément
+ * `display: inline`. Ceux-là, et les enfants d'un conteneur flex ou grid (un lien y devient
+ * un bloc qui peut dépasser son parent sans texte direct), ont en plus leur boîte comparée
+ * à la zone de contenu de leur plus proche ancêtre de type bloc (#865, #867).
  * Exclusions, chacune justifiée : `.sr-only` (rogné par construction) et les sous-arbres
  * `aria-hidden="true"` — la frise animée du hero est une piste qui DÉFILE dans son
  * viewport `overflow:hidden` (1640 px de piste pour 341 visibles, identique au texte
@@ -62,6 +63,35 @@ export async function expectNoTextOverflow(
             section,
             what: `${label} contenu ${el.scrollWidth} px pour ${el.clientWidth}`,
           })
+        }
+        let frame = el.parentElement
+        while (frame && ['inline', 'contents'].includes(getComputedStyle(frame).display)) {
+          frame = frame.parentElement
+        }
+        const outOfFlow = cs.position === 'absolute' || cs.position === 'fixed'
+        const frameStyle = frame && getComputedStyle(frame)
+        if (
+          frame &&
+          frameStyle &&
+          !outOfFlow &&
+          (cs.display === 'inline' || /flex|grid/.test(frameStyle.display))
+        ) {
+          const box = frame.getBoundingClientRect()
+          const left =
+            box.left + parseFloat(frameStyle.borderLeftWidth) + parseFloat(frameStyle.paddingLeft)
+          const right =
+            box.right -
+            parseFloat(frameStyle.borderRightWidth) -
+            parseFloat(frameStyle.paddingRight)
+          const out = Array.from(el.getClientRects()).find(
+            (line) => line.right > right + 0.5 || line.left < left - 0.5,
+          )
+          if (out) {
+            offenders.push({
+              section,
+              what: `${label} hors cadre ${out.left.toFixed(1)}→${out.right.toFixed(1)} pour ${left.toFixed(1)}→${right.toFixed(1)}`,
+            })
+          }
         }
         if (r.right > vw + 0.5 || r.left < -0.5) {
           offenders.push({
