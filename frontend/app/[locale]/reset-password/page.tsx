@@ -204,7 +204,7 @@ export default function ResetPasswordPage({ params }: { params: Promise<{ locale
         </div>
       </AuthSplitLayout>
 
-      <AppFooter />
+      <AppFooter compact />
     </div>
   )
 }

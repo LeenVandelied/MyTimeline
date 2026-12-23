@@ -239,11 +239,7 @@ public class EventServiceImpl implements EventService {
     @Override
     @Transactional(readOnly = true)
     public List<Event> findDomainEventByProductId(UUID productId) {
-        List<Event> events = eventRepository.findDomainEventByProductId(productId);
-        if (events.isEmpty()) {
-            throw new EventNotFoundException(productId, "No events found for this product");
-        }
-        return events;
+        return eventRepository.findDomainEventByProductId(productId);
     }
 
     @Override

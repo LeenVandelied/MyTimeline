@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Request } from '@playwright/test'
-import { registerOnly, type E2eIdentity } from './support/auth'
+import { registerOnly } from './support/auth'
 import { neutralizeDevToolingPointerEvents } from './support/dev-tooling'
+import { loginViaForm } from './support/login-form'
 import { isThemePreferenceWrite } from './support/theme-preference'
 
 /**
@@ -73,15 +74,6 @@ function recordThemeWrites(page: Page): string[] {
     writes.push(String(body?.themePreference))
   })
   return writes
-}
-
-/** Connexion par le FORMULAIRE : c'est elle, et elle seule, qui arbitre (S111). */
-async function loginViaForm(page: Page, identity: E2eIdentity): Promise<void> {
-  await expect(page.getByTestId('login-form')).toBeVisible({ timeout: FIRST_NAV_BUDGET })
-  await page.getByTestId('login-username').fill(identity.username)
-  await page.getByTestId('login-password').fill(identity.password)
-  await page.getByTestId('login-submit').click()
-  await expect(page.getByTestId('dashboard')).toBeVisible({ timeout: FIRST_NAV_BUDGET })
 }
 
 test.describe('#653 — préférence de thème du compte', () => {

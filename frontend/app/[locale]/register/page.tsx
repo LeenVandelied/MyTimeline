@@ -70,7 +70,7 @@ export default function RegisterPage({ params }: { params: Promise<{ locale: str
       <AuthCornerControls />
 
       <AuthSplitLayout>
-        <h2 className="mb-6 text-center text-2xl font-bold">{t('register.title')}</h2>
+        <h2 className="mb-4 text-center text-2xl font-bold md:mb-6">{t('register.title')}</h2>
 
         <Form {...form}>
           <form
@@ -223,7 +223,7 @@ export default function RegisterPage({ params }: { params: Promise<{ locale: str
           </form>
         </Form>
 
-        <div className="mt-6 text-center">
+        <div className="mt-4 text-center md:mt-6">
           <p className="text-ink-muted">
             {t('register.form.alreadyAccount')}{' '}
             <Link href={`/${locale}/login`} className="text-accent hover:text-accent-hover">
@@ -233,7 +233,7 @@ export default function RegisterPage({ params }: { params: Promise<{ locale: str
         </div>
       </AuthSplitLayout>
 
-      <AppFooter />
+      <AppFooter compact />
     </div>
   )
 }
