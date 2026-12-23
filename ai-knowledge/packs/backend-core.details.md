@@ -5,11 +5,12 @@
 | Fichier | Faits | Sortes |
 |---|---|---|
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java` | 23 | convention 15, test_case 5, suspicious 3 |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthController.java` | 19 | convention 15, config 2, other 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/application/services/ProductServiceImplTest.java` | 19 | convention 14, test_case 3, suspicious 2 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceRs256Test.java` | 18 | test_case 9, convention 5, config 2 |
+| `backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java` | 17 | convention 15, suspicious 2 |
 | `backend:src/test/java/com/matimeline/eventmanager/build/BomDriftTest.java` | 17 | convention 14, test_case 2, suspicious 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java` | 16 | convention 15, config 1 |
-| `backend:src/main/java/com/matimeline/eventmanager/application/services/ProductServiceImpl.java` | 16 | convention 14, suspicious 2 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/UserRepositoryJpaImpl.java` | 16 | convention 11, persistence_query 3, suspicious 2 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/ProductRepositoryJpaImpl.java` | 14 | convention 6, persistence_query 6, other 2 |
 | `backend:src/test/java/com/matimeline/eventmanager/architecture/ArchitectureTest.java` | 13 | convention 11, suspicious 1, test_case 1 |
@@ -23,27 +24,30 @@
 | `backend:src/main/java/com/matimeline/eventmanager/application/services/AvatarServiceImpl.java` | 10 | convention 9, config 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/application/services/EventServiceImplTest.java` | 10 | convention 5, test_case 4, other 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryControllerTest.java` | 10 | convention 7, test_case 3 |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/EventControllerOwnershipTest.java` | 10 | test_case 7, suspicious 2, convention 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/JsonExportRendererGoldenTest.java` | 10 | test_case 10 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductArchivedFilterIntegrationTest.java` | 10 | test_case 7, other 1, persistence_query 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/domain/models/export/ExportJob.java` | 9 | convention 9 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java` | 9 | convention 8, suspicious 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java` | 9 | test_case 6, convention 2, suspicious 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/RateLimitTunableCeilingTest.java` | 9 | test_case 8, config 1 |
+| `backend:src/main/java/com/matimeline/eventmanager/application/services/EventServiceImpl.java` | 8 | convention 8 |
 | `backend:src/main/java/com/matimeline/eventmanager/application/services/UserDataExportAssembler.java` | 8 | convention 5, persistence_query 2, config 1 |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductController.java` | 8 | convention 7, suspicious 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/CsvExportRenderer.java` | 8 | convention 7, other 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/utils/Utils.java` | 8 | convention 7, suspicious 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/application/services/AsyncExportRunnerTest.java` | 8 | test_case 7, suspicious 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/build/NoExplicitDialectTest.java` | 8 | convention 7, other 1 |
-| `backend:src/main/java/com/matimeline/eventmanager/application/services/EventServiceImpl.java` | 7 | convention 7 |
 | `backend:src/main/java/com/matimeline/eventmanager/application/services/ExportServiceImpl.java` | 7 | convention 6, other 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/application/services/RecurrenceExpansionServiceImpl.java` | 7 | convention 7 |
+| `backend:src/main/java/com/matimeline/eventmanager/domain/ports/services/EventService.java` | 7 | convention 5, other 1, suspicious 1 |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductController.java` | 7 | convention 7 |
 | `backend:src/test/java/com/matimeline/eventmanager/application/mappers/EventMapperTest.java` | 7 | test_case 5, convention 2 |
 | `backend:src/test/java/com/matimeline/eventmanager/domain/models/export/ExportJobTest.java` | 7 | test_case 7 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductEventCreationIntegrationTest.java` | 7 | test_case 7 |
 | `backend:src/test/java/com/matimeline/eventmanager/support/AbstractPostgresIntegrationTest.java` | 7 | convention 5, config 2 |
 | `backend:src/main/java/com/matimeline/eventmanager/application/mappers/EventMapper.java` | 6 | convention 3, suspicious 2, other 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/domain/ports/repositories/ProductRepository.java` | 6 | convention 3, persistence_query 2, suspicious 1 |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java` | 6 | convention 5, config 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/ZipExportRenderer.java` | 6 | convention 3, other 3 |
 | `backend:src/test/java/com/matimeline/eventmanager/architecture/ControllerRuleStrictnessTest.java` | 6 | convention 3, test_case 2, config 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AccountDeletionIntegrationTest.java` | 6 | test_case 6 |
@@ -63,6 +67,7 @@
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/CategoryEntity.java` | 4 | convention 4 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/EventEntity.java` | 4 | convention 4 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/ExportJobEntity.java` | 4 | convention 4 |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/ProductEntity.java` | 4 | convention 4 |
 | `backend:src/test/java/com/matimeline/eventmanager/application/services/SessionServiceImplTest.java` | 4 | test_case 3, suspicious 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/GlobalExceptionHandlerErrorCodeTest.java` | 4 | test_case 4 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/RateLimitingDisabledIntegrationTest.java` | 4 | test_case 2, config 1, suspicious 1 |
@@ -77,19 +82,21 @@
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/ExportFilenames.java` | 3 | convention 2, other 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/EventRepositoryJpaImpl.java` | 3 | persistence_query 2, convention 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/PasswordResetTokenEntity.java` | 3 | convention 2, other 1 |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/ProductEntity.java` | 3 | convention 3 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/SessionEntity.java` | 3 | convention 2, other 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/converters/ThemePreferenceConverter.java` | 3 | convention 3 |
 | `backend:src/test/java/com/matimeline/archfixtures/FakeMisplacedAdvice.java` | 3 | convention 2, other 1 |
 | `backend:src/test/java/com/matimeline/archfixtures/FakeMisplacedController.java` | 3 | convention 2, other 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/EventmanagerApplicationTests.java` | 3 | convention 1, other 1, test_case 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/application/policy/PlanPolicyTest.java` | 3 | test_case 3 |
+| `backend:src/test/java/com/matimeline/eventmanager/application/services/PasswordResetServiceImplTest.java` | 3 | test_case 3 |
 | `backend:src/test/java/com/matimeline/eventmanager/application/services/RecurrenceExpansionServiceImplTest.java` | 3 | test_case 3 |
 | `backend:src/test/java/com/matimeline/eventmanager/application/services/UserServiceImplTest.java` | 3 | test_case 3 |
 | `backend:src/test/java/com/matimeline/eventmanager/domain/models/ProductCommandsTest.java` | 3 | test_case 2, suspicious 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/domain/models/export/UserDataExportTest.java` | 3 | test_case 3 |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerEventsListTest.java` | 3 | test_case 3 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerPathOwnershipMatrixTest.java` | 3 | test_case 2, convention 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoHealthIndicatorTest.java` | 3 | test_case 2, suspicious 1 |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/config/ClockConfigTest.java` | 3 | test_case 3 |
 | `backend:src/main/java/com/matimeline/eventmanager/EventmanagerApplication.java` | 2 | convention 2 |
 | `backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductResponse.java` | 2 | convention 2 |
 | `backend:src/main/java/com/matimeline/eventmanager/application/dtos/DeleteAccountRequest.java` | 2 | convention 2 |
@@ -114,6 +121,7 @@
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryController.java` | 2 | convention 2 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/mappers/EventCommandMapper.java` | 2 | convention 1, other 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/ClockConfig.java` | 2 | convention 1, other 1 |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/DefaultTimeZoneLock.java` | 2 | convention 2 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/UserEntity.java` | 2 | convention 1, suspicious 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/CallerResolver.java` | 2 | convention 2 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/CustomUserDetails.java` | 2 | convention 1, suspicious 1 |
@@ -122,6 +130,9 @@
 | `backend:src/test/java/com/matimeline/eventmanager/application/dtos/EventCreationRequestContractTest.java` | 2 | other 1, test_case 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/application/services/ProductServiceImplQuotaBatchTest.java` | 2 | test_case 2 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/EventControllerValidationTest.java` | 2 | convention 1, test_case 1 |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceHostileLocaleTest.java` | 2 | test_case 2 |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullConstraintIntegrationTest.java` | 2 | test_case 2 |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/ProductUserNotNullMigrationRerunIntegrationTest.java` | 2 | convention 1, test_case 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/UserTierPersistenceIntegrationTest.java` | 2 | test_case 2 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/ClientIpAnonymizerTest.java` | 2 | other 1, test_case 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/application/dtos/ArchivedProductDetailResponse.java` | 1 | convention 1 |
@@ -143,11 +154,21 @@
 | `backend:src/main/java/com/matimeline/eventmanager/domain/models/ProductUpdateCommand.java` | 1 | convention 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/domain/models/UserTier.java` | 1 | convention 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/domain/models/export/RenderedExport.java` | 1 | convention 1 |
-| `backend:src/main/java/com/matimeline/eventmanager/domain/ports/services/EventService.java` | 1 | convention 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/application/services/fixtures/FakeConcreteServiceImpl.java` | 1 | other 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/domain/models/ThemePreferenceTest.java` | 1 | test_case 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/GlobalExceptionHandlerValidationTest.java` | 1 | test_case 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/fixtures/FakeControllerUsingServiceImpl.java` | 1 | convention 1 |
+
+## Lignes rétrogradées {#t-demoted_lines}
+
+| Section | Ligne | Motif |
+|---|---|---|
+| rules | - Un conflit de verrou optimiste sur un événement lève EventConflictException avec l'état et la version du serveur. [#706deb2946cbc390-1] | deducible |
+| rules | - Le type d'un avatar (JPEG, PNG, WebP) se déduit de ses octets et non des déclarations du client. [#eed71e5fe54ebc4c-1] [#7ad98dadd151539e-2] [#2f88ba661d416e11-1] | deducible |
+| tests | - Les tests fixent le 403 sans appel au service sur l'événement d'autrui, et le 404 sur le détail archivé d'autrui. [#d2d920c619e1501c-1] [#1a5f0ca741d7023c-1] | deducible |
+| tests | - Selon un commentaire, le compte témoin est semé sans événements pour que `fk_events_product` ne masque pas une purge trop large. [#80de83998f7d8b90-3] | deducible |
+| tests | - Les tests fixent un JWKS sans paramètre privé, une erreur de clé qui tait sa valeur et une `JwtException` sur jeton vide. [#79f9cb61c8ea5bd6-1] [#8d1256177e1a2b3a-1] [#f596a9537d38c223-1] | deducible |
+| tests | - Le fichier de référence de l'export n'admet que des adresses et des UUID synthétiques. [#012f1476814cd58b-1] [#012f1476814cd58b-2] | deducible |
 
 ## Validations {#t-validation}
 
@@ -174,10 +195,11 @@
 | `backend:src/main/java/com/matimeline/eventmanager/domain/models/User.java:89-95` | La javadoc de withThemePreference signale une dette gelée, dont le respect est contrôlé par ArchitectureTest. | [#a4ac4a7cc27abeed-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/domain/ports/repositories/EventRepository.java:37-39` | La javadoc de deleteByIdReturningRowCount signale une perte assumée du verrou optimiste, à relire avec le test cité dans le commentaire. | [#3192581c3303835b-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/domain/ports/repositories/ProductRepository.java:40` | deleteById renvoie void, alors que deleteAllByUserId et updateCategoryForProducts renvoient le nombre de lignes touchées. | [#9b7746546e555a11-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/domain/ports/services/EventService.java:24` | Écart de nommage : cette méthode de liste porte le préfixe Domain dans son nom, alors que les autres méthodes de recherche de la même interface (findEventById, findVersionById) n'en ont pas. | [#e80527f303f09257-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/domain/ports/services/ProductService.java:14-20` | La javadoc de ProductService est rédigée en anglais, alors que la javadoc des ports EventRepository et UserRepository est en français. | [#31bf259fc45c65c4-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java:114-115` | Le commentaire signale qu'un fichier .part resté après un arrêt brutal du processus n'est pas nettoyé, la purge des exports ne balayant pas le dossier. | [#381de5f82f4b6817-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthController.java:65` | Le paramètre CustomUserDetailsService userDetailsService du constructeur n'est jamais affecté à un champ, il est donc inutilisé. | [#e12ca633078ebb87-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/EventController.java:58-61` | La vérification de propriété est écrite en ligne dans createEvent et répétée presque à l'identique dans checkEventOwnership, sans helper commun. | [#1317ea35e0aad668-1] |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductController.java:210-211` | Le commentaire signale un écart entre la règle BR-PRO-008 (liste vide en 200) et le 404 renvoyé sur liste vide, conservé en l'état dans le code. | [#b74f3e301a0a2e92-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/UserRepositoryJpaImpl.java:71-77` | Un commentaire signale qu'une entité reconstruite via le mapper a une version nulle, ce qui fait router save vers persist et lever une erreur sur un id déjà assigné. | [#0b75615d5a53d17a-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/jpa/UserRepositoryJpaImpl.java:107` | Le mapping de themePreference et tier est fait hors de UserMapper pour ne pas ajouter de dépendance application vers infrastructure, car ArchitectureTest signale cette dépendance comme dette gelée. | [#c80d27d6b30ff41c-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/entities/UserEntity.java:47-51` | Le commentaire cite la migration V17 pour la colonne tier, alors que les notes du projet indiquent V17 comme prochaine migration à créer. Il faut vérifier que V17 existe. | [#08e56129443b6fcf-1] |
@@ -191,6 +213,8 @@
 | `backend:src/test/java/com/matimeline/eventmanager/architecture/ArchitectureTest.java:32` | La Javadoc de la classe renvoie à RECOMMAND_FOLLOWUP, une référence qui n'apparaît dans aucun fichier du lot et ne peut pas être vérifiée ici. | [#0fb916843058ded3-4] |
 | `backend:src/test/java/com/matimeline/eventmanager/build/BomDriftTest.java:109-112` | La garde Flyway ne vérifie que la version de flyway-core et ne garantit pas la présence du module flyway-database-postgresql, dont la vérification est laissée aux tests Testcontainers. | [#34e020d21533d9ac-3] |
 | `backend:src/test/java/com/matimeline/eventmanager/domain/models/ProductCommandsTest.java:3` | Ce test utilise AssertJ, alors que ThemePreferenceTest et ExportJobTest utilisent les Assertions de JUnit Jupiter. | [#1300291d42914575-1] |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/EventControllerOwnershipTest.java:102` | Le test utilise des noms pleinement qualifiés (java.util.List.of, java.time.LocalDate) au lieu d'imports, alors que le reste du fichier importe ses types. | [#893901496dd94b39-1] |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/EventControllerOwnershipTest.java:158-165` | Le scénario propriétaire répète à l'identique le stubbing déjà factorisé dans stubCrossUserOwnership, au lieu de réutiliser le helper pour la partie propriétaire. | [#dfae44a6a52f11fd-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java:64-70` | La javadoc du test avertit de ne pas modifier l'assertion de statut 200 si le test renvoie 401, car la whitelist de SecurityConfig serait en cause. | [#cc9391c653069640-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java:126` | Le fichier utilise un nom pleinement qualifié dans le corps d'un test (java.util.ArrayList), alors que les imports sont déclarés en tête, ce qui s'écarte du reste du fichier. | [#6361daf3d63fc306-1] |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/ProductControllerOwnershipTest.java:401-402` | Ce test et celui de la ligne 491 recréent un MockMvc local avec un nouveau ProductController au lieu d'utiliser le champ mockMvc construit dans setUp. | [#b62a7c85c92e028e-1] |
@@ -236,6 +260,9 @@
 | `backend:src/main/java/com/matimeline/eventmanager/application/services/AsyncExportRunner.java:50` | Le plafond d'événements est lu par @Value sur la propriété app.export.max-events, avec 100000 comme valeur par défaut. | [#c1746fd053bf151d-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/application/services/AvatarServiceImpl.java:44` | La propriété app.storage.avatar-max-bytes a une valeur par défaut de 5242880 octets (5 Mo). | [#2f88ba661d416e11-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/application/services/UserDataExportAssembler.java:35` | La taille de lot de lecture des produits est une constante publique PRODUCT_BATCH_SIZE fixée à 500. | [#ca55527408e253e0-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthController.java:77` | La durée de vie du cookie JWT est une constante de 2 jours exprimée en secondes, soit 60 × 60 × 24 × 2. | [#546ecf09b0a4e9ab-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthController.java:82-86` | Les attributs Secure et Domain du cookie JWT sont lus par @Value depuis les propriétés app.cookie.secure et app.cookie.domain, définies par profil. | [#f60859aa5d8b4aff-1] |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:68-71` | Un adaptateur de cette couche reçoit ses paramètres externes par constructeur via @Value avec une valeur par défaut, par exemple brevo.api.key vide par défaut. | [#6f7f1c03462890c6-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/DevCorsStartupLogger.java:25` | Le logger de démarrage CORS n'est actif qu'en profil dev hors profil e2e, déclaré par l'annotation @Profile. | [#1dec19dbcf2e4e7e-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java:43` | La clé privée de signature se lit via @Value avec la propriété jwt.private-key, dont la valeur par défaut est vide, ce qui déclenche une paire RSA éphémère. | [#891330b9b1514b8d-1] |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java:52` | La clé publique précédente, utilisée pour la rotation, se lit via @Value avec la propriété jwt.previous-public-key et une valeur par défaut vide. | [#4779a60e4f36c94a-1] |

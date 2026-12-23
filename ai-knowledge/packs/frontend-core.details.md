@@ -13,21 +13,22 @@
 | `frontend:components/timeline/useTimelineViewport.ts` | 17 | convention 15, config 1, suspicious 1 |
 | `frontend:services/apiClient.ts` | 16 | convention 14, config 1, other 1 |
 | `frontend:components/timeline/TimelineMobilePortrait.tsx` | 15 | convention 15 |
+| `frontend:components/timeline/useTimelineMobileState.ts` | 15 | convention 13, config 1, suspicious 1 |
 | `frontend:components/landing/HeroSection.tsx` | 14 | convention 11, suspicious 3 |
 | `frontend:components/products/ArchivedProductsView.test.tsx` | 14 | convention 13, suspicious 1 |
 | `frontend:contexts/AuthContext.tsx` | 14 | convention 14 |
+| `frontend:components/timeline/TimelineResponsive.tsx` | 13 | convention 12, config 1 |
 | `frontend:components/timeline/TimelineSidebar.tsx` | 13 | convention 12, suspicious 1 |
 | `frontend:hooks/useExportFlow.ts` | 13 | convention 13 |
 | `frontend:components/events/EventFormDrawer.tsx` | 12 | convention 12 |
 | `frontend:components/products/ArchivedProductsView.tsx` | 12 | convention 12 |
 | `frontend:components/dashboard/densityOccurrences.recurringDuration.test.ts` | 11 | test_case 6, convention 4, other 1 |
 | `frontend:components/timeline/EventPill.tsx` | 11 | convention 10, suspicious 1 |
-| `frontend:components/timeline/TimelineResponsive.tsx` | 11 | convention 11 |
 | `frontend:components/timeline/TimelineView.zoom-cache.test.tsx` | 11 | test_case 11 |
 | `frontend:components/timeline/zoom.ts` | 11 | convention 11 |
 | `frontend:services/eventService.ts` | 11 | convention 7, suspicious 3, other 1 |
+| `frontend:components/dashboard/densityOccurrences.ts` | 10 | convention 9, suspicious 1 |
 | `frontend:components/dashboard/dashboard-components.test.tsx` | 9 | test_case 5, convention 4 |
-| `frontend:components/dashboard/densityOccurrences.ts` | 9 | convention 8, suspicious 1 |
 | `frontend:components/timeline/TimelineView.fit-shortcut.test.tsx` | 9 | test_case 9 |
 | `frontend:components/timeline/lib-a11y.test.ts` | 9 | test_case 7, suspicious 2 |
 | `frontend:hooks/useAssignProductCategory.ts` | 9 | convention 8, suspicious 1 |
@@ -37,6 +38,7 @@
 | `frontend:__tests__/i18n-key-parity.test.ts` | 8 | other 3, test_case 3, convention 2 |
 | `frontend:__tests__/i18n-namespaces.test.ts` | 8 | convention 4, test_case 3, other 1 |
 | `frontend:__tests__/support/mediaQuerySource.ts` | 8 | convention 7, other 1 |
+| `frontend:components/dashboard/kpis.ts` | 8 | convention 7, config 1 |
 | `frontend:components/landing/FooterSection.tsx` | 8 | convention 5, suspicious 2, other 1 |
 | `frontend:components/landing/HowItWorksSection.tsx` | 8 | convention 8 |
 | `frontend:components/timeline/TimelineMobileLandscape.tsx` | 8 | convention 7, suspicious 1 |
@@ -45,6 +47,7 @@
 | `frontend:hooks/useRestoreProduct.ts` | 8 | convention 8 |
 | `frontend:i18n/former-event-content-keys.test.ts` | 8 | convention 3, test_case 3, config 1 |
 | `frontend:__tests__/ds-type-scale.test.ts` | 7 | convention 4, test_case 2, suspicious 1 |
+| `frontend:components/auth/AuthSplitLayout.test.tsx` | 7 | convention 4, test_case 3 |
 | `frontend:components/dashboard/GreetingHeader.tsx` | 7 | convention 7 |
 | `frontend:components/products/ArchivedProductsView.filter.test.tsx` | 7 | test_case 7 |
 | `frontend:hooks/useIsProductArchivedHere.restore.test.tsx` | 7 | test_case 7 |
@@ -54,11 +57,14 @@
 | `frontend:styles/__tests__/key-value-pattern-alias.test.ts` | 7 | convention 4, test_case 3 |
 | `frontend:__tests__/console-error-guard.test.ts` | 6 | convention 4, test_case 2 |
 | `frontend:components/dashboard/WeekAgenda.tsx` | 6 | convention 6 |
+| `frontend:components/landing/CtaSection.test.tsx` | 6 | convention 4, test_case 2 |
+| `frontend:components/landing/FooterSection.test.tsx` | 6 | convention 4, test_case 2 |
 | `frontend:components/timeline/virtualization.ts` | 6 | convention 6 |
 | `frontend:contexts/AuthContext.test.tsx` | 6 | test_case 6 |
 | `frontend:hooks/useThemeChoice.ts` | 6 | convention 6 |
 | `frontend:services/authService.ts` | 6 | convention 5, suspicious 1 |
 | `frontend:services/exportService.ts` | 6 | convention 6 |
+| `frontend:services/retryAfter.ts` | 6 | convention 5, other 1 |
 | `frontend:types/event.test.ts` | 6 | test_case 6 |
 | `frontend:__tests__/e2e-local-warmup-config.test.ts` | 5 | convention 5 |
 | `frontend:__tests__/e2e-rate-limit-contract.test.ts` | 5 | test_case 4, convention 1 |
@@ -81,7 +87,6 @@
 | `frontend:__tests__/i18n-request-config.test.ts` | 4 | convention 2, test_case 2 |
 | `frontend:__tests__/keyboard-listeners-audit.test.ts` | 4 | convention 2, other 1, test_case 1 |
 | `frontend:__tests__/support/e2e-rate-limit-contract.ts` | 4 | convention 3, suspicious 1 |
-| `frontend:components/auth/AuthSplitLayout.test.tsx` | 4 | test_case 3, convention 1 |
 | `frontend:components/dashboard/DensityRibbon.tsx` | 4 | convention 3, other 1 |
 | `frontend:contexts/AuthContext.themeSaveToast.test.tsx` | 4 | test_case 3, other 1 |
 | `frontend:contexts/NetworkStatusContext.tsx` | 4 | convention 4 |
@@ -89,21 +94,25 @@
 | `frontend:hooks/useDensity.ts` | 4 | convention 4 |
 | `frontend:i18n/locales.ts` | 4 | convention 4 |
 | `frontend:services/apiErrorMessages.ts` | 4 | convention 4 |
+| `frontend:services/eventService.test.ts` | 4 | convention 2, suspicious 1, test_case 1 |
 | `frontend:services/exportService.test.ts` | 4 | test_case 3, suspicious 1 |
 | `frontend:services/productService.ts` | 4 | convention 4 |
+| `frontend:services/retryAfter.ceiling.test.ts` | 4 | convention 3, suspicious 1 |
 | `frontend:styles/__tests__/i18n-intl-classes.test.ts` | 4 | test_case 2, convention 1, suspicious 1 |
 | `frontend:__tests__/e2e-dashboard-loading-testid.test.ts` | 3 | convention 2, test_case 1 |
 | `frontend:__tests__/e2e-dev-warmup-scope.test.ts` | 3 | convention 2, test_case 1 |
 | `frontend:__tests__/e2e-visual-platform-guard.test.ts` | 3 | test_case 2, convention 1 |
 | `frontend:__tests__/seed-cleanup-recorder.test.ts` | 3 | test_case 2, other 1 |
 | `frontend:__tests__/worktree-node-modules-guard.test.ts` | 3 | test_case 3 |
+| `frontend:components/EventEditForm.offline-close.test.tsx` | 3 | test_case 3 |
 | `frontend:components/dashboard/kpis.archivedOngoing.test.ts` | 3 | test_case 3 |
-| `frontend:components/landing/FooterSection.test.tsx` | 3 | test_case 2, convention 1 |
 | `frontend:components/landing/reminderPromiseGuard.ts` | 3 | convention 2, other 1 |
 | `frontend:components/layout/CreateEventContext.tsx` | 3 | convention 3 |
 | `frontend:components/products/drawer-swipe-comments.test.ts` | 3 | test_case 3 |
 | `frontend:components/settings/ExportDataFlow.tsx` | 3 | convention 2, other 1 |
 | `frontend:components/shared/DeleteConfirmDialog.locales.test.ts` | 3 | test_case 2, suspicious 1 |
+| `frontend:components/timeline/TimelineResponsive.today-button.test.tsx` | 3 | test_case 3 |
+| `frontend:components/timeline/label-reserve.far-pin.test.ts` | 3 | test_case 2, suspicious 1 |
 | `frontend:hooks/useCreateCategory.ts` | 3 | convention 3 |
 | `frontend:hooks/useMediaQuery.ts` | 3 | convention 3 |
 | `frontend:hooks/useProductsWithEvents.test.tsx` | 3 | test_case 3 |
@@ -127,9 +136,7 @@
 | `frontend:__tests__/support/rawSessionGuard.ts` | 2 | convention 1, suspicious 1 |
 | `frontend:components/auth/AuthCornerControls.test.tsx` | 2 | test_case 2 |
 | `frontend:components/auth/AuthCornerControls.tsx` | 2 | convention 1, suspicious 1 |
-| `frontend:components/dashboard/kpis.ts` | 2 | convention 2 |
 | `frontend:components/events/EventPreviewTimeline.tsx` | 2 | convention 2 |
-| `frontend:components/landing/CtaSection.test.tsx` | 2 | test_case 2 |
 | `frontend:components/landing/CtaSection.tsx` | 2 | convention 2 |
 | `frontend:components/settings/mobile/SettingsIndex.test.tsx` | 2 | test_case 2 |
 | `frontend:components/timeline/EventDrawer.tsx` | 2 | convention 2 |
@@ -147,6 +154,7 @@
 | `frontend:i18n/locales.test.ts` | 2 | convention 1, test_case 1 |
 | `frontend:services/ApiErrorTranslatorBridge.intl.test.tsx` | 2 | test_case 2 |
 | `frontend:services/ApiErrorTranslatorBridge.tsx` | 2 | convention 2 |
+| `frontend:services/retryAfter.test.ts` | 2 | convention 2 |
 | `frontend:services/sessionService.ts` | 2 | convention 2 |
 | `frontend:services/userService.test.ts` | 2 | test_case 2 |
 | `frontend:styles/__tests__/i18n-date-long-declarations.test.ts` | 2 | test_case 2 |
@@ -179,7 +187,7 @@
 | `frontend:__tests__/support/e2e-rate-limit-contract.ts:276` | Le commentaire signale un angle mort assumé : les arguments des relectures de statut ne sont pas vérifiés. | [#dbdc0cabf2820b48-1] |
 | `frontend:__tests__/support/rawSessionGuard.ts:17` | Le commentaire liste des cas que la garde ne détecte pas, comme l'indirection par variable, la déstructuration, le compte indexé et le contrôle écrit sur deux lignes. | [#d7dd6a1d5cb79695-1] |
 | `frontend:components/auth/AuthCornerControls.tsx:13-15` | Un commentaire indique que la racine relative de chaque page ne doit pas être retirée, faute de quoi le conteneur absolute s'ancre au bloc conteneur initial. | [#b6ab4e8f8ad9c5ee-1] |
-| `frontend:components/dashboard/densityOccurrences.ts:18-20` | La documentation signale un écart volontaire avec la frise : la fin d'une durée est incluse ici et traitée comme exclue dans timeline/recurrence-marks.ts. | [#5f97f13eaf4db6b0-1] |
+| `frontend:components/dashboard/densityOccurrences.ts:22` | La documentation signale un écart volontaire avec la frise : la fin d'une durée est incluse ici et traitée comme exclue dans timeline/recurrence-marks.ts. | [#5f97f13eaf4db6b0-1] |
 | `frontend:components/landing/FooterSection.tsx:25` | Le commentaire de tête signale une entrée de mentions légales retirée et un suivi ouvert pour recréer la page et sa clé dans les quatre locales. | [#7872509d3aad1339-1] |
 | `frontend:components/landing/FooterSection.tsx:112` | Le texte du copyright écrit le nom de marque « Ma Timeline » en dur, à côté d'une clé i18n, alors que les autres textes du composant passent par `t`. | [#73bf85eb102d382e-1] |
 | `frontend:components/landing/HeroSection.tsx:81` | Le commentaire signale que le `min-w-0` de la colonne frise est indispensable et ne doit pas être retiré, faute de quoi la piste animée pousse la page en largeur. | [#8f3d3bd46a652135-1] |
@@ -193,9 +201,11 @@
 | `frontend:components/timeline/EventPill.tsx:1` | Ce fichier importe React par défaut (import React from 'react'), alors que CategoriesView.tsx importe React en espace de noms (import * as React), ce qui est un écart de style entre fichiers du lot. | [#008598c025d425ae-1] |
 | `frontend:components/timeline/TimelineMobileLandscape.tsx:104-108` | Un commentaire signale qu'il ne faut pas passer l'objet state entier en ref JSX, car react-hooks/refs traite alors tout l'objet comme une ref, d'où l'extraction de railRef et setScrollNode avant le JSX. | [#387b7a54c0d1c577-1] |
 | `frontend:components/timeline/TimelineSidebar.tsx:18-19` | Le commentaire de tête dit que les marques « Occurrence à venir » et « Récurrence » arriveront avec #595, alors que le JSX rend déjà ces marques (commentaire ligne 243 et suivantes). | [#11122fa37f0c69ce-1] |
+| `frontend:components/timeline/label-reserve.far-pin.test.ts:14` | La fabrique formate la date ISO locale à la main, alors que densityOccurrences.ts passe par toLocalIsoDate pour le même besoin. | [#9ad4a5f1ad805f33-1] |
 | `frontend:components/timeline/lib-a11y.test.ts:226-227` | Un test de ce fichier a son nom en anglais, alors que les autres titres du fichier et son `describe` sont en français. | [#f63582462e2ac6f9-1] |
 | `frontend:components/timeline/lib-a11y.test.ts:229` | Le test contourne le typage du fixture par un cast `as never` au lieu de construire un événement typé. | [#2076ef35d06bb57f-1] |
 | `frontend:components/timeline/lib.ts:13-14` | Le type EventLabelStatus est dupliqué depuis zoom.ts pour éviter un cycle d'import, alors qu'un type identique EventStatus existe plus bas. | [#c4d8438d39caf588-1] |
+| `frontend:components/timeline/useTimelineMobileState.ts:505` | Un commentaire signale une limite connue de la branche fraction de setScrollNode : la fraction reportée peut être sous-estimée si le clamp a mordu, et aucun test ne la couvre. | [#69db9792aaefd063-1] |
 | `frontend:components/timeline/useTimelineViewport.ts:283` | Un commentaire signale un piège : un recalage à la frame suivante lirait l'ancienne position de scroll animée, ce qui est pour cette raison évité au profit d'un délai. | [#82f0ddd872ef5ba2-1] |
 | `frontend:hooks/useAssignProductCategory.ts:21-23` | Le JSDoc indique que le retour à l'instantané n'est sûr que sans envoi concurrent, la vue devant désactiver les choix pendant isPending. | [#8a7182f59b74f427-1] |
 | `frontend:hooks/useSetEventArchived.ts:50` | Le hook expose aussi un export par défaut en plus de l'export nommé, alors que les autres hooks du lot n'exportent que des fonctions nommées. | [#4e4584fb79103749-1] |
@@ -205,10 +215,12 @@
 | `frontend:i18n/locale-orphans.test.ts:36` | Le test redéclare la liste des langues au lieu d'importer SUPPORTED_LOCALES de locales.ts, alors que locales.ts se présente comme source de vérité unique des locales. | [#2619b9fadd533bab-1] |
 | `frontend:i18n/locale-orphans.test.ts:271` | Le test redéclare sa propre fonction flatten, qui aplatit les namespaces en chemins complets, au lieu de réutiliser flattenKeys de key-parity.ts. | [#f4fbafa5c7a12958-1] |
 | `frontend:services/authService.ts:32-36` | registerUser fait return apiClient.post sans await à l'intérieur du try, si bien que le try/catch ne capture pas un rejet asynchrone, à la différence de login et getUserProfile qui utilisent await. | [#9444328f3c65b8bc-1] |
+| `frontend:services/eventService.test.ts:14` | Le nom de ce test est une phrase en anglais avec le nom de la fonction au début, alors que les tests de retryAfter utilisent un nom camelCase joint par underscore, ce qui fait deux styles de nommage dans le même lot. | [#d8de1f53d756deb1-1] |
 | `frontend:services/eventService.ts:20-21` | Le commentaire indique que la valeur recurrenceUnit doit rester en majuscules (WEEK, MONTH, YEAR), car le backend rejette les unités minuscules legacy avec un 400. | [#48dc777ac33dd99d-1] |
 | `frontend:services/eventService.ts:54` | createEvent renvoie response.data sans parse Zod, contrairement à previewRecurrence et getArchivedProductDetail qui valident leur réponse. | [#3d145358e8989a38-1] |
 | `frontend:services/eventService.ts:80` | Les messages console.error de eventService sont en anglais dans updateEventColor et updateEvent, et en français dans les autres fonctions du fichier. | [#d9495e70bdb7be7f-1] |
 | `frontend:services/exportService.test.ts:12` | Les tests mockent apiClient par chemin relatif './apiClient', alors qu'authService.test et userService.test le mockent par alias '@/services/apiClient'. | [#5f19d1e9416bc5ba-1] |
+| `frontend:services/retryAfter.ceiling.test.ts:11-20` | La fonction make429 est dupliquée à l'identique dans retryAfter.test.ts et retryAfter.ceiling.test.ts au lieu d'être factorisée dans un fichier de fixtures partagé. | [#96e65a388d45c9c9-1] |
 | `frontend:styles/__tests__/breakpoints.test.ts:43-56` | Le balayage lexical ne lit pas les fichiers `.js`, `.jsx` et `.scss`, et ne reconnaît pas les littéraux regex ni les apostrophes du texte JSX. | [#4d7231b87df11baa-1] |
 | `frontend:styles/__tests__/i18n-intl-classes.test.ts:186` | Le titre de ce test est rédigé en anglais alors que les autres titres du même fichier sont en français, écart à la convention observée dans le lot. | [#28fe290b48c5bd28-1] |
 | `frontend:styles/__tests__/landing-palette.test.ts:138` | Un commentaire indique que la landing ne porte plus aucun @keyframe, si bien que la garde de noms ne s'applique plus qu'à la lecture des fichiers. | [#a5548c87477f7566-1] |
@@ -228,6 +240,9 @@
 
 | Pointeur | Énoncé | Fait |
 |---|---|---|
+| `frontend:components/dashboard/kpis.ts:32-33` | L'horizon d'échéance proche vaut 14 jours et est exporté comme constante nommée DUE_SOON_DAYS. | [#0868df4ee05110a5-1] |
+| `frontend:components/timeline/TimelineResponsive.tsx:60` | Le prop layout vaut embedded par défaut, et ce même prop est transmis aux variantes mobiles et au desktop. | [#433a2d40c8d94f3a-1] |
+| `frontend:components/timeline/useTimelineMobileState.ts:119` | Javadoc : La constante TypeScript MOBILE_LANE_TRACK_OFFSET_PX est le miroir d'un token CSS, porte une note de dérive, et est verrouillée par un test de dérive. | [#d731623ac0846bfa-1] |
 | `frontend:components/timeline/useTimelineViewport.ts:77` | Le délai d'apaisement avant recalage forcé est une constante de module fixée à 400 ms. | [#79e9bff6b56c8da3-1] |
 | `frontend:contexts/QueryProvider.tsx:26-33` | Les valeurs par défaut des requêtes sont staleTime 30 s, gcTime 5 min, refetchOnWindowFocus à false et retry à 1. | [#57f9dbca2e609908-1] |
 | `frontend:contexts/QueryProvider.tsx:40` | Les devtools TanStack Query ne sont rendus que lorsque NODE_ENV vaut development. | [#0fba5219ca765845-1] |
@@ -297,7 +312,10 @@
 | `frontend:__tests__/support/visualViewport.ts:48-51` | Le helper de retrait supprime visualViewport par delete sur window pour revenir à l'absence native de la propriété dans jsdom. | [#a7377197efc17350-1] |
 | `frontend:__tests__/test-quiet-format-gate.test.ts:20-26` | Pour tester un script shell, la couche extrait le corps d'une fonction en cherchant `name() {` puis en s'arrêtant à la première accolade fermante située en colonne 0. | [#9d8f07d10593db8c-1] |
 | `frontend:components/auth/AuthCornerControls.tsx:27-30` | Le coin des pages d'authentification est un composant sans prop qui rend un conteneur absolute portant data-testid, avec la bascule de thème passée en enfant direct avec un testId. | [#d072be9d4b4b549a-1] |
+| `frontend:components/auth/AuthSplitLayout.test.tsx:6` | Les messages de test sont importés directement depuis le fichier JSON de locale public/locales/fr/auth.json. | [#55766039cd518ffd-1] |
 | `frontend:components/auth/AuthSplitLayout.test.tsx:14` | Javadoc : La largeur réelle d'une mise en page est mesurée par le test e2e/auth-split-layout.spec.ts, et les tests unitaires lisent seulement les classes. | [#0c20fbe9f8ffa669-1] |
+| `frontend:components/auth/AuthSplitLayout.test.tsx:29-40` | Les zones d'un gabarit sont repérées par data-testid, et l'emboîtement se vérifie avec within et contains. | [#0c20fbe9f8ffa669-2] |
+| `frontend:components/auth/AuthSplitLayout.test.tsx:62-71` | L'absence d'ombre se vérifie en filtrant les classes de l'élément avec une expression régulière qui couvre les variantes préfixées, comme dark: ou hover:. | [#ee94cc0618233f04-1] |
 | `frontend:components/dashboard/DensityRibbon.tsx:22-23` | Un composant de tableau de bord importe la géométrie (fonctions pures) depuis le module frère densityWindow et la projection des occurrences depuis le module frère densityOccurrences, sans y mettre de logique inline. | [#7d2221f31cd3f28f-1] |
 | `frontend:components/dashboard/DensityRibbon.tsx:127` | La date de référence d'un composant est mémoïsée avec useMemo sur les composantes civiles (année, mois, jour) et non sur l'objet Date reçu en prop. | [#2aa1003a827592c9-1] |
 | `frontend:components/dashboard/DensityRibbon.tsx:132-135` | Les données dérivées du rendu (buckets de densité) sont calculées dans un useMemo dont les dépendances sont les événements, la date de départ et rangeDays. | [#8476606c0b3f9e79-1] |
@@ -322,16 +340,22 @@
 | `frontend:components/dashboard/densityOccurrences.recurringDuration.test.ts:16-39` | Les événements de test sont fabriqués par une fabrique locale `duration` qui renvoie un FullCalendarEvent avec tous les extendedProps renseignés. | [#8cbc0f82e96ed1ea-1] |
 | `frontend:components/dashboard/densityOccurrences.recurringDuration.test.ts:41-44` | Un helper local enchaîne la fonction testée et buildDensityBuckets, puis renvoie la liste des compteurs par jour. | [#229a6062d2a94260-1] |
 | `frontend:components/dashboard/densityOccurrences.recurringDuration.test.ts:46-47` | Un helper local convertit une liste de compteurs en indices de jours marqués, utilisés comme assertion commune. | [#c279fdfd63641628-1] |
-| `frontend:components/dashboard/densityOccurrences.ts:1-5` | Les imports de cette couche utilisent l'alias '@/lib/...' pour les modules partagés et './kpis' pour un module frère du dossier. | [#d697539834b17a2f-1] |
-| `frontend:components/dashboard/densityOccurrences.ts:7-22` | Javadoc : La JSDoc de la fonction commence par le numéro de ticket, puis décrit la projection en français. | [#d697539834b17a2f-2] |
-| `frontend:components/dashboard/densityOccurrences.ts:21` | Javadoc : La fonction est documentée comme pure, et la date courante est injectée par le paramètre `today`. | [#d697539834b17a2f-3] |
-| `frontend:components/dashboard/densityOccurrences.ts:23-27` | La fonction exportée prend les événements, la date today et days (30 par défaut), et renvoie une nouvelle liste d'événements copiés. | [#d697539834b17a2f-4] |
-| `frontend:components/dashboard/densityOccurrences.ts:33-36` | Un helper local crée une copie de l'événement dont start et end valent le jour ISO, et ignore la date sans ISO valide. | [#fb067bb483c640ef-1] |
-| `frontend:components/dashboard/densityOccurrences.ts:46-50` | Les dates d'une durée sont parsées par parseLocalDate, et une date invalide ou une fin antérieure au début est ignorée. | [#d697539834b17a2f-5] |
-| `frontend:components/dashboard/densityOccurrences.ts:53-63` | Les occurrences viennent de occurrencesInRange sur une fenêtre élargie vers l'arrière de la durée d'origine. | [#96f0f2af4c0cc3fe-1] |
-| `frontend:components/dashboard/densityOccurrences.ts:71-83` | Pour une durée, les jours marqués sont dédupliqués par index dans un Set de nombres. | [#58104c75da73cff8-1] |
-| `frontend:components/dashboard/kpis.ts:48` | La validité d'une date se teste avec la fonction locale isValid, qui s'appuie sur Number.isNaN(date.getTime()). | [#a485057af9de9967-1] |
-| `frontend:components/dashboard/kpis.ts:51-56` | L'écart entre deux dates en jours se calcule avec civilDaysBetween, qui compare les composantes civiles locales via Date.UTC et divise par 86 400 000 ms. | [#1b5bcc93b5259271-1] |
+| `frontend:components/dashboard/densityOccurrences.ts:5` | Les imports de cette couche utilisent l'alias '@/lib/...' pour les modules partagés et './kpis' pour un module frère du dossier. | [#d697539834b17a2f-1] |
+| `frontend:components/dashboard/densityOccurrences.ts:8` | Javadoc : La JSDoc de la fonction commence par le numéro de ticket, puis décrit la projection en français. | [#d697539834b17a2f-2] |
+| `frontend:components/dashboard/densityOccurrences.ts:23` | Javadoc : La fonction est documentée comme pure, et la date courante est injectée par le paramètre `today`. | [#d697539834b17a2f-3] |
+| `frontend:components/dashboard/densityOccurrences.ts:25` | La fonction exportée prend les événements, la date today et days (30 par défaut), et renvoie une nouvelle liste d'événements copiés. | [#d697539834b17a2f-4] |
+| `frontend:components/dashboard/densityOccurrences.ts:31-32` | Les bornes de fenêtre sont calculées en jours civils locaux avec startOfLocalDay et addDays, importés depuis @/lib. | [#d697539834b17a2f-6] |
+| `frontend:components/dashboard/densityOccurrences.ts:36` | Un helper local crée une copie de l'événement dont start et end valent le jour ISO, et ignore la date sans ISO valide. | [#fb067bb483c640ef-1] |
+| `frontend:components/dashboard/densityOccurrences.ts:50` | Les dates d'une durée sont parsées par parseLocalDate, et une date invalide ou une fin antérieure au début est ignorée. | [#d697539834b17a2f-5] |
+| `frontend:components/dashboard/densityOccurrences.ts:63` | Les occurrences viennent de occurrencesInRange sur une fenêtre élargie vers l'arrière de la durée d'origine. | [#96f0f2af4c0cc3fe-1] |
+| `frontend:components/dashboard/densityOccurrences.ts:73` | Pour une durée, les jours marqués sont dédupliqués par index dans un Set de nombres. | [#58104c75da73cff8-1] |
+| `frontend:components/dashboard/kpis.ts:3-5` | La logique de récurrence et de dates se délègue aux helpers mutualisés de @/lib/next-occurrence, @/lib/recurrence et @/lib/date-iso, sans être réimplémentée. | [#d4feda366c32f04c-1] |
+| `frontend:components/dashboard/kpis.ts:7-30` | Les types de résultat sont des interfaces exportées dont chaque champ porte sa docstring JSDoc. | [#f42292dc4287f418-1] |
+| `frontend:components/dashboard/kpis.ts:35-45` | Un adaptateur local seriesOf convertit un FullCalendarEvent vers la forme attendue par les helpers de récurrence, avant chaque appel. | [#8585cd66d054cdd0-1] |
+| `frontend:components/dashboard/kpis.ts:56` | Les fonctions de calcul de cette couche sont pures et reçoivent la date courante en paramètre now de type Date. | [#33ec7f6a037a894f-1] |
+| `frontend:components/dashboard/kpis.ts:75` | La validité d'une date se teste avec la fonction locale isValid, qui s'appuie sur Number.isNaN(date.getTime()). | [#a485057af9de9967-1] |
+| `frontend:components/dashboard/kpis.ts:78` | L'écart entre deux dates en jours se calcule avec civilDaysBetween, qui compare les composantes civiles locales via Date.UTC et divise par 86 400 000 ms. | [#1b5bcc93b5259271-1] |
+| `frontend:components/dashboard/kpis.ts:151-157` | Les libellés servant à départager des ex æquo se comparent avec un Intl.Collator à locale figée en, indépendante de l'interface. | [#1319069ef1af9790-1] |
 | `frontend:components/events/EventFormDrawer.tsx:74` | Le contenu variable est injecté par render-prop : la prop `children` est une fonction qui reçoit `EventFormDrawerSlots` et renvoie un `ReactNode`. | [#4ad37aa5b7e128ca-1] |
 | `frontend:components/events/EventFormDrawer.tsx:77` | Le composant de coque est un `React.FC` exporté nommément, typé par l'interface `EventFormDrawerProps`, et le fichier démarre par `'use client'`. | [#753258a2c04893db-1] |
 | `frontend:components/events/EventFormDrawer.tsx:93` | La variante compacte se détecte par le hook `useMediaQuery` avec une requête `max-width` construite à partir de `BREAKPOINT_LG_PX - 1`. | [#0711db5086cd9786-1] |
@@ -346,9 +370,16 @@
 | `frontend:components/events/EventFormDrawer.tsx:218` | Les icônes lucide-react du composant portent `strokeWidth={1.5}` et `aria-hidden="true"`. | [#753258a2c04893db-8] |
 | `frontend:components/events/EventPreviewTimeline.tsx:238-241` | Commentaire : La classe mt-date--long du design system porte la taille et la fonte des dates longues, la taille d'une date longue appartient au DS et non au text de la légende. | [#61ce9f1c68773f47-1] |
 | `frontend:components/events/EventPreviewTimeline.tsx:242-247` | Dans la légende de l'aperçu, la date prochaine occurrence se rend dans un time dont dateTime vient de toLocalIsoDate avec repli sur undefined, le texte visible étant produit par dateFormatter.format. | [#61ce9f1c68773f47-2] |
+| `frontend:components/landing/CtaSection.test.tsx:27` | Javadoc : Un test de régression porte en JSDoc le numéro d'issue qu'il couvre, par exemple #295, et renvoie au test voisin pour le détail. | [#0da9ef1b8b8cacdb-1] |
+| `frontend:components/landing/CtaSection.test.tsx:28-33` | Un test de régression vérifie qu'aucun contrôle interactif n'est imbriqué dans un autre, en cherchant a button et button a dans le DOM rendu. | [#0da9ef1b8b8cacdb-2] |
+| `frontend:components/landing/CtaSection.test.tsx:40-46` | La classe d'interligne d'un paragraphe est posée explicitement et vérifiée par classList.contains, sans dépendre de l'héritage. | [#972d8bf31263b290-1] |
+| `frontend:components/landing/CtaSection.test.tsx:56-76` | Un test compare les classes de taille du bouton final à celles du bouton de référence rendu par HeroSection, en exigeant la classe utilitaire cta-lg sur les deux. | [#0da9ef1b8b8cacdb-3] |
 | `frontend:components/landing/CtaSection.tsx:51` | Un titre posé sur fond bg-accent porte la couleur de texte text-accent-ink, token du design system, et non text-ink. | [#ff5f7573cfcba6f5-1] |
 | `frontend:components/landing/CtaSection.tsx:52` | Les composants de cette couche appellent useTranslations sans namespace et passent la clé complète à t, par exemple common.landing.cta.title. | [#ff5f7573cfcba6f5-2] |
-| `frontend:components/landing/FooterSection.test.tsx:40-41` | Commentaire : Les tests de régression citent dans un commentaire le numéro de ticket qui a motivé le retrait d'une section ou d'une ancre. | [#a6da7ba155ed6d0d-1] |
+| `frontend:components/landing/FooterSection.test.tsx:5-8` | Les tests du pied de page mockent next-intl de la même façon, avec useTranslations qui renvoie la clé et useLocale qui renvoie fr. | [#2f667088aaa8b4c0-1] |
+| `frontend:components/landing/FooterSection.test.tsx:40` | Commentaire : Les tests de régression citent dans un commentaire le numéro de ticket qui a motivé le retrait d'une section ou d'une ancre. | [#a6da7ba155ed6d0d-1] |
+| `frontend:components/landing/FooterSection.test.tsx:46-49` | Un test d'hygiène vérifie qu'aucune couleur hexadécimale n'apparaît dans le HTML rendu, comme dans CtaSection.test. | [#fd95289ef81d61bd-1] |
+| `frontend:components/landing/FooterSection.test.tsx:51-61` | La couleur d'un élément se teste par une classe de token positive, text-ink, et par une liste d'exclusion des classes d'accent filtrées par regex. | [#fd95289ef81d61bd-2] |
 | `frontend:components/landing/FooterSection.tsx:50-53` | Un composant de section de la landing est une fonction exportée qui reçoit ses props typées par une interface `XxxProps` dont les champs sont optionnels, avec une valeur par défaut `= {}`, et qui retombe sur une valeur de contexte (`useLocale`) si la prop est absente. | [#be3835e3fd8ac126-1] |
 | `frontend:components/landing/FooterSection.tsx:51` | Le composant appelle `useTranslations()` sans namespace et passe à `t` la clé complète, par exemple `common.landing.footer.description`. | [#b147cc77d21b7b2b-1] |
 | `frontend:components/landing/FooterSection.tsx:57-58` | Le conteneur racine de la section utilise les tokens du design system (`bg-bg`, `border-rule`) et la classe de largeur `container-landing`. | [#be3835e3fd8ac126-2] |
@@ -485,11 +516,12 @@
 | `frontend:components/timeline/TimelineResponsive.tsx:25` | Javadoc : Les seuils de bascule sont documentés dans le fichier de constantes de breakpoints et non dans le composant qui les utilise. | [#81932248c96c248c-3] |
 | `frontend:components/timeline/TimelineResponsive.tsx:42` | Javadoc : Le hook useMediaQuery renvoie false au premier rendu, si bien que la variante desktop est rendue par défaut avant l'hydratation. | [#281dd2bc5a0919be-1] |
 | `frontend:components/timeline/TimelineResponsive.tsx:45` | Les requêtes média sont des constantes de module en majuscules, écrites en template string à partir des constantes de breakpoints. | [#27de39300b34233d-1] |
-| `frontend:components/timeline/TimelineResponsive.tsx:58-64` | Commentaire : Les props propres au desktop sont déstructurées avant ...props et transmises seulement à TimelineView, les variantes mobiles ne les recevant pas. | [#81932248c96c248c-5] |
 | `frontend:components/timeline/TimelineResponsive.tsx:66` | Chaque point de bascule est lu par un appel useMediaQuery sur une constante de requête nommée en majuscules et suffixée QUERY. | [#281dd2bc5a0919be-2] |
 | `frontend:components/timeline/TimelineResponsive.tsx:73` | Les hooks d'état mobile sont instanciés sans condition au niveau du composant responsive, puis passés aux variantes mobiles par les props state, selection et gestures. | [#6641dccd835b8917-1] |
-| `frontend:components/timeline/TimelineResponsive.tsx:79-91` | L'annonce de la période visible passe par useVisibleSpanAnnouncer, et un useEffect ne l'appelle qu'en mode mobile, avec une liste de dépendances explicite. | [#21a9de5849df229c-1] |
-| `frontend:components/timeline/TimelineResponsive.tsx:133-139` | Le rendu desktop transmet ...props à TimelineView, puis les props explicites layout, onEditEvent, onVisibleRangeChange et rangePadDays. | [#81932248c96c248c-6] |
+| `frontend:components/timeline/TimelineResponsive.tsx:79` | L'annonce de la période visible passe par useVisibleSpanAnnouncer, et un useEffect ne l'appelle qu'en mode mobile, avec une liste de dépendances explicite. | [#21a9de5849df229c-1] |
+| `frontend:components/timeline/TimelineResponsive.tsx:106-112` | La variante paysage reçoit {...props}, les callbacks d'édition et de suppression, puis layout, state, selection et gestures en props explicites. | [#35c5b4c4bbe06121-1] |
+| `frontend:components/timeline/TimelineResponsive.tsx:121-127` | La variante portrait reçoit le même jeu de props que la variante paysage, sans minimapForcedHidden. | [#40e6304eeb562cbf-1] |
+| `frontend:components/timeline/TimelineResponsive.tsx:139` | Le rendu desktop transmet ...props à TimelineView, puis les props explicites layout, onEditEvent, onVisibleRangeChange et rangePadDays. | [#81932248c96c248c-6] |
 | `frontend:components/timeline/TimelineSidebar.tsx:23-25` | Javadoc : Le composant de présentation ne possède aucun état : l'état est tenu par le composant parent et transmis par props, selon le commentaire de tête. | [#56eb23490740ca2a-1] |
 | `frontend:components/timeline/TimelineSidebar.tsx:38` | Un palier de breakpoint est exporté sous forme de constante de requête média construite à partir de `BREAKPOINT_LG_PX`, puis lu par le hook `useMediaQuery`. | [#bbd5bd23f33149d5-1] |
 | `frontend:components/timeline/TimelineSidebar.tsx:53-57` | Les props d'un composant de cette couche sont déclarées dans une interface `XxxProps` exportée, et une ref transmise par prop est typée `React.RefObject<HTMLElement \| null>`. | [#ca5e533ebdf507a0-1] |
@@ -526,6 +558,19 @@
 | `frontend:components/timeline/useFocusTrap.ts:58` | Le handler Escape ignore la frappe déjà consommée par une couche superposée en testant e.defaultPrevented avant d'agir. | [#a7643996dcc58e88-3] |
 | `frontend:components/timeline/useFocusTrap.ts:91` | Le cleanup de l'effet restaure le focus sur l'élément qui était actif avant l'activation du piège. | [#a7643996dcc58e88-4] |
 | `frontend:components/timeline/useTimelineMobileSelection.ts:15-28` | Un hook partagé de cette couche exporte une interface nommée qui décrit son retour, une fonction nommée qui s'appuie sur useState, et un export par défaut du même hook. | [#d398f3bfa616b86d-1] |
+| `frontend:components/timeline/useTimelineMobileState.ts:33-39` | Le hook réutilise les primitives importées de zoom.ts et de virtualization.ts sans en faire de copie locale. | [#dfb18d9a645318da-6] |
+| `frontend:components/timeline/useTimelineMobileState.ts:127` | Un hook de cette couche déclare son retour par une interface exportée nommée sur le modèle useX, avec une fonction nommée exportée. | [#b365323dbb9b0caf-1] |
+| `frontend:components/timeline/useTimelineMobileState.ts:200` | L'état de zoom passe par useReducer avec un reducer pur importé d'un module partagé, sans duplication entre vues. | [#dfb18d9a645318da-2] |
+| `frontend:components/timeline/useTimelineMobileState.ts:208` | L'horloge est injectable par un paramètre optionnel today de type Date, avec repli sur new Date() mémorisé dans un useMemo. | [#dfb18d9a645318da-1] |
+| `frontend:components/timeline/useTimelineMobileState.ts:211` | Les valeurs dérivées se calculent avec useMemo, dont les dépendances sont listées explicitement dans le tableau. | [#dfb18d9a645318da-3] |
+| `frontend:components/timeline/useTimelineMobileState.ts:241` | Javadoc : Le défilement se pose par affectation de scrollLeft et non par scrollTo, car jsdom n'implémente pas Element.scrollTo. | [#dfb18d9a645318da-4] |
+| `frontend:components/timeline/useTimelineMobileState.ts:245` | Commentaire : Les refs lues par les gestionnaires d'événements sont écrites dans un useInsertionEffect et non pendant le rendu. | [#5c8e4e8015a24e8d-1] |
+| `frontend:components/timeline/useTimelineMobileState.ts:265` | Le useLayoutEffect de re-projection du zoom est déclaré avant useTimelineViewport dans le hook, pour que ses effets s'exécutent en premier. | [#703c2ba0fd22d08a-1] |
+| `frontend:components/timeline/useTimelineMobileState.ts:409` | Les événements de scroll sont coalescés à une mesure par frame via requestAnimationFrame, et la frame en attente est annulée au démontage. | [#5345237c0075cb86-1] |
+| `frontend:components/timeline/useTimelineMobileState.ts:439-448` | Les actions de défilement sont des useCallback qui lisent scrollRef.current, puis affectent directement scrollLeft. | [#0de5b102394201b1-1] |
+| `frontend:components/timeline/useTimelineMobileState.ts:478` | Une ref callback est enveloppée dans useCallback à identité stable, reçoit le nœud à l'attachement et null au détachement. | [#b7c4cf7678fd1f79-1] |
+| `frontend:components/timeline/useTimelineMobileState.ts:525-532` | Au premier attachement du conteneur, le centrage initial exprime la position du jour en repère rail, en ajoutant MOBILE_LANE_TRACK_OFFSET_PX. | [#90033c8ea38bcd1d-1] |
+| `frontend:components/timeline/useTimelineMobileState.ts:595` | Le hook est aussi exporté par défaut, en plus de son export nommé. | [#dfb18d9a645318da-5] |
 | `frontend:components/timeline/useTimelineViewport.ts:41-67` | Un hook expose son retour par une interface nommée TimelineViewport, avec les valeurs et les fonctions documentées une par une en JSDoc. | [#ea6c44a2cb54ac28-1] |
 | `frontend:components/timeline/useTimelineViewport.ts:130-138` | Le hook reçoit les refs DOM typées RefObject<HTMLDivElement \| null> et une clé de géométrie de type string qui force une remesure quand elle change. | [#6b0864e09f9f7ade-1] |
 | `frontend:components/timeline/useTimelineViewport.ts:140-147` | Un miroir de l'état est tenu dans un ref et mis à jour dans un useLayoutEffect, et non pendant le rendu. | [#449ade5979028c45-1] |
@@ -660,40 +705,3 @@
 | `frontend:hooks/useSetEventArchived.ts:38-46` | Dans onError, une mutation extrait le statut HTTP de l'erreur et n'invalide la liste que pour un statut 409, les autres erreurs étant propagées sans invalidation. | [#2e5f9afb95d39ad1-1] |
 | `frontend:hooks/useSettings.ts:25-93` | Un hook de feature récupère le user et les actions du contexte via useAuth, puis expose chaque mutation sous un nom de propriété dans l'objet retourné. | [#6dac2a8a2fc4cb7b-1] |
 | `frontend:hooks/useSettings.ts:65-71` | Après un upload ou une suppression d'avatar, la mutation attend refreshUser du contexte puis invalide queryKeys.auth.me. | [#561ff0681dbe70af-1] |
-| `frontend:hooks/useThemeChoice.ts:1-3` | Les fichiers de hooks de la couche commencent par la directive 'use client' suivie des imports React et des bibliothèques TanStack ou next-themes. | [#abcd15a01d7ba78e-1] |
-| `frontend:hooks/useThemeChoice.ts:63` | La clé localStorage du thème est une constante exportée, imposée au ThemeProvider pour que la lecture et l'écriture restent alignées. | [#5b098626ff9a0b9c-1] |
-| `frontend:hooks/useThemeChoice.ts:93` | Le persisteur du choix de thème est injecté par un contexte React créé avec createContext et une valeur par défaut null, et non lu via useAuth. | [#55a1b5b35827b5d5-1] |
-| `frontend:hooks/useThemeChoice.ts:115-118` | Le hook useApplyAccountTheme est réservé à AuthProvider et applique la préférence lue sur le compte sans la réécrire. | [#3048fb34681746ef-1] |
-| `frontend:hooks/useThemeChoice.ts:121-127` | La garde mounted est obtenue par useSyncExternalStore avec un instantané serveur à false et un instantané client à true, et les valeurs de thème sont masquées tant qu'elle vaut false. | [#bb9528f2c7495c74-1] |
-| `frontend:hooks/useThemeChoice.ts:136-142` | L'écriture d'un choix de thème appelle setTheme localement puis le persisteur de contexte s'il existe, et c'est le point d'écriture unique que les composants doivent utiliser. | [#b32f2fc5b7361648-1] |
-| `frontend:hooks/useUpdateProduct.ts:28` | Le hook de mutation transmet l'InlineErrorOptions reçu en paramètre au service, et ne l'avale pas, pour que l'appelant lise le statut d'erreur. | [#9e7f9fd5d5dce53c-1] |
-| `frontend:i18n/former-event-content-keys.test.ts:13` | La liste des locales supportées est déclarée comme tuple readonly via `as const`, dans l'ordre fr, en, de, es. | [#f7126c5048fda275-1] |
-| `frontend:i18n/former-event-content-keys.test.ts:15-22` | Les listes de clés attendues par un test sont déclarées en tableau readonly via `as const`, une constante par intention (clés lues, clés retirées). | [#5e0db7880c48f672-1] |
-| `frontend:i18n/former-event-content-keys.test.ts:24-35` | Une clé de la forme namespace.a.b se résout en lisant le fichier JSON public/locales/<locale>/<namespace>.json puis en descendant le chemin restant, avec undefined si un nœud manque. | [#4fc02bea6ba66f87-1] |
-| `frontend:i18n/key-parity.ts:12-26` | Commentaire : La fonction flattenKeys aplatit un objet en chemins pointés triés, un tableau compte comme feuille et un objet vide ne produit aucune clé, via un walk récursif sur les objets simples. | [#af396c5f0a9ce61b-1] |
-| `frontend:i18n/key-parity.ts:28-47` | Commentaire : La fonction diffLocales compare chaque langue à une référence par défaut fr, ignore la référence, et renvoie un KeyDiff par langue divergente avec les clés manquantes et en trop triées. | [#5adea6b8017e4030-1] |
-| `frontend:i18n/locale-orphans.test.ts:1` | Commentaire : Un test d'i18n déclare son environnement Node avec la directive vitest en première ligne et importe describe, expect et it depuis vitest. | [#31c94e5a24a26df6-1] |
-| `frontend:i18n/locale-orphans.test.ts:11` | Javadoc : Le fichier de test d'i18n documente en tête de fichier, dans un bloc JSDoc, ses cas numérotés T1, T2 et T3 ainsi que les formes de lecture de clé reconnues. | [#19b34cac8a30ca66-1] |
-| `frontend:i18n/locale-orphans.test.ts:40` | Le namespace legal est exclu du contrôle des clés orphelines par un Set de namespaces exclus, et il est couvert par un test dédié de présence dans les quatre langues. | [#29bdaea36dd4dac5-1] |
-| `frontend:i18n/locale-orphans.test.ts:58` | Les clés choisies à la volée sont déclarées dans DYNAMIC_KEY_EXCEPTIONS, un tableau typé où chaque entrée porte prefix, values, file et reason. | [#cb957134c3c87ad6-1] |
-| `frontend:i18n/locale-orphans.test.ts:105-108` | Chaque entrée d'exception de clé dynamique porte un préfixe, la liste exacte des valeurs produites par le code, le fichier qui lit la clé à la volée et une raison en texte libre. | [#cb957134c3c87ad6-5] |
-| `frontend:i18n/locale-orphans.test.ts:167` | Une clé choisie à la volée est déclarée dans DYNAMIC_KEY_EXCEPTIONS comme un objet à quatre champs : prefix (chemin fixe finissant par un point), values (valeurs possibles de la partie dynamique), file (fichier qui lit la clé) et reason (phrase expliquant le gabarit t(...) lu). | [#cb957134c3c87ad6-2] |
-| `frontend:i18n/locale-orphans.test.ts:168` | Les valeurs d'une entrée d'exception sont listées une à une en tableau littéral, chaque valeur correspondant à une clé réellement présente dans les locales, et non tout le préfixe. | [#cb957134c3c87ad6-3] |
-| `frontend:i18n/locale-orphans.test.ts:169` | Le champ file d'une exception pointe vers le composant source relatif à frontend qui contient le gabarit dynamique, et reason cite ce gabarit suivi de la source des valeurs (par exemple valeurs de ExportErrorKey). | [#cb957134c3c87ad6-4] |
-| `frontend:i18n/locale-orphans.test.ts:264` | La fonction readLocale lit tous les fichiers .json d'un dossier de langue sous public/locales et prend le nom de fichier sans extension comme namespace. | [#92802c780abc0548-1] |
-| `frontend:i18n/locale-orphans.test.ts:293` | La fonction productionFiles parcourt récursivement src et app, ignore les dossiers de SKIP_DIRS et exclut les fichiers test, spec, stories et fixtures grâce à la regex NOT_PRODUCTION. | [#a802a4647c305a29-1] |
-| `frontend:i18n/locale-orphans.test.ts:332` | Javadoc : La fonction literalsOf extrait les littéraux de chaîne par une regex unique, et pour un gabarit contenant une expression, elle ne retient pas le gabarit mais récurse sur les littéraux de ses expressions. | [#81c0b3a07871b57f-1] |
-| `frontend:i18n/locale-orphans.test.ts:352` | Les namespaces ouverts dans un fichier sont relevés par regex sur les appels useTranslations et getTranslations, un appel sans littéral ouvrant la racine avec un namespace vide. | [#d29070c286b15c23-1] |
-| `frontend:i18n/locale-orphans.test.ts:366` | Les valeurs de API_ERROR_KEYS sont comptées comme clés lues sous le namespace errors, car le pont d'erreurs réseau les lit ainsi. | [#abe64e7a7ce521c7-1] |
-| `frontend:i18n/locale-orphans.test.ts:376` | Une clé est comptée comme lue lorsqu'un littéral correspond à son chemin complet, ou à un chemin relatif sous un namespace ouvert dans le même fichier. | [#abe64e7a7ce521c7-2] |
-| `frontend:i18n/locale-orphans.test.ts:436` | Commentaire : Le rapport des clés orphelines est placé dans le message d'assertion, et la valeur comparée reste une liste vide avec toEqual. | [#98df1d5119bc34f8-1] |
-| `frontend:i18n/locales.test.ts:3` | Le test importe le module locales par chemin relatif, alors que locale-orphans.test.ts importe ses dépendances par l'alias @/. | [#571366c3d8f8b334-1] |
-| `frontend:i18n/locales.ts:11-14` | Javadoc : Le module locales.ts ne dépend d'aucun module Node fs ou path, pour rester importable depuis le runtime de proxy.ts. | [#4c6a2bd11979ecc5-1] |
-| `frontend:i18n/locales.ts:13` | Javadoc : Toute évolution de la liste des langues se fait dans locales.ts, et la modification se propage aux consommateurs qui importent cette constante. | [#4c6a2bd11979ecc5-4] |
-| `frontend:i18n/locales.ts:16-20` | La liste des langues est une constante as const, le type Locale en dérive par indexation sur typeof, et DEFAULT_LOCALE est typé Locale avec la valeur fr. | [#4c6a2bd11979ecc5-3] |
-| `frontend:i18n/locales.ts:22-25` | La fonction isSupportedLocale est un garde de type qui renvoie value is Locale par un includes sur SUPPORTED_LOCALES. | [#cd4c429cd1fdcb78-1] |
-| `frontend:services/ApiErrorTranslatorBridge.tsx:21-30` | Un pont React de la couche transport est une fonction qui ne rend rien (retourne null), appelle useTranslations('errors') et enregistre le traducteur dans un useEffect. | [#f45db71acb10e9f9-1] |
-| `frontend:services/ApiErrorTranslatorBridge.tsx:24-27` | Le useEffect du pont remet le registre à null dans sa fonction de nettoyage, et ses dépendances se limitent à la fonction t. | [#f45db71acb10e9f9-2] |
-| `frontend:services/apiClient.ts:17` | L'instance HTTP partagée est créée avec axios.create, avec baseURL lu dans NEXT_PUBLIC_API_URL, withCredentials activé, le timeout par défaut et un Content-Type JSON. | [#ca438a98b0ca7117-1] |
-| `frontend:services/apiClient.ts:58` | Un intercepteur de requête détecte les corps FormData, remet le timeout à 0 et retire l'en-tête Content-Type JSON de l'instance pour les uploads multipart. | [#b54423cc4f5616aa-1] |
-| `frontend:services/apiClient.ts:90` | Le démarrage du rafraîchissement périodique est gardé par un test typeof window différent de undefined. | [#91ed8c86e0840488-1] |

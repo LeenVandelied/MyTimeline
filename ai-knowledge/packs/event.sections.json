@@ -3,14 +3,14 @@
  "schema": 1,
  "kind": "domain",
  "lang": "fr",
- "generated_at": "2026-12-16T10:00:00Z",
- "base_sha256": "30e1622d4fb2f2a1b0d951de692bbbf1a774c141146d8c9a47ec4e3e9c3d4c89",
- "pack_bytes": 13191,
- "pack_budget_bytes": 26745,
+ "generated_at": "2026-12-23T22:36:30",
+ "base_sha256": "1e83a422007fd7f7faa091709f6ea4258be714951aeb4c6aaa40f0245ae28166",
+ "pack_bytes": 13720,
+ "pack_budget_bytes": 26675,
  "details": [
   {
    "file": "event.details.md",
-   "bytes": 94605
+   "bytes": 99500
   }
  ],
  "sections": [
@@ -68,14 +68,7 @@
     "unreviewed": 2
    },
    "never_truncate": false,
-   "copied": false,
-   "mode": "lines",
-   "lines_kept": 6,
-   "lines_replaced": 1,
-   "lines_added": 0,
-   "lines_removed": 0,
-   "patch_failed": false,
-   "rejected_patch": []
+   "copied": true
   },
   {
    "id": "rules",
@@ -83,9 +76,9 @@
    "title": "Règles",
    "heading": "## 3. Règles {#rules}",
    "line_start": 35,
-   "line_end": 51,
-   "bytes": 1617,
-   "budget_bytes": 3045,
+   "line_end": 52,
+   "bytes": 1754,
+   "budget_bytes": 2975,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
@@ -94,12 +87,13 @@
     "state_transition",
     "batch_job"
    ],
-   "facts_available": 87,
+   "facts_available": 85,
    "facts_cited": [
     "1426ab5c3f700cf3-2",
     "58fd475d5616bbd9-1",
     "3763682fea712bd5-1",
     "0b4bcf2c88504a14-1",
+    "51c98aa927d31c5a-1",
     "1426ab5c3f700cf3-3",
     "6a6a2db764ed3efc-1",
     "469d0ef9c8a70cdc-1",
@@ -117,24 +111,31 @@
     "1a1f018e6f7eaffc-3",
     "1a1f018e6f7eaffc-1"
    ],
-   "lots": 1,
+   "lots": 0,
    "merged": false,
    "review": {
-    "lines": 15,
-    "kept": 14,
+    "lines": 16,
+    "kept": 15,
     "rejected": 1,
     "unreviewed": 4
    },
    "never_truncate": false,
-   "copied": false
+   "copied": false,
+   "mode": "lines",
+   "lines_kept": 14,
+   "lines_replaced": 0,
+   "lines_added": 1,
+   "lines_removed": 0,
+   "patch_failed": false,
+   "rejected_patch": []
   },
   {
    "id": "structure",
    "order": 4,
    "title": "Structure",
    "heading": "## 4. Structure {#structure}",
-   "line_start": 52,
-   "line_end": 74,
+   "line_start": 53,
+   "line_end": 75,
    "bytes": 2111,
    "budget_bytes": 2200,
    "cut_lines": 0,
@@ -168,9 +169,9 @@
    "order": 5,
    "title": "Endpoints et écrans",
    "heading": "## 5. Endpoints et écrans {#surface}",
-   "line_start": 75,
-   "line_end": 85,
-   "bytes": 1998,
+   "line_start": 76,
+   "line_end": 84,
+   "bytes": 1550,
    "budget_bytes": 4000,
    "cut_lines": 0,
    "writer": "agent",
@@ -183,7 +184,7 @@
     "persistence_query",
     "service_method"
    ],
-   "facts_available": 41,
+   "facts_available": 43,
    "facts_cited": [
     "c2d52af73209c0c3-1",
     "fab4dd8e4fbda1d1-1",
@@ -192,10 +193,6 @@
     "f682242ac63c57d5-1",
     "69da93800195325a-1",
     "92ea5b8b1d75d1d3-1",
-    "98cf4b5faf0ea7a3-4",
-    "185e3db446432160-1",
-    "1426ab5c3f700cf3-1",
-    "50723623759efc57-1",
     "2b0d742a9f9403eb-1",
     "ea1092bc6cc9c87e-1",
     "592a138d8cdd8079-2",
@@ -214,9 +211,9 @@
    "never_truncate": false,
    "copied": false,
    "mode": "lines",
-   "lines_kept": 7,
-   "lines_replaced": 1,
-   "lines_added": 1,
+   "lines_kept": 8,
+   "lines_replaced": 0,
+   "lines_added": 0,
    "lines_removed": 0,
    "patch_failed": false,
    "rejected_patch": []
@@ -226,8 +223,8 @@
    "order": 6,
    "title": "Fichiers critiques",
    "heading": "## 6. Fichiers critiques {#files}",
-   "line_start": 86,
-   "line_end": 103,
+   "line_start": 85,
+   "line_end": 102,
    "bytes": 1894,
    "budget_bytes": 2000,
    "cut_lines": 0,
@@ -246,9 +243,9 @@
    "order": 7,
    "title": "Relations avec d'autres packs",
    "heading": "## 7. Relations avec d'autres packs {#relations}",
-   "line_start": 104,
-   "line_end": 113,
-   "bytes": 322,
+   "line_start": 103,
+   "line_end": 112,
+   "bytes": 323,
    "budget_bytes": 1500,
    "cut_lines": 0,
    "writer": "script",
@@ -266,40 +263,44 @@
    "order": 8,
    "title": "Tests attendus",
    "heading": "## 8. Tests attendus {#tests}",
-   "line_start": 114,
+   "line_start": 113,
    "line_end": 123,
-   "bytes": 1280,
+   "bytes": 1427,
    "budget_bytes": 2000,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
     "test_case"
    ],
-   "facts_available": 134,
+   "facts_available": 147,
    "facts_cited": [
     "08a1a691c6416d10-1",
+    "78cddbd17e183338-1",
+    "7dcd058c7b03f69e-1",
     "e0a72ccdd3f0ae4c-1",
-    "backend-core/b36e33b6c6b14af8-1",
     "9b56260c09ef229d-1",
-    "365518b77f1f3771-1",
-    "b1309cfd2133ba3c-1",
-    "c3bb287829b2fbd5-1",
-    "ab019567865d197b-1",
     "87275881e94e34de-1",
+    "0bacc6b111c7d53a-1",
     "69148eba8dd8493d-1",
-    "e4ee60f9a1180bbd-1",
-    "4df6cb5afcfd21bf-1",
-    "cb1e25dda93d2d08-1",
-    "9929933438d8d655-1",
+    "cc1ad2fe81f4915c-1",
+    "9b5fd6f1e51d7cec-1",
+    "86b26135cf68086b-1",
     "a91b37e741acff02-1",
     "65854e5316a4e8ea-1",
-    "0b302ddb9fbb3d54-1"
+    "0b302ddb9fbb3d54-1",
+    "58581586512b17b9-1",
+    "f0c1d069bda91d63-1",
+    "backend-core/d2d920c619e1501c-2",
+    "b1309cfd2133ba3c-1",
+    "c3bb287829b2fbd5-1",
+    "33d5c419a48bee4e-1",
+    "2a86b0d26690dd42-1"
    ],
    "lots": 1,
    "merged": false,
    "review": {
-    "lines": 8,
-    "kept": 7,
+    "lines": 9,
+    "kept": 8,
     "rejected": 1,
     "unreviewed": 0
    },
@@ -312,33 +313,34 @@
    "title": "Questions ouvertes",
    "heading": "## 9. Questions ouvertes {#questions}",
    "line_start": 124,
-   "line_end": 128,
-   "bytes": 648,
+   "line_end": 129,
+   "bytes": 974,
    "budget_bytes": 1500,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
     "suspicious"
    ],
-   "facts_available": 43,
+   "facts_available": 49,
    "facts_cited": [
     "19d5aee4350efd9d-1",
     "92ea5b8b1d75d1d3-1",
     "592a138d8cdd8079-3",
-    "592a138d8cdd8079-8"
+    "592a138d8cdd8079-8",
+    "f25a9c10b0c77a80-1"
    ],
    "lots": 0,
    "merged": false,
    "review": {
-    "lines": 4,
-    "kept": 4,
+    "lines": 5,
+    "kept": 5,
     "rejected": 0,
     "unreviewed": 0
    },
    "never_truncate": false,
    "copied": false,
    "mode": "lines",
-   "lines_kept": 1,
+   "lines_kept": 2,
    "lines_replaced": 0,
    "lines_added": 1,
    "lines_removed": 0,
@@ -350,28 +352,29 @@
    "order": 10,
    "title": "Alertes",
    "heading": "## 10. Alertes {#alerts}",
-   "line_start": 129,
-   "line_end": 135,
-   "bytes": 1198,
+   "line_start": 130,
+   "line_end": 137,
+   "bytes": 1565,
    "budget_bytes": 4000,
    "cut_lines": 0,
    "writer": "agent",
    "kinds": [
     "suspicious"
    ],
-   "facts_available": 43,
+   "facts_available": 49,
    "facts_cited": [
     "15f0bcb754a6e4ad-1",
     "integrations/8018bd7e83e4ddae-1",
     "integrations/4fbf396f6a3e1bc6-1",
     "6e7f988b3d4eb7f7-1",
-    "backend-core/92290e00ccdddfec-1"
+    "backend-core/92290e00ccdddfec-1",
+    "818442b52d5bb0f8-1"
    ],
    "lots": 0,
    "merged": false,
    "review": {
-    "lines": 8,
-    "kept": 6,
+    "lines": 9,
+    "kept": 7,
     "rejected": 2,
     "unreviewed": 0
    },
@@ -380,7 +383,7 @@
    "mode": "lines",
    "lines_kept": 4,
    "lines_replaced": 0,
-   "lines_added": 0,
+   "lines_added": 1,
    "lines_removed": 0,
    "patch_failed": false,
    "rejected_patch": []
@@ -390,8 +393,8 @@
    "order": 11,
    "title": "Couverture",
    "heading": "## 11. Couverture {#coverage}",
-   "line_start": 136,
-   "line_end": 142,
+   "line_start": 138,
+   "line_end": 144,
    "bytes": 619,
    "budget_bytes": 1500,
    "cut_lines": 0,
@@ -407,12 +410,12 @@
   }
  ],
  "dedup": {
-  "base": 407,
-  "taken_in": 222,
+  "base": 423,
+  "taken_in": 247,
   "out_of_scope": 0,
-  "pool_before": 629,
-  "pool_after": 523,
-  "related_pairs": 106
+  "pool_before": 670,
+  "pool_after": 554,
+  "related_pairs": 116
  },
  "lint": {
   "ok": true,
@@ -421,17 +424,18 @@
  },
  "refresh": {
   "mode": "only-changed",
-  "at": "2026-12-16T10:00:00Z",
+  "at": "2026-12-23T22:36:30",
   "rewritten": [
-   "rules",
    "tests"
   ],
   "patched": [
-   "lexicon",
+   "rules",
    "surface",
    "questions",
    "alerts"
   ],
-  "copied": []
+  "copied": [
+   "lexicon"
+  ]
  }
 }

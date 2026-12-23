@@ -2,12 +2,12 @@
 pack: integrations
 kind: transversal
 name: Intégrations et services externes
-generated_at: 2026-12-16T10:00:00Z
+generated_at: 2026-12-23T22:36:30
 generator: synth/1
-base_sha256: 2d5dd01c38a58034ea9c601e0e0f973122ac068ffb9438f0c031032a95609631
-facts_in_base: 434
-facts_in_pool: 243
-facts_cited: 44
+base_sha256: deed9a4b74454647595f137c8ab50c4f172c3faf366a8f3d490699897831f432
+facts_in_base: 460
+facts_in_pool: 260
+facts_cited: 58
 sections: integrations.sections.json
 details: [integrations.details.md]
 lang: fr
@@ -28,8 +28,7 @@ Aucun fait de la base ne relève de cette section.
 ## 3. Règles du motif {#rules}
 
 ### Invariants
-- Une clé API Brevo vide ignore l'envoi sans appel HTTP (warning) et met le health à DOWN, le bean de health n'existant qu'en profil prod. [#25504d1bcaa2eac3-1] [#37647c145151234c-2] [#178a2c7117dea14c-1]
-- L'échec HTTP Brevo est journalisé sans token ni clé et n'est pas propagé à l'appelant. [#825c5740d504fe2d-2]
+- Une clé API Brevo nulle ou vide fait abandonner l'envoi avant tout appel HTTP et met le health à DOWN, ce health n'existant qu'en profil prod. [#25504d1bcaa2eac3-1] [#37647c145151234c-2] [#178a2c7117dea14c-1]
 ### Stockage local
 - Une référence nulle, vide, avec séparateur ou .., ou résolue hors du répertoire de base, lève IllegalArgumentException. [#68cad5d7a30c3ac4-1] [#68cad5d7a30c3ac4-2]
 - Le fichier stocké est nommé par UUID et extension [a-z0-9]{1,5} (sinon IllegalArgumentException), jamais d'après le nom client. [#a3b8181473ac234b-1] [#eb4a963db93f2f39-1]
@@ -39,11 +38,15 @@ Aucun fait de la base ne relève de cette section.
 - Le ZIP contient data.json, data.md et data.csv, et renderTo n'écrit data.csv qu'en flux. [#19b3fc4ec346a739-1] [#90c612d7305f2c56-1]
 - Les erreurs de rendu JSON et ZIP sont relancées avec un message générique. [#3ed2319e7c91780d-1] [#956bcf8c3be783c0-1]
 ### Email de réinitialisation
-- Le nom et le lien sont échappés en HTML dans htmlContent, mais to.name reçoit la valeur brute. [#d01536aff913607e-1]
+- Le {locale} de la base du lien est remplacé par la langue du gabarit résolu, et son absence dans app.frontend.reset-url-base est signalée par un warning à la construction du service. [#5051ad54cf7f58e0-2] [#34158f5b5cd49dab-1]
+- L'expéditeur vient de brevo.sender.email, avec no-reply@mytimeline.app par défaut. [#9f0dbb480dac20fb-1]
+- L'URL Brevo est une constante et le constructeur du service ne configure aucun timeout sur son client HTTP. [#6e099f05854af74d-1] [#422854ae40cf9c80-1]
 ### Client HTTP frontend
 - Un 401 hors endpoints inline affiche un toast de session expirée puis redirige vers le login après 1500 ms. [#ebe8f14e30148918-3]
 - Timeout et 5xx alimentent networkStatusStore, sauf un 500 déclaré traité inline. [#ebe8f14e30148918-8]
 - Les corps FormData perdent leur Content-Type et leur timeout (15 s sinon). [#708cf9ff39788961-1] [#4406c434ee5030c8-1]
+- Les formulaires login, register, mot de passe oublié et réinitialisation traduisent un 429 par rateLimitMessage et les erreurs non prévues par le message generic. [#1fd3e0d06da4af39-1] [#020410921b3a9085-1] [#2c5ae1e753045878-2] [#f7b19726a0e51c6f-2]
+- Un 401 au login donne invalidCredentials, un 409 à l'inscription une erreur sur le champ username et un 400 à la réinitialisation invalidToken. [#1fd3e0d06da4af39-1] [#020410921b3a9085-1] [#f7b19726a0e51c6f-2]
 
 ## 4. Structure {#structure}
 
@@ -75,22 +78,22 @@ Aucun fait de la base ne relève de cette section.
 
 ## 6. Fichiers critiques {#files}
 
-Fichiers du pool au poids le plus élevé (12 sur 55), le poids étant la somme des scores de spécificité de leurs faits. Liste complète : annexe.
+Fichiers du pool au poids le plus élevé (12 sur 59), le poids étant la somme des scores de spécificité de leurs faits. Liste complète : annexe.
 
 | Fichier | Faits | Sortes dominantes |
 |---|---|---|
 | `frontend:services/apiClient.ts` | 19 | convention 14, config 1, external_call 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/LocalStorageAdapter.java` | 15 | convention 6, validation 3, config 2 |
-| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java` | 11 | convention 5, external_call 3, config 2 |
+| `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java` | 15 | external_call 7, convention 5, config 3 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/ZipExportRenderer.java` | 8 | convention 7, suspicious 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/testsupport/E2eResetTokenEndpointIntegrationTest.java` | 9 | convention 3, test_case 3, endpoint 2 |
 | `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/export/CsvExportRenderer.java` | 7 | convention 6, external_call 1 |
 | `frontend:services/productService.ts` | 6 | convention 5, suspicious 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/JwksEndpointIntegrationTest.java` | 7 | test_case 4, config 1, endpoint 1 |
+| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailServiceLocaleTest.java` | 9 | test_case 6, external_call 2, convention 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/JsonExportRendererGoldenTest.java` | 8 | convention 3, test_case 3, other 1 |
 | `backend:src/main/java/com/matimeline/eventmanager/application/services/ExportRendererRegistry.java` | 5 | convention 3, other 1, validation 1 |
 | `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/export/ExportRenderersTest.java` | 12 | test_case 8, convention 2, other 2 |
-| `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/repositories/EventOptimisticLockConflictIntegrationTest.java` | 8 | test_case 4, other 2, convention 1 |
 
 ## 7. Relations avec d'autres packs {#relations}
 
@@ -99,27 +102,33 @@ Packs liés par des faits repris, des faits équivalents écartés à la dédupl
 | Pack | Faits repris | Faits équivalents | Catalogue |
 |---|---|---|---|
 | export | 50 | 26 | oui |
-| user | 32 | 15 | oui |
-| backend-core | 42 | 0 |  |
+| backend-core | 53 | 0 |  |
+| user | 36 | 15 | oui |
 | event | 29 | 13 | oui |
 | product | 28 | 12 | oui |
-| frontend-core | 34 | 0 |  |
+| frontend-core | 35 | 0 |  |
 | session | 12 | 7 | oui |
 | category | 9 | 8 | oui |
-| frontend-app | 7 | 0 |  |
+| frontend-app | 8 | 0 |  |
 
-- Faits du pool par pack d'origine : export 50, backend-core 42, frontend-core 34, user 32, event 29, product 28, session 12, category 9, frontend-app 7
+- Faits du pool par pack d'origine : backend-core 53, export 50, user 36, frontend-core 35, event 29, product 28, session 12, category 9, frontend-app 8
 
 ## 8. Tests attendus {#tests}
 
-- Les tests fixent qu'un export ZIP passe par le flux et jamais par store(byte[]) [#0cf875bbf96b2462-1], qu'un échec d'écriture ne laisse aucun fichier dans un LocalStorageAdapter réel [#d52fe6494e322e81-1], et qu'un dépassement de plafond finit en FAILED sans donnée personnelle dans le code [#b382400a451bd98d-1].
-- Les tests fixent que le CSV neutralise les débuts de champ dangereux par une apostrophe [#37c0d7455e6beb36-1] [#3c6450bbae77f0ab-1] et que le JSON n'expose jamais le hash du mot de passe [#ee835f4d91e2a8c5-1].
-- Les tests fixent que le stockage local rejette les références et extensions avec chemin relatif [#43b2edbc9209445c-1] [#3c465cdba93f63b6-1] [#6088a4bc8a147988-1] et que delete est idempotent [#b194bc3ae8e99e9d-1].
-- Les tests fixent que sans opt-out un 403 déclenche un toast d'erreur [#1faea9b005c2fedd-2] [#5a9672e550155a53-3], et que HANDLES_FORBIDDEN_INLINE transmet [403] [#935d8f1c3b232423-1].
+- Un export trop volumineux ou en erreur finit FAILED, sans fichier partiel en stockage. [#b382400a451bd98d-1] [#d52fe6494e322e81-1]
+- L'export JSON exclut le hash du mot de passe, et le CSV neutralise les formules par une apostrophe. [#ee835f4d91e2a8c5-1] [#37c0d7455e6beb36-1]
+- Le stockage local refuse la traversée de chemin au chargement, à la suppression et dans l'extension. [#43b2edbc9209445c-1] [#3c465cdba93f63b6-1] [#6088a4bc8a147988-1]
+- L'e-mail de réinitialisation échappe le nom dans le HTML et ramène une locale inconnue ou hostile vers /fr/. [#d1466f3125d055e6-1] [#68aa933793216a69-1] [#8bdd40d915cc6bf9-1]
+- Le JWKS ne publie aucun paramètre privé, et un refresh après rotation signe avec la clé courante puis invalide l'ancien cookie. [#1a4b52a04a5ce838-1] [#a76028b650713dd2-1]
+- Un FormData part hors application/json avec un timeout nul, alors qu'un appel JSON garde un timeout positif. [#71a4895a27ccd52b-1] [#55f5e5ec1f18de4b-2] [#71a4895a27ccd52b-2]
+- Sans opt-out, chaque 403 déclenche son toast, et HANDLES_FORBIDDEN_INLINE déclare ce statut géré localement. [#fc8e923984346ff1-4] [#935d8f1c3b232423-1]
+- La référence JSON de l'export n'admet que des données synthétiques (domaines d'exemple, UUID fixes). [#aaed9701ddd9a379-1] [#5730c304b18168ee-1]
+- Pour tester la rotation, forger le jeton avec l'ancienne clé et créer la session active de son jti. [#e5de3599e53c2cb7-1]
+- Le détail de santé Brevo n'expose jamais la clé API. [#d0b0e4666b224c10-1]
 
 ## 9. Questions ouvertes {#questions}
 
-- Faut-il un timeout sur l'appel HTTP vers Brevo ? Le RestClient est construit depuis le builder injecté sans timeout dans ce constructeur, et la base ne montre pas de réglage ailleurs `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:69`. [#422854ae40cf9c80-1]
+- Faut-il un timeout sur l'appel HTTP vers Brevo ? Le RestClient est construit depuis le builder injecté avec la seule URL de base, sans timeout configuré dans ce constructeur `backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/email/BrevoEmailService.java:72`. [#422854ae40cf9c80-1]
 - L'absence de validation Zod dans getProducts est-elle voulue ? Elle retourne response.data brut, alors que getArchivedProductDetail valide dans le même fichier `frontend:services/productService.ts:15-16`. [#bdb861ee54c6c577-1]
 
 ## 10. Alertes {#alerts}
@@ -130,9 +139,9 @@ Packs liés par des faits repris, des faits équivalents écartés à la dédupl
 
 ## 11. Couverture {#coverage}
 
-- Fichiers du pack : 114 ; avec au moins un fait en base : 89 ; sans fait après remise en file : 0.
-- Faits en base : 434, repris d'autres packs : +0, hors périmètre : -191, doublons écartés à la déduplication : -0, soit 243 dans le pool.
-- Faits du pool venus d'un autre pack : 243 (par pack : section Relations).
-- Destination des 243 faits du pool : Règles du motif 125 ; Mise en œuvre par domaine 4 ; Tests attendus 73 ; Alertes / Questions ouvertes 13 ; annexe seule 4 ; écartés (sorte `other` ou inconnue) 24.
-- Passe transversale : scope 114 fichiers, lus 99 (86 %), non lus 15 : ce pack décrit le motif sur un échantillon, pas sur tout son scope.
-- Base : sha256 2d5dd01c38a5…, générée le 2026-12-16.
+- Fichiers du pack : 122 ; avec au moins un fait en base : 92 ; sans fait après remise en file : 0.
+- Faits en base : 460, repris d'autres packs : +0, hors périmètre : -200, doublons écartés à la déduplication : -0, soit 260 dans le pool.
+- Faits du pool venus d'un autre pack : 260 (par pack : section Relations).
+- Destination des 260 faits du pool : Règles du motif 135 ; Mise en œuvre par domaine 4 ; Tests attendus 81 ; Alertes / Questions ouvertes 12 ; annexe seule 4 ; écartés (sorte `other` ou inconnue) 24.
+- Passe transversale : scope 122 fichiers, lus 107 (87 %), non lus 15 : ce pack décrit le motif sur un échantillon, pas sur tout son scope.
+- Base : sha256 deed9a4b7445…, générée le 2026-12-23.

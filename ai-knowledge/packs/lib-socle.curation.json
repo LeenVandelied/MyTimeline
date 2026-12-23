@@ -1,11 +1,11 @@
 {
  "pack": "lib-socle",
  "schema": 1,
- "curated_at": "2026-12-16T10:00:00Z",
+ "curated_at": "2026-12-23T22:36:30",
  "curator": "curate/1",
- "base_sha256": "d51ecfdda8d3191ad349557abbd4c65f1fb46fdd4519f31908f91eb6e30f8007",
- "pack_sha256_before": "4b01f51f2b7481de178c12e551a02015b16dc76acc19739b1289602b7cfe0c3e",
- "pack_sha256_after": "25cbc9e65000e53d802560e5711dce85c85457d603994e6498cd335319cfbd71",
+ "base_sha256": "18d43482a15e60a8ce483da319cfcc4471909d22ef9ef2aed53f4ffeea1c00b7",
+ "pack_sha256_before": "25cbc9e65000e53d802560e5711dce85c85457d603994e6498cd335319cfbd71",
+ "pack_sha256_after": "1ab0866c7fd16c55e7d90e0386bc466e2543d07f941af3b95919cc5486f2f24b",
  "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
@@ -13,8 +13,8 @@
  },
  "base_fingerprint": "64cc212bc564f8dcdf984da82394ef98fb681b89a0c44ae035555968dd26c65b",
  "bytes": {
-  "before": 7441,
-  "after": 7070,
+  "before": 7070,
+  "after": 7069,
   "by_section": {
    "activate": {
     "before": 166,
@@ -25,7 +25,7 @@
     "after": 78
    },
    "rules": {
-    "before": 2249,
+    "before": 2014,
     "after": 2014
    },
    "structure": {
@@ -45,7 +45,7 @@
     "after": 102
    },
    "tests": {
-    "before": 1976,
+    "before": 1773,
     "after": 1773
    },
    "questions": {
@@ -112,7 +112,9 @@
      },
      "restatement": "La constante BREAKPOINT_SM_PX vaut 640 (px) et reprend le palier `sm` du thème (`--breakpoint-sm`). Le commentaire indique que son égalité avec le thème est vérifiée par `styles/__tests__/breakpoints.test.ts`, mais le code seul n'applique aucune contrainte.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -132,7 +134,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
-     "answer": "Les paliers sont des tokens `--breakpoint-*` du `@theme` de `styles/globals.css`, repris en constantes BREAKPOINT_SM_PX (640), BREAKPOINT_MD_PX (768) et BREAKPOINT_LG_PX (1024). Le commentaire dit que leur égalité avec le thème est vérifiée par `styles/__tests__/breakpoints.test.ts`, fichier que je n'ai pas ouvert."
+     "answer": "Les paliers sont des tokens `--breakpoint-*` du `@theme` de `styles/globals.css`, repris en constantes BREAKPOINT_SM_PX (640), BREAKPOINT_MD_PX (768) et BREAKPOINT_LG_PX (1024). Le commentaire dit que leur égalité avec le thème est vérifiée par `styles/__tests__/breakpoints.test.ts`, fichier que je n'ai pas ouvert.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [
      {
@@ -189,7 +193,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -286,7 +292,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -348,7 +356,9 @@
      },
      "restatement": "THEME_SURFACE (clair `#FFFFFF`, sombre `#131519`) et THEME_INK (clair `#16181D`, sombre `#ECEDEF`) sont des copies en dur des tokens CSS `--color-surface` et `--color-ink`. Le commentaire précise qu'un test relit `colors.css` pour verrouiller ces copies, sans que ce test figure dans l'extrait.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": false,
@@ -368,7 +378,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
-     "answer": ""
+     "answer": "",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -420,7 +432,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -480,7 +494,9 @@
       }
      },
      "restatement": "`safeErrorMessage` ne renvoie que du texte : il préfixe `[status]` si `error.response.status` existe, et n'utilise `error.message` que pour une instance d'`Error` (sinon `'unknown error'`). Le commentaire interdit de logger l'objet `error` brut, car `config.data` (mots de passe) et `config.headers` (jeton `Authorization`, cookies) fuiraient.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -500,7 +516,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_recurrence.ts:2",
-     "answer": "Le commentaire de safeErrorMessage indique de ne jamais logger l'objet error brut (corps de requête, en-tête Authorization, cookies). On passe par la fonction safeErrorMessage(error), qui ne garde que le statut HTTP éventuel et le message court, au format [status] message."
+     "answer": "Le commentaire de safeErrorMessage indique de ne jamais logger l'objet error brut (corps de requête, en-tête Authorization, cookies). On passe par la fonction safeErrorMessage(error), qui ne garde que le statut HTTP éventuel et le message court, au format [status] message.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [
      {
@@ -572,7 +590,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -633,7 +653,9 @@
      },
      "restatement": "parseLocalDate renvoie parseLocalIsoDate(value) si elle répond, sinon un Date créé à partir de value, qui devient NaN si value correspond à LOCAL_DATE. parseServerDateTime utilise la chaîne telle quelle si elle contient un décalage (HAS_OFFSET), sinon ajoute un Z pour la traiter comme UTC.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -654,7 +676,9 @@
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
      "answer": "`parseLocalDate` lit une date civile YYYY-MM-DD en local via `parseLocalIsoDate`. `parseServerDateTime` ajoute `Z` à un horodatage sans offset (`${iso}Z`) avant `new Date`, les chaînes déjà pourvues d'un offset étant passées telles quelles.",
-     "rank_in_lot": 1
+     "rank_in_lot": 1,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -706,7 +730,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -759,7 +785,9 @@
       }
      },
      "restatement": "Pour une série sans `endDate`, `seriesHorizon` fixe l'horizon de fin à `start` plus `12 * MAX_UNBOUNDED_EXPANSION_YEARS` mois. La valeur de la constante n'apparaît pas dans l'extrait.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -779,7 +807,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_recurrence.ts:2",
-     "answer": "Une série sans date de fin est bornée par la constante MAX_UNBOUNDED_EXPANSION_YEARS, valeur 5 ans, déclarée dans l'enregistrement RecurrenceExpansion. La borne s'applique depuis la date de début via startDate.plusYears(...) dans RecurrenceExpansionServiceImpl. Le fichier est côté backend, hors du périmètre frontend demandé."
+     "answer": "Une série sans date de fin est bornée par la constante MAX_UNBOUNDED_EXPANSION_YEARS, valeur 5 ans, déclarée dans l'enregistrement RecurrenceExpansion. La borne s'applique depuis la date de début via startDate.plusYears(...) dans RecurrenceExpansionServiceImpl. Le fichier est côté backend, hors du périmètre frontend demandé.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -831,7 +861,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -892,7 +924,9 @@
      },
      "restatement": "horizonOf fixe endDate à end si end n'est ni null ni NaN, sinon à null. occurrencesInRange renvoie un tableau vide dès que start a un temps NaN, donc une date de début invalide ne produit aucune occurrence.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -913,7 +947,9 @@
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
      "answer": "Dans next-occurrence.ts, une date de fin illisible met `endDate` à null (ligne 82), ce qui correspond à une série sans fin. Une date de départ illisible fait rendre un tableau vide (ligne 122). Je n'ai pas lu le commentaire de règle en entier.",
-     "rank_in_lot": 3
+     "rank_in_lot": 3,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -965,7 +1001,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1026,7 +1064,9 @@
      },
      "restatement": "L'extrait ne montre que la signature de isPastEvent(event, today) et le calcul de end, qui vaut rawEnd s'il est valide, sinon start. Si end reste invalide, la fonction renvoie false. Le corps complet du calcul de « passé » n'est pas visible.",
      "confidence": "medium",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1047,7 +1087,9 @@
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
      "answer": "`isPastEvent(event, today)` rend `false` si la date de début ou de fin est illisible (lignes 51 et 59). La comparaison se fait entre jours civils locaux.",
-     "rank_in_lot": 2
+     "rank_in_lot": 2,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1099,7 +1141,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1196,7 +1240,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1250,7 +1296,9 @@
      },
      "restatement": "contrastInk renvoie `var(--color-ink)` si la couleur est absente ou ne respecte pas HEX_RE. Sinon elle compare le contraste de la couleur avec INK_DARK et INK_LIGHT, et renvoie INK_DARK quand withDark est supérieur ou égal à withLight, INK_LIGHT dans le cas contraire.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1270,7 +1318,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
-     "answer": "`contrastInk(hex)` choisit l'encre qui maximise le contraste WCAG (INK_DARK ou INK_LIGHT) et renvoie `'var(--color-ink)'` si hex est absent ou invalide. Lu dans les tests de `color.test.ts` (le module `color.ts` lui-même n'a pas été ouvert)."
+     "answer": "`contrastInk(hex)` choisit l'encre qui maximise le contraste WCAG (INK_DARK ou INK_LIGHT) et renvoie `'var(--color-ink)'` si hex est absent ou invalide. Lu dans les tests de `color.test.ts` (le module `color.ts` lui-même n'a pas été ouvert).",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1322,7 +1372,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1338,239 +1390,6 @@
    "id": "lib-socle:rules:11",
    "section": "rules",
    "rank": 11,
-   "text": "- paletteHex lève une erreur pour un rôle inconnu. [#1c1c91953c0de98b-1]",
-   "fact_text": "paletteHex lève une erreur pour un rôle inconnu",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/1c1c91953c0de98b-1"
-   ],
-   "files": [
-    "frontend:lib/event-palette.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/event-palette.ts",
-     73,
-     77,
-     "e2c338f3d7dc70e98090cc6200f08f3c9fda90dcb6a1c75dcab22a1165ffb700"
-    ]
-   ],
-   "code_sha256": "e2c338f3d7dc70e98090cc6200f08f3c9fda90dcb6a1c75dcab22a1165ffb700",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.75,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 4
-      }
-     },
-     "restatement": "paletteHex recherche le rôle dans EVENT_PALETTE et renvoie son hex. Si le rôle est inconnu, elle lève une Error avec le message « rôle de palette inconnu : » suivi du rôle.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null,
-    "equivalence": {
-     "equivalent": true,
-     "reason": "La ligne affirme que paletteHex lève une erreur pour un rôle inconnu. La réponse le dit aussi, avec le même sens, et ajoute le message d'erreur et la recherche dans EVENT_PALETTE, ce qui n'en change pas le sens.",
-     "demote": "deducible"
-    }
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "lib-socle.details.md",
-     "row": 1
-    }
-   },
-   "uses": 0
-  },
-  {
-   "id": "lib-socle:rules:12",
-   "section": "rules",
-   "rank": 12,
-   "text": "- Les clés TanStack Query sont centralisées, en tuples as const, avec une clé all comme préfixe d'invalidation. [#ce8c3a1a7449d1bc-1] [#4951ffc6b247d6f7-1]",
-   "fact_text": "Les clés TanStack Query sont centralisées, en tuples as const, avec une clé all comme préfixe d'invalidation",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/ce8c3a1a7449d1bc-1",
-    "lib-socle/4951ffc6b247d6f7-1"
-   ],
-   "files": [
-    "frontend:lib/query-keys.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/query-keys.ts",
-     22,
-     22,
-     "e8b9e11213b4a6ac0032691eca6550c9e2d01b19430fc964f3e4fef8eea301ec"
-    ],
-    [
-     "frontend:lib/query-keys.ts",
-     40,
-     40,
-     "4b59340c8ebc5ffcd4019d8ca5521b29aced5de4fa9c3debf6916ab81ca844c0"
-    ]
-   ],
-   "code_sha256": "f58b55909c7fedc84b39f90dd0cfaaa7d6066ed982b5f9b6ebabd0d230ffda79",
-   "verdict": "drop",
-   "reason": "counterexample",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": null,
-      "terms": 0.429,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 7
-      }
-     },
-     "restatement": "Les clés de requête `queryKeys` sont des tuples constants (`as const`) : `queryKeys.detail(productId)` renvoie `['products', productId]` et `queryKeys.events.all` vaut `['events']`.",
-     "confidence": "high"
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 14,
-     "within_budget": false,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/lib/query-keys.ts",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 0.0,
-      "values": null,
-      "terms": 0.571,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 7
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
-     "answer": "`queryKeys` (lib/query-keys.ts) est un objet `as const` par domaine, avec `all: ['products']`, `['events']` et `['categories']` comme préfixes d'invalidation des clés de détail."
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 1,
-     "refute_unproven": 0,
-     "reasons": [
-      "query-keys.ts centralise les clés en tuples as const. products, events, categories, sessions et export ont une clé all. auth n'a que me, écart mineur qui ne réfute pas. Aucun littéral queryKey hors tests.",
-      "Dans query-keys.ts, queryKeys.auth n'a que me (L58-60) et pas de clé all, alors que la ligne dit que chaque groupe a un all préfixe d'invalidation.",
-      "query-keys.ts centralise les clés en tuples as const. products, events, categories, sessions et export ont une clé all qui sert de préfixe (L21, L40, L55, L66, L73). auth n'a que me, mais la ligne ne dit pas que chaque domaine a all. Aucun littéral queryKey: [ hors du fichier."
-     ],
-     "evidence": [
-      "",
-      "  auth: {\n    me: ['auth', 'me'] as const,\n  },",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": "counterexample",
-      "votes": 3,
-      "supporters": 1,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "queryKey:\\s*\\[ dans frontend/src",
-         "found": "Uniquement dans des fichiers de test."
-        },
-        {
-         "tool": "Read",
-         "target": "frontend/src/lib/query-keys.ts",
-         "found": "Tous les tuples en as const. Clé all présente sauf pour auth."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "as const dans query-keys.ts",
-         "found": "products, events, categories, sessions, export ont all; auth n'a que me."
-        },
-        {
-         "tool": "Read",
-         "target": "frontend/src/lib/query-keys.ts L50-76",
-         "found": "auth sans all confirmé."
-        }
-       ],
-       [
-        {
-         "tool": "Read",
-         "target": "frontend/src/lib/query-keys.ts",
-         "found": "Toutes les clés en as const, all présent dans la plupart des domaines, auth sans all."
-        },
-        {
-         "tool": "Grep",
-         "target": "queryKey:\\s*\\[ dans frontend/src hors tests",
-         "found": "Aucun littéral."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0,
-      "evidence": [
-       {
-        "file": "frontend:lib/query-keys.ts",
-        "line_start": 58,
-        "line_end": 60,
-        "evidence": "me: ['auth', 'me'] as const,",
-        "evidence_check": "exact"
-       }
-      ],
-      "restated_rejected": [
-       "éléments absents de l'original : queryKeys"
-      ]
-     }
-    }
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
-   "counter_examples": [
-    {
-     "file": "frontend:lib/query-keys.ts",
-     "line_start": 58,
-     "line_end": 60,
-     "evidence": "me: ['auth', 'me'] as const,",
-     "evidence_check": "exact"
-    }
-   ],
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "lib-socle:rules:13",
-   "section": "rules",
-   "rank": 13,
    "text": "- Les cibles tactiles mobiles se posent en max-md: chez le consommateur, pas dans Button. [#41f7c040c9ac6456-1]",
    "fact_text": "Les cibles tactiles mobiles se posent en max-md: chez le consommateur, pas dans Button",
    "consigne": null,
@@ -1608,7 +1427,9 @@
       }
      },
      "restatement": "`TOUCH_TARGET_BUTTON` vaut `'max-md:h-11'` et `TOUCH_TARGET_ICON_BUTTON` vaut `'max-md:h-11 max-md:w-11'` : la cible tactile n'est dimensionnée que sous le breakpoint md, et la variante icône est carrée. Le fait que h-11 corresponde à 44 px est une connaissance Tailwind non visible dans l'extrait.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1628,7 +1449,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_recurrence.ts:2",
-     "answer": "Le commentaire de touchTarget.ts explique que la primitive Button ne porte pas l'agrandissement, car il changerait les écrans denses (size=\"sm\"). L'agrandissement est posé en className par le consommateur, seulement sous 768 px via max-md:, avec TOUCH_TARGET_BUTTON = 'max-md:h-11'."
+     "answer": "Le commentaire de touchTarget.ts explique que la primitive Button ne porte pas l'agrandissement, car il changerait les écrans denses (size=\"sm\"). L'agrandissement est posé en className par le consommateur, seulement sous 768 px via max-md:, avec TOUCH_TARGET_BUTTON = 'max-md:h-11'.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1690,7 +1513,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1751,7 +1576,9 @@
      },
      "restatement": "Le test fixe process.env.TZ à DST_TZ dans beforeAll, puis le restaure dans afterAll. Si la valeur précédente est undefined, la variable est supprimée avec delete, pour éviter d'écrire la chaîne \"undefined\".",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1771,7 +1598,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
-     "answer": "Dans date-time-semantics.test.tsx, `process.env.TZ` est forcé à 'Asia/Tokyo' dans `beforeAll`, puis restauré dans `afterAll`, où la variable est supprimée (`delete`) si elle était absente."
+     "answer": "Dans date-time-semantics.test.tsx, `process.env.TZ` est forcé à 'Asia/Tokyo' dans `beforeAll`, puis restauré dans `afterAll`, où la variable est supprimée (`delete`) si elle était absente.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1790,7 +1619,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": true
+     "escalated": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1842,7 +1673,9 @@
      },
      "restatement": "L'assertion vérifie que `new Date(2018, 10, 4, 0, 0, 0).getHours()` vaut 1 dans DST_TZ, c'est-à-dire que minuit saute bien ce jour-là. Sans cette garde, le test passerait à vide si les données de fuseaux de Node ne reflétaient pas ce saut.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1862,7 +1695,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
-     "answer": "Le test « prouve que le fuseau forcé n'a pas de minuit local ce jour-là » vérifie que America/Sao_Paulo saute minuit le 4 nov. 2018 (getHours() vaut 1). Ce n'est pas le premier test du fichier mais le dernier, contrairement à ce que l'énoncé suggère."
+     "answer": "Le test « prouve que le fuseau forcé n'a pas de minuit local ce jour-là » vérifie que America/Sao_Paulo saute minuit le 4 nov. 2018 (getHours() vaut 1). Ce n'est pas le premier test du fichier mais le dernier, contrairement à ce que l'énoncé suggère.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1881,7 +1716,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": true
+     "escalated": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1933,7 +1770,9 @@
      },
      "restatement": "Le test pose d'abord une précondition : le décalage horaire de `at(2026, 9, 15)` doit être strictement positif. Il vérifie ensuite qu'une série mensuelle démarrant le 2020-01-31 donne, à partir de now(), une prochaine occurrence au 2026-09-30, donc bornée au dernier jour du mois.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": false,
@@ -1953,7 +1792,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
-     "answer": ""
+     "answer": "",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1972,7 +1813,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": true
+     "escalated": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2031,7 +1874,9 @@
      },
      "restatement": "Le test rend WeekAgenda avec un événement daté du 2026-07-16 et attend un élément `time` dont l'attribut datetime vaut '2026-07-16' et dont le texte égale fmt.format(civil(2026, 7, 16)). Un second extrait montre un renderHook de useDashboardData('u1', fixedNow) avec une date figée.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2051,7 +1896,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
-     "answer": "Le test EphemerisLeaf.test.tsx fige la date avec `vi.setSystemTime`, et les composants du tableau de bord reçoivent une prop optionnelle `now?: Date` (par exemple WeekAgenda.tsx ligne 22)."
+     "answer": "Le test EphemerisLeaf.test.tsx fige la date avec `vi.setSystemTime`, et les composants du tableau de bord reçoivent une prop optionnelle `now?: Date` (par exemple WeekAgenda.tsx ligne 22).",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2070,7 +1917,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": true
+     "escalated": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2129,7 +1978,9 @@
      },
      "restatement": "runInitScript exécute DENSITY_INIT_SCRIPT via `new Function`. Le bloc montre aussi un vi.spyOn sur Storage.prototype.getItem avec un mockImplementation, dont le corps est tronqué dans l'extrait, donc son comportement exact reste inconnu.",
      "confidence": "medium",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2149,7 +2000,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
-     "answer": "`density.test.ts` exécute `DENSITY_INIT_SCRIPT` via `new Function(DENSITY_INIT_SCRIPT)()`, et simule un localStorage inaccessible avec `vi.spyOn(Storage.prototype, 'getItem')` qui lève une DOMException."
+     "answer": "`density.test.ts` exécute `DENSITY_INIT_SCRIPT` via `new Function(DENSITY_INIT_SCRIPT)()`, et simule un localStorage inaccessible avec `vi.spyOn(Storage.prototype, 'getItem')` qui lève une DOMException.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2168,7 +2021,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": true
+     "escalated": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2182,98 +2037,6 @@
    "id": "lib-socle:tests:6",
    "section": "tests",
    "rank": 6,
-   "text": "- Le test de cohérence des locales lit les vrais fichiers JSON de public/locales et attend un tableau vide de clés manquantes, dans `frontend:lib/products-locales.test.ts:10-24`. [#723dbe2fa40352de-1]",
-   "fact_text": "Le test de cohérence des locales lit les vrais fichiers JSON de public/locales et attend un tableau vide de clés manquantes, dans products-locales.test.ts",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "lib-socle/723dbe2fa40352de-1"
-   ],
-   "files": [
-    "frontend:lib/products-locales.test.ts"
-   ],
-   "ranges": [
-    [
-     "frontend:lib/products-locales.test.ts",
-     10,
-     24,
-     "1690bfba00c00b7d19a968f8ec6b72db4153d66b7eb1f970c685648287bbf5a4"
-    ]
-   ],
-   "code_sha256": "1690bfba00c00b7d19a968f8ec6b72db4153d66b7eb1f970c685648287bbf5a4",
-   "verdict": "hold",
-   "reason": "refuted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.455,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 11
-      }
-     },
-     "restatement": "readProducts lit `public/locales/<locale>/products.json`. Le test (issue #638) vérifie que, pour fr, en, de et es, l'objet add ne contient pas de clé propre `categories` (testée avec Object.hasOwn). Il attend une liste vide de locales fautives.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 17,
-     "within_budget": false,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/__tests__/i18n-key-parity.test.ts",
-     "file_ok": false,
-     "overlap": {
-      "identifiers": 0.5,
-      "values": null,
-      "terms": 0.364,
-      "n": {
-       "identifiers": 2,
-       "values": 0,
-       "terms": 11
-      }
-     },
-     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
-     "answer": "`i18n-key-parity.test.ts` lit les fichiers JSON `public/locales/<locale>/<namespace>.json` (via `LOCALES_ROOT` et `readKeys`) et attend `expect(diffs).toEqual([])`."
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 3,
-     "refute_unproven": 0,
-     "reasons": [
-      "Le test cité (L17-24, readProducts) lit les vrais JSON mais vérifie l'absence d'une clé orpheline add.categories (withOrphan toEqual []), pas un tableau de clés manquantes ; le sens est inversé.",
-      "Le test #638 (L17-24) lit bien les vrais JSON de public/locales, mais il attend un tableau vide de clés orphelines (add.categories présent), pas de clés manquantes. Un test de cohérence des locales ne ressort pas des lignes lues.",
-      "Le test cité (readProducts, L17-23) lit bien les vrais JSON mais attend un tableau vide de clés orphelines (add.categories présente), pas de clés manquantes."
-     ],
-     "evidence": [
-      "expect(withOrphan).toEqual([])",
-      "return add !== undefined && Object.hasOwn(add, 'categories')",
-      "expect(withOrphan).toEqual([])"
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "escalated": true
-    }
-   },
-   "held_at": "2026-12-16T10:00:00Z",
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "lib-socle:tests:7",
-   "section": "tests",
-   "rank": 7,
    "text": "- Les tests des cibles tactiles fixent que les alias sont égaux à la source et qu'aucune classe de dimensionnement n'échappe au préfixe max-md, dans `frontend:lib/touchTarget.test.ts:15-46`. [#c010975d18f725ea-1]",
    "fact_text": "Les tests des cibles tactiles fixent que les alias sont égaux à la source et qu'aucune classe de dimensionnement n'échappe au préfixe max-md, dans touchTarget.test.ts",
    "consigne": null,
@@ -2311,7 +2074,9 @@
       }
      },
      "restatement": "Le test vérifie que les alias `SETTINGS_TOUCH_BUTTON` et `SETTINGS_TOUCH_ICON_BUTTON` sont identiques aux constantes `TOUCH_TARGET_*`, que toute classe de ces constantes est préfixée `max-md:` sauf `relative`, et que `TOUCH_TARGET_HITBOX` contient sept classes `max-md:before:` (position, taille 44×44, centrage) plus une classe `max-md:before:content-`.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2331,7 +2096,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_recurrence.ts:2",
-     "answer": "Le fichier de test lib/touchTarget (describe 'lib/touchTarget') vérifie que SETTINGS_TOUCH_BUTTON et SETTINGS_TOUCH_ICON_BUTTON sont égaux à TOUCH_TARGET_BUTTON et TOUCH_TARGET_ICON_BUTTON, et qu'aucune classe hors 'max-md:' ne dimensionne, à l'exception de 'relative'."
+     "answer": "Le fichier de test lib/touchTarget (describe 'lib/touchTarget') vérifie que SETTINGS_TOUCH_BUTTON et SETTINGS_TOUCH_ICON_BUTTON sont égaux à TOUCH_TARGET_BUTTON et TOUCH_TARGET_ICON_BUTTON, et qu'aucune classe hors 'max-md:' ne dimensionne, à l'exception de 'relative'.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2350,7 +2117,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": true
+     "escalated": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2361,9 +2130,9 @@
    "uses": 0
   },
   {
-   "id": "lib-socle:tests:8",
+   "id": "lib-socle:tests:7",
    "section": "tests",
-   "rank": 8,
+   "rank": 7,
    "text": "- Les libellés d'éphéméride sont comparés en entier pour les locales fr, en, es et de, dans `frontend:lib/ephemeris.test.ts:39-61`. [#040888a3827fac97-2]",
    "fact_text": "Les libellés d'éphéméride sont comparés en entier pour les locales fr, en, es et de, dans ephemeris.test.ts",
    "consigne": null,
@@ -2402,7 +2171,9 @@
      },
      "restatement": "Le test vérifie ephemerisParts pour le 1er janvier 2026 en fr, en, es et de, avec le jour, le mois, l'année et isoWeek 1 dans chaque langue. Un second test vérifie le 24 septembre 2026 en fr, avec le jour sur deux chiffres '24', le mois 'septembre', isoWeek 39 et des libellés en minuscules.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2422,7 +2193,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
-     "answer": "EphemerisLeaf.test.tsx compare en entier les libellés (jour, mois, semaine via textContent). Le français est testé dans un test dédié (« jeudi », « septembre 2026 », « Semaine 39 »), et en, es et de via `it.each` (Thursday, jueves, Donnerstag)."
+     "answer": "EphemerisLeaf.test.tsx compare en entier les libellés (jour, mois, semaine via textContent). Le français est testé dans un test dédié (« jeudi », « septembre 2026 », « Semaine 39 »), et en, es et de via `it.each` (Thursday, jueves, Donnerstag).",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2441,7 +2214,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": true
+     "escalated": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2452,9 +2227,9 @@
    "uses": 0
   },
   {
-   "id": "lib-socle:tests:9",
+   "id": "lib-socle:tests:8",
    "section": "tests",
-   "rank": 9,
+   "rank": 8,
    "text": "- Un nouveau test suit les usages du dossier: imports explicites depuis vitest sans globals, describe préfixé du ticket entre dièse, it.each avec noms en français. [#40155ae94dbc1ddf-1] [#9faf21655ccde2b1-1] [#a632eb27d20422d3-1] [#f261d758b4932945-1]",
    "fact_text": "Un nouveau test suit les usages du dossier: imports explicites depuis vitest sans globals, describe préfixé du ticket entre dièse, it.each avec noms en français",
    "consigne": null,
@@ -2516,7 +2291,9 @@
      },
      "restatement": "Ce bloc ne contient que des imports de vitest et des titres de describe, sans logique testée. Le describe #693 vise minuit inexistant le 4 nov. 2018 (America/Sao_Paulo) et le describe #603 concerne nextEvent. Le it.each de density.test.ts vérifie, pour chaque option de DENSITY_OPTIONS, qu'une densité stockée dans localStorage est relue par currentDensity après exécution du script d'initialisation.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2536,7 +2313,9 @@
       }
      },
      "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
-     "answer": "Les tests du dossier components/dashboard importent explicitement depuis 'vitest' (par exemple DensityRibbon.window.test.tsx ligne 3) et utilisent des describe préfixés « #623 — ... » avec des noms en français. La configuration sans globals n'a pas été vérifiée."
+     "answer": "Les tests du dossier components/dashboard importent explicitement depuis 'vitest' (par exemple DensityRibbon.window.test.tsx ligne 3) et utilisent des describe préfixés « #623 — ... » avec des noms en français. La configuration sans globals n'a pas été vérifiée.",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2555,7 +2334,9 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": true
+     "escalated": true,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2686,7 +2467,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2696,6 +2479,165 @@
     "annex_table": null
    },
    "uses": 0
+  },
+  {
+   "id": "lib-socle:rules:annex:35ce6182",
+   "section": "rules",
+   "rank": 11,
+   "text": "- paletteHex lève une erreur pour un rôle inconnu. [#1c1c91953c0de98b-1]",
+   "fact_text": "paletteHex lève une erreur pour un rôle inconnu",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/1c1c91953c0de98b-1"
+   ],
+   "files": [
+    "frontend:lib/event-palette.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/event-palette.ts",
+     73,
+     77,
+     "e2c338f3d7dc70e98090cc6200f08f3c9fda90dcb6a1c75dcab22a1165ffb700"
+    ]
+   ],
+   "code_sha256": "e2c338f3d7dc70e98090cc6200f08f3c9fda90dcb6a1c75dcab22a1165ffb700",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.75,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 4
+      }
+     },
+     "restatement": "paletteHex recherche le rôle dans EVENT_PALETTE et renvoie son hex. Si le rôle est inconnu, elle lève une Error avec le message « rôle de palette inconnu : » suivi du rôle.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": null,
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La ligne affirme que paletteHex lève une erreur pour un rôle inconnu. La réponse le dit aussi, avec le même sens, et ajoute le message d'erreur et la recherche dans EVENT_PALETTE, ce qui n'en change pas le sens.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "lib-socle.details.md",
+     "row": 1
+    }
+   },
+   "uses": 0,
+   "carried_from": "2026-12-16T10:00:00Z"
+  },
+  {
+   "id": "lib-socle:tests:hold:8e726e76",
+   "section": "tests",
+   "rank": 6,
+   "text": "- Le test de cohérence des locales lit les vrais fichiers JSON de public/locales et attend un tableau vide de clés manquantes, dans `frontend:lib/products-locales.test.ts:10-24`. [#723dbe2fa40352de-1]",
+   "fact_text": "Le test de cohérence des locales lit les vrais fichiers JSON de public/locales et attend un tableau vide de clés manquantes, dans products-locales.test.ts",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "lib-socle/723dbe2fa40352de-1"
+   ],
+   "files": [
+    "frontend:lib/products-locales.test.ts"
+   ],
+   "ranges": [
+    [
+     "frontend:lib/products-locales.test.ts",
+     10,
+     24,
+     "1690bfba00c00b7d19a968f8ec6b72db4153d66b7eb1f970c685648287bbf5a4"
+    ]
+   ],
+   "code_sha256": "1690bfba00c00b7d19a968f8ec6b72db4153d66b7eb1f970c685648287bbf5a4",
+   "verdict": "hold",
+   "reason": "refuted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.455,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "restatement": "readProducts lit `public/locales/<locale>/products.json`. Le test (issue #638) vérifie que, pour fr, en, de et es, l'objet add ne contient pas de clé propre `categories` (testée avec Object.hasOwn). Il attend une liste vide de locales fautives.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 17,
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/frontend/src/__tests__/i18n-key-parity.test.ts",
+     "file_ok": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": null,
+      "terms": 0.364,
+      "n": {
+       "identifiers": 2,
+       "values": 0,
+       "terms": 11
+      }
+     },
+     "job": "lib-socle:rediscover:frontend_lib_breakpoints.ts:1",
+     "answer": "`i18n-key-parity.test.ts` lit les fichiers JSON `public/locales/<locale>/<namespace>.json` (via `LOCALES_ROOT` et `readKeys`) et attend `expect(diffs).toEqual([])`."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 3,
+     "refuted": 3,
+     "refute_unproven": 0,
+     "reasons": [
+      "Le test cité (L17-24, readProducts) lit les vrais JSON mais vérifie l'absence d'une clé orpheline add.categories (withOrphan toEqual []), pas un tableau de clés manquantes ; le sens est inversé.",
+      "Le test #638 (L17-24) lit bien les vrais JSON de public/locales, mais il attend un tableau vide de clés orphelines (add.categories présent), pas de clés manquantes. Un test de cohérence des locales ne ressort pas des lignes lues.",
+      "Le test cité (readProducts, L17-23) lit bien les vrais JSON mais attend un tableau vide de clés orphelines (add.categories présente), pas de clés manquantes."
+     ],
+     "evidence": [
+      "expect(withOrphan).toEqual([])",
+      "return add !== undefined && Object.hasOwn(add, 'categories')",
+      "expect(withOrphan).toEqual([])"
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": true
+    }
+   },
+   "held_at": "2026-12-16T10:00:00Z",
+   "contrary": null,
+   "placed": {
+    "pack_line": null,
+    "annex_table": null
+   },
+   "uses": 0,
+   "carried_from": "2026-12-16T10:00:00Z"
   },
   {
    "id": "lib-socle:rules:hold:36d0ced4",
@@ -2765,7 +2707,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-25T15:00:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "1cbe8e3162792f264938ac9af533d3e0f3b055e42d3d75be328c9f3f3a88f637",
    "rechecked_at": "2026-12-14T12:00:00+01:00",
@@ -2830,7 +2772,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-25T15:00:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "3111068482c7c14ff98c0e845e5268f6e06d9f708c5b5f675455ae52d2f9dade",
    "rechecked_at": "2026-12-14T12:00:00+01:00",
@@ -2852,6 +2794,8 @@
    "code_file": "",
    "invalid": false,
    "cache_digest": "8b1a76858760cce6fa7cab646d9af7862b762da7b96af7f1e21f59a302a827e7",
+   "reused": true,
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "lib-socle:rules:1"
    ],
@@ -2868,6 +2812,8 @@
    "code_file": "frontend:lib/breakpoints.ts",
    "invalid": false,
    "cache_digest": "402ad1dba41f77e0e648e6fc678cafc9ed194e665ae8a4effdf1f835b64d9754",
+   "reused": true,
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "lib-socle:rules:2"
    ],
@@ -2884,6 +2830,8 @@
    "code_file": "",
    "invalid": false,
    "cache_digest": "872bca6f627edecdcabdf29496f71f0f98c1ed53a075241f69bd608a7e6de9c1",
+   "reused": true,
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "lib-socle:rules:4"
    ],
@@ -2900,6 +2848,8 @@
    "code_file": "frontend:lib/date-iso.dst-midnight.test.ts",
    "invalid": false,
    "cache_digest": "697f74aa503d629ccbc5a1f830c610c3efd644c9fd79e921947be13d7323f68e",
+   "reused": true,
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "lib-socle:rules:9"
    ],
@@ -2916,6 +2866,8 @@
    "code_file": "frontend:lib/next-occurrence.ts",
    "invalid": false,
    "cache_digest": "f968f60c1ca1ffe3b5776e193030c1d5b3eee66d59eeac78152d2aad38c78fb4",
+   "reused": true,
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "lib-socle:questions:1"
    ],
@@ -2932,6 +2884,8 @@
    "code_file": "",
    "invalid": false,
    "cache_digest": "9e504ec3e4f1b8c58f8825baeb3720a1fbc011611cc6e25a8dc1c19fa091943a",
+   "reused": true,
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "lib-socle:questions:1"
    ],
@@ -2974,18 +2928,18 @@
   "lib-socle/4c926900f5fd0c44-1"
  ],
  "counts": {
-  "units": 25,
+  "units": 24,
   "admit": 20,
   "annex": 1,
-  "drop": 1,
+  "drop": 0,
   "hold": 3,
   "pending": 0,
-  "hold_new": 1,
-  "hold_carried": 2,
+  "hold_new": 0,
+  "hold_carried": 3,
   "guard_unconfirmed": 0,
   "guard_kept": 0,
-  "equivalence_sent": 1,
-  "equivalence_confirmed": 1,
+  "equivalence_sent": 0,
+  "equivalence_confirmed": 0,
   "equivalence_kept": 0,
   "consigne_before_unsupported": 0,
   "consigne_after_dropped": 0,
@@ -2994,7 +2948,7 @@
   "guarded_elsewhere": 0,
   "resolved": 0,
   "restricted": 0,
-  "counterexample": 1,
+  "counterexample": 0,
   "promoted": 0,
   "kept_for": {},
   "pointers_removed": 0,
@@ -3004,10 +2958,7 @@
  "answers": [],
  "budget_cut": [],
  "structure_rows_removed": [],
- "notes": [
-  "lib-socle:rules:annex:5f480602 : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
-  "lib-socle:rules:annex:7e2e69fe : unité annex dont la ligne n'est plus dans l'annexe, non reportée"
- ],
+ "notes": [],
  "base_sha256_after": "18d43482a15e60a8ce483da319cfcc4471909d22ef9ef2aed53f4ffeea1c00b7",
  "bases_touched": {
   "lib-socle": {

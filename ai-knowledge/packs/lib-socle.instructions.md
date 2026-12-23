@@ -11,7 +11,7 @@ facts_cited: 33
 sections: lib-socle.sections.json
 details: [lib-socle.details.md]
 lang: fr
-curated_at: 2026-12-16T10:00:00Z
+curated_at: 2026-12-23T22:36:30
 curation: lib-socle.curation.json
 ---
 ## 1. Quand activer {#activate}

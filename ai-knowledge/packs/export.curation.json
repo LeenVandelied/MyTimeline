@@ -1,11 +1,11 @@
 {
  "pack": "export",
  "schema": 1,
- "curated_at": "2026-12-16T10:00:00Z",
+ "curated_at": "2026-12-23T22:36:30",
  "curator": "curate/1",
  "base_sha256": "a0511f3714e8f206a68ad39a17e9cf27713e9bb53b7404223fa7457c836db5a9",
- "pack_sha256_before": "0720ac806a2b7102139124b591a00f916a05991dd724d2f5da1c83fb03ce4cc5",
- "pack_sha256_after": "7758dd3f7972e818d9391c729f19ca69d647b021f9da978e2c4f965097074f51",
+ "pack_sha256_before": "7758dd3f7972e818d9391c729f19ca69d647b021f9da978e2c4f965097074f51",
+ "pack_sha256_after": "c37691ab8df5fa471697d23550fa7206b2a8585fd6b4566dc0d4ee789a380485",
  "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
@@ -13,8 +13,8 @@
  },
  "base_fingerprint": "dd00ad74b2c3f814a81ed556cb36d2c558e0d0da1079508455de87c3ddf9f87b",
  "bytes": {
-  "before": 14113,
-  "after": 14108,
+  "before": 14108,
+  "after": 14107,
   "by_section": {
    "activate": {
     "before": 236,
@@ -116,7 +116,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -179,7 +179,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -234,7 +234,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -289,7 +289,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -344,7 +344,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -399,7 +399,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -467,7 +467,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -490,7 +490,7 @@
      "answer": "Le runner compte les événements (assembler.countEvents) puis relit le volume chargé ; si le total dépasse app.export.max-events (défaut 100000), le job passe à FAILED avec ExportJob.ERROR_EXPORT_TOO_LARGE (EXPORT_TOO_LARGE), via failTooLarge.",
      "rank_in_lot": 1,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -499,7 +499,7 @@
      "reason": "Tous les éléments se retrouvent : comptage puis volume chargé, seuil maxEvents (app.export.max-events), passage à FAILED avec EXPORT_TOO_LARGE.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -561,7 +561,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -584,7 +584,7 @@
      "answer": "Dans AsyncExportRunner.run, le catch RuntimeException | Error passe le job à FAILED avec ExportJob.ERROR_GENERATION (GENERATION_ERROR) puis sauvegarde ; seule une Error est relancée (throw error), la RuntimeException est avalée.",
      "rank_in_lot": 2,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -593,7 +593,7 @@
      "reason": "La réponse dit que RuntimeException et Error passent le job à FAILED, que seule l'Error est relancée et que la RuntimeException est avalée, comme la ligne.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -650,7 +650,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -672,7 +672,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
      "answer": "AsyncExportRunner.DOWNLOAD_TTL_HOURS vaut 24 et expiresAt = now.plusHours(24) à la complétion du job.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -689,7 +689,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -743,7 +743,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -766,7 +766,7 @@
      "answer": "Si findDomainById ne renvoie rien, run journalise un warn (export job introuvable, abandon) et retourne sans appeler save, donc sans changement d'état.",
      "rank_in_lot": 3,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -775,7 +775,7 @@
      "reason": "Job introuvable : avertissement journalisé, retour sans save, donc sans changement d'état, comme la ligne.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -845,7 +845,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -868,7 +868,7 @@
      "answer": "JSON et MARKDOWN sont synchrones (sync = true), ZIP et CSV sont asynchrones (sync = false), et un format soumis dans le mauvais mode lève ExportFormatNotSupportedException, mappée en HTTP 400.",
      "rank_in_lot": 7,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -877,7 +877,7 @@
      "reason": "JSON et MARKDOWN synchrones, ZIP et CSV asynchrones, mauvais mode lève ExportFormatNotSupportedException. La réponse ajoute seulement le HTTP 400.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -940,7 +940,7 @@
      "confidence": "medium",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00",
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "negation"
      ]
@@ -965,7 +965,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
      "answer": "ExportJob.isDownloadable exige status COMPLETED, storageRef non nul, expiresAt non nul et now strictement avant expiresAt ; ExportServiceImpl.download renvoie sinon Optional.empty.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -982,7 +982,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -1046,7 +1046,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1068,7 +1068,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
      "answer": "ExportJob.PUBLIC_ERROR_CODES ne contient que ERROR_EXPORT_TOO_LARGE (EXPORT_TOO_LARGE) et ERROR_GENERATION (GENERATION_ERROR) ; getPublicErrorCode renvoie null pour tout autre code.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1085,7 +1085,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1138,7 +1138,7 @@
      "restatement": "ExportTokenService.validateSecret, annoté @PostConstruct, appelle getSigningKey et, en cas de RuntimeException, lève une IllegalStateException au démarrage. Le message n'inclut que le nom simple de la classe d'exception (pas e.getMessage()), pour ne pas journaliser le secret, et la cause reste attachée.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1161,7 +1161,7 @@
      "answer": "Le secret app.export.token-secret doit être du Base64 standard décodant à au moins 32 octets (HS256). Sinon, validateSecret (annoté @PostConstruct) lève une IllegalStateException au démarrage, sans exposer la valeur.",
      "rank_in_lot": 1,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00",
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "negation_added"
      ]
@@ -1181,7 +1181,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -1244,7 +1244,7 @@
      "restatement": "ExportTokenService.verify parse le jeton avec la clé de signature et l'horloge injectée (clock), puis, si le claim CLAIM_TYPE ne vaut pas TOKEN_TYPE, retourne Optional.empty(). Ce second bloc montre le rejet par type de jeton ; l'échec de parsing (exception) n'est pas visible dans cet extrait.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00",
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "negation_added"
      ]
@@ -1270,7 +1270,7 @@
      "answer": "ExportTokenService.verify rejette le jeton si la signature ne vérifie pas (verifyWith), si exp est dépassée par rapport au Clock injecté (clock(() -> Date.from(clock.instant()))), ou si le claim typ n'est pas export-download. Toute RuntimeException renvoie Optional.empty().",
      "rank_in_lot": 2,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00",
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "negation_added"
      ]
@@ -1290,7 +1290,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -1354,7 +1354,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00",
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "negation_added"
      ]
@@ -1379,7 +1379,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
      "answer": "ExportPurgeScheduler.purgeExpired appelle storage.delete puis exportJobRepository.deleteById pour chaque job expiré ; une exception par job est capturée et journalisée sans PII, et le commentaire indique que le job sera retenté au tick suivant (il reste en base).",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1396,7 +1396,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -1452,7 +1452,7 @@
      "restatement": "La méthode CsvExportRenderer.neutralizeFormula teste uniquement le premier caractère (first) et déclenche la neutralisation quand il vaut '=', '+', '-' ou '@', afin d'éviter l'injection de formules dans le CSV. La suite de la condition n'est pas visible dans l'extrait, qui est tronqué sur cette ligne.",
      "confidence": "medium",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1474,7 +1474,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_ExportController.java:2",
      "answer": "CsvExportRenderer.neutralizeFormula ajoute une apostrophe en préfixe aux champs commençant par = + - @, une tabulation, un retour chariot ou un saut de ligne, avant l'échappement RFC 4180 (escape).",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1491,7 +1491,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1556,7 +1556,9 @@
       }
      },
      "restatement": "La méthode LocalStorageAdapter.storeStreaming écrit le flux via writer.writeTo dans un fichier temporaire nommé reference + \".part\" (résolu dans baseDir par resolveWithinBase), après avoir créé baseDir, puis le renomme vers target avec Files.move en StandardCopyOption.ATOMIC_MOVE pour publier le fichier d'un seul bloc. L'extrait ne montre pas le traitement d'une erreur ni la suppression du .part en cas d'échec, même si le drapeau boolean moved = false est déclaré.",
-     "confidence": "high"
+     "confidence": "high",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": null,
     "comment": [],
@@ -1572,12 +1574,16 @@
      ],
      "consigne_verdict": "n/a",
      "question_verdict": "n/a",
-     "escalated": false
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "equivalence": {
      "equivalent": false,
      "reason": "La ligne affirme que le .part est supprimé en finally et qu'aucun fichier final partiel n'existe si ContentWriter échoue ; la réponse ne reprend pas cette garantie et dit au contraire que l'extrait ne montre pas la suppression du .part en cas d'échec.",
-     "demote": "deducible"
+     "demote": "deducible",
+     "reused": true,
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -1641,7 +1647,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1664,7 +1670,7 @@
      "answer": "Le contrôleur est @RequestMapping(\"/api/export\") ; GET /api/export est le rendu inline (JSON ou Markdown, 200) et POST /api/export est la soumission du job asynchrone (ZIP ou CSV, 202).",
      "rank_in_lot": 5,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -1673,7 +1679,7 @@
      "reason": "Préfixe /api/export, GET pour le rendu inline et POST pour le job asynchrone, tous deux présents. Les codes HTTP en plus ne changent pas le sens.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1728,7 +1734,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1750,7 +1756,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
      "answer": "exportInline, submitAsync, jobStatus et download testent tous callerResolver.currentUser() et renvoient ResponseEntity.status(UNAUTHORIZED) (401) quand le Optional est vide.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1809,7 +1815,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -1873,7 +1879,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -1895,7 +1901,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
      "answer": "ExportJobRepositoryJpaImpl.findByIdAndOwnerId exécute la requête JPQL \"SELECT j FROM ExportJobEntity j WHERE j.id = :id AND j.userId = :owner\", donc le filtre propriétaire est fait en SQL. Le contrôleur renvoie 404 si Optional est vide.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -1964,7 +1970,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2020,7 +2026,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2043,7 +2049,7 @@
      "answer": "Le téléchargement vérifie que claims.jobId (sub du token) égale le jobId du chemin et que claims.ownerId (claim uid) égale l'id de l'appelant ; sinon 404.",
      "rank_in_lot": 6,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -2052,7 +2058,7 @@
      "reason": "Contrôle de jobId (sub) et de ownerId (uid) contre le job et l'appelant, avec 404 en cas d'échec. Le mot « vérifié » est implicite dans l'usage des claims.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2106,7 +2112,7 @@
      "restatement": "ExportTokenService.sign construit un JWT HS256 signé avec getSigningKey, dont le subject est l'identifiant du job, les claims CLAIM_UID (propriétaire) et CLAIM_TYPE (TOKEN_TYPE), l'iat fixé par clock et l'expiration égale à expiresAt fourni.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2129,7 +2135,7 @@
      "answer": "Le token est un JWT signé HS256 (jjwt) dont le sujet (sub) est le jobId, avec les claims uid (ownerId) et typ export-download. Son exp vaut job.expiresAt, soit la complétion plus 24 h (AsyncExportRunner.DOWNLOAD_TTL_HOURS = 24). Le contrôleur construit l'URL dans buildDownloadUrl, lignes 144-151.",
      "rank_in_lot": 3,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -2138,7 +2144,7 @@
      "reason": "JWT HS256, sub égal au jobId, claims uid et typ export-download, exp égal à expiresAt. La réponse ajoute le calcul de expiresAt sans contredire la ligne.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2207,7 +2213,7 @@
      "restatement": "La méthode ExportController.submitAsync renvoie 401 UNAUTHORIZED si callerResolver.currentUser() est vide, sinon convertit le paramètre format via ExportFormat.fromParam, délègue à exportService.submitAsync et répond 202 ACCEPTED avec un ExportJobResponse incluant l'URL de téléchargement construite par buildDownloadUrl.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2229,7 +2235,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_ExportController.java:2",
      "answer": "Le contrôleur ExportController.submitAsync répond HTTP 202 (ACCEPTED) avec un ExportJobResponse. Le use case ExportServiceImpl.submitAsync persiste d'abord le job PENDING via jobRepository.save(ExportJob.pending(...)), commit dans sa propre transaction, puis appelle asyncRunner.run(pending.getId()) avec l'id généré.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2246,7 +2252,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2300,7 +2306,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2323,7 +2329,7 @@
      "answer": "Le runner passe le job à RUNNING (markRunning), génère le fichier via storeStreaming, puis le marque COMPLETED ou FAILED, le tout dans la méthode @Async(\"exportExecutor\") hors de la requête HTTP.",
      "rank_in_lot": 4,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -2332,7 +2338,7 @@
      "reason": "RUNNING, génération, puis COMPLETED ou FAILED, hors de la requête HTTP, tous présents.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2395,7 +2401,7 @@
      "confidence": "high",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2417,7 +2423,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
      "answer": "ExportServiceImpl.exportInline refuse tout format non sync (ExportFormatNotSupportedException) puis appelle rendererRegistry.render ; ExportRendererRegistry.rendererFor prend le premier ExportRenderer dont supports(format) est vrai.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2434,7 +2440,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2495,7 +2501,7 @@
      "confidence": "medium",
      "files_read_missing": true,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2517,7 +2523,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_application_services_AsyncExportRunner.java:1",
      "answer": "LocalStorageAdapter.store et storeStreaming lèvent UncheckedIOException avec le message \"stockage indisponible\" sur IOException, et load renvoie Optional.empty() si le fichier n'existe pas.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2534,7 +2540,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2587,7 +2593,7 @@
      "restatement": "La requête JPQL de ExportJobRepositoryJpaImpl.findExpired ne retourne que les jobs dont expiresAt est non nul et strictement inférieur à now. Les jobs PENDING et RUNNING (expiresAt nul) et les COMPLETED non expirés sont donc exclus, et la requête s'appuie sur l'index idx_export_jobs_expires_at (V14).",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2609,7 +2615,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_ExportController.java:2",
      "answer": "ExportJobRepositoryJpaImpl.findExpired(now), appelé par ExportPurgeScheduler.purgeExpired, ne retient que les jobs dont expires_at est non nul (IS NOT NULL) et antérieur à now (< :now). Le corps exact de la requête, après la ligne 88, n'a pas été lu.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -2626,7 +2632,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2679,7 +2685,7 @@
      "restatement": "Le test failureWhileWriting_leavesNoStoredFile simule un rendu ZIP qui écrit trois octets puis lève IOException. Le job finit FAILED avec le code GENERATION_ERROR et le stockage réel temporaire ne contient aucun fichier partiel.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -2702,7 +2708,7 @@
      "answer": "Le test T7 (failureWhileWriting_leavesNoStoredFile) fixe qu'une IOException pendant l'écriture du rendu donne un job FAILED avec le code GENERATION_ERROR, et ne laisse aucun fichier dans le stockage local temporaire réel (LocalStorageAdapter).",
      "rank_in_lot": 4,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -2711,7 +2717,7 @@
      "reason": "IOException pendant l'écriture donne FAILED avec GENERATION_ERROR et aucun fichier stocké. La réponse précise seulement le stockage local temporaire.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -2772,7 +2778,7 @@
      "restatement": "Le test publicErrorCode_exposesOnlyWhitelistedCodes vérifie que getPublicErrorCode vaut null tant que le job n'est pas en échec, renvoie EXPORT_TOO_LARGE pour ce code autorisé, et renvoie null pour un code hors liste blanche comme une adresse e-mail. Le second bloc (L26) montre seulement que markCompleted reçoit la date de fin fournie, sans la dériver du TTL.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00",
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "condition:sinon"
      ]
@@ -2798,7 +2804,7 @@
      "answer": "Le test ExportJobTest fixe que ExportJob.getPublicErrorCode n'expose que les codes de la liste blanche (EXPORT_TOO_LARGE, GENERATION_ERROR), sinon null. Il fixe aussi que markCompleted garde completedAt tel que fourni, sans le dériver de expiresAt moins 24 h.",
      "rank_in_lot": 5,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": null,
@@ -2807,7 +2813,7 @@
      "reason": "getPublicErrorCode n'expose que la liste blanche, sinon null, et markCompleted garde completedAt tel que fourni. Les deux éléments sont présents.",
      "demote": "rediscovered",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -2871,7 +2877,7 @@
      "restatement": "Le test exportAndAvatarStorage_useDistinctDirectories vérifie que les beans avatarStorage et exportStorage sont distincts et qu'un export écrit sous app.storage.export-path, jamais dans le répertoire avatar. Le second test, missingExportPath_failsFast_perConvention34, attend que le contexte échoue au démarrage si app.storage.export-path est absent.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00",
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "negation_added"
      ]
@@ -2897,7 +2903,7 @@
      "answer": "Le test StorageConfigTest fixe que avatarStorage et exportStorage sont deux beans StoragePort distincts sur des répertoires distincts. Il fixe aussi que l'absence de app.storage.export-path fait échouer le démarrage (getStartupFailure non nul).",
      "rank_in_lot": 6,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00",
+     "reused_from": "2026-12-16T10:00:00Z",
      "guard": [
       "negation_added"
      ]
@@ -2917,7 +2923,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -2987,7 +2993,7 @@
      "restatement": "Le helper runner(storage, maxEvents) construit un AsyncExportRunner avec le jobRepository, l'assembler, le registry, le stockage et le plafond donnés, et setUp fixe l'horloge à 2026-12-11T10:00:00Z en UTC. Le setUp enregistre chaque appel jobRepository.save dans la liste saved pour les assertions sur l'état final.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -3009,7 +3015,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_ExportController.java:2",
      "answer": "Le test AsyncExportRunnerTest instancie AsyncExportRunner à la main (méthode runner) avec des mocks (repository, assembleur, registre de rendu), une Clock fixe, et une liste saved qui capture l'état du job à chaque appel de jobRepository.save.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -3026,7 +3032,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -3087,7 +3093,7 @@
      "restatement": "Ce bloc est une vue partielle du même test failureWhileWriting_leavesNoStoredFile (L162-182) : rendu ZIP interrompu après trois octets, job FAILED avec GENERATION_ERROR, et répertoire temporaire vide. Le bloc ne montre pas la fin de la méthode.",
      "confidence": "high",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "rediscover": {
      "found": true,
@@ -3109,7 +3115,7 @@
      "job": "export:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_ExportController.java:2",
      "answer": "Le test ExportPurgeSchedulerIntegrationTest utilise un stockage local réel (bean exportStorage, LocalStorageAdapter) sur un @SpringBootTest. Il neutralise le tick @Scheduled avec app.export.purge.initial-delay-ms=3600000 et app.export.purge.interval-ms=3600000.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "comment": [],
     "refute": {
@@ -3126,7 +3132,7 @@
      "question_verdict": "n/a",
      "escalated": false,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -3218,7 +3224,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -3321,7 +3327,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -3371,7 +3377,7 @@
      "consigne_supported": false,
      "reason": "Le code signe le token avec job.getExpiresAt() et la javadoc annonce 24h, ce qui soutient le constat et la conséquence sur la validité des liens. La consigne de se fier au code et de corriger la javadoc n'est pas établie par les faits, qui ne disent pas quel comportement est voulu.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "deduce": null,
     "rediscover": null,
@@ -3447,7 +3453,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -3490,7 +3496,7 @@
      "consigne_supported": true,
      "reason": "Le fichier est stocké avant la sauvegarde du User et aucun nettoyage n'est prévu en cas d'échec, ce qui fonde le constat de fichier orphelin. La consigne de supprimer la référence dans le chemin d'erreur découle directement de l'absence de nettoyage signalée.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "deduce": null,
     "rediscover": null,
@@ -3546,7 +3552,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -3589,7 +3595,7 @@
      "consigne_supported": true,
      "reason": "Le message annonce « max 5 Mo » en dur alors que la limite est lue depuis app.storage.avatar-max-bytes, ce qui fonde le constat. La consigne de dériver le message de la configuration découle de cette lecture depuis la propriété.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "deduce": null,
     "rediscover": null,
@@ -3645,7 +3651,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -3688,7 +3694,7 @@
      "consigne_supported": true,
      "reason": "Le fait établit que les noms et descriptions de catégorie sont insérés sans échappement, mais l'effet « altère l'export » n'est énoncé par aucun fait cité, il est ajouté par le constat. La consigne d'échapper ces valeurs découle directement de l'absence d'échappement signalée.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "deduce": null,
     "rediscover": null,
@@ -3744,7 +3750,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -3787,7 +3793,7 @@
      "consigne_supported": true,
      "reason": "La javadoc annonce une journalisation de chaque demande, alors que getJob et download n'appellent aucun log, ce qui fonde le constat sur l'audit. La consigne d'ajouter des logs ou de corriger la javadoc découle directement de cet écart cité.",
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "deduce": null,
     "rediscover": null,
@@ -3843,7 +3849,7 @@
       "unproven": 0
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "contrary": null,
@@ -3984,7 +3990,7 @@
       }
      },
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     },
     "confirm": {
      "confirmed": false,
@@ -3992,7 +3998,7 @@
      "reason": "L'invariant est que chaque appelant de renderTo traite l'IOException. Le contexte montre seulement que storeStreaming attrape l'IOException de writer.writeTo(out), mais rien ne relie ce ContentWriter à ZipExportRenderer.renderTo. Le passage par AsyncExportRunner n'est pas visible non plus, et les au",
      "guards_sent": 1,
      "reused": true,
-     "reused_from": "2026-12-14T12:00:00+01:00"
+     "reused_from": "2026-12-16T10:00:00Z"
     }
    },
    "notes": [
@@ -4074,7 +4080,7 @@
     }
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00"
+   "carried_from": "2026-12-16T10:00:00Z"
   },
   {
    "id": "export:tests:annex:2e300cec",
@@ -4144,7 +4150,7 @@
     }
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00"
+   "carried_from": "2026-12-16T10:00:00Z"
   },
   {
    "id": "export:tests:annex:8ce0c821",
@@ -4221,7 +4227,7 @@
     }
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00"
+   "carried_from": "2026-12-16T10:00:00Z"
   },
   {
    "id": "export:rules:hold:1365fdab",
@@ -4278,7 +4284,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "a448ab8ae29a202024e2c7962b0de30c021530d50ce76112fa9cca1a612f8884",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -4354,7 +4360,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "db6b934e42a49de43225a4cde65d7bf2d80bdca683f7dbba586a70c312ffad09",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -4424,7 +4430,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "114375fbe36ef54ad094c104301baeb542067e5e52bf96b37570a223e60e3af9",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -4488,7 +4494,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "8a8108e663d9f55b22489b8ccf658d6a864cc751a4da48525a9b73d2c4d25537",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -4557,7 +4563,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "33c93e0d1fed418f43ef6f892e3db4db4ef3da142b2f85a51ecd203860af760d",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -4628,7 +4634,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "827aa256767c5a5a6ef3c242c4224c3f962064526cf55741b2358bdf52fa2f4f",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -4691,7 +4697,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "374b98b5e521f9935128952bfbe1e406e0e88965aa762f067266c485e1f97ecb",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -4768,7 +4774,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-12-14T12:00:00+01:00",
+   "carried_from": "2026-12-16T10:00:00Z",
    "previous_verdict": "annex",
    "code_sha256_recheck": "b9b102749cc3d2124cbaddf2ed1591e424804d0ac81e6ec59abc728a80d78d14",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -4791,7 +4797,7 @@
    "invalid": false,
    "cache_digest": "88bcf29fa35cf453dcdea0b5cec7799bb12935fd67aad0b07b7aeaad9dd0f0f0",
    "reused": true,
-   "reused_from": "2026-12-14T12:00:00+01:00",
+   "reused_from": "2026-12-16T10:00:00Z",
    "cited_by": [
     "export:alerts:2"
    ],
@@ -4859,7 +4865,7 @@
   "hold_carried": 8,
   "guard_unconfirmed": 1,
   "guard_kept": 6,
-  "equivalence_sent": 1,
+  "equivalence_sent": 0,
   "equivalence_confirmed": 10,
   "equivalence_kept": 1,
   "consigne_before_unsupported": 1,
@@ -4891,8 +4897,8 @@
  "base_sha256_after": "a0511f3714e8f206a68ad39a17e9cf27713e9bb53b7404223fa7457c836db5a9",
  "bases_touched": {
   "backend-core": {
-   "fingerprint": "54df7b741bcda859c5656d6af66ce7fc9851f334024f4c05f2dfed233d5efd27",
-   "sha256_after": "c99108f10fdf7c56e59d6007eec9f5d1aa91de8d25e53ed0a07a79a7934184b9"
+   "fingerprint": "1d0889297d6d20afeaae6317ac3de9e0f4583fe268eb06825575de8d99d700b7",
+   "sha256_after": "768628cf89c62ae5b1317699e7a1811aac7b682db77a527cef1fcc84baec86b7"
   },
   "batch": {
    "fingerprint": "86c8ba3667839cd01c041c88b13d5ccf21278852ff22931da28a69f9547ef823",
@@ -4903,8 +4909,8 @@
    "sha256_after": "a0511f3714e8f206a68ad39a17e9cf27713e9bb53b7404223fa7457c836db5a9"
   },
   "integrations": {
-   "fingerprint": "10ada0b4ae2590e022ec27d4960b9cd1dec710ce83e0400f8f975437c3ee79c4",
-   "sha256_after": "c1bc105075ed9c05711c88c469712979c4a41dbec91dcf6450dcef728cdca57e"
+   "fingerprint": "a819b6342fecb9840eaa669e2d538036bf43c6b7c33a08624924cd93dacdb9f0",
+   "sha256_after": "81f07030918c8660bc3e07c5cba4c8b5c2423fc2be59648253274542031667ca"
   }
  },
  "lint": {

@@ -11,7 +11,7 @@ facts_cited: 50
 sections: session.sections.json
 details: [session.details.md]
 lang: fr
-curated_at: 2026-12-16T10:00:00Z
+curated_at: 2026-12-23T22:36:30
 curation: session.curation.json
 ---
 ## 1. Quand activer {#activate}

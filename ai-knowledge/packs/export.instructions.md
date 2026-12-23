@@ -11,7 +11,7 @@ facts_cited: 69
 sections: export.sections.json
 details: [export.details.md]
 lang: fr
-curated_at: 2026-12-16T10:00:00Z
+curated_at: 2026-12-23T22:36:30
 curation: export.curation.json
 ---
 ## 1. Quand activer {#activate}

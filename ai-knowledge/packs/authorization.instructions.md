@@ -2,16 +2,16 @@
 pack: authorization
 kind: transversal
 name: Autorisation et sécurité
-generated_at: 2026-12-16T10:00:00Z
+generated_at: 2026-12-18T10:00:00
 generator: synth/1
-base_sha256: d4a21fa07196436b1f6a9e03a74ab1c8838f7adb41388c6f5efed191e393b3e5
+base_sha256: 6154c17e68b1cd6c455464c9053081d03f9ac5dd8e26effde632ad9d4b1b3fbe
 facts_in_base: 278
 facts_in_pool: 176
-facts_cited: 35
+facts_cited: 31
 sections: authorization.sections.json
 details: [authorization.details.md]
 lang: fr
-curated_at: 2026-12-14T12:00:00+01:00
+curated_at: 2026-12-23T22:36:30
 curation: authorization.curation.json
 ---
 ## 1. Quand activer {#activate}
@@ -29,7 +29,7 @@ Aucun fait de la base ne relève de cette section.
 
 ### Invariants
 - Une clé RSA de moins de 2048 bits fait échouer l'initialisation, y compris pour la clé précédente. [#105846cf9aaec1b8-1] [#64bec9020ef6d204-2] [#c6230b4b8d33fca0-1]
-- Hors profil prod, sans clé privée configurée, JwtService génère une paire RSA éphémère au démarrage au lieu de lever une erreur, et le profil prod refuse de démarrer sans clé [#2acb131f0ebd7c9c-1] [#de3d42ef1df5bea7-1]
+- Sans clé privée configurée, JwtService génère une paire RSA éphémère au démarrage, sauf en production effective (profil prod ou marqueur ENVIRONMENT/APP_ENV=prod) où ProfileSafetyGuard refuse de démarrer [#2acb131f0ebd7c9c-1] [#de3d42ef1df5bea7-1]
 - Le secret HMAC des tokens d'export doit être du Base64 d'au moins 32 octets, sinon le démarrage échoue. [#8848356f2c8c0732-1]
 - Les erreurs d'initialisation des clés nomment la propriété sans reprendre la valeur. [#da5705e3190095f0-1] [#cb1af19c9f283162-1]
 ### Authentification par jeton
@@ -44,8 +44,7 @@ Aucun fait de la base ne relève de cette section.
 ### Limitation par utilisateur
 - Un appelant authentifié sans identifiant de compte reçoit un 401 sans passer par la limitation. [#7a92a5b41b351244-1]
 ### Vérifié dans le code
-- JwtService.parseClaims lève MalformedJwtException pour un jeton null ou blanc : les appelants n'ont besoin de catcher que JwtException [#session/8c65c6d6ba12890e-1] [#006c110809de4e75-1] [#backend-core/d4b7e95551c98baf-1] `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java:280-283`.
-- Le 401 des requêtes anonymes est produit par SecurityConfig.authenticationEntryPoint, pas par JwtFilter [#ad28b56cd87034dc-3] [#session/4484e84ec6ec2278-1] `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java:190-191`.
+- Selon le commentaire de SecurityConfig, les 401 et 403 de la chaîne de filtres renvoient un corps JSON (unauthorized, forbidden), ce qui ne vaut pas pour ceux de CategoryController, sans corps [#ad28b56cd87034dc-3]
 
 ## 4. Structure {#structure}
 
@@ -120,4 +119,4 @@ Aucun fait de la base ne relève de cette section.
 - Faits du pool venus d'un autre pack : 176 (par pack : section Relations).
 - Destination des 176 faits du pool : Règles du motif 79 ; Mise en œuvre par domaine 1 ; Tests attendus 72 ; Alertes / Questions ouvertes 7 ; annexe seule 1 ; écartés (sorte `other` ou inconnue) 16.
 - Passe transversale : scope 38 fichiers, tous lus.
-- Base : sha256 d4a21fa07196…, générée le 2026-12-16.
+- Base : sha256 6154c17e68b1…, générée le 2026-12-16.

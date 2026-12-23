@@ -1,20 +1,20 @@
 {
  "pack": "authorization",
  "schema": 1,
- "curated_at": "2026-12-14T12:00:00+01:00",
+ "curated_at": "2026-12-23T22:36:30",
  "curator": "curate/1",
- "base_sha256": "8bc8cf2fa5c0e63f866e29ac9af47b9ca42fd175b4ce065522f54180fde64aa4",
- "pack_sha256_before": "891b9a6c6a1d8fb14f9b4f534ab4ca28afda46ae89bf2e5afecb6fee89dfa66e",
- "pack_sha256_after": "da61e4e9082ae266f30a1d0a188dfb562ded934fd44637c7a263e633e190353d",
+ "base_sha256": "6154c17e68b1cd6c455464c9053081d03f9ac5dd8e26effde632ad9d4b1b3fbe",
+ "pack_sha256_before": "ddae28f9f60098f9b6327c8ac510636586c62f25e2ec33b5e9eae7a2cf3f5535",
+ "pack_sha256_after": "8cf3f0417a37e22570234c20e5316ba716840b39efa43355409b5aa2087d7234",
  "criteria_sha256": "b978fe49d310d214a814f9dd4c93df2ce990d2e1d441f46f44abe89f0df98586",
  "models": {
   "measure": "haiku",
   "refute": "sonnet"
  },
- "base_fingerprint": "26125ae6f56bacfbafcfc366df47d0af9658fc2c7876eb6063f09c456156e8fc",
+ "base_fingerprint": "52cbf43f73c195772c81b556704b581ba276e2e490f8d4e06a613c60f2c92e6c",
  "bytes": {
-  "before": 9873,
-  "after": 8933,
+  "before": 8586,
+  "after": 8583,
   "by_section": {
    "activate": {
     "before": 346,
@@ -25,8 +25,8 @@
     "after": 78
    },
    "rules": {
-    "before": 2296,
-    "after": 2697
+    "before": 2351,
+    "after": 2354
    },
    "structure": {
     "before": 1089,
@@ -37,19 +37,19 @@
     "after": 365
    },
    "files": {
-    "before": 1993,
-    "after": 1993
+    "before": 1987,
+    "after": 1987
    },
    "relations": {
     "before": 458,
     "after": 458
    },
    "tests": {
-    "before": 1273,
-    "after": 618
+    "before": 654,
+    "after": 654
    },
    "questions": {
-    "before": 878,
+    "before": 91,
     "after": 91
    },
    "alerts": {
@@ -67,165 +67,6 @@
    "id": "authorization:rules:1",
    "section": "rules",
    "rank": 1,
-   "text": "- Seul RS256 est accepté pour les jetons, tout autre algorithme est refusé. [#591cd24092b70532-2]",
-   "fact_text": "Seul RS256 est accepté pour les jetons, tout autre algorithme est refusé",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "authorization/591cd24092b70532-2"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-     286,
-     291,
-     "5e39599302b9443e8fbae9c3a0870a55b225ef019e34bfc56571577b93d24f00"
-    ]
-   ],
-   "code_sha256": "5e39599302b9443e8fbae9c3a0870a55b225ef019e34bfc56571577b93d24f00",
-   "verdict": "drop",
-   "reason": "counterexample",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 4
-      }
-     },
-     "restatement": "JwtService.parseClaims rejette tout JWS dont l'algorithme d'en-tête n'est pas RS256 et lève UnsupportedJwtException. Les autres algorithmes sont donc refusés.",
-     "confidence": "high",
-     "files_read_missing": true,
-     "guard": [
-      "negation_added"
-     ]
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 3,
-     "within_budget": true,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.25,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 4
-      }
-     },
-     "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
-     "answer": "JwtService.parseClaims lève UnsupportedJwtException si l'algorithme de l'en-tête n'est pas Jwts.SIG.RS256 (RS256). generateToken signe aussi uniquement en RS256."
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "JwtService.parseClaims (l.286-291) refuse tout algorithme autre que RS256 pour les jetons d'authentification, mais les jetons d'export sont signés en HS256.",
-      "JwtService.parseClaims (l.286-291) rejette tout algorithme autre que RS256 ; Jwts.parser n'apparaît dans main que dans JwtService (vérification des sessions) et ExportTokenService (jeton d'export distinct, HS256, hors périmètre des jetons d'auth).",
-      "JwtService.parseClaims (l.286-291) refuse tout algorithme autre que RS256 pour les jetons d'authentification, mais ExportTokenService signe et vérifie en HS256 (l.101, l.115) : la règle ne vaut que pour les jetons de connexion."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": "counterexample",
-      "votes": 3,
-      "supporters": 2,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Read",
-         "target": "ExportTokenService.java",
-         "found": "sign() utilise Jwts.SIG.HS256 et verify() fait verifyWith(clé HMAC) sans fixer l'algorithme."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "Jwts\\.parser|jwt.private-key dans backend/src/main",
-         "found": "Seuls JwtService (l.306, 314, via parseClaims) et ExportTokenService (HS256, jeton d'export) parsent des JWT."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "generateToken\\( dans backend/src/main",
-         "found": "Émetteurs d'auth uniquement dans JwtService, tous en RS256."
-        },
-        {
-         "tool": "Read",
-         "target": "ExportTokenService.java",
-         "found": "Jetons d'export en HS256 avec secret HMAC dédié, vérifiés avec verifyWith(getSigningKey())."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0,
-      "evidence": [
-       {
-        "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/ExportTokenService.java",
-        "line_start": 101,
-        "line_end": 101,
-        "evidence": ".signWith(getSigningKey(), Jwts.SIG.HS256)",
-        "evidence_check": "exact"
-       }
-      ],
-      "restated_rejected": [
-       "éléments absents de l'original : parseClaims, HS256",
-       "éléments absents de l'original : HS256"
-      ]
-     }
-    }
-   },
-   "notes": [
-    "meaning_guard"
-   ],
-   "contrary": null,
-   "check": "scope",
-   "general": "words:tout",
-   "counter_examples": [
-    {
-     "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/ExportTokenService.java",
-     "line_start": 101,
-     "line_end": 101,
-     "evidence": ".signWith(getSigningKey(), Jwts.SIG.HS256)",
-     "evidence_check": "exact"
-    }
-   ],
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "authorization:rules:2",
-   "section": "rules",
-   "rank": 2,
    "text": "- Une clé RSA de moins de 2048 bits fait échouer l'initialisation, y compris pour la clé précédente. [#105846cf9aaec1b8-1] [#64bec9020ef6d204-2] [#c6230b4b8d33fca0-1]",
    "fact_text": "Une clé RSA de moins de 2048 bits fait échouer l'initialisation, y compris pour la clé précédente",
    "consigne": null,
@@ -280,7 +121,9 @@
      },
      "restatement": "RsaKeyMaterial.assertLongEnough lève GeneralSecurityException si le modulus RSA a moins de MIN_MODULUS_BITS bits, avec le nombre de bits effectif dans le message. La valeur de MIN_MODULUS_BITS n'apparaît pas dans l'extrait.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "rediscover": {
      "found": true,
@@ -300,7 +143,9 @@
       }
      },
      "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
-     "answer": "RsaKeyMaterial.MIN_MODULUS_BITS vaut 2048. fromPkcs8 appelle assertLongEnough sur la clé privée, et publicFromSpki le fait pour la clé publique précédente. JwtService.loadPreviousKey relance alors une IllegalStateException au démarrage, sans valeur ni détail. Le corps d'assertLongEnough n'a pas été lu directement."
+     "answer": "RsaKeyMaterial.MIN_MODULUS_BITS vaut 2048. fromPkcs8 appelle assertLongEnough sur la clé privée, et publicFromSpki le fait pour la clé publique précédente. JwtService.loadPreviousKey relance alors une IllegalStateException au démarrage, sans valeur ni détail. Le corps d'assertLongEnough n'a pas été lu directement.",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "comment": [],
     "refute": {
@@ -357,7 +202,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     }
    },
    "contrary": null,
@@ -370,11 +217,11 @@
    "uses": 0
   },
   {
-   "id": "authorization:rules:3",
+   "id": "authorization:rules:2",
    "section": "rules",
-   "rank": 3,
-   "text": "- Sans clé privée configurée, une paire RSA éphémère est générée au démarrage au lieu de lever une erreur. [#2acb131f0ebd7c9c-1] [#de3d42ef1df5bea7-1]",
-   "fact_text": "Sans clé privée configurée, une paire RSA éphémère est générée au démarrage au lieu de lever une erreur",
+   "rank": 2,
+   "text": "- Hors profil prod, sans clé privée configurée, JwtService génère une paire RSA éphémère au démarrage au lieu de lever une erreur, et le profil prod refuse de démarrer sans clé [#2acb131f0ebd7c9c-1] [#de3d42ef1df5bea7-1]",
+   "fact_text": "Hors profil prod, sans clé privée configurée, JwtService génère une paire RSA éphémère au démarrage au lieu de lever une erreur, et le profil prod refuse de démarrer sans clé",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -408,38 +255,37 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.0,
+      "identifiers": 0.5,
       "values": null,
-      "terms": 0.111,
+      "terms": 0.154,
       "n": {
-       "identifiers": 1,
+       "identifiers": 2,
        "values": 0,
-       "terms": 9
+       "terms": 13
       }
      },
-     "restatement": "JwtService.initKeyMaterial utilise ephemeralKeyPair() si privateKeyMaterial est null ou vide après trim, sinon configuredKeyPair(). Le test associé confirme qu'une valeur vide ou blanche produit une paire jetable différente à chaque instance.",
-     "confidence": "high",
-     "files_read_missing": true
+     "restatement": "Dans JwtService.initKeyMaterial, si privateKeyMaterial est null ou blanc, le service utilise ephemeralKeyPair() (paire jetable) au lieu de configuredKeyPair(). Le test associé vérifie que deux instances construites avec une clé vide ou composée d'espaces ont des clés publiques SPKI différentes, donc un jeton émis au boot précédent n'est plus valide après redémarrage.",
+     "confidence": "high"
     },
     "rediscover": {
      "found": true,
-     "cost": 3,
+     "cost": 5,
      "within_budget": true,
      "covered": false,
      "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
      "file_ok": true,
      "overlap": {
-      "identifiers": 1.0,
+      "identifiers": 0.5,
       "values": null,
-      "terms": 0.444,
+      "terms": 0.462,
       "n": {
-       "identifiers": 1,
+       "identifiers": 2,
        "values": 0,
-       "terms": 9
+       "terms": 13
       }
      },
-     "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
-     "answer": "Si jwt.private-key est vide, initKeyMaterial appelle ephemeralKeyPair, qui génère une paire RSA de 2048 bits via RsaKeyMaterial.generateEphemeral et journalise un WARN, au lieu de lever une erreur. Le profil prod refuse ce mode selon le commentaire."
+     "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_security_JwtService.java:1",
+     "answer": "Hors profil prod, si jwt.private-key (JWT_PRIVATE_KEY) est vide, JwtService.initKeyMaterial() appelle ephemeralKeyPair() qui génère une paire RS256 au démarrage (RsaKeyMaterial.generateEphemeral) et journalise un WARN. Une clé invalide lève en revanche une IllegalStateException via configuredKeyPair(). Le refus de démarrer en prod sans clé est porté par ProfileSafetyGuard, méthode qui teste isBlankProperty(env, JWT_PRIVATE_KEY_KEY) et lève un arrêt fail-fast (#323)."
     },
     "comment": [],
     "refute": {
@@ -447,9 +293,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "JwtService.initKeyMaterial (l.77-79) génère bien une paire éphémère si la clé est vide, mais hors dev/test la propriété est déclarée sans default et le prod est refusé par ProfileSafetyGuard.",
-      "JwtService.initKeyMaterial (l.77-79) génère bien la paire éphémère quand la clé est vide, mais le profil prod refuse ce mode via ProfileSafetyGuard ; la règle est vraie hors prod.",
-      "JwtService.initKeyMaterial (l.77-79) génère bien une paire éphémère si la clé est vide, mais ProfileSafetyGuard (l.164) refuse le boot en prod : la règle ne vaut qu'hors prod."
+      "JwtService.initKeyMaterial (L77-79) appelle ephemeralKeyPair() si la clé est vide ou blanche, et ProfileSafetyGuard.checkMissingJwtPrivateKeyInProduction (L160-173) refuse le boot en prod effective, ce qui inclut aussi le marqueur ENVIRONMENT/APP_ENV=prod.",
+      "JwtService.initKeyMaterial (L77-79) génère bien la paire éphémère si la clé est vide et ProfileSafetyGuard refuse de démarrer sans clé, la seule imprécision étant que le refus vaut aussi avec un marqueur ENVIRONMENT/APP_ENV=prod sans profil prod (L449-451).",
+      "JwtService.initKeyMaterial (l.77-79) génère bien une paire éphémère sans clé, mais ProfileSafetyGuard (l.160-173) refuse le boot en production effective, ce qui inclut le marqueur ENVIRONMENT/APP_ENV=prod et pas seulement le profil prod."
      ],
      "evidence": [
       "",
@@ -464,43 +310,76 @@
       "outcome": "counterexample",
       "votes": 3,
       "supporters": 2,
-      "budget": 30,
+      "budget": 18,
       "searches": [
        [
         {
          "tool": "Grep",
-         "target": "jwt.private-key|JWT_PRIVATE_KEY|ephemeral dans backend/src/main",
-         "found": "application.properties:39 et application-prod.properties:24 déclarent ${JWT_PRIVATE_KEY} sans default ; application-dev.properties:22 met un default vide ; ProfileSafetyGuard:164-166 refuse le boot en"
+         "target": "generateToken\\(|TOKEN_VALIDITY_MS|Jwts\\.builder|jwt\\.private|privateKeyMaterial dans backend/src/main",
+         "found": "Génération éphémère dans JwtService, garde dans ProfileSafetyGuard, propriétés par profil."
+        },
+        {
+         "tool": "Grep",
+         "target": "private-key|PRIVATE_KEY|class ProfileSafetyGuard dans backend/src/main",
+         "found": "application-dev.properties donne un défaut vide, application.properties et application-prod.properties n'en donnent pas."
+        },
+        {
+         "tool": "Read",
+         "target": "ProfileSafetyGuard.java L145-189",
+         "found": "La garde lève IllegalStateException si la clé est blanche en production effective."
+        },
+        {
+         "tool": "Grep",
+         "target": "spring\\.profiles|JWT_PRIVATE_KEY\\} dans src/main/resources",
+         "found": "Le profil actif par défaut est dev."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "jwt.private-key|JWT_PRIVATE_KEY dans backend/src/main",
-         "found": "ProfileSafetyGuard l.164 refuse le boot en prod si la clé est vide ; application-prod.properties l.24 sans valeur par défaut ; application-dev.properties l.22 avec défaut vide."
+         "target": "generateToken\\(|ephemeralKeyPair|private-key|PRIVATE_KEY|privateKey dans backend/src/main",
+         "found": "ProfileSafetyGuard contrôle jwt.private-key, et application-dev.properties la laisse vide par défaut."
+        },
+        {
+         "tool": "Read",
+         "target": "ProfileSafetyGuard.java L130-189",
+         "found": "checkMissingJwtPrivateKeyInProduction lève IllegalStateException en production effective si la clé est blanche."
+        },
+        {
+         "tool": "Grep",
+         "target": "boolean isProductionEffective dans ProfileSafetyGuard.java",
+         "found": "La production effective est le marqueur de production ou le profil prod."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "jwt.private-key|JWT_PRIVATE_KEY dans backend/src/main",
-         "found": "ProfileSafetyGuard l.150-171 : en prod, jwt.private-key vide refuse le boot."
+         "target": "private-key|privateKey|PRIVATE_KEY dans backend/src/main",
+         "found": "application-dev.properties pose une valeur vide par défaut, application-prod.properties n'a pas de défaut, ProfileSafetyGuard porte un garde-fou."
+        },
+        {
+         "tool": "Read",
+         "target": "ProfileSafetyGuard.java l.146-180",
+         "found": "Le refus porte sur la production effective, pas sur le seul profil prod."
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
-      "unproven": 1,
+      "unproven": 0,
       "evidence": [
        {
         "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/ProfileSafetyGuard.java",
-        "line_start": 164,
-        "line_end": 166,
-        "evidence": "if (isBlankProperty(env, JWT_PRIVATE_KEY_KEY)) {",
+        "line_start": 449,
+        "line_end": 451,
+        "evidence": "return isProductionMarkerPresent(env) || isProfileActive(env, \"prod\");",
         "evidence_check": "exact"
        }
       ],
-      "restated": "Hors profil prod, sans clé privée configurée, JwtService génère une paire RSA éphémère au démarrage au lieu de lever une erreur, et le profil prod refuse de démarrer sans clé."
+      "restated_rejected": [
+       "éléments absents de l'original : ENVIRONMENT, APP_ENV"
+      ],
+      "restated": "Sans clé privée configurée, JwtService génère une paire RSA éphémère au démarrage, sauf en production effective (profil prod ou marqueur ENVIRONMENT/APP_ENV=prod) où ProfileSafetyGuard refuse de démarrer."
      }
     }
    },
@@ -510,13 +389,13 @@
    "counter_examples": [
     {
      "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/config/ProfileSafetyGuard.java",
-     "line_start": 164,
-     "line_end": 166,
-     "evidence": "if (isBlankProperty(env, JWT_PRIVATE_KEY_KEY)) {",
+     "line_start": 449,
+     "line_end": 451,
+     "evidence": "return isProductionMarkerPresent(env) || isProfileActive(env, \"prod\");",
      "evidence_check": "exact"
     }
    ],
-   "restated": "Hors profil prod, sans clé privée configurée, JwtService génère une paire RSA éphémère au démarrage au lieu de lever une erreur, et le profil prod refuse de démarrer sans clé.",
+   "restated": "Sans clé privée configurée, JwtService génère une paire RSA éphémère au démarrage, sauf en production effective (profil prod ou marqueur ENVIRONMENT/APP_ENV=prod) où ProfileSafetyGuard refuse de démarrer.",
    "placed": {
     "pack_line": 32,
     "annex_table": null
@@ -524,9 +403,9 @@
    "uses": 0
   },
   {
-   "id": "authorization:rules:4",
+   "id": "authorization:rules:3",
    "section": "rules",
-   "rank": 4,
+   "rank": 3,
    "text": "- Le secret HMAC des tokens d'export doit être du Base64 d'au moins 32 octets, sinon le démarrage échoue. [#8848356f2c8c0732-1]",
    "fact_text": "Le secret HMAC des tokens d'export doit être du Base64 d'au moins 32 octets, sinon le démarrage échoue",
    "consigne": null,
@@ -565,7 +444,9 @@
      },
      "restatement": "ExportTokenService.validateSecret, annoté @PostConstruct, appelle getSigningKey au démarrage. Si une RuntimeException survient, il lève IllegalStateException avec seulement le nom simple de la classe d'exception, sans le message ni la valeur du secret, la cause restant attachée.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "rediscover": {
      "found": true,
@@ -585,7 +466,9 @@
       }
      },
      "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
-     "answer": "app.export.token-secret (EXPORT_TOKEN_SECRET) doit être du Base64 standard décodant à au moins 32 octets (HS256). La méthode validateSecret, annotée @PostConstruct, lève une IllegalStateException au démarrage si le décodage ou la taille échoue, sans journaliser la valeur."
+     "answer": "app.export.token-secret (EXPORT_TOKEN_SECRET) doit être du Base64 standard décodant à au moins 32 octets (HS256). La méthode validateSecret, annotée @PostConstruct, lève une IllegalStateException au démarrage si le décodage ou la taille échoue, sans journaliser la valeur.",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "comment": [],
     "refute": {
@@ -637,7 +520,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     }
    },
    "contrary": null,
@@ -650,9 +535,9 @@
    "uses": 0
   },
   {
-   "id": "authorization:rules:5",
+   "id": "authorization:rules:4",
    "section": "rules",
-   "rank": 5,
+   "rank": 4,
    "text": "- Les erreurs d'initialisation des clés nomment la propriété sans reprendre la valeur. [#da5705e3190095f0-1] [#cb1af19c9f283162-1]",
    "fact_text": "Les erreurs d'initialisation des clés nomment la propriété sans reprendre la valeur",
    "consigne": null,
@@ -698,7 +583,9 @@
      },
      "restatement": "initKeyMaterial lève une IllegalStateException dès le démarrage si la clé privée (ou la clé précédente, jwt.previous-public-key) est mal formée. Le message cite le nom de la propriété (JWT_PRIVATE_KEY ou jwt.previous-public-key) et, pour la clé privée, « PKCS#8 », mais ne reprend jamais la valeur configurée ni le message de l'exception sous-jacente.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "rediscover": {
      "found": true,
@@ -718,7 +605,9 @@
       }
      },
      "job": "authorization:rediscover:backend_src_test_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthControllerSecurityTest.java:2",
-     "answer": "Les messages d'erreur de JwtService nomment la propriété (jwt.private-key avec JWT_PRIVATE_KEY, et jwt.previous-public-key avec JWT_PREVIOUS_PUBLIC_KEY) sans reprendre la valeur. Le code précise que la valeur et le détail de l'exception sont volontairement non journalisés, et loadPreviousKey ne rattache aucune cause."
+     "answer": "Les messages d'erreur de JwtService nomment la propriété (jwt.private-key avec JWT_PRIVATE_KEY, et jwt.previous-public-key avec JWT_PREVIOUS_PUBLIC_KEY) sans reprendre la valeur. Le code précise que la valeur et le détail de l'exception sont volontairement non journalisés, et loadPreviousKey ne rattache aucune cause.",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "comment": [],
     "refute": {
@@ -790,7 +679,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     }
    },
    "contrary": null,
@@ -803,9 +694,9 @@
    "uses": 0
   },
   {
-   "id": "authorization:rules:6",
+   "id": "authorization:rules:5",
    "section": "rules",
-   "rank": 6,
+   "rank": 5,
    "text": "- Le filtre lit le cookie jwt puis l'en-tête Bearer, et n'authentifie que si signature, expiration et jti actif en session sont valides. [#fef399d03b004ac4-1] [#fef399d03b004ac4-3] [#7592b341eaabca2a-1]",
    "fact_text": "Le filtre lit le cookie jwt puis l'en-tête Bearer, et n'authentifie que si signature, expiration et jti actif en session sont valides",
    "consigne": null,
@@ -858,7 +749,9 @@
      },
      "restatement": "JwtFilter.doFilterInternal cherche d'abord le jeton dans le cookie nommé jwt. Si aucun jeton n'a été trouvé, il lit l'en-tête Authorization si celui-ci commence par Bearer. Le jeton doit ensuite passer validateToken et sessionService.isSessionActive(extractJti(token)) pour authentifier la requête.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "rediscover": {
      "found": true,
@@ -879,14 +772,18 @@
      },
      "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
      "answer": "JwtFilter lit le cookie jwt, puis, si celui-ci est absent, l'en-tête Authorization « Bearer ». Il n'authentifie que si jwtService.validateToken (signature, expiration, sujet) et sessionService.isSessionActive(jti) renvoient tous deux vrai. Sinon le contexte reste anonyme.",
-     "rank_in_lot": 3
+     "rank_in_lot": 3,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "comment": [],
     "refute": null,
     "equivalence": {
      "equivalent": true,
      "reason": "Tous les éléments se retrouvent : lecture du cookie jwt puis de l'en-tête Bearer, et authentification seulement si signature, expiration et jti actif sont valides.",
-     "demote": "rediscovered"
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     }
    },
    "contrary": null,
@@ -900,9 +797,9 @@
    "uses": 0
   },
   {
-   "id": "authorization:rules:7",
+   "id": "authorization:rules:6",
    "section": "rules",
-   "rank": 7,
+   "rank": 6,
    "text": "- Les chemins /api/auth ne passent pas par le filtre JWT. [#e18907b3ce64ed01-1]",
    "fact_text": "Les chemins /api/auth ne passent pas par le filtre JWT",
    "consigne": null,
@@ -942,6 +839,8 @@
      "restatement": "JwtFilter.shouldNotFilter renvoie true pour tout chemin commençant par /api/auth, ce qui désactive le filtre JWT sur ces routes.",
      "confidence": "high",
      "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00",
      "guard": [
       "negation"
      ]
@@ -965,14 +864,18 @@
      },
      "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
      "answer": "JwtFilter.shouldNotFilter renvoie true pour tout chemin commençant par /api/auth (request.getServletPath().startsWith(\"/api/auth\")), donc ces chemins ne passent pas par le filtre JWT.",
-     "rank_in_lot": 4
+     "rank_in_lot": 4,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "comment": [],
     "refute": null,
     "equivalence": {
      "equivalent": true,
      "reason": "La réponse dit que shouldNotFilter renvoie vrai pour les chemins /api/auth, donc ils ne passent pas par le filtre JWT.",
-     "demote": "rediscovered"
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     }
    },
    "notes": [
@@ -989,11 +892,11 @@
    "uses": 0
   },
   {
-   "id": "authorization:rules:8",
+   "id": "authorization:rules:7",
    "section": "rules",
-   "rank": 8,
-   "text": "- Les jetons valent deux jours, et le jti est un UUID aléatoire. [#1d5bb827d7e881fd-1] [#40d48297b0756461-1]",
-   "fact_text": "Les jetons valent deux jours, et le jti est un UUID aléatoire",
+   "rank": 7,
+   "text": "- Les jetons émis par generateToken(Authentication), seul chemin utilisé par AuthController, valent deux jours et portent un jti UUID aléatoire [#1d5bb827d7e881fd-1] [#40d48297b0756461-1]",
+   "fact_text": "Les jetons émis par generateToken(Authentication), seul chemin utilisé par AuthController, valent deux jours et portent un jti UUID aléatoire",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -1019,45 +922,48 @@
    ],
    "code_sha256": "c5b020aa0e4bae644791f51144f9b44f55397207dc09ac19a587ee049b5a00e7",
    "verdict": "admit",
-   "reason": "restricted",
+   "reason": "admitted",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 1.0,
+      "identifiers": 0.667,
       "values": null,
-      "terms": 0.4,
+      "terms": 0.3,
       "n": {
-       "identifiers": 1,
+       "identifiers": 3,
        "values": 0,
-       "terms": 5
+       "terms": 10
       }
      },
-     "restatement": "TOKEN_VALIDITY_MS vaut 2 jours en millisecondes (1000 × 60 × 60 × 24 × 2). generateToken pose le subject, un jti UUID aléatoire, le claim role, iat à maintenant, exp à maintenant plus cette durée, et signe en RS256.",
-     "confidence": "high",
-     "files_read_missing": true
+     "restatement": "TOKEN_VALIDITY_MS vaut 2 jours (1000 × 60 × 60 × 24 × 2 ms). generateToken(Authentication) signe un JWT RS256 avec pour sujet authentication.getName(), un jti UUID aléatoire, le claim role construit à partir des authorities, et une expiration fixée à now + TOKEN_VALIDITY_MS.",
+     "confidence": "high"
     },
     "rediscover": {
      "found": true,
-     "cost": 3,
+     "cost": 4,
      "within_budget": true,
-     "covered": false,
+     "covered": true,
      "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
      "file_ok": true,
      "overlap": {
       "identifiers": 1.0,
       "values": null,
-      "terms": 0.4,
+      "terms": 0.6,
       "n": {
-       "identifiers": 1,
+       "identifiers": 3,
        "values": 0,
-       "terms": 5
+       "terms": 10
       }
      },
-     "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
-     "answer": "TOKEN_VALIDITY_MS vaut 1000 x 60 x 60 x 24 x 2 millisecondes, soit deux jours. Le claim jti est généré par UUID.randomUUID().toString() dans generateToken(Authentication)."
+     "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_security_JwtService.java:1",
+     "answer": "generateToken(Authentication) signe les jetons avec une expiration de TOKEN_VALIDITY_MS, soit 1000L*60*60*24*2 (deux jours), et pose un claim jti via .id(UUID.randomUUID().toString()). Il est appelé dans AuthController à la connexion (ligne 118) et au refresh (ligne 320). Nuance : la surcharge generateToken(String) (ligne 205) n'embarque pas de jti, et aucun appelant de main ne l'utilise, donc le \"seul chemin\" est vérifié pour les appelants de main seulement.",
+     "rank_in_lot": 1,
+     "guard": [
+      "negation_added"
+     ]
     },
     "comment": [],
     "refute": {
@@ -1065,9 +971,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "JwtService.TOKEN_VALIDITY_MS vaut 2 jours et generateToken(Authentication) pose un jti UUID aléatoire, mais la surcharge generateToken(String) (l.205-216) n'a pas de jti et les jetons d'export ont une autre durée.",
-      "TOKEN_VALIDITY_MS vaut 2 jours et generateToken(Authentication) pose un jti UUID aléatoire, mais la surcharge generateToken(String) n'en pose pas ; elle n'est appelée nulle part dans main (seul AuthController utilise la surcharge Authentication).",
-      "JwtService.generateToken(Authentication) (l.224-234) pose 2 jours et un jti UUID aléatoire, mais la surcharge generateToken(String) (l.205-215) émet un jeton de même durée sans jti."
+      "AuthController n'appelle que generateToken(authentication) (L118 et L320), et JwtService L224-231 pose un jti UUID et une expiration TOKEN_VALIDITY_MS de deux jours (L36).",
+      "AuthController n'appelle que generateToken(authentication) (L118 et L320), et cette surcharge pose un jti UUID et TOKEN_VALIDITY_MS de deux jours (JwtService L36 et L224-234).",
+      "AuthController n'appelle que generateToken(authentication) (l.118 et l.320), qui pose un jti UUID (l.228) et une expiration TOKEN_VALIDITY_MS de deux jours (l.36, l.231)."
      ],
      "evidence": [
       "",
@@ -1079,65 +985,45 @@
      "searched": true,
      "search": {
       "check": "scope",
-      "outcome": "counterexample",
+      "outcome": null,
       "votes": 3,
-      "supporters": 3,
-      "budget": 30,
+      "supporters": 0,
+      "budget": 18,
       "searches": [
        [
         {
          "tool": "Grep",
-         "target": "generateToken\\( dans backend/src/main/java",
-         "found": "Les deux appelants (AuthController:119 et :321) utilisent la surcharge Authentication. generateToken(String) n'a aucun appelant dans main."
+         "target": "generateToken\\(|TOKEN_VALIDITY_MS|Jwts\\.builder dans backend/src/main",
+         "found": "Deux appels dans AuthController avec Authentication, aucun appel à generateToken(String). ExportTokenService construit ses propres jetons, hors du champ de la ligne."
         }
        ],
        [
         {
          "tool": "Grep",
          "target": "generateToken\\( dans backend/src/main",
-         "found": "AuthController l.119 et l.321 utilisent la surcharge Authentication ; la surcharge String (JwtService l.205) n'a aucun appelant dans main."
+         "found": "Les seuls appels sont dans AuthController L118 et L320, avec un objet Authentication, et generateToken(String) n'a aucun appelant dans main."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "generateToken\\( dans backend/src/main",
-         "found": "Appels de production avec Authentication seulement (AuthController l.119 et l.321) ; la surcharge String n'a pas d'appelant dans main."
+         "target": "generateToken\\(|TOKEN_VALIDITY_MS|Jwts\\.builder dans backend/src/main",
+         "found": "Deux appels dans AuthController, tous deux avec authentication, et ExportTokenService construit ses propres jetons sans passer par ce chemin."
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
-      "unproven": 0,
-      "evidence": [
-       {
-        "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-        "line_start": 205,
-        "line_end": 216,
-        "evidence": "public String generateToken(String username) {",
-        "evidence_check": "exact"
-       }
-      ],
-      "restated_rejected": [
-       "plus longue que l'originale"
-      ],
-      "restated": "Les jetons émis par generateToken(Authentication), seul chemin utilisé par AuthController, valent deux jours et portent un jti UUID aléatoire."
+      "unproven": 0
      }
     }
    },
+   "notes": [
+    "meaning_guard"
+   ],
    "contrary": null,
    "check": "scope",
    "general": "pattern_pack",
-   "counter_examples": [
-    {
-     "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-     "line_start": 205,
-     "line_end": 216,
-     "evidence": "public String generateToken(String username) {",
-     "evidence_check": "exact"
-    }
-   ],
-   "restated": "Les jetons émis par generateToken(Authentication), seul chemin utilisé par AuthController, valent deux jours et portent un jti UUID aléatoire.",
    "placed": {
     "pack_line": 38,
     "annex_table": null
@@ -1145,11 +1031,11 @@
    "uses": 0
   },
   {
-   "id": "authorization:rules:9",
+   "id": "authorization:rules:8",
    "section": "rules",
-   "rank": 9,
-   "text": "- Après un échec de signature, la clé précédente est essayée sauf si le kid désigne la clé courante, et un kid inconnu est refusé. [#23ecabbb7b430cab-1] [#74bb72cbd9e8ffdd-1]",
-   "fact_text": "Après un échec de signature, la clé précédente est essayée sauf si le kid désigne la clé courante, et un kid inconnu est refusé",
+   "rank": 8,
+   "text": "- Après un échec de signature, la clé précédente n'est essayée que pour un jeton sans kid et si une clé précédente est configurée, et un kid inconnu est refusé [#23ecabbb7b430cab-1] [#74bb72cbd9e8ffdd-1]",
+   "fact_text": "Après un échec de signature, la clé précédente n'est essayée que pour un jeton sans kid et si une clé précédente est configurée, et un kid inconnu est refusé",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
@@ -1175,7 +1061,7 @@
    ],
    "code_sha256": "e96821dda1268c826aafec0be04ee0dc5c00ef22fddd955c21c1945c8ef9f62c",
    "verdict": "admit",
-   "reason": "restricted",
+   "reason": "rediscovered",
    "final": true,
    "measures": {
     "fidelity": null,
@@ -1184,20 +1070,19 @@
      "overlap": {
       "identifiers": null,
       "values": null,
-      "terms": 0.375,
+      "terms": 0.25,
       "n": {
        "identifiers": 0,
        "values": 0,
        "terms": 8
       }
      },
-     "restatement": "parseWithCandidateKeys relance la vérification avec la clé précédente après un SignatureException, mais seulement si le jeton n'a pas de kid. Si le kid désigne la clé courante, l'exception est relancée. KidLocator.locate choisit la clé sans kid, la clé courante si le kid correspond, la clé précédente si son kid correspond, sinon lève SignatureException.",
-     "confidence": "high",
-     "files_read_missing": true
+     "restatement": "Dans parseWithCandidateKeys, en cas de SignatureException, la vérification n'est retentée avec la clé précédente que si elle existe et si le jeton n'est pas désigné par un kid (current.designatedByKid faux). Dans KidLocator.locate, un jeton sans kid utilise keyWithoutKid, un kid égal à verificationKid utilise verificationKey, un kid égal à previousKid utilise previousKey, sinon une SignatureException « kid non reconnu » est levée.",
+     "confidence": "high"
     },
     "rediscover": {
      "found": true,
-     "cost": 3,
+     "cost": 4,
      "within_budget": true,
      "covered": true,
      "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
@@ -1212,97 +1097,22 @@
        "terms": 8
       }
      },
-     "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
-     "answer": "KidLocator choisit la clé selon le kid : clé courante, clé précédente, sinon SignatureException « kid non reconnu ». La clé précédente n'est retentée qu'après un échec de signature et seulement si le jeton n'a pas de kid (designatedByKid faux). Nuance : un kid qui désigne la clé courante n'ouvre pas de seconde tentative, mais le code ne dit pas explicitement « sauf si le kid désigne la courante » : tout jeton avec kid évite le repli.",
-     "rank_in_lot": 1,
-     "guard": [
-      "negation_added"
-     ]
+     "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_security_JwtService.java:1",
+     "answer": "parseWithCandidateKeys ne retente la clé précédente (previousKey) que si une SignatureException survient, qu'une clé précédente est configurée et que le jeton n'a pas de kid (current.designatedByKid faux). KidLocator.locate lève une SignatureException \"Clé de signature inconnue (kid non reconnu)\" pour un kid qui ne correspond ni à la clé courante ni à la précédente.",
+     "rank_in_lot": 2
     },
     "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "JwtService.parseWithCandidateKeys (L308-312) ne réessaie avec previousKey que si previousKey != null et si le jeton n'a aucun kid. La ligne est fidèle sur le principe, mais trop étroite : tout kid, pas seulement celui de la clé courante, supprime la seconde chance. KidLocator.locate (L369-370) refuse un kid inconnu.",
-      "JwtService.parseWithCandidateKeys (L308-316) ne retente avec la clé précédente que si previousKey existe et qu'aucun kid n'est présent. Un kid inconnu lève SignatureException dans KidLocator.locate (L369-370). La formulation « sauf si le kid désigne la clé courante » est un peu étroite, mais un kid désignant la clé précédente l'a déjà essayée en premier.",
-      "JwtService.parseWithCandidateKeys (l.308-316) et KidLocator.locate (l.360-373) confirment : repli sur la clé précédente seulement si previousKey existe et qu'aucun kid n'est présent, kid inconnu refusé. La formulation est un raccourci (tout kid bloque le repli), pas une fausseté."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": "counterexample",
-      "votes": 3,
-      "supporters": 1,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Read",
-         "target": "JwtService.java",
-         "found": "Lecture complète : parseWithCandidateKeys et KidLocator.locate confirment que la seconde chance n'existe que sans kid."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "Jwts\\.parser|previousKey|previous-public-key (backend/src/main)",
-         "found": "Seuls JwtService et ExportTokenService utilisent le parseur. Aucun autre chemin de vérification de la clé précédente."
-        },
-        {
-         "tool": "Read",
-         "target": "JwtService.java",
-         "found": "Lu en entier, L308-316 et L360-373 confirment la règle."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "Jwts\\.parser|parseSignedClaims|KeyFactory",
-         "found": "Seul JwtService fait la vérification avec repli. ExportTokenService a son propre parseur, sans clé précédente, hors périmètre de la règle."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0,
-      "evidence": [
-       {
-        "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-        "line_start": 308,
-        "line_end": 312,
-        "evidence": "if (previousKey == null || current.designatedByKid) {",
-        "evidence_check": "exact"
-       }
-      ],
-      "restated": "Après un échec de signature, la clé précédente n'est essayée que pour un jeton sans kid et si une clé précédente est configurée, et un kid inconnu est refusé."
-     }
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La réponse reprend toutes les conditions de la ligne : la clé précédente n'est retentée qu'après une SignatureException, seulement si elle est configurée, seulement pour un jeton sans kid, et un kid inconnu est refusé via KidLocator.locate.",
+     "demote": "rediscovered"
     }
    },
-   "notes": [
-    "meaning_guard"
-   ],
    "contrary": null,
    "check": "scope",
    "general": "pattern_pack",
-   "counter_examples": [
-    {
-     "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-     "line_start": 308,
-     "line_end": 312,
-     "evidence": "if (previousKey == null || current.designatedByKid) {",
-     "evidence_check": "exact"
-    }
-   ],
-   "restated": "Après un échec de signature, la clé précédente n'est essayée que pour un jeton sans kid et si une clé précédente est configurée, et un kid inconnu est refusé.",
+   "kept_for": "rediscovered",
    "placed": {
     "pack_line": 39,
     "annex_table": null
@@ -1310,9 +1120,9 @@
    "uses": 0
   },
   {
-   "id": "authorization:rules:10",
+   "id": "authorization:rules:9",
    "section": "rules",
-   "rank": 10,
+   "rank": 9,
    "text": "- Un jeton de la clé précédente est refusé sans jti, iat ou exp, ou si sa durée dépasse la validité. [#01f8eb0ca04f50da-1]",
    "fact_text": "Un jeton de la clé précédente est refusé sans jti, iat ou exp, ou si sa durée dépasse la validité",
    "consigne": null,
@@ -1352,6 +1162,8 @@
      "restatement": "assertBoundedPreviousKeyToken refuse, pour un jeton signé par la clé précédente, un jti absent ou vide, un iat ou un exp absent (MissingClaimException), et une durée exp moins iat supérieure à TOKEN_VALIDITY_MS (IncorrectClaimException).",
      "confidence": "high",
      "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00",
      "guard": [
       "negation",
       "condition:si"
@@ -1376,14 +1188,18 @@
      },
      "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
      "answer": "assertBoundedPreviousKeyToken, appelé quand la clé précédente a validé la signature, refuse un jeton sans jti (MissingClaimException), sans iat ou sans exp, et un jeton dont exp moins iat dépasse TOKEN_VALIDITY_MS (IncorrectClaimException).",
-     "rank_in_lot": 2
+     "rank_in_lot": 2,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "comment": [],
     "refute": null,
     "equivalence": {
      "equivalent": true,
      "reason": "Les trois refus (sans jti, sans iat ou sans exp) et le refus d'une durée exp moins iat dépassant la validité se retrouvent, avec le même sens.",
-     "demote": "rediscovered"
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     }
    },
    "notes": [
@@ -1400,9 +1216,9 @@
    "uses": 0
   },
   {
-   "id": "authorization:rules:11",
+   "id": "authorization:rules:10",
    "section": "rules",
-   "rank": 11,
+   "rank": 10,
    "text": "- Le login pose le JWT uniquement dans le cookie, et le logout révoque le jti sans remonter d'erreur. [#9807c0fff40d65d4-2] [#0f5088adcf6210ee-1] [#6f4fd7175cc688af-2]",
    "fact_text": "Le login pose le JWT uniquement dans le cookie, et le logout révoque le jti sans remonter d'erreur",
    "consigne": null,
@@ -1418,20 +1234,20 @@
    "ranges": [
     [
      "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthController.java",
-     127,
-     127,
+     126,
+     126,
      "dd9ebe23d3a704d08d35b5dffdce98e144fdf720f42b4739b176e2d2eb41f2e0"
     ],
     [
      "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthController.java",
-     259,
-     259,
+     258,
+     258,
      "ad434624ddf56be27eb0ee7da7a1bedd80a848f88eef96a9f9ceee6e3327c328"
     ],
     [
      "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthController.java",
-     405,
-     405,
+     404,
+     404,
      "bb5b55bde10ed52a19600095eddfae8d3974985f82581e309a324c5e4efe7f23"
     ]
    ],
@@ -1455,7 +1271,9 @@
      },
      "restatement": "Dans AuthController.login, le JWT est posé en cookie via buildJwtCookie(jwtToken, COOKIE_MAX_AGE) (L127). Dans logout, revokeSessionSilently(token) est appelé (L259), et cette méthode sort immédiatement si le token est null ou vide (L405). Le corps de révocation n'est pas visible dans l'extrait.",
      "confidence": "medium",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "rediscover": {
      "found": true,
@@ -1476,14 +1294,18 @@
      },
      "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
      "answer": "Le login (AuthController.login) pose le token uniquement dans le cookie HttpOnly jwt via response.addCookie(buildJwtCookie(...)) et ne renvoie dans le corps que le message « Authentification réussie ». Le logout appelle revokeSessionSilently, qui révoque le jti courant. Les JwtException y sont avalées, donc un token null, expiré ou malformé ne remonte pas d'erreur, et le cookie est effacé avec maxAge 0.",
-     "rank_in_lot": 5
+     "rank_in_lot": 5,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "comment": [],
     "refute": null,
     "equivalence": {
      "equivalent": true,
      "reason": "Le JWT n'est posé que dans le cookie, le logout révoque le jti et les JwtException sont avalées sans erreur remontée. La réponse ajoute le détail du cookie effacé, ce qui ne change pas le sens.",
-     "demote": "rediscovered"
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     }
    },
    "contrary": null,
@@ -1497,9 +1319,9 @@
    "uses": 0
   },
   {
-   "id": "authorization:rules:12",
+   "id": "authorization:rules:11",
    "section": "rules",
-   "rank": 12,
+   "rank": 11,
    "text": "- verify refuse un token dont le claim typ n'est pas export-download, et renvoie Optional.empty pour toute RuntimeException. [#ca82dcefc6247794-1] [#ca82dcefc6247794-2]",
    "fact_text": "verify refuse un token dont le claim typ n'est pas export-download, et renvoie Optional.empty pour toute RuntimeException",
    "consigne": null,
@@ -1545,7 +1367,9 @@
      },
      "restatement": "ExportTokenService.verify vérifie la signature avec la clé de signature et l'horloge injectée. Il renvoie Optional.empty() si le claim typ n'égale pas TOKEN_TYPE. Il lit ensuite sub et uid en UUID, et toute RuntimeException, y compris un claim manquant, produit Optional.empty() au lieu de propager l'erreur.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "rediscover": {
      "found": true,
@@ -1566,14 +1390,18 @@
      },
      "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
      "answer": "verify renvoie Optional.empty() si le claim typ n'est pas égal à export-download. Il renvoie aussi Optional.empty() pour toute RuntimeException (signature invalide, expiration, claims corrompus ou absents), sans exposer de détail d'erreur ni lever d'exception.",
-     "rank_in_lot": 7
+     "rank_in_lot": 7,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "comment": [],
     "refute": null,
     "equivalence": {
      "equivalent": true,
      "reason": "Le refus d'un typ différent de export-download et le Optional.empty pour toute RuntimeException se retrouvent à l'identique.",
-     "demote": "rediscovered"
+     "demote": "rediscovered",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     }
    },
    "contrary": null,
@@ -1587,9 +1415,9 @@
    "uses": 0
   },
   {
-   "id": "authorization:rules:13",
+   "id": "authorization:rules:12",
    "section": "rules",
-   "rank": 13,
+   "rank": 12,
    "text": "- Un appelant authentifié sans identifiant de compte reçoit un 401 sans passer par la limitation. [#7a92a5b41b351244-1]",
    "fact_text": "Un appelant authentifié sans identifiant de compte reçoit un 401 sans passer par la limitation",
    "consigne": null,
@@ -1628,7 +1456,9 @@
      },
      "restatement": "UserRateLimitingFilter.doFilterInternal est fail-closed. Si la requête est authentifiée mais que accountIdKey renvoie null, il répond 401 avec le message unauthorized via SecurityConfig.writeJsonError puis arrête la chaîne.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "rediscover": {
      "found": true,
@@ -1648,7 +1478,9 @@
       }
      },
      "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
-     "answer": "Dans UserRateLimitingFilter, si le principal est authentifié mais que accountIdKey renvoie null (pas de CustomUserDetails avec id), le filtre écrit directement un 401 {\"error\":\"unauthorized\"} via SecurityConfig.writeJsonError, avant tout décompte du bucket."
+     "answer": "Dans UserRateLimitingFilter, si le principal est authentifié mais que accountIdKey renvoie null (pas de CustomUserDetails avec id), le filtre écrit directement un 401 {\"error\":\"unauthorized\"} via SecurityConfig.writeJsonError, avant tout décompte du bucket.",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "comment": [],
     "refute": {
@@ -1700,7 +1532,9 @@
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     }
    },
    "contrary": null,
@@ -1713,35 +1547,244 @@
    "uses": 0
   },
   {
-   "id": "authorization:rules:14",
+   "id": "authorization:rules:13",
    "section": "rules",
-   "rank": 14,
-   "text": "- Le plafond de PUT /api/me/preferences est de 30 requêtes par minute et par utilisateur, désactivable par app.rate-limit.enabled. [#1d61137988d01278-1] [#4c6f499e43b70a14-1]",
-   "fact_text": "Le plafond de PUT /api/me/preferences est de 30 requêtes par minute et par utilisateur, désactivable par app.rate-limit.enabled",
+   "rank": 13,
+   "text": "- JwtService.parseClaims refuse un jeton null ou blanc par une MalformedJwtException. [#006c110809de4e75-1]",
+   "fact_text": "JwtService.parseClaims refuse un jeton null ou blanc par une MalformedJwtException",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "authorization/1d61137988d01278-1",
-    "authorization/4c6f499e43b70a14-1"
+    "authorization/006c110809de4e75-1"
    ],
    "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilter.java"
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java"
    ],
    "ranges": [
     [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilter.java",
-     90,
-     91,
-     "5e49adb690053a72135687aec85af9c3d0bf460bf4eacff34d3d8da73531f674"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilter.java",
-     114,
-     116,
-     "c4487b8f1bd9c7b92c33867e4f4557d9140949195c793acc51990566058e481b"
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
+     281,
+     283,
+     "15c83563709d3a22c845a3764cd51fdce872fb5a8229513e1c1dd49d3eba9f5f"
     ]
    ],
-   "code_sha256": "6a4be79430290f79e2a006fac3206b9ba4e21cb230d415c67ea1409d7fafdb41",
+   "code_sha256": "15c83563709d3a22c845a3764cd51fdce872fb5a8229513e1c1dd49d3eba9f5f",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": 0.667,
+      "values": null,
+      "terms": 0.75,
+      "n": {
+       "identifiers": 3,
+       "values": 0,
+       "terms": 4
+      }
+     },
+     "restatement": "parseClaims rejette immédiatement un token null ou blanc en levant MalformedJwtException avec le message « Jeton JWT absent ou blanc. », avant toute tentative de parsing ou de vérification de signature.",
+     "confidence": "high"
+    },
+    "rediscover": null,
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "La réponse dit que parseClaims rejette un jeton null ou blanc par une MalformedJwtException, ce que dit la ligne, et ajoute seulement le message et l'ordre de vérification.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "authorization.details.md",
+     "row": 5
+    }
+   },
+   "uses": 0
+  },
+  {
+   "id": "authorization:rules:14",
+   "section": "rules",
+   "rank": 14,
+   "text": "- Selon le commentaire de SecurityConfig, un 401 ou 403 renvoie un corps JSON d'erreur (unauthorized, forbidden). [#ad28b56cd87034dc-3]",
+   "fact_text": "Selon le commentaire de SecurityConfig, un 401 ou 403 renvoie un corps JSON d'erreur (unauthorized, forbidden)",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "authorization/ad28b56cd87034dc-3"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
+     191,
+     191,
+     "2871323d61eeecc123fbcbffbe4597242ab841d71fa2fa780a9abf24941f3fe5"
+    ]
+   ],
+   "code_sha256": "2871323d61eeecc123fbcbffbe4597242ab841d71fa2fa780a9abf24941f3fe5",
+   "verdict": "admit",
+   "reason": "restricted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": null,
+    "rediscover": null,
+    "comment": [
+     {
+      "id": "authorization/ad28b56cd87034dc-3",
+      "verdict": "confirmed"
+     }
+    ],
+    "refute": {
+     "votes": 3,
+     "refuted": 0,
+     "refute_unproven": 2,
+     "reasons": [
+      "Le commentaire de SecurityConfig (L245-247) limite le corps JSON à l'authenticationEntryPoint et à l'accessDeniedHandler de la chaîne de filtres, et CategoryController renvoie des 401 et 403 sans corps (L114, L128, L137).",
+      "Le commentaire de SecurityConfig (L244-249) limite le corps JSON à l'authenticationEntryPoint et à l'accessDeniedHandler, alors que la ligne l'étend à tout 401 ou 403 et que CategoryController renvoie un 403 sans corps (L113-114).",
+      "Le commentaire de writeJsonError (SecurityConfig l.245-249) ne vise que authenticationEntryPoint et accessDeniedHandler, alors que des contrôleurs renvoient des 401 et 403 sans corps (CategoryController l.51 et l.114)."
+     ],
+     "evidence": [
+      "return ResponseEntity.status(HttpStatus.FORBIDDEN).build();",
+      "return ResponseEntity.status(HttpStatus.FORBIDDEN).build();",
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "searched": true,
+     "search": {
+      "check": "scope",
+      "outcome": "counterexample",
+      "votes": 3,
+      "supporters": 3,
+      "budget": 18,
+      "searches": [
+       [
+        {
+         "tool": "Grep",
+         "target": "UNAUTHORIZED|FORBIDDEN|sendError|status\\(40[13]\\) dans backend/src/main/java",
+         "found": "Plusieurs contrôleurs renvoient 401 ou 403 avec build(), donc sans corps."
+        },
+        {
+         "tool": "Read",
+         "target": "SecurityConfig.java L175-219",
+         "found": "Le corps JSON est écrit par l'entry point et le handler d'accès refusé."
+        },
+        {
+         "tool": "Grep",
+         "target": "401|403|writeJsonError dans SecurityConfig.java",
+         "found": "Le commentaire L245-249 restreint writeJsonError à la chaîne de filtres."
+        },
+        {
+         "tool": "Read",
+         "target": "CategoryController.java L108-149",
+         "found": "Les 401 et 403 sont renvoyés sans corps."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "FORBIDDEN|UNAUTHORIZED|sendError|AccessDeniedException|unauthorized|forbidden dans backend/src/main/java",
+         "found": "CategoryController, ProductController et d'autres contrôleurs renvoient des 401 ou 403 par ResponseEntity avec build()."
+        },
+        {
+         "tool": "Read",
+         "target": "SecurityConfig.java L150-264",
+         "found": "Le commentaire de writeJsonError vise l'entry point (401) et l'accessDeniedHandler (403) de la chaîne de filtres."
+        },
+        {
+         "tool": "Read",
+         "target": "CategoryController.java L100-151",
+         "found": "Les 401 et 403 y sont renvoyés sans corps."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "SC_UNAUTHORIZED|SC_FORBIDDEN|HttpStatus.UNAUTHORIZED|HttpStatus.FORBIDDEN|sendError|authenticationEntryPoint|accessDeniedHandler dans backend/src/main/java",
+         "found": "De nombreux contrôleurs émettent leurs propres 401 et 403, hors de la chaîne de filtres."
+        },
+        {
+         "tool": "Read",
+         "target": "SecurityConfig.java l.180-267",
+         "found": "Le commentaire limite writeJsonError à l'entry point et au handler d'accès refusé."
+        },
+        {
+         "tool": "Read",
+         "target": "CategoryController.java l.45-119",
+         "found": "Les 401 et 403 y sont construits avec build(), sans corps."
+        }
+       ]
+      ],
+      "untraced": 0,
+      "over_budget": 0,
+      "unproven": 0,
+      "evidence": [
+       {
+        "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryController.java",
+        "line_start": 113,
+        "line_end": 115,
+        "evidence": "return ResponseEntity.status(HttpStatus.FORBIDDEN).build();",
+        "evidence_check": "exact"
+       }
+      ],
+      "restated": "Selon le commentaire de SecurityConfig, les 401 et 403 de la chaîne de filtres renvoient un corps JSON (unauthorized, forbidden), ce qui ne vaut pas pour ceux de CategoryController, sans corps."
+     }
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "pattern_pack",
+   "counter_examples": [
+    {
+     "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/CategoryController.java",
+     "line_start": 113,
+     "line_end": 115,
+     "evidence": "return ResponseEntity.status(HttpStatus.FORBIDDEN).build();",
+     "evidence_check": "exact"
+    }
+   ],
+   "restated": "Selon le commentaire de SecurityConfig, les 401 et 403 de la chaîne de filtres renvoient un corps JSON (unauthorized, forbidden), ce qui ne vaut pas pour ceux de CategoryController, sans corps.",
+   "placed": {
+    "pack_line": 47,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "authorization:surface:1",
+   "section": "surface",
+   "rank": 1,
+   "text": "- La chaîne de filtres déclare sans authentification (permitAll) les chemins de santé actuator, la page d'erreur, le point JWKS et tout /api/auth/**, dans `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java:176`. [#6bf025d08b434efd-1]",
+   "fact_text": "La chaîne de filtres déclare sans authentification (permitAll) les chemins de santé actuator, la page d'erreur, le point JWKS et tout /api/auth/**, dans SecurityConfig.java",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "authorization/6bf025d08b434efd-1"
+   ],
+   "files": [
+    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
+     176,
+     176,
+     "8def13660d671ca0dfda3bc5e4b6b712f689c87d8634385e7fe83195fdc12925"
+    ]
+   ],
+   "code_sha256": "8def13660d671ca0dfda3bc5e4b6b712f689c87d8634385e7fe83195fdc12925",
    "verdict": "admit",
    "reason": "admitted",
    "final": true,
@@ -1750,42 +1793,42 @@
     "deduce": {
      "covered": false,
      "overlap": {
-      "identifiers": 0.5,
-      "values": 1.0,
-      "terms": 0.5,
+      "identifiers": 0.667,
+      "values": null,
+      "terms": 0.182,
       "n": {
-       "identifiers": 2,
-       "values": 1,
-       "terms": 8
+       "identifiers": 3,
+       "values": 0,
+       "terms": 11
       }
      },
-     "restatement": "DEFAULT_PREFERENCES_PER_MINUTE vaut 30 et fixe le plafond par utilisateur pour PREFERENCES_KEY, non configurable selon la javadoc. Le constructeur lit en parallèle le drapeau app.rate-limit.enabled, avec la valeur par défaut true.",
+     "restatement": "SecurityConfig.securityFilterChain autorise sans authentification le chemin JwksController.JWKS_PATH via permitAll.",
      "confidence": "high",
-     "files_read_missing": true
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "rediscover": {
      "found": true,
-     "cost": 9,
+     "cost": 5,
      "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilter.java",
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
      "file_ok": true,
      "overlap": {
       "identifiers": 1.0,
-      "values": 1.0,
-      "terms": 0.5,
+      "values": null,
+      "terms": 0.364,
       "n": {
-       "identifiers": 2,
-       "values": 1,
-       "terms": 8
+       "identifiers": 3,
+       "values": 0,
+       "terms": 11
       }
      },
      "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
-     "answer": "DEFAULT_PREFERENCES_PER_MINUTE vaut 30, appliqué à la clé « PUT /api/me/preferences » par identifiant de compte. Le filtre est désactivé par le commutateur maître app.rate-limit.enabled (défaut true, lu via @Value). Le plafond n'est pas paramétrable par profil.",
-     "rank_in_lot": 6,
-     "guard": [
-      "negation_added"
-     ]
+     "answer": "SecurityConfig déclare permitAll pour /actuator/health, /error, le point JWKS (JwksController.JWKS_PATH, valeur /.well-known/jwks.json) et /api/auth/**.",
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     },
     "comment": [],
     "refute": {
@@ -1793,9 +1836,9 @@
      "refuted": 0,
      "refute_unproven": 0,
      "reasons": [
-      "UserRateLimitingFilter : DEFAULT_PREFERENCES_PER_MINUTE=30 pour la clé \"PUT /api/me/preferences\", bucket par id de compte (L148), et rateLimitEnabled lu depuis app.rate-limit.enabled (L116, L124).",
-      "DEFAULT_PREFERENCES_PER_MINUTE = 30 (L91) et LIMITS associe PREFERENCES_KEY à cette valeur. Les buckets sont clés par id de compte (L148). Le constructeur lit app.rate-limit.enabled (L116) et le filtre est contourné s'il vaut false (L124-127). Ce switch est celui de application.properties, qui lit RATE_LIMIT_ENABLED.",
-      "UserRateLimitingFilter : DEFAULT_PREFERENCES_PER_MINUTE = 30 (l.91), clé par id de compte, LIMITS limité à PUT /api/me/preferences, et rateLimitEnabled lu depuis app.rate-limit.enabled (l.116, court-circuit l.124)."
+      "SecurityConfig.java L165, 170, 176 et 177 déclarent permitAll pour /actuator/health, /error, JwksController.JWKS_PATH et /api/auth/**. Les autres permitAll du dépôt sont dans E2eTestSupportSecurityConfig, une chaîne séparée du profil e2e, hors du périmètre de la ligne.",
+      "SecurityConfig L165-177 déclare permitAll pour /actuator/health, /error, JwksController.JWKS_PATH et /api/auth/**. Aucune règle antérieure ne les contredit. La chaîne séparée E2eTestSupportSecurityConfig (anyRequest().permitAll()) relève d'un autre fichier et du support de test, hors de la ligne.",
+      "SecurityConfig.java déclare permitAll sur /actuator/health (l.165), /error (l.170), JwksController.JWKS_PATH (l.176) et /api/auth/** (l.177). La chaîne séparée de E2eTestSupportSecurityConfig ne fait pas partie de SecurityConfig."
      ],
      "evidence": [
       "",
@@ -1814,54 +1857,258 @@
       "searches": [
        [
         {
+         "tool": "Grep",
+         "target": "permitAll dans backend/src/main",
+         "found": "4 règles permitAll dans SecurityConfig. L'autre permitAll est dans la chaîne E2E séparée, qui ne mentionne pas /api/auth."
+        }
+       ],
+       [
+        {
+         "tool": "Grep",
+         "target": "permitAll|requestMatchers (backend/src/main)",
+         "found": "Les quatre permitAll sont dans SecurityConfig. Une chaîne de support E2E distincte existe."
+        },
+        {
          "tool": "Read",
-         "target": "UserRateLimitingFilter.java",
-         "found": "Valeur 30, limite par minute et par utilisateur, interrupteur app.rate-limit.enabled confirmés."
+         "target": "SecurityConfig.java L150-200",
+         "found": "L161-187 : les permitAll viennent en premier, puis des règles hasAuthority, puis anyRequest().authenticated()."
         }
        ],
        [
         {
          "tool": "Grep",
-         "target": "app.rate-limit.enabled (backend/src/main)",
-         "found": "Propriété définie dans application.properties L112, lue par les deux filtres, contrôlée par ProfileSafetyGuard."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "UserRateLimitingFilter|preferences",
-         "found": "Seule route plafonnée par ce filtre : PUT /api/me/preferences. La valeur 30 n'est redéfinie nulle part ailleurs."
+         "target": "permitAll|requestMatchers",
+         "found": "SecurityConfig ne déclare permitAll que sur ces quatre chemins. L'autre permitAll anyRequest est dans la chaîne de test-support, hors SecurityConfig."
         }
        ]
       ],
       "untraced": 0,
       "over_budget": 0,
       "unproven": 0
-     }
+     },
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
+    }
+   },
+   "contrary": null,
+   "check": "scope",
+   "general": "words:tout",
+   "placed": {
+    "pack_line": 67,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "authorization:tests:1",
+   "section": "tests",
+   "rank": 1,
+   "text": "- Les tests fixent la rotation : clé précédente acceptée si le jeton n'est pas expiré, nouveaux jetons signés par la clé courante seule, JWKS courante puis précédente. [#95a2497249efa77a-1] [#560b05f67a1a2e3e-1] [#16fc4e410e3f8f48-1]",
+   "fact_text": "Les tests fixent la rotation : clé précédente acceptée si le jeton n'est pas expiré, nouveaux jetons signés par la clé courante seule, JWKS courante puis précédente",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "authorization/95a2497249efa77a-1",
+    "authorization/560b05f67a1a2e3e-1",
+    "authorization/16fc4e410e3f8f48-1"
+   ],
+   "files": [
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceRs256Test.java",
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceRs256Test.java",
+     253,
+     262,
+     "4c954e5538f1977f6f0048602b613de664e669335c785e5662b4c7b87421113c"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceRs256Test.java",
+     229,
+     251,
+     "110f4bcfb0ea7d2261d83dde67adeff32c2e95566e295d13c8f5b78f79f1c6a7"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java",
+     346,
+     352,
+     "549e3309b71b98943bae78cce7d1bf41e1b033deecc67cb507d9f7f0d031aec9"
+    ]
+   ],
+   "code_sha256": "afa1520dc25781a0a6ce1120fadab704e302cbcd260176198597dc7188ad1bb4",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.0,
+      "values": null,
+      "terms": 0.5,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 10
+      }
+     },
+     "restatement": "Le validateToken accepte un jeton non expiré signé par la clé précédente. generateToken signe uniquement avec la clé courante : le jeton ne se vérifie pas avec la clé précédente et se vérifie avec la clé courante, avec le sujet « alice ». getPublicJwks liste la clé courante en premier, puis la clé précédente, identifiées par leur thumbprint.",
+     "confidence": "high",
+     "files_read_missing": true,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 11,
+     "within_budget": true,
+     "covered": true,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 1.0,
+      "values": null,
+      "terms": 0.6,
+      "n": {
+       "identifiers": 1,
+       "values": 0,
+       "terms": 10
+      }
+     },
+     "job": "authorization:rediscover:backend_src_test_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthControllerSecurityTest.java:2",
+     "answer": "Le test getPublicJwks_listsCurrentKeyFirst_thenPreviousKey vérifie que le JWKS publie la clé courante en premier puis la précédente (containsExactly(thumbprint(current), thumbprint(previous))). Les tests extractUsername_kidOfPreviousKey_signedByPreviousKey_isAccepted et extractUsername_kidOfCurrentKey_signedByPreviousKey_isRefused couvrent la sélection par kid. Je n'ai pas trouvé de test nommé explicitement sur « nouveaux jetons signés par la clé courante seule ». Le masque est probablement l'ordre de publication JWKS (clé courante puis précédente).",
+     "rank_in_lot": 2,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00",
+     "guard": [
+      "condition:si"
+     ]
+    },
+    "comment": [],
+    "refute": {
+     "votes": 1,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "JwtServiceRs256Test L253-262 (ancienne clé acceptée si non expiré), L229-251 (signé par la clé courante seule) et JwtServiceKeyRotationTest L346-352 (containsExactly courante puis précédente) fondent fidèlement la ligne."
+     ],
+     "evidence": [
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": false,
+     "reused": true,
+     "reused_from": "2026-12-14T12:00:00+01:00"
     }
    },
    "notes": [
     "meaning_guard"
    ],
    "contrary": null,
-   "check": "scope",
-   "general": "pattern_pack",
    "placed": {
-    "pack_line": null,
+    "pack_line": 104,
     "annex_table": null
    },
-   "uses": 0,
-   "budget_cut": {
-    "reason": "budget_cut",
-    "section": "rules",
-    "annex_table": {
-     "part": "authorization.details.md",
-     "row": 1
-    }
-   }
+   "uses": 0
   },
   {
-   "id": "authorization:rules:15",
+   "id": "authorization:tests:2",
+   "section": "tests",
+   "rank": 2,
+   "text": "- Un test fixe qu'un cookie jwt vide sur /api/auth/me produit un 401 de code unauthorized et non une erreur interne, en simulant une MalformedJwtException levée par l'extraction du nom d'utilisateur, voir `backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthControllerSecurityTest.java:236-243`. [#6f069449c511560e-1] [#6f069449c511560e-2]",
+   "fact_text": "Un test fixe qu'un cookie jwt vide sur /api/auth/me produit un 401 de code unauthorized et non une erreur interne, en simulant une MalformedJwtException levée par l'extraction du nom d'utilisateur, voir AuthControllerSecurityTest.java",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "authorization/6f069449c511560e-1",
+    "authorization/6f069449c511560e-2"
+   ],
+   "files": [
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthControllerSecurityTest.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthControllerSecurityTest.java",
+     236,
+     243,
+     "f8599b9327713a60bfbc6913d0748a0a4257c3cfea65b1a9b67cf005d72d0185"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthControllerSecurityTest.java",
+     238,
+     238,
+     "d9ef620ebca8e1023ca2a3df2f95a8a5224247af16af804b3c3227d41c54afaa"
+    ]
+   ],
+   "code_sha256": "1fd2e18af63059ae529d98c322f820259d1d981edcada935dc9a2f75cfd8bbf6",
+   "verdict": "admit",
+   "reason": "admitted",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": false,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": 1.0,
+      "terms": 0.5,
+      "n": {
+       "identifiers": 2,
+       "values": 1,
+       "terms": 14
+      }
+     },
+     "restatement": "Le test me_withEmptyToken_returns401Generic_notInternalError simule un cookie jwt vide pour GET /api/auth/me, où jwtService.extractUsername(\"\") lève MalformedJwtException. Il attend un statut HTTP 401 avec le corps JSON error égal à « unauthorized », et non une erreur interne.",
+     "confidence": "high"
+    },
+    "rediscover": {
+     "found": true,
+     "cost": 9,
+     "within_budget": false,
+     "covered": false,
+     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthControllerSecurityTest.java",
+     "file_ok": true,
+     "overlap": {
+      "identifiers": 0.5,
+      "values": 1.0,
+      "terms": 0.357,
+      "n": {
+       "identifiers": 2,
+       "values": 1,
+       "terms": 14
+      }
+     },
+     "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_security_JwtService.java:1",
+     "answer": "Le test me_withEmptyToken_returns401Generic_notInternalError simule jwtService.extractUsername(\"\") qui lève MalformedJwtException (\"Jeton JWT absent ou blanc.\"), puis appelle GET /api/auth/me avec un cookie jwt vide et vérifie un statut 401 avec $.error valant \"unauthorized\"."
+    },
+    "comment": [],
+    "refute": {
+     "votes": 1,
+     "refuted": 0,
+     "refute_unproven": 0,
+     "reasons": [
+      "me_withEmptyToken_returns401Generic_notInternalError (L235-243) stube jwtService.extractUsername(\"\") pour lever MalformedJwtException, appelle /api/auth/me avec un cookie jwt vide et attend 401 avec error=unauthorized, ce qui correspond au constat."
+     ],
+     "evidence": [
+      ""
+     ],
+     "consigne_verdict": "n/a",
+     "question_verdict": "n/a",
+     "escalated": false
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": 105,
+    "annex_table": null
+   },
+   "uses": 0
+  },
+  {
+   "id": "authorization:rules:annex:427ca63c",
    "section": "rules",
    "rank": 15,
    "text": "- Sous le profil e2e, /api/test-support/** est ouvert sans authentification. [#abec5e5b784c11ad-4]",
@@ -1923,141 +2170,11 @@
      "row": 1
     }
    },
-   "uses": 0
+   "uses": 0,
+   "carried_from": "2026-12-14T12:00:00+01:00"
   },
   {
-   "id": "authorization:surface:1",
-   "section": "surface",
-   "rank": 1,
-   "text": "- La chaîne de filtres déclare sans authentification (permitAll) les chemins de santé actuator, la page d'erreur, le point JWKS et tout /api/auth/**, dans `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java:176`. [#6bf025d08b434efd-1]",
-   "fact_text": "La chaîne de filtres déclare sans authentification (permitAll) les chemins de santé actuator, la page d'erreur, le point JWKS et tout /api/auth/**, dans SecurityConfig.java",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "authorization/6bf025d08b434efd-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-     176,
-     176,
-     "8def13660d671ca0dfda3bc5e4b6b712f689c87d8634385e7fe83195fdc12925"
-    ]
-   ],
-   "code_sha256": "8def13660d671ca0dfda3bc5e4b6b712f689c87d8634385e7fe83195fdc12925",
-   "verdict": "admit",
-   "reason": "admitted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": false,
-     "overlap": {
-      "identifiers": 0.667,
-      "values": null,
-      "terms": 0.182,
-      "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 11
-      }
-     },
-     "restatement": "SecurityConfig.securityFilterChain autorise sans authentification le chemin JwksController.JWKS_PATH via permitAll.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": {
-     "found": true,
-     "cost": 5,
-     "within_budget": true,
-     "covered": false,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.364,
-      "n": {
-       "identifiers": 3,
-       "values": 0,
-       "terms": 11
-      }
-     },
-     "job": "authorization:rediscover:backend_src_main_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthController.java:1",
-     "answer": "SecurityConfig déclare permitAll pour /actuator/health, /error, le point JWKS (JwksController.JWKS_PATH, valeur /.well-known/jwks.json) et /api/auth/**."
-    },
-    "comment": [],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "SecurityConfig.java L165, 170, 176 et 177 déclarent permitAll pour /actuator/health, /error, JwksController.JWKS_PATH et /api/auth/**. Les autres permitAll du dépôt sont dans E2eTestSupportSecurityConfig, une chaîne séparée du profil e2e, hors du périmètre de la ligne.",
-      "SecurityConfig L165-177 déclare permitAll pour /actuator/health, /error, JwksController.JWKS_PATH et /api/auth/**. Aucune règle antérieure ne les contredit. La chaîne séparée E2eTestSupportSecurityConfig (anyRequest().permitAll()) relève d'un autre fichier et du support de test, hors de la ligne.",
-      "SecurityConfig.java déclare permitAll sur /actuator/health (l.165), /error (l.170), JwksController.JWKS_PATH (l.176) et /api/auth/** (l.177). La chaîne séparée de E2eTestSupportSecurityConfig ne fait pas partie de SecurityConfig."
-     ],
-     "evidence": [
-      "",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "searched": true,
-     "search": {
-      "check": "scope",
-      "outcome": null,
-      "votes": 3,
-      "supporters": 0,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "permitAll dans backend/src/main",
-         "found": "4 règles permitAll dans SecurityConfig. L'autre permitAll est dans la chaîne E2E séparée, qui ne mentionne pas /api/auth."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "permitAll|requestMatchers (backend/src/main)",
-         "found": "Les quatre permitAll sont dans SecurityConfig. Une chaîne de support E2E distincte existe."
-        },
-        {
-         "tool": "Read",
-         "target": "SecurityConfig.java L150-200",
-         "found": "L161-187 : les permitAll viennent en premier, puis des règles hasAuthority, puis anyRequest().authenticated()."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "permitAll|requestMatchers",
-         "found": "SecurityConfig ne déclare permitAll que sur ces quatre chemins. L'autre permitAll anyRequest est dans la chaîne de test-support, hors SecurityConfig."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0
-     }
-    }
-   },
-   "contrary": null,
-   "check": "scope",
-   "general": "words:tout",
-   "placed": {
-    "pack_line": 68,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "authorization:tests:1",
+   "id": "authorization:tests:annex:c162969f",
    "section": "tests",
    "rank": 1,
    "text": "- Les tests fixent qu'un jeton HS256 forgé avec la clé publique, un jeton none ou un kid inconnu est refusé, même signé par la clé précédente. [#24de4698d7f1bcdb-2] [#5621feee827ec7d0-2] [#768160f3bbc9b294-1]",
@@ -2132,119 +2249,175 @@
      "row": 2
     }
    },
-   "uses": 0
+   "uses": 0,
+   "carried_from": "2026-12-14T12:00:00+01:00"
   },
   {
-   "id": "authorization:tests:2",
+   "id": "authorization:tests:annex:95a3045e",
    "section": "tests",
-   "rank": 2,
-   "text": "- Les tests fixent la rotation : clé précédente acceptée si le jeton n'est pas expiré, nouveaux jetons signés par la clé courante seule, JWKS courante puis précédente. [#95a2497249efa77a-1] [#560b05f67a1a2e3e-1] [#16fc4e410e3f8f48-1]",
-   "fact_text": "Les tests fixent la rotation : clé précédente acceptée si le jeton n'est pas expiré, nouveaux jetons signés par la clé courante seule, JWKS courante puis précédente",
+   "rank": 4,
+   "text": "- Le token d'export est refusé s'il est altéré, mal signé ou sans uid ni sub, et il n'est pas interchangeable avec le jeton d'authentification. [#e335961fc15aad08-1] [#b9f3b5c0b8e5b4c3-1] [#5822862f5a0bc9b4-1] [#fb56934486522018-1]",
+   "fact_text": "Le token d'export est refusé s'il est altéré, mal signé ou sans uid ni sub, et il n'est pas interchangeable avec le jeton d'authentification",
    "consigne": null,
    "consigne_dropped": false,
    "cites": [
-    "authorization/95a2497249efa77a-1",
-    "authorization/560b05f67a1a2e3e-1",
-    "authorization/16fc4e410e3f8f48-1"
+    "authorization/e335961fc15aad08-1",
+    "authorization/b9f3b5c0b8e5b4c3-1",
+    "authorization/5822862f5a0bc9b4-1",
+    "authorization/fb56934486522018-1"
    ],
    "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceRs256Test.java",
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java"
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/ExportTokenServiceTest.java"
    ],
    "ranges": [
     [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceRs256Test.java",
-     253,
-     262,
-     "4c954e5538f1977f6f0048602b613de664e669335c785e5662b4c7b87421113c"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/ExportTokenServiceTest.java",
+     75,
+     79,
+     "78686fe6dc2d6a94d3575086914a68e7dcc2d156c95f6c8273b3014d122a79df"
     ],
     [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceRs256Test.java",
-     229,
-     251,
-     "110f4bcfb0ea7d2261d83dde67adeff32c2e95566e295d13c8f5b78f79f1c6a7"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/ExportTokenServiceTest.java",
+     164,
+     173,
+     "86647b420e993101e8081721149d680dba5c3277a1909097c5bb0d7494441f51"
     ],
     [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java",
-     346,
-     352,
-     "549e3309b71b98943bae78cce7d1bf41e1b033deecc67cb507d9f7f0d031aec9"
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/ExportTokenServiceTest.java",
+     130,
+     139,
+     "07cbea3198f1d4b3afe86eb4937955fa0260f76272ce959d58af9dddce0a8edd"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/ExportTokenServiceTest.java",
+     145,
+     153,
+     "f85c80db477c54a6e2a744ee4927cfcd02f37aea0266dd1cf8a0ec07a9ff5f1c"
     ]
    ],
-   "code_sha256": "afa1520dc25781a0a6ce1120fadab704e302cbcd260176198597dc7188ad1bb4",
-   "verdict": "admit",
-   "reason": "admitted",
+   "code_sha256": "1cafe90911a528543246d0eacbeef5d8c27822f22991e3fbf7c2a47ed5e609cb",
+   "verdict": "annex",
+   "reason": "deducible",
    "final": true,
    "measures": {
     "fidelity": null,
     "deduce": {
-     "covered": false,
+     "covered": true,
      "overlap": {
-      "identifiers": 0.0,
+      "identifiers": null,
       "values": null,
       "terms": 0.5,
       "n": {
-       "identifiers": 1,
+       "identifiers": 0,
        "values": 0,
-       "terms": 10
+       "terms": 8
       }
      },
-     "restatement": "Le validateToken accepte un jeton non expiré signé par la clé précédente. generateToken signe uniquement avec la clé courante : le jeton ne se vérifie pas avec la clé précédente et se vérifie avec la clé courante, avec le sujet « alice ». getPublicJwks liste la clé courante en premier, puis la clé précédente, identifiées par leur thumbprint.",
+     "restatement": "Le service d'export refuse (Optional vide) un jeton dont la signature a été altérée, un jeton sans claim uid ou sans claim sub, et un jeton d'authentification utilisé comme capacité de téléchargement, sans lever d'exception dans les deux premiers cas. Inversement, JwtService.extractUsername lève une JwtException quand on lui présente un jeton de téléchargement.",
      "confidence": "high",
      "files_read_missing": true
     },
-    "rediscover": {
-     "found": true,
-     "cost": 11,
-     "within_budget": true,
-     "covered": true,
-     "file": "C:/Users/ldelaforcade/Documents/Personnel/My Timeline/MyTimeline/backend/src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceKeyRotationTest.java",
-     "file_ok": true,
-     "overlap": {
-      "identifiers": 1.0,
-      "values": null,
-      "terms": 0.6,
-      "n": {
-       "identifiers": 1,
-       "values": 0,
-       "terms": 10
-      }
-     },
-     "job": "authorization:rediscover:backend_src_test_java_com_matimeline_eventmanager_infrastructure_adapters_controllers_AuthControllerSecurityTest.java:2",
-     "answer": "Le test getPublicJwks_listsCurrentKeyFirst_thenPreviousKey vérifie que le JWKS publie la clé courante en premier puis la précédente (containsExactly(thumbprint(current), thumbprint(previous))). Les tests extractUsername_kidOfPreviousKey_signedByPreviousKey_isAccepted et extractUsername_kidOfCurrentKey_signedByPreviousKey_isRefused couvrent la sélection par kid. Je n'ai pas trouvé de test nommé explicitement sur « nouveaux jetons signés par la clé courante seule ». Le masque est probablement l'ordre de publication JWKS (clé courante puis précédente).",
-     "rank_in_lot": 2,
-     "guard": [
-      "condition:si"
-     ]
-    },
+    "rediscover": null,
     "comment": [],
-    "refute": {
-     "votes": 1,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "JwtServiceRs256Test L253-262 (ancienne clé acceptée si non expiré), L229-251 (signé par la clé courante seule) et JwtServiceKeyRotationTest L346-352 (containsExactly courante puis précédente) fondent fidèlement la ligne."
-     ],
-     "evidence": [
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "n/a",
-     "escalated": false
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Les refus pour signature altérée, absence de uid ou de sub, et non-interchangeabilité avec le jeton d'authentification se retrouvent.",
+     "demote": "deducible"
     }
    },
-   "notes": [
-    "meaning_guard"
-   ],
    "contrary": null,
    "placed": {
-    "pack_line": 105,
-    "annex_table": null
+    "pack_line": null,
+    "annex_table": {
+     "part": "authorization.details.md",
+     "row": 3
+    }
    },
-   "uses": 0
+   "uses": 0,
+   "carried_from": "2026-12-14T12:00:00+01:00"
   },
   {
-   "id": "authorization:tests:3",
+   "id": "authorization:tests:annex:2512110b",
+   "section": "tests",
+   "rank": 5,
+   "text": "- Le plafond de préférences est par utilisateur et non par IP, avec Retry-After sur le 429, et un principal étranger reçoit un 401. [#a6ccf2b05e781477-1] [#7766521a36087fc7-1] [#525f7db1c48296a2-1]",
+   "fact_text": "Le plafond de préférences est par utilisateur et non par IP, avec Retry-After sur le 429, et un principal étranger reçoit un 401",
+   "consigne": null,
+   "consigne_dropped": false,
+   "cites": [
+    "authorization/a6ccf2b05e781477-1",
+    "authorization/7766521a36087fc7-1",
+    "authorization/525f7db1c48296a2-1"
+   ],
+   "files": [
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilterTest.java",
+    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/PreferencesUserRateLimitIntegrationTest.java"
+   ],
+   "ranges": [
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilterTest.java",
+     142,
+     161,
+     "96547d41b671537862b89166f328676234d0b3dee377ddfb8c2bc611e729d383"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/PreferencesUserRateLimitIntegrationTest.java",
+     154,
+     166,
+     "49c36b4372cb223eb47e9d23a59800050a958f5da3b5a847ba4843f432042f78"
+    ],
+    [
+     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilterTest.java",
+     85,
+     94,
+     "f6a9c999422da28f2e138799f5b5a64087e2385043d5dfb64b6c7a92b8d5a94a"
+    ]
+   ],
+   "code_sha256": "bda76e27ecc72197298fe1deda442b8f6a15ac24e733486ef504793195278dcb",
+   "verdict": "annex",
+   "reason": "deducible",
+   "final": true,
+   "measures": {
+    "fidelity": null,
+    "deduce": {
+     "covered": true,
+     "overlap": {
+      "identifiers": null,
+      "values": 1.0,
+      "terms": 1.0,
+      "n": {
+       "identifiers": 0,
+       "values": 2,
+       "terms": 8
+      }
+     },
+     "restatement": "Le filtre UserRateLimitingFilter, après épuisement du quota de préférences par minute, répond 429 avec Retry-After arrondi au supérieur et décroissant : 60, puis 15 (14,8 s restantes), puis 1 (0,1 s restante), et laisse passer la requête une fois le délai écoulé. Le plafond est par utilisateur et non par IP : un autre utilisateur sur la même IP n'hérite pas du plafond, et le même utilisateur changeant d'IP reste throttlé. Un principal authentifié étranger sur une route throttlée reçoit 401 avec le corps {\"error\":\"unauthorized\"} et la requête n'atteint jamais le contrôleur.",
+     "confidence": "high",
+     "files_read_missing": true
+    },
+    "rediscover": null,
+    "comment": [],
+    "refute": null,
+    "equivalence": {
+     "equivalent": true,
+     "reason": "Le 429 avec Retry-After, le plafond par utilisateur et non par IP, et le 401 pour un principal étranger se retrouvent avec le même sens.",
+     "demote": "deducible"
+    }
+   },
+   "contrary": null,
+   "placed": {
+    "pack_line": null,
+    "annex_table": {
+     "part": "authorization.details.md",
+     "row": 4
+    }
+   },
+   "uses": 0,
+   "carried_from": "2026-12-14T12:00:00+01:00"
+  },
+  {
+   "id": "authorization:tests:hold:d009b269",
    "section": "tests",
    "rank": 3,
    "text": "- Le cookie jwt est HttpOnly, absent du corps, et ses attributs sont identiques entre login, refresh et logout. [#3c5a78a8da443252-1] [#f58b26a1c675bc5a-1] [#8c46899cb4ce82da-1]",
@@ -2356,172 +2529,11 @@
    "changed_files": [
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthControllerSecurityTest.java"
    ],
-   "held_at": "2026-12-16T10:00:00Z"
+   "held_at": "2026-12-16T10:00:00Z",
+   "carried_from": "2026-12-14T12:00:00+01:00"
   },
   {
-   "id": "authorization:tests:4",
-   "section": "tests",
-   "rank": 4,
-   "text": "- Le token d'export est refusé s'il est altéré, mal signé ou sans uid ni sub, et il n'est pas interchangeable avec le jeton d'authentification. [#e335961fc15aad08-1] [#b9f3b5c0b8e5b4c3-1] [#5822862f5a0bc9b4-1] [#fb56934486522018-1]",
-   "fact_text": "Le token d'export est refusé s'il est altéré, mal signé ou sans uid ni sub, et il n'est pas interchangeable avec le jeton d'authentification",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "authorization/e335961fc15aad08-1",
-    "authorization/b9f3b5c0b8e5b4c3-1",
-    "authorization/5822862f5a0bc9b4-1",
-    "authorization/fb56934486522018-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/ExportTokenServiceTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/ExportTokenServiceTest.java",
-     75,
-     79,
-     "78686fe6dc2d6a94d3575086914a68e7dcc2d156c95f6c8273b3014d122a79df"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/ExportTokenServiceTest.java",
-     164,
-     173,
-     "86647b420e993101e8081721149d680dba5c3277a1909097c5bb0d7494441f51"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/ExportTokenServiceTest.java",
-     130,
-     139,
-     "07cbea3198f1d4b3afe86eb4937955fa0260f76272ce959d58af9dddce0a8edd"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/ExportTokenServiceTest.java",
-     145,
-     153,
-     "f85c80db477c54a6e2a744ee4927cfcd02f37aea0266dd1cf8a0ec07a9ff5f1c"
-    ]
-   ],
-   "code_sha256": "1cafe90911a528543246d0eacbeef5d8c27822f22991e3fbf7c2a47ed5e609cb",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": null,
-      "values": null,
-      "terms": 0.5,
-      "n": {
-       "identifiers": 0,
-       "values": 0,
-       "terms": 8
-      }
-     },
-     "restatement": "Le service d'export refuse (Optional vide) un jeton dont la signature a été altérée, un jeton sans claim uid ou sans claim sub, et un jeton d'authentification utilisé comme capacité de téléchargement, sans lever d'exception dans les deux premiers cas. Inversement, JwtService.extractUsername lève une JwtException quand on lui présente un jeton de téléchargement.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null,
-    "equivalence": {
-     "equivalent": true,
-     "reason": "Les refus pour signature altérée, absence de uid ou de sub, et non-interchangeabilité avec le jeton d'authentification se retrouvent.",
-     "demote": "deducible"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "authorization.details.md",
-     "row": 3
-    }
-   },
-   "uses": 0
-  },
-  {
-   "id": "authorization:tests:5",
-   "section": "tests",
-   "rank": 5,
-   "text": "- Le plafond de préférences est par utilisateur et non par IP, avec Retry-After sur le 429, et un principal étranger reçoit un 401. [#a6ccf2b05e781477-1] [#7766521a36087fc7-1] [#525f7db1c48296a2-1]",
-   "fact_text": "Le plafond de préférences est par utilisateur et non par IP, avec Retry-After sur le 429, et un principal étranger reçoit un 401",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "authorization/a6ccf2b05e781477-1",
-    "authorization/7766521a36087fc7-1",
-    "authorization/525f7db1c48296a2-1"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilterTest.java",
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/PreferencesUserRateLimitIntegrationTest.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilterTest.java",
-     142,
-     161,
-     "96547d41b671537862b89166f328676234d0b3dee377ddfb8c2bc611e729d383"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/PreferencesUserRateLimitIntegrationTest.java",
-     154,
-     166,
-     "49c36b4372cb223eb47e9d23a59800050a958f5da3b5a847ba4843f432042f78"
-    ],
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilterTest.java",
-     85,
-     94,
-     "f6a9c999422da28f2e138799f5b5a64087e2385043d5dfb64b6c7a92b8d5a94a"
-    ]
-   ],
-   "code_sha256": "bda76e27ecc72197298fe1deda442b8f6a15ac24e733486ef504793195278dcb",
-   "verdict": "annex",
-   "reason": "deducible",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": {
-     "covered": true,
-     "overlap": {
-      "identifiers": null,
-      "values": 1.0,
-      "terms": 1.0,
-      "n": {
-       "identifiers": 0,
-       "values": 2,
-       "terms": 8
-      }
-     },
-     "restatement": "Le filtre UserRateLimitingFilter, après épuisement du quota de préférences par minute, répond 429 avec Retry-After arrondi au supérieur et décroissant : 60, puis 15 (14,8 s restantes), puis 1 (0,1 s restante), et laisse passer la requête une fois le délai écoulé. Le plafond est par utilisateur et non par IP : un autre utilisateur sur la même IP n'hérite pas du plafond, et le même utilisateur changeant d'IP reste throttlé. Un principal authentifié étranger sur une route throttlée reçoit 401 avec le corps {\"error\":\"unauthorized\"} et la requête n'atteint jamais le contrôleur.",
-     "confidence": "high",
-     "files_read_missing": true
-    },
-    "rediscover": null,
-    "comment": [],
-    "refute": null,
-    "equivalence": {
-     "equivalent": true,
-     "reason": "Le 429 avec Retry-After, le plafond par utilisateur et non par IP, et le 401 pour un principal étranger se retrouvent avec le même sens.",
-     "demote": "deducible"
-    }
-   },
-   "contrary": null,
-   "placed": {
-    "pack_line": null,
-    "annex_table": {
-     "part": "authorization.details.md",
-     "row": 4
-    }
-   },
-   "uses": 0
-  },
-  {
-   "id": "authorization:tests:6",
+   "id": "authorization:tests:hold:2bf5a7d5",
    "section": "tests",
    "rank": 6,
    "text": "- Un test du contrôleur d'auth force cookieSecure par réflexion et stubbe isSessionActive à true pour obtenir un 200. [#d95f3adb1ce89629-1] [#cb77dc74b3cc1edb-1]",
@@ -2613,440 +2625,8 @@
    "changed_files": [
     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/adapters/controllers/AuthControllerSecurityTest.java"
    ],
-   "held_at": "2026-12-16T10:00:00Z"
-  },
-  {
-   "id": "authorization:questions:1",
-   "section": "questions",
-   "rank": 1,
-   "text": "- Un jeton vide lève-t-il bien MalformedJwtException dans parseClaims ? Selon la javadoc d'un test (`backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceRs256Test.java:314-330`), c'est le comportement attendu pour éviter de laisser fuiter l'IllegalArgumentException de jjwt, mais aucun fait de code du lot ne le confirme [#e6f735354497862d-2].",
-   "fact_text": "Un jeton vide lève-t-il bien MalformedJwtException dans parseClaims ? Selon la javadoc d'un test (JwtServiceRs256Test.java), c'est le comportement attendu pour éviter de laisser fuiter l'IllegalArgumentException de jjwt, mais aucun fait de code du lot ne le confirme",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "authorization/e6f735354497862d-2"
-   ],
-   "files": [
-    "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceRs256Test.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/test/java/com/matimeline/eventmanager/infrastructure/security/JwtServiceRs256Test.java",
-     314,
-     330,
-     "72fb77e4baac1288040b7f283c1f5b0972b8f96ebb1797408cbe5762f0cad4c2"
-    ]
-   ],
-   "code_sha256": "72fb77e4baac1288040b7f283c1f5b0972b8f96ebb1797408cbe5762f0cad4c2",
-   "verdict": "drop",
-   "reason": "resolved",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [
-     {
-      "id": "authorization/e6f735354497862d-2",
-      "verdict": "unverifiable"
-     }
-    ],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "Le code tranche : JwtService.parseClaims (l.281-283) lève MalformedJwtException si le jeton est null ou blanc, avant tout appel à jjwt.",
-      "Le code répond à la question : JwtService.parseClaims (l.281-283) lève MalformedJwtException si le jeton est null ou blanc, avant tout appel à jjwt.",
-      "Le code répond à la question : parseClaims lève MalformedJwtException pour un jeton null ou blanc, avant tout appel à jjwt."
-     ],
-     "evidence": [
-      "throw new MalformedJwtException(\"Jeton JWT absent ou blanc.\");",
-      "throw new MalformedJwtException(\"Jeton JWT absent ou blanc.\");",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "resolved",
-     "searched": true,
-     "search": {
-      "check": "answer",
-      "outcome": "resolved",
-      "votes": 3,
-      "supporters": 2,
-      "budget": 12,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "parseClaims dans backend/src",
-         "found": "Point commun de extractUsername, extractJti, extractExpiration et validateToken, défini dans JwtService.java l.280."
-        },
-        {
-         "tool": "Read",
-         "target": "JwtService.java l.262-293",
-         "found": "La garde token == null || token.isBlank() lève MalformedJwtException."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "parseClaims dans backend/src",
-         "found": "Définition à JwtService l.280, appelée par extractJti, extractUsername et extractExpiration."
-        },
-        {
-         "tool": "Read",
-         "target": "JwtService.java l.262-293",
-         "found": "Garde explicite null/blank qui lève MalformedJwtException."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "parseClaims dans backend/src",
-         "found": "Définition dans JwtService l.280, utilisée par extractUsername, extractJti, extractExpiration et validateToken."
-        },
-        {
-         "tool": "Read",
-         "target": "JwtService.java l.262-306",
-         "found": "La garde token == null || token.isBlank() lève MalformedJwtException en début de parseClaims."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0,
-      "contradicted": 2,
-      "evidence": [
-       {
-        "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-        "line_start": 280,
-        "line_end": 283,
-        "evidence": "throw new MalformedJwtException(\"Jeton JWT absent ou blanc.\");",
-        "evidence_check": "exact"
-       }
-      ],
-      "promote": {
-       "text": "JwtService.parseClaims lève MalformedJwtException pour un jeton null ou blanc : les appelants n'ont besoin de catcher que JwtException.",
-       "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-       "line_start": 280,
-       "line_end": 283,
-       "evidence": "throw new MalformedJwtException(\"Jeton JWT absent ou blanc.\");",
-       "cites": [
-        "session/8c65c6d6ba12890e-1",
-        "authorization/006c110809de4e75-1",
-        "backend-core/d4b7e95551c98baf-1"
-       ]
-      }
-     }
-    }
-   },
-   "contrary": null,
-   "check": "answer",
-   "answer": [
-    {
-     "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-     "line_start": 280,
-     "line_end": 283,
-     "evidence": "throw new MalformedJwtException(\"Jeton JWT absent ou blanc.\");",
-     "evidence_check": "exact"
-    }
-   ],
-   "promote": {
-    "text": "JwtService.parseClaims lève MalformedJwtException pour un jeton null ou blanc : les appelants n'ont besoin de catcher que JwtException.",
-    "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-    "line_start": 280,
-    "line_end": 283,
-    "evidence": "throw new MalformedJwtException(\"Jeton JWT absent ou blanc.\");",
-    "cites": [
-     "session/8c65c6d6ba12890e-1",
-     "authorization/006c110809de4e75-1",
-     "backend-core/d4b7e95551c98baf-1"
-    ]
-   },
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "authorization:questions:2",
-   "section": "questions",
-   "rank": 2,
-   "text": "- Qui renvoie le 401 pour un contexte anonyme ? Selon le commentaire de `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtFilter.java:78-79`, c'est SecurityConfig, et selon celui du filtre de limitation c'est l'AuthorizationFilter en aval. Le code du lot montre seulement que le filtre JWT n'authentifie pas un jeton invalide ou révoqué, sans montrer la réponse [#20661afcf565be41-2] [#7ec7fee86ff9e720-1] [#7592b341eaabca2a-1].",
-   "fact_text": "Qui renvoie le 401 pour un contexte anonyme ? Selon le commentaire de JwtFilter.java, c'est SecurityConfig, et selon celui du filtre de limitation c'est l'AuthorizationFilter en aval. Le code du lot montre seulement que le filtre JWT n'authentifie pas un jeton invalide ou révoqué, sans montrer la réponse",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "authorization/20661afcf565be41-2",
-    "authorization/7ec7fee86ff9e720-1",
-    "authorization/7592b341eaabca2a-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtFilter.java",
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilter.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtFilter.java",
-     78,
-     79,
-     "4debe626a56160552f9bf594b899ca2c47050e6e6d76b2f5e524f0c72855c840"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilter.java",
-     134,
-     139,
-     "cc4b8d2beae775fca629051c4e21564e4c4fb3ce9112ad05caf723d2a55a5c0a"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtFilter.java",
-     80,
-     81,
-     "e390356013135009f974f607c6cd911dd8540074155d1c0e449e1c5f04e88ea1"
-    ]
-   ],
-   "code_sha256": "b542d67c0981b7ecb4bf090aef117a21e4c0e9d9b4cdbb538114f05c74eb9ee2",
-   "verdict": "drop",
-   "reason": "resolved",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [
-     {
-      "id": "authorization/20661afcf565be41-2",
-      "verdict": "confirmed"
-     },
-     {
-      "id": "authorization/7ec7fee86ff9e720-1",
-      "verdict": "confirmed"
-     }
-    ],
-    "refute": {
-     "votes": 3,
-     "refuted": 0,
-     "refute_unproven": 0,
-     "reasons": [
-      "SecurityConfig.java l.190-191 configure authenticationEntryPoint qui écrit 401 via writeJsonError, ce qui répond à la question. Les deux commentaires sont compatibles, l'AuthorizationFilter déclenchant l'entry point.",
-      "SecurityConfig déclare authenticationEntryPoint qui écrit SC_UNAUTHORIZED ; l'AuthorizationFilter refuse l'anonyme et le fait passer par cet entry point : les deux commentaires sont compatibles.",
-      "SecurityConfig.java l.187 impose anyRequest().authenticated() et l.189-191 configure authenticationEntryPoint qui écrit SC_UNAUTHORIZED : le code tranche, les deux commentaires sont compatibles (AuthorizationFilter refuse, l'entry point de SecurityConfig écrit le 401)."
-     ],
-     "evidence": [
-      ".authenticationEntryPoint((request, response, authException) ->",
-      "",
-      ""
-     ],
-     "consigne_verdict": "n/a",
-     "question_verdict": "resolved",
-     "searched": true,
-     "search": {
-      "check": "answer",
-      "outcome": "resolved",
-      "votes": 3,
-      "supporters": 2,
-      "budget": 30,
-      "searches": [
-       [
-        {
-         "tool": "Grep",
-         "target": "authenticationEntryPoint|HttpStatus.UNAUTHORIZED|SC_UNAUTHORIZED dans backend/src/main/java",
-         "found": "SecurityConfig.java:190-191 écrit SC_UNAUTHORIZED 'unauthorized' ; GlobalExceptionHandler:297 le désigne comme unique point de vérité ; UserRateLimitingFilter:143 écrit aussi un 401 dans un autre cas."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "authenticationEntryPoint|SC_UNAUTHORIZED dans infrastructure",
-         "found": "SecurityConfig.java l.190-191 ; GlobalExceptionHandler cite aussi SecurityConfig comme unique point de vérité."
-        },
-        {
-         "tool": "Read",
-         "target": "SecurityConfig.java l.150-209",
-         "found": "anyRequest().authenticated(), exceptionHandling avec entry point 401, userRateLimitingFilter ancré sur AuthorizationFilter."
-        }
-       ],
-       [
-        {
-         "tool": "Grep",
-         "target": "exceptionHandling|EntryPoint dans infrastructure",
-         "found": "SecurityConfig l.189-191 : authenticationEntryPoint écrit SC_UNAUTHORIZED ; GlobalExceptionHandler le cite comme point unique."
-        },
-        {
-         "tool": "Read",
-         "target": "SecurityConfig.java l.180-209",
-         "found": "anyRequest().authenticated() puis entry point 401, filtre per-user avant AuthorizationFilter."
-        }
-       ]
-      ],
-      "untraced": 0,
-      "over_budget": 0,
-      "unproven": 0,
-      "contradicted": 2,
-      "evidence": [
-       {
-        "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-        "line_start": 190,
-        "line_end": 191,
-        "evidence": ".authenticationEntryPoint((request, response, authException) ->",
-        "evidence_check": "exact"
-       }
-      ],
-      "promote": {
-       "text": "Le 401 des requêtes anonymes est produit par SecurityConfig.authenticationEntryPoint, pas par JwtFilter.",
-       "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-       "line_start": 190,
-       "line_end": 191,
-       "evidence": ".authenticationEntryPoint((request, response, authException) ->",
-       "cites": [
-        "authorization/ad28b56cd87034dc-3",
-        "session/4484e84ec6ec2278-1"
-       ]
-      }
-     }
-    }
-   },
-   "contrary": null,
-   "check": "answer",
-   "answer": [
-    {
-     "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-     "line_start": 190,
-     "line_end": 191,
-     "evidence": ".authenticationEntryPoint((request, response, authException) ->",
-     "evidence_check": "exact"
-    }
-   ],
-   "promote": {
-    "text": "Le 401 des requêtes anonymes est produit par SecurityConfig.authenticationEntryPoint, pas par JwtFilter.",
-    "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-    "line_start": 190,
-    "line_end": 191,
-    "evidence": ".authenticationEntryPoint((request, response, authException) ->",
-    "cites": [
-     "authorization/ad28b56cd87034dc-3",
-     "session/4484e84ec6ec2278-1"
-    ]
-   },
-   "placed": {
-    "pack_line": null,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "authorization:rules:p1",
-   "section": "rules",
-   "rank": 0,
-   "text": "- JwtService.parseClaims lève MalformedJwtException pour un jeton null ou blanc : les appelants n'ont besoin de catcher que JwtException [#session/8c65c6d6ba12890e-1] [#006c110809de4e75-1] [#backend-core/d4b7e95551c98baf-1] `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java:280-283`.",
-   "fact_text": "JwtService.parseClaims lève MalformedJwtException pour un jeton null ou blanc : les appelants n'ont besoin de catcher que JwtException JwtService.java",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "session/8c65c6d6ba12890e-1",
-    "authorization/006c110809de4e75-1",
-    "backend-core/d4b7e95551c98baf-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-     280,
-     283,
-     "eda5eba763ed42badfccdedcccd6dd6177b7a5a6d1dee13d0d34d4a52e454387"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-     281,
-     283,
-     "15c83563709d3a22c845a3764cd51fdce872fb5a8229513e1c1dd49d3eba9f5f"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-     281,
-     283,
-     "15c83563709d3a22c845a3764cd51fdce872fb5a8229513e1c1dd49d3eba9f5f"
-    ]
-   ],
-   "code_sha256": "b564d0f4178a566fc6ea29b307ed391d255baac7cc3518c70df99f347e428028",
-   "verdict": "admit",
-   "reason": "promoted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "promoted_from": "authorization:questions:1",
-   "guard_range": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-    280,
-    283
-   ],
-   "placed": {
-    "pack_line": 47,
-    "annex_table": null
-   },
-   "uses": 0
-  },
-  {
-   "id": "authorization:rules:p2",
-   "section": "rules",
-   "rank": 0,
-   "text": "- Le 401 des requêtes anonymes est produit par SecurityConfig.authenticationEntryPoint, pas par JwtFilter [#ad28b56cd87034dc-3] [#session/4484e84ec6ec2278-1] `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java:190-191`.",
-   "fact_text": "Le 401 des requêtes anonymes est produit par SecurityConfig.authenticationEntryPoint, pas par JwtFilter SecurityConfig.java",
-   "consigne": null,
-   "consigne_dropped": false,
-   "cites": [
-    "authorization/ad28b56cd87034dc-3",
-    "session/4484e84ec6ec2278-1"
-   ],
-   "files": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java"
-   ],
-   "ranges": [
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-     191,
-     191,
-     "2871323d61eeecc123fbcbffbe4597242ab841d71fa2fa780a9abf24941f3fe5"
-    ],
-    [
-     "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-     191,
-     191,
-     "2871323d61eeecc123fbcbffbe4597242ab841d71fa2fa780a9abf24941f3fe5"
-    ]
-   ],
-   "code_sha256": "bf577cfb0fbcf0837d3f74925f866483c4d93cb6a6d68749aaf82c9ef0404393",
-   "verdict": "admit",
-   "reason": "promoted",
-   "final": true,
-   "measures": {
-    "fidelity": null,
-    "deduce": null,
-    "rediscover": null,
-    "comment": [],
-    "refute": null
-   },
-   "contrary": null,
-   "promoted_from": "authorization:questions:2",
-   "guard_range": [
-    "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-    190,
-    191
-   ],
-   "placed": {
-    "pack_line": 48,
-    "annex_table": null
-   },
-   "uses": 0
+   "held_at": "2026-12-16T10:00:00Z",
+   "carried_from": "2026-12-14T12:00:00+01:00"
   },
   {
    "id": "authorization:rules:hold:1b277ad0",
@@ -3111,7 +2691,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-25T17:05:00",
+   "carried_from": "2026-12-14T12:00:00+01:00",
    "previous_verdict": "annex",
    "code_sha256_recheck": "4f0aa2ff29f29c1fa6e0106497d9ce7d48fa6ef4470dc4996efb1a9451239694",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -3176,7 +2756,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-25T17:05:00",
+   "carried_from": "2026-12-14T12:00:00+01:00",
    "previous_verdict": "annex",
    "code_sha256_recheck": "dd9ebe23d3a704d08d35b5dffdce98e144fdf720f42b4739b176e2d2eb41f2e0",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -3253,7 +2833,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-25T17:05:00",
+   "carried_from": "2026-12-14T12:00:00+01:00",
    "previous_verdict": "annex",
    "code_sha256_recheck": "3b3941951e202d6fc4ebfc811f41863c0116a5a372734c2022c261b6d631cf6e",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -3323,7 +2903,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-25T17:05:00",
+   "carried_from": "2026-12-14T12:00:00+01:00",
    "previous_verdict": "annex",
    "code_sha256_recheck": "05df8877ad135215d5bfcdaf7445905f423c5d0e43d0e70f2eeccc6bcead2931",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -3408,7 +2988,7 @@
     "annex_table": null
    },
    "uses": 0,
-   "carried_from": "2026-11-25T17:05:00",
+   "carried_from": "2026-12-14T12:00:00+01:00",
    "previous_verdict": "annex",
    "code_sha256_recheck": "0e23b681393bf81bc41d7e7dc87441f7286b809ccbb137deb6b926a800376e6d",
    "rechecked_at": "2026-12-12T16:00:00",
@@ -3421,50 +3001,18 @@
  ],
  "comment_facts": [
   {
-   "id": "authorization/e6f735354497862d-2",
-   "verdict": "unverifiable",
-   "code_says": "Le test lit extractUsername(\"\") et extractUsername(\"   \") et exige une exception de type JwtException mais pas IllegalArgumentException. Il n'asserte pas MalformedJwtException, et le corps de parseClaims n'est pas dans les fichiers lus.",
-   "code_line_start": 0,
-   "code_line_end": 0,
-   "code_evidence": "",
-   "evidence_check": null,
-   "code_file": "",
-   "invalid": false,
-   "cache_digest": "9ae064e7bf2691d3e85b9a8d26fbfbe49aec6a6743cfbd107db19b761c1ac5b9",
-   "cited_by": [
-    "authorization:questions:1"
-   ],
-   "structure_rows_removed": []
-  },
-  {
-   "id": "authorization/20661afcf565be41-2",
+   "id": "authorization/ad28b56cd87034dc-3",
    "verdict": "confirmed",
-   "code_says": "Si la signature et l'expiration sont valides et que sessionService.isSessionActive(jti) est vrai, JwtFilter place un UsernamePasswordAuthenticationToken dans le SecurityContext. Sinon (jeton révoqué ou inconnu) il journalise en debug et ne pose aucune authentification, le contexte reste anonyme. Le 401 n'est pas dans ce fichier.",
-   "code_line_start": 80,
-   "code_line_end": 90,
-   "code_evidence": "sessionService.isSessionActive(jwtService.extractJti(token))",
+   "code_says": "Le authenticationEntryPoint écrit un corps JSON via writeJsonError avec le statut SC_UNAUTHORIZED (401) et la valeur \"unauthorized\". L'accessDeniedHandler écrit le même type de corps avec SC_FORBIDDEN (403) et la valeur \"forbidden\".",
+   "code_line_start": 190,
+   "code_line_end": 193,
+   "code_evidence": "writeJsonError(response, HttpServletResponse.SC_UNAUTHORIZED, \"unauthorized\"))",
    "evidence_check": null,
-   "code_file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtFilter.java",
+   "code_file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
    "invalid": false,
-   "cache_digest": "5774e1218e2c796554d606eb8f74df6f39d69ecc73eb81431356eb0ae778e1e0",
+   "cache_digest": "009aaee11be4a500511ed9e3c1e4fee746011ec35b729bc1480216e2a390ccd1",
    "cited_by": [
-    "authorization:questions:2"
-   ],
-   "structure_rows_removed": []
-  },
-  {
-   "id": "authorization/7ec7fee86ff9e720-1",
-   "verdict": "confirmed",
-   "code_says": "Si authentication est null, non authentifiée ou un AnonymousAuthenticationToken (isAnonymous), doFilterInternal appelle chain.doFilter puis return, sans consommer de bucket. Seules les requêtes authentifiées sur PUT /api/me/preferences sont comptées.",
-   "code_line_start": 134,
-   "code_line_end": 139,
-   "code_evidence": "if (isAnonymous(authentication)) {",
-   "evidence_check": null,
-   "code_file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/UserRateLimitingFilter.java",
-   "invalid": false,
-   "cache_digest": "e4924c8a68831249259e0698cf003edc04538caef1aafafad4923b251bb4a391",
-   "cited_by": [
-    "authorization:questions:2"
+    "authorization:rules:14"
    ],
    "structure_rows_removed": []
   }
@@ -3480,122 +3028,59 @@
   "authorization/cb1af19c9f283162-1",
   "authorization/1d5bb827d7e881fd-1",
   "authorization/40d48297b0756461-1",
-  "authorization/23ecabbb7b430cab-1",
-  "authorization/74bb72cbd9e8ffdd-1",
   "authorization/7a92a5b41b351244-1",
-  "authorization/1d61137988d01278-1",
-  "authorization/4c6f499e43b70a14-1",
+  "authorization/ad28b56cd87034dc-3",
   "authorization/6bf025d08b434efd-1",
   "authorization/95a2497249efa77a-1",
   "authorization/560b05f67a1a2e3e-1",
   "authorization/16fc4e410e3f8f48-1",
-  "session/8c65c6d6ba12890e-1",
-  "authorization/006c110809de4e75-1",
-  "backend-core/d4b7e95551c98baf-1",
-  "authorization/ad28b56cd87034dc-3",
-  "session/4484e84ec6ec2278-1"
+  "authorization/6f069449c511560e-1",
+  "authorization/6f069449c511560e-2"
  ],
  "counts": {
-  "units": 31,
-  "admit": 17,
-  "annex": 4,
-  "drop": 3,
+  "units": 28,
+  "admit": 16,
+  "annex": 5,
+  "drop": 0,
   "hold": 7,
   "pending": 0,
-  "hold_new": 2,
-  "hold_carried": 5,
+  "hold_new": 0,
+  "hold_carried": 7,
   "guard_unconfirmed": 0,
-  "guard_kept": 7,
-  "equivalence_sent": 10,
-  "equivalence_confirmed": 10,
+  "guard_kept": 4,
+  "equivalence_sent": 2,
+  "equivalence_confirmed": 7,
   "equivalence_kept": 0,
   "consigne_before_unsupported": 0,
   "consigne_after_dropped": 0,
   "structure_rows_removed": 0,
   "framework": 0,
   "guarded_elsewhere": 0,
-  "resolved": 2,
-  "restricted": 3,
-  "counterexample": 1,
-  "promoted": 2,
+  "resolved": 0,
+  "restricted": 2,
+  "counterexample": 0,
+  "promoted": 0,
   "kept_for": {
-   "rediscovered": 6
+   "rediscovered": 7
   },
   "pointers_removed": 0,
   "restored_alerts": 0,
-  "budget_cut": 1
+  "budget_cut": 0
  },
- "answers": [
-  {
-   "unit": "authorization:questions:1",
-   "question": "Un jeton vide lève-t-il bien MalformedJwtException dans parseClaims ? Selon la javadoc d'un test (JwtServiceRs256Test.java), c'est le comportement attendu pour éviter de laisser fuiter l'IllegalArgumentException de jjwt, mais aucun fait de code du lot ne le confirme",
-   "answer": [
-    {
-     "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java",
-     "line_start": 280,
-     "line_end": 283,
-     "evidence": "throw new MalformedJwtException(\"Jeton JWT absent ou blanc.\");",
-     "evidence_check": "exact"
-    }
-   ]
-  },
-  {
-   "unit": "authorization:questions:2",
-   "question": "Qui renvoie le 401 pour un contexte anonyme ? Selon le commentaire de JwtFilter.java, c'est SecurityConfig, et selon celui du filtre de limitation c'est l'AuthorizationFilter en aval. Le code du lot montre seulement que le filtre JWT n'authentifie pas un jeton invalide ou révoqué, sans montrer la réponse",
-   "answer": [
-    {
-     "file": "backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java",
-     "line_start": 190,
-     "line_end": 191,
-     "evidence": ".authenticationEntryPoint((request, response, authException) ->",
-     "evidence_check": "exact"
-    }
-   ]
-  }
- ],
- "budget_cut": [
-  {
-   "section": "rules",
-   "text": "- Le plafond de PUT /api/me/preferences est de 30 requêtes par minute et par utilisateur, désactivable par app.rate-limit.enabled. [#1d61137988d01278-1] [#4c6f499e43b70a14-1]",
-   "reason": "budget_cut",
-   "units": [
-    "authorization:rules:14"
-   ],
-   "annex_table": {
-    "part": "authorization.details.md",
-    "row": 1
-   }
-  }
- ],
+ "answers": [],
+ "budget_cut": [],
  "structure_rows_removed": [],
- "notes": [
-  "règle promue depuis authorization:questions:1 : - JwtService.parseClaims lève MalformedJwtException pour un jeton null ou blanc : les appelants n'ont besoin de catcher que JwtException [#session/8c65c6d6ba12890e-1] [#006c110809de4e75-1] [#backend-core/d4b7e95551c98baf-1] `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/JwtService.java:280-283`.",
-  "règle promue depuis authorization:questions:2 : - Le 401 des requêtes anonymes est produit par SecurityConfig.authenticationEntryPoint, pas par JwtFilter [#ad28b56cd87034dc-3] [#session/4484e84ec6ec2278-1] `backend:src/main/java/com/matimeline/eventmanager/infrastructure/security/SecurityConfig.java:190-191`.",
-  "section rules : 1 ligne(s) coupée(s) par la fin (budget 2765 octets), renvoyées en annexe (budget_cut)",
-  "authorization:rules:annex:469ed3ba : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
-  "authorization:tests:annex:d11e18a5 : unité annex dont la ligne n'est plus dans l'annexe, non reportée",
-  "recheck 2026-12-16T10:00:00Z : libéré : authorization:rules:hold:8fba564c (code_changed, hold depuis 2026-12-12T16:00:00)",
-  "recheck 2026-12-16T10:00:00Z : libéré : authorization:rules:hold:d0009cbd (code_changed, hold depuis 2026-12-12T16:00:00)"
- ],
- "base_sha256_after": "208e989ef5fa9966092f7f8ed305e685171dc4bac1e90da4591d2098a700dd79",
+ "notes": [],
+ "base_sha256_after": "4e820b8bc26c2ca74a4b764ebbd53488444b2cad4635e450366c5c7602cb13c6",
  "bases_touched": {
   "authorization": {
-   "fingerprint": "26125ae6f56bacfbafcfc366df47d0af9658fc2c7876eb6063f09c456156e8fc",
-   "sha256_after": "455444375f5f3044bef3e73f969c6a1840fdf14cdb41ef22d117ce8d38e523e1"
-  },
-  "backend-core": {
-   "fingerprint": "2b17a4f7c8fc80821264c12b703ce5d40417dd5e3f8db5fe2f2d1c6a64b08143",
-   "sha256_after": "45e4fb52f53c82915498f931e457b0675ee172d0c693f3940ec927d779703a9a"
-  },
-  "session": {
-   "fingerprint": "206adcfcc46a99695e2b05a37ab6780d4ab92bdbe5452f70b25cbf5d436fcd7f",
-   "sha256_after": "75e111cb18cbf72f78d7d4d0c5058da00adee3c49b288dcd6f4769eb0663c00b"
+   "fingerprint": "52cbf43f73c195772c81b556704b581ba276e2e490f8d4e06a613c60f2c92e6c",
+   "sha256_after": "4e820b8bc26c2ca74a4b764ebbd53488444b2cad4635e450366c5c7602cb13c6"
   }
  },
  "lint": {
   "ok": true,
   "errors": 0,
   "warnings": 0
- },
- "rechecked_at": "2026-12-16T10:00:00Z"
+ }
 }
