@@ -85,12 +85,14 @@ vi.mock('@/components/categories/CategoryDrawer', async () => {
       mode,
       category,
       onOpenChange,
+      onDeleted,
       onCloseAutoFocus,
     }: {
       open: boolean
       mode?: string
       category?: Category
       onOpenChange: (open: boolean) => void
+      onDeleted?: () => void
       onCloseAutoFocus?: (event: Event) => void
     }) => {
       return open ? (
@@ -112,11 +114,30 @@ vi.mock('@/components/categories/CategoryDrawer', async () => {
           >
             close
           </button>
+          {/* #857 — suppression confirmée depuis la fiche : même ordre que `handleDeleteConfirm`
+              du tiroir réel, puis la fermeture Radix. */}
+          <button
+            type="button"
+            data-testid={`category-drawer-${mode}-delete`}
+            onClick={async () => {
+              await deleteMutateAsync({ id: category?.id })
+              onDeleted?.()
+              onOpenChange(false)
+              setTimeout(() => {
+                onCloseAutoFocus?.(new Event('focusScope.autoFocusOnUnmount', { cancelable: true }))
+              }, 0)
+            }}
+          >
+            delete
+          </button>
         </div>
       ) : null
     },
   }
 })
+// #857 — la confirmation rejoue la fermeture réelle : succès → `onOpenChange(false)`, puis
+// `onCloseAutoFocus(event annulable)` une fois la fenêtre démontée (minuterie du `FocusScope`).
+// La simulation ne pose jamais le focus elle-même.
 vi.mock('@/components/shared/DeleteConfirmDialog', () => ({
   DeleteConfirmDialog: ({
     open,
@@ -126,6 +147,8 @@ vi.mock('@/components/shared/DeleteConfirmDialog', () => ({
     activeProductsCount,
     archivedProductsCount,
     onConfirm,
+    onOpenChange,
+    onCloseAutoFocus,
   }: {
     open: boolean
     variant: string
@@ -134,6 +157,8 @@ vi.mock('@/components/shared/DeleteConfirmDialog', () => ({
     activeProductsCount?: number
     archivedProductsCount?: number
     onConfirm: (id?: string) => void | Promise<void>
+    onOpenChange: (open: boolean) => void
+    onCloseAutoFocus?: (event: Event) => void
   }) =>
     open ? (
       <button
@@ -143,7 +168,13 @@ vi.mock('@/components/shared/DeleteConfirmDialog', () => ({
         data-linked={linkedProductsCount}
         data-active={activeProductsCount}
         data-archived={archivedProductsCount}
-        onClick={() => onConfirm('reassign-target')}
+        onClick={async () => {
+          await onConfirm('reassign-target')
+          onOpenChange(false)
+          setTimeout(() => {
+            onCloseAutoFocus?.(new Event('focusScope.autoFocusOnUnmount', { cancelable: true }))
+          }, 0)
+        }}
       >
         confirm
       </button>
@@ -746,5 +777,66 @@ describe('#604 — affectation optimiste (vrais caches TanStack)', () => {
     expect(countOf('c-b')).toHaveTextContent('count=0')
     expect(await screen.findByRole('alert')).toHaveTextContent(/\S/)
     expect(screen.queryByTestId('categories-error')).not.toBeInTheDocument()
+  })
+})
+
+describe('#857 — focus après la suppression d’une catégorie', () => {
+  const category = (id: string): Category => ({ id, name: id, system: false, color: null })
+  const LIST = [category('c-a'), category('c-b'), category('c-c')]
+  const card = (id: string) => screen.getByTestId(`categories-card-${id}`)
+
+  beforeEach(() => {
+    deleteMutateAsync.mockResolvedValue(undefined)
+    mockAll({ data: LIST })
+  })
+
+  async function deleteFromCard(id: string) {
+    const user = userEvent.setup()
+    await user.click(screen.getByTestId(`categories-delete-${id}`))
+    await user.click(screen.getByTestId('delete-dialog-category'))
+    await waitFor(() =>
+      expect(screen.queryByTestId('delete-dialog-category')).not.toBeInTheDocument(),
+    )
+  }
+
+  // `useDeleteCategory` invalide seulement : la carte supprimée reste affichée jusqu'au
+  // rechargement, simulé par un nouveau rendu.
+  it('#857 delete: focus moves to the next card, or the previous one for the last', async () => {
+    const { rerender } = render(<CategoriesView />)
+    await deleteFromCard('c-b')
+    await waitFor(() => expect(card('c-c')).toHaveFocus())
+    mockAll({ data: [LIST[0], LIST[2]] })
+    rerender(<CategoriesView />)
+    expect(screen.queryByTestId('categories-card-c-b')).not.toBeInTheDocument()
+    expect(card('c-c')).toHaveFocus()
+
+    await deleteFromCard('c-c')
+    await waitFor(() => expect(card('c-a')).toHaveFocus())
+    mockAll({ data: [LIST[0]] })
+    rerender(<CategoriesView />)
+    expect(screen.queryByTestId('categories-card-c-c')).not.toBeInTheDocument()
+    expect(card('c-a')).toHaveFocus()
+  })
+
+  it('#857 delete of the only category: focus goes to the new category button', async () => {
+    mockAll({ data: [LIST[0]] })
+    const { rerender } = render(<CategoriesView />)
+    await deleteFromCard('c-a')
+    await waitFor(() => expect(screen.getByTestId('categories-new-button')).toHaveFocus())
+    mockAll({ data: [] })
+    rerender(<CategoriesView />)
+    expect(screen.getByTestId('categories-empty')).toBeInTheDocument()
+    expect(screen.getByTestId('categories-new-button')).toHaveFocus()
+  })
+
+  it('#857 delete from the edit drawer moves focus to the neighbour card', async () => {
+    const user = userEvent.setup()
+    render(<CategoriesView />)
+    await user.click(card('c-b'))
+    await user.click(screen.getByTestId('category-drawer-edit-delete'))
+    await waitFor(() =>
+      expect(screen.queryByTestId('category-drawer-edit')).not.toBeInTheDocument(),
+    )
+    await waitFor(() => expect(card('c-c')).toHaveFocus())
   })
 })
