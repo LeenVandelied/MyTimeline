@@ -23,6 +23,8 @@ import { createForgotPasswordSchema, type ForgotPasswordData } from '@/lib/schem
 import { AuthCornerControls } from '@/components/auth/AuthCornerControls'
 import { AuthSplitLayout } from '@/components/auth/AuthSplitLayout'
 import { AppFooter } from '@/components/ui/footer-app'
+import { cn } from '@/lib/utils'
+import { WRAPPING_BUTTON } from '@/lib/wrappingButton'
 import { useTranslations } from 'next-intl'
 
 export default function ForgotPasswordPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -63,7 +65,10 @@ export default function ForgotPasswordPage({ params }: { params: Promise<{ local
       <AuthCornerControls />
 
       <AuthSplitLayout>
-        <h2 className="mb-2 text-center text-2xl font-bold">{t('common.forgotPassword.title')}</h2>
+        {/* `-mx-1` : à 320 px, « Contraseña » (241 px) tient sans être coupé au texte normal. */}
+        <h2 className="mb-2 text-center text-2xl font-bold max-md:-mx-1">
+          {t('common.forgotPassword.title')}
+        </h2>
         <p className="text-ink-muted mb-6 text-center text-sm">
           {t('common.forgotPassword.description')}
         </p>
@@ -117,7 +122,10 @@ export default function ForgotPasswordPage({ params }: { params: Promise<{ local
 
               <Button
                 type="submit"
-                className="bg-accent text-accent-ink hover:bg-accent-hover w-full"
+                className={cn(
+                  'bg-accent text-accent-ink hover:bg-accent-hover w-full',
+                  WRAPPING_BUTTON,
+                )}
                 disabled={loading}
                 aria-busy={loading}
                 data-testid="forgot-submit"

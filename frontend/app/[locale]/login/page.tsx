@@ -23,6 +23,8 @@ import { createLoginSchema, type LoginFormValues } from '@/lib/schemas/auth'
 import { AuthCornerControls } from '@/components/auth/AuthCornerControls'
 import { AuthSplitLayout } from '@/components/auth/AuthSplitLayout'
 import { AppFooter } from '@/components/ui/footer-app'
+import { cn } from '@/lib/utils'
+import { WRAPPING_BUTTON } from '@/lib/wrappingButton'
 import { useTranslations } from 'next-intl'
 
 export default function LoginPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -126,7 +128,10 @@ export default function LoginPage({ params }: { params: Promise<{ locale: string
 
             <Button
               type="submit"
-              className="bg-accent text-accent-ink hover:bg-accent-hover w-full"
+              className={cn(
+                'bg-accent text-accent-ink hover:bg-accent-hover w-full',
+                WRAPPING_BUTTON,
+              )}
               disabled={loading}
               aria-busy={loading}
               data-testid="login-submit"

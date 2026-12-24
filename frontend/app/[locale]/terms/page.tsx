@@ -11,6 +11,8 @@ import {
   formatLegalDate,
   shouldShowLegalDisclaimer,
 } from '@/lib/legal-pages'
+import { cn } from '@/lib/utils'
+import { WRAPPING_BUTTON } from '@/lib/wrappingButton'
 
 export async function generateMetadata({
   params,
@@ -72,7 +74,7 @@ export default async function TermsOfService({ params }: { params: Promise<{ loc
           testId="terms-toc"
         />
 
-        <div className="bg-surface border-rule mb-8 rounded-lg border p-8">
+        <div className="bg-surface border-rule mb-8 rounded-lg border p-8 break-words">
           <section id="preamble" className="mb-8 scroll-mt-24">
             <h2 className="mb-4 text-xl font-semibold break-words hyphens-auto">
               {t('terms.preamble.title')}
@@ -189,7 +191,10 @@ export default async function TermsOfService({ params }: { params: Promise<{ loc
             <time dateTime={LEGAL_LAST_UPDATED_ISO}>{formatLegalDate(locale)}</time>
           </p>
           <Link href={`/${locale}`} passHref>
-            <Button variant="outline" className="border-rule hover:bg-surface mt-4">
+            <Button
+              variant="outline"
+              className={cn('border-rule hover:bg-surface mt-4', WRAPPING_BUTTON)}
+            >
               {tCommon('navigation.backToHome')}
             </Button>
           </Link>
