@@ -3,13 +3,14 @@ import { resolve } from 'node:path'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import frDashboard from '../../../public/locales/fr/dashboard.json'
 import frCommon from '../../../public/locales/fr/common.json'
 import type { FullCalendarEvent } from '@/types/event'
 import type { Resource } from './lib'
 import { TimelineMobilePortrait } from './TimelineMobilePortrait'
 import { TimelineMobileLandscape } from './TimelineMobileLandscape'
+import { TimelineResponsive } from './TimelineResponsive'
 
 /**
  * #671 — Replier une catégorie sur les frises téléphone (portrait et paysage).
@@ -24,7 +25,7 @@ const VARIANTS = [
   ['portrait', TimelineMobilePortrait],
   ['paysage', TimelineMobileLandscape],
 ] as const
-type Variant = (typeof VARIANTS)[number][1]
+type Variant = (typeof VARIANTS)[number][1] | typeof TimelineResponsive
 
 const mk = (
   id: string,
@@ -106,13 +107,17 @@ const tap = (user: UserEvent, target: Element) => user.pointer({ keys: '[TouchA]
 /** Laisse passer un éventuel effet tardif : au-delà du plus long délai de la frise (400 ms). */
 const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 500)))
 
-const CSS = readFileSync(resolve(__dirname, '../../styles/ds/components/timeline.css'), 'utf8')
-/** Grisé = une des classes de l'élément porte `filter:grayscale` dans la feuille de la frise. */
+/** Sélecteurs de la feuille de la frise dont la règle porte `filter:grayscale(1)`. */
+const GREY_SELECTORS = Array.from(
+  readFileSync(resolve(__dirname, '../../styles/ds/components/timeline.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .matchAll(/([^{}]+)\{([^{}]*)\}/g),
+)
+  .filter(([, , body]) => /(?:^|[;\s])filter:\s*grayscale\(\s*(?:1|100%)?\s*\)/.test(body))
+  .map(([, selector]) => selector.trim())
+/** Grisé = une règle grisée S'APPLIQUE à l'élément. Le filtre calculé est vérifié en e2e (T8). */
 const isGreyed = (el: HTMLElement) =>
-  /grayscale/.test(el.style.filter) ||
-  Array.from(el.classList).some((name) =>
-    new RegExp(`\\.${name}\\{[^}]*filter:grayscale\\(1\\)`).test(CSS),
-  )
+  /grayscale/.test(el.style.filter) || GREY_SELECTORS.some((selector) => el.matches(selector))
 
 /** Abscisse de la date et largeur d'un événement de la frise (px, repère de la piste). */
 function eventGeometry(id: string) {
@@ -134,6 +139,10 @@ function barGeometry(id: string) {
 }
 
 describe('#671 — replier une catégorie sur téléphone', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it.each(VARIANTS)(
     '%s : toucher l’en-tête masque les produits de la catégorie, un second toucher les réaffiche',
     async (_label, Component) => {
@@ -158,10 +167,11 @@ describe('#671 — replier une catégorie sur téléphone', () => {
     },
   )
 
-  it('repliée : un trait par événement de tous les produits, couleur, ponctuel court, archivé grisé, et aucun trait dépliée', async () => {
-    for (const [label, Component] of VARIANTS) {
+  it.each(VARIANTS)(
+    'repliée : un trait par événement de tous les produits, couleur, ponctuel court, archivé grisé, et aucun trait dépliée (%s)',
+    async (label, Component) => {
       const user = userEvent.setup()
-      const { unmount } = renderFrieze(Component)
+      renderFrieze(Component)
 
       await tap(user, headFor('Cat A'))
       expect(barIds(), `${label} : un trait par événement`).toEqual(A_EVENTS)
@@ -183,14 +193,14 @@ describe('#671 — replier une catégorie sur téléphone', () => {
       expect(barIds(), `${label} : aucun trait dépliée`).toEqual([])
       await settle()
       expect(barIds(), `${label} : toujours aucun trait`).toEqual([])
-      unmount()
-    }
-  })
+    },
+  )
 
-  it('le résumé est re-projeté au changement de zoom', async () => {
-    for (const [label, Component] of VARIANTS) {
+  it.each(VARIANTS)(
+    'le résumé est re-projeté au changement de zoom (%s)',
+    async (label, Component) => {
       const user = userEvent.setup()
-      const { unmount } = renderFrieze(Component)
+      renderFrieze(Component)
       const eventsBefore = A_EVENTS.map(eventGeometry)
 
       await tap(user, headFor('Cat A'))
@@ -218,14 +228,14 @@ describe('#671 — replier une catégorie sur téléphone', () => {
           `${label} ${id} : le trait s’allonge comme l’événement`,
         ).toBeCloseTo(stretched, 5)
       })
-      unmount()
-    }
-  })
+    },
+  )
 
-  it('l’en-tête est un bouton nommé « catégorie, N produits » qui annonce son état', async () => {
-    for (const [label, Component] of VARIANTS) {
+  it.each(VARIANTS)(
+    'l’en-tête est un bouton nommé « catégorie, N produits » qui annonce son état (%s)',
+    async (label, Component) => {
       const user = userEvent.setup()
-      const { unmount, errors } = renderFrieze(Component)
+      const { errors } = renderFrieze(Component)
       // 2 produits pour 3 événements : un compteur d'événements serait faux ici.
       const button = () => screen.queryByRole('button', { name: 'Cat A, 2 produits' })
 
@@ -240,27 +250,42 @@ describe('#671 — replier une catégorie sur téléphone', () => {
       await tap(user, headFor('Cat A'))
       expect(button(), `${label} : de nouveau déplié`).toHaveAttribute('aria-expanded', 'true')
       expect(errors).toEqual([])
-      unmount()
-    }
-  })
+    },
+  )
 
-  it('replier une catégorie laisse les autres dépliées, et un nouvel affichage repart tout déplié', async () => {
-    for (const [label, Component] of VARIANTS) {
-      const user = userEvent.setup()
-      const first = renderFrieze(Component)
+  it.each(VARIANTS)(
+    'replier une catégorie laisse les autres dépliées, et un nouvel affichage repart tout déplié (%s)',
+    async (label, Component) => {
+      // La variante seule, puis la frise complète qui porte l'état dans l'application.
+      const orientation = label === 'portrait' ? 'portrait' : 'landscape'
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query.includes(orientation),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }))
+      for (const [screenName, Frieze] of [
+        ['variante seule', Component],
+        ['frise complète', TimelineResponsive],
+      ] as const) {
+        const where = `${label}, ${screenName}`
+        const user = userEvent.setup()
+        const first = renderFrieze(Frieze)
+        expect(screen.getByTestId(`timeline-mobile-${orientation}`)).toBeInTheDocument()
 
-      await tap(user, headFor('Cat A'))
-      expect(lanes(), `${label} : Cat A repliée, Cat B dépliée`).toEqual(['Prod B'])
-      expect(eventTitles()).toEqual(['Event b1'])
-      await settle()
-      expect(lanes(), `${label} : toujours Cat A seule`).toEqual(['Prod B'])
-      first.unmount()
+        await tap(user, headFor('Cat A'))
+        expect(lanes(), `${where} : Cat A repliée, Cat B dépliée`).toEqual(['Prod B'])
+        expect(eventTitles()).toEqual(['Event b1'])
+        await settle()
+        expect(lanes(), `${where} : toujours Cat A seule`).toEqual(['Prod B'])
+        first.unmount()
 
-      const second = renderFrieze(Component)
-      expect(lanes(), `${label} : tout déplié à la réouverture`).toEqual(ALL_LANES)
-      await settle()
-      expect(lanes(), `${label} : aucun repli restauré ensuite`).toEqual(ALL_LANES)
-      second.unmount()
-    }
-  })
+        const second = renderFrieze(Frieze)
+        expect(lanes(), `${where} : tout déplié à la réouverture`).toEqual(ALL_LANES)
+        await settle()
+        expect(lanes(), `${where} : aucun repli restauré ensuite`).toEqual(ALL_LANES)
+        second.unmount()
+      }
+    },
+  )
 })
