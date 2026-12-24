@@ -1,7 +1,6 @@
 package com.matimeline.eventmanager.application.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.never;
@@ -24,7 +23,7 @@ import com.matimeline.eventmanager.domain.ports.repositories.SessionRepository;
 
 /**
  * #73 : sémantique de révocation portée par {@link SessionServiceImpl} — ownership
- * (404 anti-énumération), isSessionActive (révoqué/inconnu/legacy), rotation.
+ * (404 anti-énumération), findActiveSessionOwner (révoqué/expiré/inconnu/sans jti), rotation.
  */
 @ExtendWith(MockitoExtension.class)
 class SessionServiceImplTest {
@@ -41,31 +40,41 @@ class SessionServiceImplTest {
     }
 
     @Test
-    void isSessionActive_activeJti_true() {
+    void findActiveSessionOwner_activeJti_returnsOwner() {
         String jti = "jti-1";
+        UUID owner = UUID.randomUUID();
         when(sessionRepository.findByJti(jti))
-                .thenReturn(Optional.of(activeSession(UUID.randomUUID(), jti, UUID.randomUUID(), null)));
-        assertTrue(service.isSessionActive(jti));
+                .thenReturn(Optional.of(activeSession(UUID.randomUUID(), jti, owner, null)));
+        assertEquals(Optional.of(owner), service.findActiveSessionOwner(jti));
     }
 
     @Test
-    void isSessionActive_revokedJti_false() {
+    void findActiveSessionOwner_revokedJti_empty() {
         String jti = "jti-revoked";
         when(sessionRepository.findByJti(jti))
                 .thenReturn(Optional.of(activeSession(UUID.randomUUID(), jti, UUID.randomUUID(), LocalDateTime.now())));
-        assertFalse(service.isSessionActive(jti));
+        assertTrue(service.findActiveSessionOwner(jti).isEmpty());
     }
 
     @Test
-    void isSessionActive_unknownJti_false() {
+    void findActiveSessionOwner_expiredSession_empty() {
+        String jti = "jti-expired";
+        LocalDateTime now = LocalDateTime.now();
+        when(sessionRepository.findByJti(jti)).thenReturn(Optional.of(new Session(UUID.randomUUID(), jti,
+                UUID.randomUUID(), "UA", "192.168.1.0", now, now.minusDays(2), now.minusMinutes(1), null)));
+        assertTrue(service.findActiveSessionOwner(jti).isEmpty());
+    }
+
+    @Test
+    void findActiveSessionOwner_unknownJti_empty() {
         when(sessionRepository.findByJti("ghost")).thenReturn(Optional.empty());
-        assertFalse(service.isSessionActive("ghost"));
+        assertTrue(service.findActiveSessionOwner("ghost").isEmpty());
     }
 
     @Test
-    void isSessionActive_nullJti_legacyToken_true() {
-        // Token legacy sans jti : non révocable -> ne bloque pas. Aucun lookup DB.
-        assertTrue(service.isSessionActive(null));
+    void findActiveSessionOwner_nullJti_empty() {
+        // Sans jti, aucune session à désigner : refusé. Aucun lookup DB.
+        assertTrue(service.findActiveSessionOwner(null).isEmpty());
         verify(sessionRepository, never()).findByJti(org.mockito.ArgumentMatchers.any());
     }
 

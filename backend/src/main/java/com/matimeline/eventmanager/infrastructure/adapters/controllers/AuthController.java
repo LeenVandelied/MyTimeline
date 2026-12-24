@@ -10,9 +10,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +24,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 
 import com.matimeline.eventmanager.application.dtos.AuthRequest;
@@ -40,6 +39,7 @@ import com.matimeline.eventmanager.infrastructure.security.ClientIpAnonymizer;
 import com.matimeline.eventmanager.infrastructure.security.CustomUserDetails;
 import com.matimeline.eventmanager.infrastructure.security.CustomUserDetailsService;
 import com.matimeline.eventmanager.infrastructure.security.JwtService;
+import com.matimeline.eventmanager.infrastructure.security.SessionAccountResolver;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -61,14 +61,16 @@ public class AuthController {
     private final PasswordResetService passwordResetService;
     // #73 : enregistrement/révocation des sessions (jti). Port métier, pas l'impl.
     private final SessionService sessionService;
+    private final SessionAccountResolver sessionAccountResolver;
 
-    public AuthController(AuthenticationManager authenticationManager, JwtService jwtService, CustomUserDetailsService userDetailsService, UserService userService, PasswordEncoder passwordEncoder, PasswordResetService passwordResetService, SessionService sessionService) {
+    public AuthController(AuthenticationManager authenticationManager, JwtService jwtService, CustomUserDetailsService userDetailsService, UserService userService, PasswordEncoder passwordEncoder, PasswordResetService passwordResetService, SessionService sessionService, SessionAccountResolver sessionAccountResolver) {
         this.authenticationManager = authenticationManager;
         this.userService = userService;
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.passwordResetService = passwordResetService;
         this.sessionService = sessionService;
+        this.sessionAccountResolver = sessionAccountResolver;
     }
 
     private static final String JWT_COOKIE = "jwt";
@@ -120,8 +122,9 @@ public class AuthController {
             // #73 : enregistrer la session pour rendre le token révocable. Le jti est
             // porté par le token (généré dans generateToken) ; on l'extrait pour la clé
             // de session. deviceInfo = User-Agent (borné) ; IP TRONQUÉE (RGPD) avant
-            // persistance (jamais l'IP complète en clair). Résolution du user pour l'id.
-            registerSession(jwtToken, authentication.getName(), request);
+            // persistance (jamais l'IP complète en clair).
+            CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+            registerSession(jwtToken, userDetails.getUser().getId(), request);
 
             response.addCookie(buildJwtCookie(jwtToken, COOKIE_MAX_AGE));
             // BR-AUT-007 / anti-pattern A3 : le JWT est transmis UNIQUEMENT via le
@@ -149,38 +152,21 @@ public class AuthController {
                         .body(Map.of("error", ErrorCode.UNAUTHORIZED.getCode()));
             }
 
-            String username = jwtService.extractUsername(token);
-            Optional<User> user = userService.findDomainUserByUsername(username);
+            // #73 (BR-AUT-011) : /api/auth/** est bypassé par JwtFilter, la session n'est
+            // donc PAS vérifiée par la chaîne Security : elle l'est ici. Sans ce contrôle, un
+            // token RÉVOQUÉ (logout / DELETE session) lirait encore /me (200) et le frontend
+            // croirait la session active.
+            Optional<CustomUserDetails> account = sessionAccountResolver.resolve(token);
 
-            if (user.isEmpty()) {
-                // Anti-énumération de compte (#289, cohérence avec /refresh #113) : un
-                // username inexistant dans un token SIGNÉ VALIDE renvoie le MÊME 401
-                // générique qu'un token invalide/expiré, jamais un 404 "User not found"
-                // distinct. Un 404 distinct permettrait de distinguer "compte inexistant"
-                // de "token invalide" et d'énumérer les comptes. Atteindre cette branche
-                // exige déjà un token à signature valide (extractUsername vérifie la
-                // signature), donc le secret ; le durcissement est défensif.
+            if (account.isEmpty()) {
+                // Anti-énumération de compte (#289, cohérence avec /refresh #113) : session
+                // inactive ou compte disparu renvoient le MÊME 401 générique qu'un token
+                // invalide/expiré, jamais un 404 "User not found" distinct.
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(Map.of("error", ErrorCode.UNAUTHORIZED.getCode()));
             }
 
-            if (!jwtService.validateToken(token, new CustomUserDetails(user.get(), List.of(new SimpleGrantedAuthority(user.get().getRole()))))) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body(Map.of("error", ErrorCode.UNAUTHORIZED.getCode()));
-            }
-
-            // #73 (BR-AUT-011) : /api/auth/** est bypassé par JwtFilter, la révocation
-            // n'est donc PAS vérifiée par la chaîne Security. Sans ce contrôle, un token
-            // RÉVOQUÉ (logout / DELETE session) lirait encore /me (200) et le frontend
-            // croirait la session active. isSessionActive : false si jti révoqué/inconnu ;
-            // true si token legacy sans jti (compatibilité descendante préservée).
-            String jti = jwtService.extractJti(token);
-            if (!sessionService.isSessionActive(jti)) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body(Map.of("error", ErrorCode.UNAUTHORIZED.getCode()));
-            }
-
-            return ResponseEntity.ok(UserResponse.fromDomain(user.get()));
+            return ResponseEntity.ok(UserResponse.fromDomain(account.get().getUser()));
         } catch (ExpiredJwtException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", ErrorCode.UNAUTHORIZED.getCode()));
@@ -277,43 +263,20 @@ public class AuthController {
                         .body(Map.of("error", ErrorCode.UNAUTHORIZED.getCode()));
             }
 
-            String username = jwtService.extractUsername(token);
-            Optional<User> user = userService.findDomainUserByUsername(username);
+            // BR-AUT-009 / anti-pattern A5 : valider l'expiration, la signature ET la session
+            // du token courant AVANT toute ré-émission. Sans ce contrôle, un token expiré ou
+            // révoqué (logout / DELETE session) pourrait être renouvelé indéfiniment. Les
+            // JwtException levées par la résolution sont rattrapées ci-dessous.
+            Optional<CustomUserDetails> account = sessionAccountResolver.resolve(token);
 
-            if (user.isEmpty()) {
-                // Anti-énumération de compte (review PR #113) : un username inexistant
-                // dans un token signé valide doit renvoyer le MÊME 401 générique qu'un
-                // token expiré/invalide. Un 404 distinct permettrait de distinguer
-                // "compte inexistant" de "token invalide" et d'énumérer les comptes.
+            if (account.isEmpty()) {
+                // Anti-énumération de compte (review PR #113) : session inactive ou compte
+                // disparu renvoient le MÊME 401 générique qu'un token expiré/invalide.
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(Map.of("error", ErrorCode.UNAUTHORIZED.getCode()));
             }
 
-            CustomUserDetails userDetails = new CustomUserDetails(user.get(),
-                List.of(new SimpleGrantedAuthority(user.get().getRole())));
-
-            // BR-AUT-009 / anti-pattern A5 : valider l'expiration ET la signature
-            // du token courant AVANT toute ré-émission. Sans ce contrôle, un token
-            // expiré pourrait être renouvelé indéfiniment, contournant la durée de
-            // vie des sessions. validateToken renvoie false sur expiration ou
-            // signature invalide ; ExpiredJwtException (levée plus haut par
-            // extractUsername) et toute JwtException sont rattrapées ci-dessous.
-            if (!jwtService.validateToken(token, userDetails)) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body(Map.of("error", ErrorCode.UNAUTHORIZED.getCode()));
-            }
-
-            // #73 (BR-AUT-009 étendue) : refuser un token dont le jti est RÉVOQUÉ, même
-            // s'il est encore valide (non expiré, signé). Sans ce contrôle, un token
-            // révoqué (logout / DELETE session) pourrait être renouvelé indéfiniment,
-            // contournant la révocation. isSessionActive : false si jti révoqué/inconnu ;
-            // true si token legacy sans jti (n'entrave pas la compatibilité descendante).
-            String currentJti = jwtService.extractJti(token);
-            if (!sessionService.isSessionActive(currentJti)) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body(Map.of("error", ErrorCode.UNAUTHORIZED.getCode()));
-            }
-
+            CustomUserDetails userDetails = account.get();
             Authentication authentication = new UsernamePasswordAuthenticationToken(
                 userDetails, null, userDetails.getAuthorities());
 
@@ -322,14 +285,14 @@ public class AuthController {
             // Rotation de session : révoquer l'ancien jti et enregistrer le nouveau, pour
             // que la liste des sessions reste cohérente et que l'ancien token soit neutralisé.
             revokeSessionSilently(token);
-            registerSession(newToken, user.get().getUsername(), request);
+            registerSession(newToken, userDetails.getUser().getId(), request);
 
             response.addCookie(buildJwtCookie(newToken, COOKIE_MAX_AGE));
             return ResponseEntity.ok(Map.of("message", "Token refreshed successfully"));
         } catch (JwtException e) {
             // BR-AUT-009 : token expiré (ExpiredJwtException) ou signature/format
             // invalide (SignatureException, MalformedJwtException...) levé par
-            // extractUsername -> 401, jamais de ré-émission ni de 500.
+            // la résolution du compte -> 401, jamais de ré-émission ni de 500.
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", ErrorCode.UNAUTHORIZED.getCode()));
         } catch (Exception e) {
@@ -376,21 +339,18 @@ public class AuthController {
      * #73 : enregistre la session correspondant au token émis (jti extrait du token).
      * deviceInfo = User-Agent borné à 255 caractères ; IP TRONQUÉE (RGPD) — l'IP
      * complète n'est JAMAIS persistée. expiresAt aligné sur la durée de vie du JWT.
-     * Best-effort : un jti absent (ne devrait pas arriver) ou un user introuvable ne
-     * casse pas le login.
+     * Best-effort : un jti absent (ne devrait pas arriver) ne casse pas le login.
+     *
+     * @param userId compte déjà authentifié par l'appelant, propriétaire de la session
      */
-    private void registerSession(String token, String username, HttpServletRequest request) {
-        Optional<User> user = userService.findDomainUserByUsername(username);
-        if (user.isEmpty()) {
-            return;
-        }
+    private void registerSession(String token, UUID userId, HttpServletRequest request) {
         String jti = jwtService.extractJti(token);
         if (jti == null) {
             return;
         }
         sessionService.createSession(
                 jti,
-                user.get().getId(),
+                userId,
                 deviceInfo(request),
                 ClientIpAnonymizer.anonymize(request.getRemoteAddr()),
                 LocalDateTime.now().plusSeconds(COOKIE_MAX_AGE));

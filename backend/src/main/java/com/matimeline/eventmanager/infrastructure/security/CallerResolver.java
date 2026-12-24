@@ -17,7 +17,7 @@ import com.matimeline.eventmanager.domain.ports.services.UserService;
  * contrôleurs (#93).
  *
  * <p><b>Pourquoi (#93)</b> : auparavant chaque contrôleur ré-extrayait le JWT du cookie brut
- * ({@code @CookieValue} + {@link JwtService#extractUsername}). Une requête authentifiée par
+ * ({@code @CookieValue} + {@link JwtService}). Une requête authentifiée par
  * {@code Authorization: Bearer} (acceptée par {@code JwtFilter}) était alors rejetée à tort en
  * 401 par ce check cookie-only. Lire l'identité via le contexte de sécurité rend la résolution
  * cohérente quel que soit le mode d'authentification, et supprime 4+ méthodes {@code resolveCaller}
@@ -33,8 +33,7 @@ import com.matimeline.eventmanager.domain.ports.services.UserService;
  *   <li>{@link Optional#empty()} : aucune authentification exploitable dans le contexte
  *       (cas défensif — en production {@code SecurityConfig.hasAuthority("ROLE_USER")} impose
  *       déjà l'authentification en amont, donc un contrôleur n'est atteint qu'authentifié), OU
- *       le username porté par le principal ne correspond à aucun {@code User} (compte purgé /
- *       inconnu).</li>
+ *       le compte désigné par le principal n'existe pas (compte purgé / inconnu).</li>
  * </ul>
  * La méthode ne lève JAMAIS d'exception : c'est l'APPELANT qui décide du statut. Les contrôleurs
  * renvoient {@code 401 UNAUTHORIZED} sur {@code empty} (préserve BR-AUT-005 — 401 sans fuite
@@ -54,7 +53,7 @@ public class CallerResolver {
      *
      * @return le {@code User} du caller, ou {@link Optional#empty()} si le contexte de sécurité
      *         ne porte pas d'authentification exploitable ou si aucun {@code User} ne correspond
-     *         au username du principal. Ne lève jamais d'exception.
+     *         au principal. Ne lève jamais d'exception.
      */
     public Optional<User> currentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -66,6 +65,12 @@ public class CallerResolver {
                 || authentication instanceof AnonymousAuthenticationToken) {
             return Optional.empty();
         }
+        // Principal posé par JwtFilter : relu par id, stable quand le username change.
+        if (authentication.getPrincipal() instanceof CustomUserDetails details) {
+            return Optional.ofNullable(details.getUser().getId())
+                    .flatMap(userService::findDomainUserById);
+        }
+        // Autres principals (@WithMockUser dans les tests) : seul le username est connu.
         String username = authentication.getName();
         if (username == null || username.isEmpty()) {
             return Optional.empty();

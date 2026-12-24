@@ -2,6 +2,7 @@ package com.matimeline.eventmanager.application.services;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,20 +53,17 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean isSessionActive(String jti) {
+    public Optional<UUID> findActiveSessionOwner(String jti) {
         if (jti == null) {
-            // Token legacy sans jti (émis avant cette feature) : pas de session à
-            // vérifier -> on ne bloque pas. Le JwtFilter décide de la politique
-            // (cf. commentaire dans JwtFilter). Ici, absence de jti != révoqué.
-            return true;
+            return Optional.empty(); // sans jti, aucune session à désigner.
         }
         // Cohérence avec findActiveByUserId (GET /sessions) : une session non révoquée
-        // mais expirée n'est pas active. En pratique le JWT expiré est déjà rejeté par
-        // validateToken en amont ; ce filtre aligne les deux chemins de lecture (defense-in-depth).
+        // mais expirée n'est pas active. En pratique le JWT expiré est déjà rejeté en
+        // amont ; ce filtre aligne les deux chemins de lecture (defense-in-depth).
         return sessionRepository.findByJti(jti)
                 .filter(s -> s.getExpiresAt() == null || s.getExpiresAt().isAfter(LocalDateTime.now()))
-                .map(Session::isActive)
-                .orElse(false);
+                .filter(Session::isActive)
+                .map(Session::getUserId);
     }
 
     @Override
@@ -78,7 +76,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional
     public void revokeCurrentSession(String jti) {
         if (jti == null) {
-            return; // logout d'un token legacy sans jti : rien à révoquer.
+            return; // logout d'un token sans jti : rien à révoquer.
         }
         sessionRepository.revokeByJti(jti);
     }

@@ -9,7 +9,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.security.GeneralSecurityException;
@@ -217,9 +216,10 @@ public class JwtService {
 
     /**
      * #73 : chaque token émis embarque un claim {@code jti} (UUID) unique, support de
-     * la révocation côté serveur (une session = un jti en base). Générer le jti ICI
-     * (et non côté appelant) garantit qu'aucun token n'est émis sans jti. Le caller
-     * récupère le jti via {@link #extractJti(String)} pour enregistrer la session.
+     * la révocation côté serveur (une session = un jti en base) et de la résolution du
+     * compte. Seule surcharge à utiliser pour un token de session : {@link #generateToken(String)}
+     * ne pose pas de jti. Le caller récupère le jti via {@link #extractJti(String)} pour
+     * enregistrer la session.
      */
     public String generateToken(Authentication authentication) {
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
@@ -234,10 +234,10 @@ public class JwtService {
     }
 
     /**
-     * Extrait le claim {@code jti} du token (#73). Renvoie {@code null} pour un token
-     * legacy émis avant l'introduction du jti (aucun échec — le filtre traite l'absence
-     * de jti comme "non révocable", cf. JwtFilter). Propage {@link ExpiredJwtException}
-     * et les {@link JwtException} de signature/format, comme {@link #extractUsername}.
+     * Extrait le claim {@code jti} du token (#73). Renvoie {@code null} pour un token sans
+     * jti : il ne désigne aucune session, {@link SessionAccountResolver} le refuse.
+     * Propage {@link ExpiredJwtException} et les {@link JwtException} de signature/format,
+     * comme {@link #extractUsername}.
      */
     public String extractJti(String token) {
         if (token == null) {
@@ -262,7 +262,8 @@ public class JwtService {
      * du RS256, la lecture n'accepte que du RS256.
      *
      * <p>Lève une {@link JwtException} (comme le reste du chemin de parsing) : les appelants
-     * — {@code JwtFilter}, {@link #validateToken} — la traitent déjà comme « jeton refusé ».
+     * — {@code JwtFilter}, {@code AuthController}, {@link #validateToken} — la traitent
+     * déjà comme « jeton refusé ».
      *
      * <p>FU2 (S57) : un jeton {@code null}/blanc (cookie {@code jwt=} vide) fait lever à jjwt
      * une {@link IllegalArgumentException} — HORS de la hiérarchie {@link JwtException}. Cette
@@ -382,10 +383,10 @@ public class JwtService {
         }
     }
 
-    public boolean validateToken(String token, UserDetails userDetails) {
+    /** Vrai si la signature est valide et l'expiration présente et future. Ne lève jamais. */
+    public boolean validateToken(String token) {
         try {
-            String username = extractUsername(token);
-            return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+            return !isTokenExpired(token);
         } catch (Exception e) {
             return false;
         }

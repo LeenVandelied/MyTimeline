@@ -1,12 +1,11 @@
 package com.matimeline.eventmanager.infrastructure.security;
 
 import java.io.IOException;
+import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -18,23 +17,16 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import com.matimeline.eventmanager.domain.ports.services.SessionService;
-
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
-    private final JwtService jwtService;
-    private final UserDetailsService userDetailsService;
-    // #73 : vérification de révocation du jti à chaque requête. Port métier (interface),
-    // pas l'impl — lookup indexé (uq_sessions_jti) pour rester O(index) sur le chemin chaud.
-    private final SessionService sessionService;
+    // #73 : session vérifiée à chaque requête, par un lookup indexé (uq_sessions_jti) pour
+    // rester O(index) sur le chemin chaud.
+    private final SessionAccountResolver sessionAccountResolver;
     private final Logger logger = LoggerFactory.getLogger(JwtFilter.class);
 
-    public JwtFilter(JwtService jwtService, UserDetailsService userDetailsService,
-                     SessionService sessionService) {
-        this.jwtService = jwtService;
-        this.userDetailsService = userDetailsService;
-        this.sessionService = sessionService;
+    public JwtFilter(SessionAccountResolver sessionAccountResolver) {
+        this.sessionAccountResolver = sessionAccountResolver;
     }
 
     @Override
@@ -68,32 +60,28 @@ public class JwtFilter extends OncePerRequestFilter {
         }
     
         try {
-            String username = jwtService.extractUsername(token);
-    
-            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-
-                // #73 (BR-AUT-011) : signature + expiration valides ET jti NON révoqué.
-                // isSessionActive renvoie false si le jti est révoqué ou inconnu ; true si
-                // le token n'a pas de jti (legacy pré-#73). Un token révoqué laisse donc le
-                // contexte anonyme -> SecurityConfig.authenticationEntryPoint renvoie 401.
-                if (jwtService.validateToken(token, userDetails)
-                        && sessionService.isSessionActive(jwtService.extractJti(token))) {
+            if (SecurityContextHolder.getContext().getAuthentication() == null) {
+                // #73 (BR-AUT-011) : signature + expiration valides ET session active. Sinon le
+                // contexte reste anonyme -> SecurityConfig.authenticationEntryPoint renvoie 401.
+                Optional<CustomUserDetails> account = sessionAccountResolver.resolve(token);
+                if (account.isPresent()) {
+                    CustomUserDetails userDetails = account.get();
                     UsernamePasswordAuthenticationToken authenticationToken =
                             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                     authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authenticationToken);
                 } else {
-                    // MEMO-007 : token expiré/révoqué côté client = cas nominal, pas une
+                    // MEMO-007 : session révoquée ou compte disparu = cas nominal, pas une
                     // anomalie technique. debug pour éviter le bruit stderr.
-                    logger.debug("Invalid or revoked JWT token for user: {}", username);
+                    logger.debug("JWT sans session active ou sans compte (cas nominal)");
                 }
             }
         } catch (io.jsonwebtoken.JwtException e) {
             // MEMO-007 : JwtException (ExpiredJwtException/MalformedJwtException/
             // SignatureException) = token expiré/malformé côté client = cas NOMINAL.
             // Le contexte reste anonyme -> 401 via SecurityConfig. debug, pas error.
-            logger.debug("JWT invalide/expiré (cas nominal): {}", e.getMessage());
+            // Type seul : le message de jjwt peut reprendre un fragment du jeton.
+            logger.debug("JWT invalide/expiré (cas nominal): {}", e.getClass().getSimpleName());
         } catch (Exception e) {
             // Vraie anomalie technique inattendue (I/O, NPE...) -> error légitime.
             logger.error("Erreur technique inattendue dans JwtFilter", e);

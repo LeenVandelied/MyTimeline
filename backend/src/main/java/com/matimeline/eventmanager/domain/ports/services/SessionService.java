@@ -1,6 +1,7 @@
 package com.matimeline.eventmanager.domain.ports.services;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.matimeline.eventmanager.domain.models.Session;
@@ -16,7 +17,7 @@ import com.matimeline.eventmanager.domain.models.Session;
  * <p>Contrat de révocation (BR-AUT-010/011, BR-AUT-009) :
  * <ul>
  *   <li>{@link #createSession} : enregistre une émission de token (au login).</li>
- *   <li>{@link #isSessionActive} : consulté par JwtFilter à chaque requête.</li>
+ *   <li>{@link #findActiveSessionOwner} : consulté à chaque requête authentifiée.</li>
  *   <li>{@link #revokeCurrentSession} : logout (révoque le jti courant).</li>
  *   <li>{@link #revokeSession} : révocation ciblée avec ownership.</li>
  *   <li>{@link #revokeOtherSessions} : "déconnecter les autres appareils".</li>
@@ -38,11 +39,12 @@ public interface SessionService {
                           java.time.LocalDateTime expiresAt);
 
     /**
-     * Vrai si une session ACTIVE (non révoquée) porte ce {@code jti}. Faux si le jti
-     * est inconnu ou révoqué. Appelé par JwtFilter à CHAQUE requête authentifiée
+     * Id du propriétaire de la session ACTIVE (ni révoquée, ni expirée) qui porte ce
+     * {@code jti} : c'est la session qui désigne le compte. Vide si le jti est
+     * {@code null}, inconnu, révoqué ou expiré. Appelé à CHAQUE requête authentifiée
      * (lookup indexé — BR-AUT-011).
      */
-    boolean isSessionActive(String jti);
+    Optional<UUID> findActiveSessionOwner(String jti);
 
     /** Sessions actives du user courant (GET /api/sessions). */
     List<Session> getActiveSessions(UUID userId);
