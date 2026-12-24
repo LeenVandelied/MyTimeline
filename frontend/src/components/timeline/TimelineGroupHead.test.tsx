@@ -355,7 +355,7 @@ describe('#601 — hauteur d’en-tête : CSS ↔ défaut de la virtualisation',
   })
 })
 
-describe('#601 — en-tête de catégorie mobile (pastille + compteur, pas de repli)', () => {
+describe('#601 — en-tête de catégorie mobile (pastille + compteur)', () => {
   it.each([
     ['portrait', TimelineMobilePortrait],
     ['paysage', TimelineMobileLandscape],
@@ -376,9 +376,9 @@ describe('#601 — en-tête de catégorie mobile (pastille + compteur, pas de re
       'rgb(62, 139, 214)',
     )
     expect(within(headC).getByTestId('timeline-group-swatch')).toHaveAttribute('data-color', 'none')
-    // Texte lu par le lecteur d'écran (sr-only) ; le visible est `aria-hidden`.
-    expect(within(headA).getByText('Cat A, 2 produits')).toHaveClass('sr-only')
-    // Pas de repli de catégorie en mobile → jamais de résumé.
+    // #671 — le nom lu par le lecteur d'écran est porté par le bouton d'en-tête.
+    expect(screen.queryByRole('button', { name: 'Cat A, 2 produits' })).toBe(headA)
+    // Dépliée (état d'ouverture) → pas de résumé.
     expect(screen.queryByTestId('timeline-group-summary')).not.toBeInTheDocument()
     expect(errors).toEqual([])
   })

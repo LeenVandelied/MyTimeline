@@ -495,8 +495,7 @@ test.describe('#601 /timeline — en-tête de catégorie', () => {
 })
 
 /* ---------------------------------------------------------------------------
- * Mobile portrait (DEC-S85-005 : l'en-tête est partagé par les trois écrans ;
- * en mobile il n'y a pas de repli de catégorie, donc pas de résumé).
+ * Mobile portrait (DEC-S85-005 : l'en-tête est partagé par les trois écrans).
  * ------------------------------------------------------------------------- */
 
 test.describe('#601 /timeline — en-tête de catégorie mobile portrait', () => {
@@ -519,7 +518,9 @@ test.describe('#601 /timeline — en-tête de catégorie mobile portrait', () =>
       'background-color',
       'rgb(29, 78, 216)',
     )
-    await expect(vehicles.locator('.sr-only')).toHaveText(`${CAT.vehicles.name}, 2 produits`)
+    // #671 — le nom lu est porté par le bouton d'en-tête.
+    await expect(vehicles).toHaveRole('button')
+    await expect(vehicles).toHaveAccessibleName(`${CAT.vehicles.name}, 2 produits`)
     await expect(vehicles.getByTestId('timeline-group-summary')).toHaveCount(0)
 
     const scroll = page.getByTestId('timeline-scroll')
@@ -537,6 +538,301 @@ test.describe('#601 /timeline — en-tête de catégorie mobile portrait', () =>
       await expect(vehicles.getByTestId('timeline-group-swatch')).toBeInViewport()
     }
   })
+})
+
+/* ---------------------------------------------------------------------------
+ * #671 — repli d'une catégorie sur téléphone. Gestes tactiles réels (CDP
+ * `Input.dispatchTouchEvent`, motif de `sprint-750-mobile-pinch-zoom-anchor`).
+ * ------------------------------------------------------------------------- */
+
+const PHONES = {
+  portrait: { testId: 'timeline-mobile-portrait', viewport: { width: 390, height: 844 } },
+  paysage: { testId: 'timeline-mobile-landscape', viewport: { width: 844, height: 390 } },
+} as const
+
+async function gotoMobileTimeline(
+  page: Page,
+  products: unknown[],
+  phone: keyof typeof PHONES,
+  headCount: number,
+): Promise<void> {
+  await stubProducts(page, products)
+  await ensureAuthenticated(page)
+  await page.goto('/fr/timeline', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByTestId(PHONES[phone].testId)).toBeVisible()
+  await expect(page.getByTestId('timeline-group-head')).toHaveCount(headCount)
+}
+
+const lane = (page: Page, title: string): Locator =>
+  page.getByTestId('timeline-resource-title').filter({ hasText: title })
+const mobileCell = (page: Page, category: string): Locator =>
+  head(page, category).locator('.mt-tlm__group-cell')
+
+/** Laisse passer un effet tardif (inertie du défilement, recalage de la frise à 400 ms). */
+const settle = (page: Page) => page.waitForTimeout(600)
+
+/**
+ * Zoom Année : la plage commence 30 jours avant le premier événement, soit 66 px,
+ * moins que les 120 px de la colonne du nom. Sans gouttière, les premiers traits
+ * naîtraient dessous. Nom long : une cellule à la largeur de son contenu les
+ * recouvrirait aussi.
+ */
+const EARLY_CAT: Category = {
+  id: uuid('85a60100', 4),
+  name: 'S671 Abonnements et assurances du foyer',
+  color: '#15803D',
+}
+const EARLY = [
+  product(5, 'S671 Internet', EARLY_CAT, [
+    [-200, 40],
+    [-150, 25],
+  ]),
+  product(6, 'S671 Assurance', EARLY_CAT, [
+    [-185, 0],
+    [-120, 60],
+  ]),
+  // Allonge la piste : la frise défile et s'ouvre loin de son début.
+  product(7, 'S671 Divers', CAT.neutral, [[200, 0]]),
+]
+const EARLY_EVENTS = EARLY.slice(0, 2).flatMap((p) => p.events)
+
+/**
+ * L'écran `/timeline` écarte les événements archivés : ils ne s'affichent que sur la frise
+ * de la fiche produit, filtre « tous » (#307). Second événement archivé, premier actif.
+ */
+const WITH_ARCHIVED = (() => {
+  const p = product(8, 'S671 Contrat', EARLY_CAT, [
+    [-3, 4],
+    [3, 5],
+  ])
+  return { ...p, events: p.events.map((e, i) => ({ ...e, archived: i === 1 })) }
+})()
+
+/**
+ * Étendue horizontale du texte PEINT d'un en-tête (nom et compteur) : boîte du texte
+ * (`Range`), rognée par chaque ancêtre qui coupe ce qui déborde. Un nom qui sortirait de
+ * sa colonne sans l'élargir s'y voit, un nom tronqué par une ellipse ne compte que sa part
+ * affichée.
+ */
+async function paintedText(page: Page, category: string): Promise<{ left: number; right: number }> {
+  return head(page, category).evaluate((headEl) => {
+    let left = Infinity
+    let right = -Infinity
+    const walker = document.createTreeWalker(headEl, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const range = document.createRange()
+      range.selectNodeContents(walker.currentNode)
+      const text = range.getBoundingClientRect()
+      let from = text.left
+      let to = text.right
+      for (let el = walker.currentNode.parentElement; el && el !== headEl; el = el.parentElement) {
+        if (getComputedStyle(el).overflowX === 'visible') continue
+        const clip = el.getBoundingClientRect()
+        from = Math.max(from, clip.left)
+        to = Math.min(to, clip.right)
+      }
+      if (to <= from) continue
+      left = Math.min(left, from)
+      right = Math.max(right, to)
+    }
+    return { left, right }
+  })
+}
+
+test.describe('#671 /timeline — repli de catégorie sur téléphone', () => {
+  test.use({ hasTouch: true })
+
+  for (const phone of ['portrait', 'paysage'] as const) {
+    test.describe(phone, () => {
+      test.use({ viewport: PHONES[phone].viewport })
+
+      test(`mobile ${phone} : en-tête d’au moins 44 px, même hauteur replié et déplié`, async ({
+        page,
+      }) => {
+        await gotoMobileTimeline(page, SMALL, phone, 3)
+        const height = () =>
+          head(page, CAT.vehicles.name).evaluate((el) => el.getBoundingClientRect().height)
+        await expect(lane(page, 'S85 Voiture')).toBeVisible()
+        const open = await height()
+        expect(open, 'en-tête déplié').toBeGreaterThanOrEqual(44 - 0.05)
+
+        await mobileCell(page, CAT.vehicles.name).tap()
+        await expect(lane(page, 'S85 Voiture'), 'catégorie repliée').toHaveCount(0)
+        await settle(page)
+        const folded = await height()
+        expect(folded, 'en-tête replié').toBeGreaterThanOrEqual(44 - 0.05)
+        expect(Math.abs(folded - open), 'même hauteur').toBeLessThanOrEqual(0.05)
+      })
+
+      test(`mobile : les traits du résumé s’alignent sur les barres et sortent de la colonne du nom (${phone})`, async ({
+        page,
+      }) => {
+        await gotoMobileTimeline(page, EARLY, phone, 2)
+        const level = page.getByTestId('timeline-zoom-level')
+        await page.getByTestId('timeline-zoom-out').click()
+        await expect(level).toHaveText('Trimestre')
+        await page.getByTestId('timeline-zoom-out').click()
+        await expect(level).toHaveText('Année')
+        await settle(page)
+        const left = await setScrollLeft(page, 100)
+        expect(left, 'la frise a défilé').toBe(100)
+
+        // Place RENDUE de chaque événement : bord gauche et largeur d'une durée ; centre
+        // de la marque d'un ponctuel, dont le trait est court et centré sur la date.
+        const places = new Map<string, { x: number; width: number | null }>()
+        for (const e of EARLY_EVENTS) {
+          if (e.type === 'single') {
+            const b = await box(pill(page, e.title).locator('.mt-evt-pin'))
+            places.set(e.id, { x: b.x + b.width / 2, width: null })
+          } else {
+            const b = await box(pill(page, e.title))
+            places.set(e.id, { x: b.x, width: b.width })
+          }
+        }
+        const expectAligned = async (shift: number, where: string) => {
+          for (const e of EARLY_EVENTS) {
+            const b = await box(bar(page, e.id))
+            const place = places.get(e.id)!
+            const x = place.width === null ? b.x + b.width / 2 : b.x
+            expect(
+              Math.abs(x - (place.x + shift)),
+              `${where}, ${e.title} : trait à la place de l’événement`,
+            ).toBeLessThanOrEqual(1)
+            if (place.width !== null) {
+              expect(
+                Math.abs(b.width - place.width),
+                `${where}, ${e.title} : trait de la durée de l’événement`,
+              ).toBeLessThanOrEqual(1)
+            }
+          }
+        }
+
+        await mobileCell(page, EARLY_CAT.name).tap()
+        await expect(
+          head(page, EARLY_CAT.name).getByTestId('timeline-group-summary-bar'),
+          'un trait par événement',
+        ).toHaveCount(EARLY_EVENTS.length)
+        const leftFolded = await page.getByTestId('timeline-scroll').evaluate((el) => el.scrollLeft)
+        await expectAligned(left - leftFolded, 'au repli')
+
+        // Tout début de la frise : aucun défilement ne sortirait un trait resté dessous.
+        expect(await setScrollLeft(page, 0)).toBe(0)
+        await settle(page)
+        await expectAligned(left, 'au début')
+        const name = await box(mobileCell(page, EARLY_CAT.name))
+        const scroller = await box(page.getByTestId('timeline-scroll'))
+        expect(Math.abs(name.x - scroller.x), 'nom collé au bord').toBeLessThanOrEqual(1)
+        expect(name.width, 'colonne du nom affichée').toBeGreaterThan(50)
+        const text = await paintedText(page, EARLY_CAT.name)
+        expect(text.right - text.left, 'nom peint').toBeGreaterThan(20)
+        for (const e of EARLY_EVENTS) {
+          await expect(bar(page, e.id)).toBeVisible()
+          const b = await box(bar(page, e.id))
+          expect(b.x, `${e.title} : trait hors de la colonne du nom`).toBeGreaterThanOrEqual(
+            name.x + name.width - 0.5,
+          )
+          expect(b.x, `${e.title} : trait non recouvert par le nom peint`).toBeGreaterThanOrEqual(
+            text.right - 0.5,
+          )
+        }
+
+        // Fiche produit : le trait d'un archivé est réellement grisé, celui de son voisin non.
+        await stubProducts(page, [WITH_ARCHIVED])
+        await page.goto(`/fr/products/${WITH_ARCHIVED.id}`, { waitUntil: 'domcontentloaded' })
+        await page.getByTestId('product-detail-filter-all').click()
+        await expect(page.getByTestId(PHONES[phone].testId)).toBeVisible()
+        const [active, archived] = WITH_ARCHIVED.events
+        await expect(pill(page, active.title)).toHaveCount(1)
+        await expect(pill(page, archived.title)).toHaveAttribute('data-archived', 'true')
+        await mobileCell(page, EARLY_CAT.name).tap()
+        await expect(page.getByTestId('timeline-group-summary-bar')).toHaveCount(2)
+        await expect(bar(page, archived.id), 'trait de l’archivé grisé').toHaveCSS(
+          'filter',
+          'grayscale(1)',
+        )
+        await expect(bar(page, active.id), 'trait voisin non grisé').toHaveCSS('filter', 'none')
+      })
+
+      test(`mobile : un glissement parti de l’en-tête défile sans replier, un toucher replie (${phone})`, async ({
+        page,
+      }) => {
+        await gotoMobileTimeline(page, SMALL, phone, 3)
+        const vehicles = head(page, CAT.vehicles.name)
+        await vehicles.scrollIntoViewIfNeeded()
+        const scroll = page.getByTestId('timeline-scroll')
+        const scrollLeft = () => scroll.evaluate((el) => el.scrollLeft)
+        const stableScrollLeft = async () => {
+          let current = await scrollLeft()
+          await expect
+            .poll(
+              async () => {
+                const previous = current
+                await page.waitForTimeout(200)
+                current = await scrollLeft()
+                return current - previous
+              },
+              { message: 'le défilement est terminé' },
+            )
+            .toBe(0)
+          return current
+        }
+        const row = await box(vehicles)
+        const y = row.y + row.height / 2
+        const startX = 320
+        const fingerOnHead = () =>
+          vehicles.evaluate((el, p) => el.contains(document.elementFromPoint(p.x, p.y)), {
+            x: startX,
+            y,
+          })
+        expect(await fingerOnHead(), 'le doigt se pose sur l’en-tête').toBe(true)
+        await expect(lane(page, 'S85 Voiture')).toBeVisible()
+
+        const cdp = await page.context().newCDPSession(page)
+        const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) =>
+          cdp.send('Input.dispatchTouchEvent', {
+            type,
+            touchPoints: x === undefined ? [] : [{ x, y, id: 1 }],
+          })
+
+        // Le positionnement initial de la frise ne doit pas passer pour le glissement.
+        await settle(page)
+        const before = await stableScrollLeft()
+        await touch('touchStart', startX)
+        for (let x = startX - 20; x >= startX - 200; x -= 20) {
+          await touch('touchMove', x)
+          await page.waitForTimeout(16)
+        }
+        // Doigt immobile avant d'être levé : pas d'inertie. Un toucher pendant une inertie
+        // l'arrête sans produire de clic, et le toucher simple qui suit serait perdu.
+        for (let i = 0; i < 10; i++) {
+          await touch('touchMove', startX - 200)
+          await page.waitForTimeout(20)
+        }
+        await touch('touchEnd')
+        await expect
+          .poll(async () => (await scrollLeft()) - before, { message: 'la frise a défilé' })
+          .toBeGreaterThan(100)
+        await settle(page)
+        await expect(lane(page, 'S85 Voiture'), 'le glissement ne replie rien').toHaveCount(1)
+        await expect(lane(page, 'S85 Moto')).toHaveCount(1)
+        await expect(lane(page, 'S85 Mutuelle')).toHaveCount(1)
+
+        const settled = await stableScrollLeft()
+        expect(await fingerOnHead(), 'le doigt se repose sur l’en-tête').toBe(true)
+        await touch('touchStart', startX)
+        await touch('touchEnd')
+        await expect(lane(page, 'S85 Voiture'), 'le toucher replie').toHaveCount(0)
+        await expect(lane(page, 'S85 Moto')).toHaveCount(0)
+        await settle(page)
+        await expect(lane(page, 'S85 Voiture'), 'toujours repliée').toHaveCount(0)
+        await expect(lane(page, 'S85 Mutuelle'), 'les autres restent dépliées').toHaveCount(1)
+        expect(
+          Math.abs((await scrollLeft()) - settled),
+          'le toucher ne fait pas défiler',
+        ).toBeLessThanOrEqual(1)
+      })
+    })
+  }
 })
 
 /* ---------------------------------------------------------------------------

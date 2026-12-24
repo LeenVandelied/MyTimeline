@@ -802,17 +802,34 @@
 
 /* En-tête de catégorie. #601 — la RANGÉE (pleine largeur du rail) n'est plus
    sticky : une boîte sticky aussi large que son conteneur ne glisse pas, le
-   libellé sortait de l'écran au défilement. C'est la CELLULE qui l'est. La
-   rangée garde padding, fond et filets (hauteur mesurée par la virtualisation,
-   inchangée : la pastille 8 px tient dans l'interligne du texte 9 px). */
-.mt-tlm__group-head{display:flex; align-items:center; padding:var(--space-1) 0; background:var(--color-surface-2); border-top:1px solid var(--color-rule); border-bottom:1px solid var(--color-rule); font-family:var(--font-mono); font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:var(--color-ink-muted);}
+   libellé sortait de l'écran au défilement. C'est la CELLULE qui l'est.
+   #671 — la rangée est le bouton de repli : 44 px (cible tactile), filets compris,
+   en portrait comme en paysage, pliée comme dépliée (hauteur mesurée par la
+   virtualisation). NON positionnée : elle recouvrirait sinon ce qui dépasse sous
+   la dernière lane de la catégorie du dessus.
+   LIMITE : les zones tactiles des événements voisins débordent sur la rangée. Zone qui
+   réagit, mesurée au pas de 0,1 px (`sprint-671-mobile-collapse`) : 43,1 px au nom, sans
+   événement voisin ; entre deux événements, 33,1 à 33,5 px en paysage et 42,6 à 43 px en
+   portrait. Sur une position fractionnaire de la rangée : 43,1, 33,1 et 42,6 px. */
+.mt-tlm__group-head{display:flex; align-items:stretch; box-sizing:border-box; width:100%; height:var(--space-11); margin:0; padding:0; background:var(--color-surface-2); border:0; border-top:1px solid var(--color-rule); border-bottom:1px solid var(--color-rule); font-family:var(--font-mono); font-size:9px; letter-spacing:.08em; text-align:left; text-transform:uppercase; color:var(--color-ink-muted); cursor:pointer;}
+/* Focus porté par la cellule sticky, même raison que `.mt-tlv__group-head`. */
+.mt-tlm__group-head:focus-visible{outline:2px solid transparent; outline-offset:-2px;}
+.mt-tlm__group-head:focus-visible .mt-tlm__group-cell{outline:2px solid var(--color-focus); outline-offset:-2px;}
 /* Cellule sticky : largeur du contenu, bornée pour qu'un nom long ne pousse pas
    le compteur hors de l'écran (ellipsis sur le libellé). Fond de la rangée :
-   les lanes passent sous elle au défilement. */
-.mt-tlm__group-cell{position:-webkit-sticky; position:sticky; left:0; z-index:calc(var(--z-sticky) + 1); display:inline-flex; align-items:center; gap:6px; min-width:0; max-width:min(100%, 80vw); padding:0 var(--space-3); background:var(--color-surface-2);}
+   les traits du résumé passent sous elle au défilement. */
+.mt-tlm__group-cell{position:-webkit-sticky; position:sticky; left:0; z-index:calc(var(--z-sticky) + 1); display:inline-flex; flex:0 0 auto; align-items:center; gap:6px; box-sizing:border-box; min-width:0; max-width:min(100%, 80vw); padding:0 var(--space-2); background:var(--color-surface-2);}
+/* Repliée : la cellule prend la largeur de la gouttière, le nom se tronque et ne
+   couvre pas les traits. */
+.mt-tlm__group-head[aria-expanded="false"] .mt-tlm__group-cell{width:var(--lane-header-w-m); border-right:1px solid var(--color-rule);}
+/* Résumé plié : la piste, à droite de la cellule. Son bord gauche est donc déjà
+   l'origine des événements : les traits, partagés avec le bureau, n'ont pas de
+   gouttière à ajouter. */
+.mt-tlm__group-summary{position:relative; flex:1 1 auto; min-width:0; pointer-events:none;}
+.mt-tlm__group-summary > .mt-tlv__group-bar{margin-left:0;}
 /* Pastille — même règle de repli que `.mt-tlv__group-swatch` (DEC-S85-006). */
 .mt-tlm__group-swatch{flex:0 0 auto; box-sizing:border-box; width:8px; height:8px; border-radius:2px; border:1px solid var(--color-rule-strong); background:transparent;}
-.mt-tlm__group-label{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mt-tlm__group-label{flex:0 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .mt-tlm__group-count{flex:0 0 auto; letter-spacing:0;}
 
 /* Lane compacte : densité réduite mais hauteur >= 44px (contrainte a11y PRIME
@@ -1085,7 +1102,6 @@
 /* #595 — fantôme de durée à la hauteur des barres paysage (24 px), centré sur la lane. */
 .mt-tlm--landscape .mt-tlm__ghost{top:calc(50% - 12px); height:24px;}
 .mt-tlm--landscape .mt-tlm__lane-label{font-size:10px;}
-.mt-tlm--landscape .mt-tlm__group-head{padding-top:2px; padding-bottom:2px;}
 
 /* Toggle minimap masquable : interactif → focus ring + état aria-pressed.
    #352 — bascule 44×44 à ICÔNE SEULE : son `background:surface` sur une toolbar

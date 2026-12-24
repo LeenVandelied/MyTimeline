@@ -169,6 +169,10 @@ export interface TimelineMobileState {
   /** #595 — marques de récurrence (fantômes + connecteur) par lane, à fenêtrer au rendu. */
   recurrenceByResource: Map<string, SeriesMarks[]>
   resourcesByCategory: Record<string, Resource[]>
+  /** #671 — catégories repliées ; tout est déplié au montage, rien n'est mémorisé. */
+  collapsedCategories: Record<string, boolean>
+  /** #671 — événements de chaque catégorie REPLIÉE, à fenêtrer au rendu (résumé). */
+  collapsedCategoryEvents: Map<string, PositionedEvent[]>
   buckets: number[]
   weekendSegments: ReturnType<typeof buildWeekendSegments>
   todayLeftPx: number
@@ -182,6 +186,7 @@ export interface TimelineMobileState {
   scrollPx: number
   clientPx: number
   // Actions
+  toggleCategory: (category: string) => void
   zoomIn: () => void
   zoomOut: () => void
   onScroll: () => void
@@ -204,6 +209,11 @@ export function useTimelineMobileState(
   const [viewportRatio, setViewportRatio] = useState(1)
   const [scrollPx, setScrollPx] = useState(0)
   const [clientPx, setClientPx] = useState(0)
+  // #671 — état hissé avec le reste : le repli survit à la rotation.
+  const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({})
+  const toggleCategory = useCallback((category: string) => {
+    setCollapsedCategories((prev) => ({ ...prev, [category]: !(prev[category] ?? false) }))
+  }, [])
 
   const now = useMemo(() => today ?? new Date(), [today])
   const dayWidth = DAY_WIDTH_PX[zoom.level]
@@ -341,10 +351,21 @@ export function useTimelineMobileState(
   )
 
   // #69 — Virtualisation (mêmes primitives que desktop, `virtualization.ts`).
-  // Les vues mobiles n'ont PAS d'accordéon catégorie → aucune catégorie repliée.
-  const geometryKey = `${dayWidth}|${totalDays}|${resources.length}`
+  const geometryKey = `${dayWidth}|${totalDays}|${resources.length}|${JSON.stringify(collapsedCategories)}`
   const viewport = useTimelineViewport(scrollRef, railRef, geometryKey)
   const groups = useMemo(() => Object.entries(resourcesByCategory), [resourcesByCategory])
+  const collapsedCategoryEvents = useMemo(
+    () =>
+      new Map(
+        groups
+          .filter(([category]) => collapsedCategories[category] ?? false)
+          .map(([category, resList]) => [
+            category,
+            resList.flatMap((resource) => eventsByResource.get(resource.id) ?? []),
+          ]),
+      ),
+    [groups, collapsedCategories, eventsByResource],
+  )
   // #709 — empilage en rangées (maquette `layoutLane`, gap mobile 10 px) ; le `⋯` qui suit
   // chaque occurrence est réservé, sinon il se poserait sur la suivante de la rangée.
   const laneLayouts = useMemo(
@@ -362,14 +383,14 @@ export function useTimelineMobileState(
     const model = (variant: MobileVariant) =>
       buildVerticalModel(
         groups,
-        {},
+        collapsedCategories,
         viewport.metrics,
         (resource) =>
           viewport.metrics.laneHeight +
           laneExtraHeightPx(laneLayouts.get(resource.id)?.rows ?? 1, LANE_ROW_PITCH_PX[variant]),
       )
     return { portrait: model('portrait'), landscape: model('landscape') }
-  }, [groups, viewport.metrics, laneLayouts])
+  }, [groups, collapsedCategories, viewport.metrics, laneLayouts])
   const verticalBand =
     verticalModels.portrait.visibleLaneCount >= LANE_VIRTUALIZATION_MIN_ROWS
       ? viewport.vertical
@@ -574,6 +595,8 @@ export function useTimelineMobileState(
     eventsByResource,
     recurrenceByResource,
     resourcesByCategory,
+    collapsedCategories,
+    collapsedCategoryEvents,
     buckets,
     weekendSegments,
     todayLeftPx,
@@ -583,6 +606,7 @@ export function useTimelineMobileState(
     viewportRatio,
     scrollPx,
     clientPx,
+    toggleCategory,
     zoomIn,
     zoomOut,
     onScroll,
