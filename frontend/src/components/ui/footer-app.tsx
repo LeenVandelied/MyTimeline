@@ -39,8 +39,11 @@ export function AppFooter({ compact = false }: { compact?: boolean }) {
 
           Effet visible : en `de` sous ~384 px les deux liens passent sur deux
           lignes centrées au lieu de déborder. Inchangé partout ailleurs.
+
+          #865 : au texte agrandi, un seul libellé allemand dépasse 320 px. `anywhere` réduit la
+          largeur minimale des liens (enfants flex), ce que `break-words` ne fait pas.
         */}
-        <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 md:mt-0">
+        <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-center [overflow-wrap:anywhere] md:mt-0">
           <Link href={`/${locale}/terms`} className="hover:text-ink transition-colors">
             {t('common.footer.termsOfService')}
           </Link>

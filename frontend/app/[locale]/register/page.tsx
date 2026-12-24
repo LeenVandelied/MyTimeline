@@ -24,6 +24,8 @@ import { createRegisterFormSchema, type RegisterFormValues } from '@/lib/schemas
 import { AuthCornerControls } from '@/components/auth/AuthCornerControls'
 import { AuthSplitLayout } from '@/components/auth/AuthSplitLayout'
 import { AppFooter } from '@/components/ui/footer-app'
+import { cn } from '@/lib/utils'
+import { WRAPPING_BUTTON } from '@/lib/wrappingButton'
 import { useTranslations } from 'next-intl'
 
 export default function RegisterPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -206,7 +208,10 @@ export default function RegisterPage({ params }: { params: Promise<{ locale: str
 
             <Button
               type="submit"
-              className="bg-accent text-accent-ink hover:bg-accent-hover w-full"
+              className={cn(
+                'bg-accent text-accent-ink hover:bg-accent-hover w-full',
+                WRAPPING_BUTTON,
+              )}
               disabled={loading}
               aria-busy={loading}
               data-testid="register-submit"

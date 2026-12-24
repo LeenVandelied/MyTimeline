@@ -39,7 +39,7 @@ export function LegalTableOfContents({ sections, label, t, testId }: LegalTableO
       data-testid={testId}
       className="bg-surface border-rule mb-8 rounded-lg border p-6"
     >
-      <h2 className="mb-4 text-lg font-semibold">{label}</h2>
+      <h2 className="mb-4 text-lg font-semibold break-words">{label}</h2>
       <ol className="space-y-2">
         {sections.map((section, index) => (
           <li key={section.id} className="flex gap-3">
@@ -62,7 +62,7 @@ export function LegalTableOfContents({ sections, label, t, testId }: LegalTableO
               // du DS (`ds/tokens/base.css`, `@layer base`) s'applique tout
               // seul : il n'y a AUCUNE classe de focus à poser.
               // `rounded-sm` est conservé — il donne sa forme à ce contour.
-              className="text-ink-muted hover:text-ink rounded-sm underline-offset-4 hover:underline"
+              className="text-ink-muted hover:text-ink min-w-0 rounded-sm break-words underline-offset-4 hover:underline"
             >
               {t(section.titleKey)}
             </a>
