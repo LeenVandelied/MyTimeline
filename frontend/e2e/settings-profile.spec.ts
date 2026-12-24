@@ -174,7 +174,22 @@ test.describe('Réglages — Profil : avatar + champs', () => {
     // Nouveau nom unique par run (borné 20) : PATCH /me modifie SEULEMENT `name`.
     const newName = `N${Date.now().toString().slice(-8)}`.slice(0, 20)
     await page.getByTestId('profile-name').fill(newName)
+
+    // Recharger avant la réponse peut interrompre l'enregistrement : on l'attend.
+    const mePatch = page.waitForResponse(
+      (res) => /\/api\/me$/.test(res.url()) && res.request().method() === 'PATCH',
+      { timeout: 15_000 },
+    )
+
     await page.getByTestId('profile-submit').click()
+
+    const patchResp = await mePatch
+    expect(
+      patchResp.status(),
+      `PATCH /api/me attendu 200 ; reçu ${patchResp.status()} — ` +
+        `429 = plafond de 10/min par IP, 409 = nom d'utilisateur pris, ` +
+        `5xx = backend, timeout = aucun PATCH émis.`,
+    ).toBe(200)
 
     // Persistance : après reload, la valeur vient du backend (PATCH /me a réussi).
     await page.reload()
