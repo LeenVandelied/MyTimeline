@@ -122,6 +122,20 @@ restauration d'une session existante au montage (`GET /api/auth/me` sur cookie) 
   compte (pas d'appel si la valeur est déjà celle du compte). Un `PUT` en échec laisse le
   thème local appliqué, sans retour arrière visuel ni message bloquant.
 
+> **Précisé le 2026-12-24 (décision du porteur) : quel thème local est adoptable.** Un compte
+> sans préférence n'adopte qu'un thème **choisi sans compte connecté**. La phrase ci-dessus
+> « next-themes ne l'écrit que sur un choix » est inexacte : la clé `theme` est aussi écrite
+> quand la préférence d'un compte est appliquée localement, sa présence ne dit donc pas
+> l'origine du thème.
+>
+> - La marque `theme-from-account` (`localStorage`, sans identifiant de compte ni donnée
+>   personnelle) signale un thème venu d'un compte : appliqué depuis sa préférence, ou choisi
+>   pendant qu'un compte est connecté. Un choix fait sans compte connecté la retire.
+>   `hooks/useThemeChoice.ts` la lit et l'écrit.
+> - Les thèmes enregistrés avant ce changement n'ont pas de marque : ils restent adoptables,
+>   comme auparavant, quelle que soit leur origine.
+> - L'affichage après déconnexion ne change pas : le thème local n'est pas effacé.
+
 `register` n'est pas un point d'arbitrage : l'inscription n'ouvre pas de session (aucun cookie
 posé, l'écran renvoie vers la connexion) — l'arbitrage a lieu au login qui suit.
 

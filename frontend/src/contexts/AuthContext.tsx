@@ -20,7 +20,8 @@ import { updatePreferences } from '@/services/userService'
 import { HANDLES_SERVER_ERROR_INLINE } from '@/services/inlineErrorHandling'
 import {
   ThemePersistenceContext,
-  readStoredThemeChoice,
+  markThemeOrigin,
+  readAdoptableThemeChoice,
   useApplyAccountTheme,
   type ThemeChoice,
   type ThemeChoicePersister,
@@ -60,9 +61,10 @@ function safeErrorMessage(error: unknown): string {
  * #653 — PRÉFÉRENCE DE THÈME DU COMPTE (ADR-010, BR-AUT-013).
  *  - ARBITRAGE à la CONNEXION EXPLICITE seulement (succès de `login`), jamais à
  *    la restauration de session au montage : si le compte porte une préférence,
- *    elle est appliquée localement SANS réécriture ; sinon un choix local
- *    EXPLICITE (clé next-themes présente) est posé sur le compte ; sinon rien
- *    (le compte reste `null`). `register` n'ouvre pas de session (le backend ne
+ *    elle est appliquée localement SANS réécriture ; sinon un thème choisi sans
+ *    compte connecté est posé sur le compte ; sinon rien (le compte reste
+ *    `null`). Un thème appliqué ou choisi pendant la session d'un compte n'est
+ *    pas adopté par un autre (`markThemeOrigin`). `register` n'ouvre pas de session (le backend ne
  *    pose aucun cookie, l'écran renvoie vers /login) : l'arbitrage a lieu au
  *    login qui suit.
  *  - ENSUITE, `persistThemeChoice` (injecté dans `useThemeChoice` via
@@ -186,6 +188,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const themePersister = useCallback<ThemeChoicePersister>(
     (choice) => {
+      markThemeOrigin(userRef.current !== null)
       void persistThemeChoice(choice)
     },
     [persistThemeChoice],
@@ -197,8 +200,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * que pour un utilisateur authentifié) et que le premier doit le précéder :
    *  1. `applyAccountThemeAtLogin` (avant publication) : le compte porte une
    *     préférence → appliquée localement, JAMAIS réécrite ;
-   *  2. `adoptLocalThemeAtLogin` (après) : compte sans préférence → le choix
-   *     local EXPLICITE devient celui du compte ; sans choix local, rien.
+   *  2. `adoptLocalThemeAtLogin` (après) : compte sans préférence → le thème
+   *     choisi sans compte connecté devient celui du compte ; sinon rien.
    */
   const applyAccountThemeAtLogin = useCallback(
     (account: User) => {
@@ -210,8 +213,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const adoptLocalThemeAtLogin = useCallback(
     async (account: User): Promise<void> => {
       if (account.themePreference !== null) return
-      const local = readStoredThemeChoice()
-      if (local === null) return // aucun choix nulle part : le compte reste `null`
+      const local = readAdoptableThemeChoice()
+      if (local === null) return // rien à adopter : le compte reste `null`
       await persistThemeChoice(local)
     },
     [persistThemeChoice],
