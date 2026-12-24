@@ -272,8 +272,13 @@ function assertNoCollision(
   }
   // 2. Hit-test réel : au bord droit du libellé, c'est le libellé (ou le fond), pas la voisine.
   expect(m.hitAtRightEdge, `${tag} elementFromPoint au bord droit du libellé`).not.toBe(ctx.next)
-  // 3. Le titre complet reste accessible quand le libellé est coupé.
-  expect(m.titleAttr, `${tag} title = titre complet`).toBe(ctx.owner)
+  // 3. Titre complet d'un libellé coupé : dans la bulle de la frise large, donc pas de `title`
+  // natif (#599) ; les frises téléphone, sans bulle, gardent le leur.
+  if (ctx.where.startsWith('mobile')) {
+    expect(m.titleAttr, `${tag} title = titre complet`).toBe(ctx.owner)
+  } else {
+    expect(m.titleAttr, `${tag} pas de title natif`).toBeNull()
+  }
 }
 
 test.describe('#746 frise desktop — aucun libellé ne chevauche l’occurrence suivante', () => {
