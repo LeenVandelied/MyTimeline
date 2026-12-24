@@ -114,6 +114,8 @@ if (typeof window !== 'undefined') {
  * `/auth/refresh` : l'échec est absorbé par `refreshToken()`. Un renouvellement
  * simultané dans deux onglets donne un 401 à l'un alors que la session reste valide
  * (ADR-012). Une vraie expiration reste signalée par les endpoints de données.
+ * L'exclusion vaut pour tous les statuts de cette route. La bannière réseau reste
+ * alimentée par les délais dépassés et les 5xx.
  */
 const INLINE_AUTH_ENDPOINTS = [
   '/auth/login',

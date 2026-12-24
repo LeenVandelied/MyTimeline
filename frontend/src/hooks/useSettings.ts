@@ -43,7 +43,10 @@ export function useSettings() {
 
   const changePasswordMutation = useMutation<void, unknown, ChangePasswordPayload>({
     mutationFn: (payload) => changePassword(payload),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all }),
+    onSuccess: () => {
+      // Promesse non retournée : la confirmation n'attend pas le rechargement des sessions.
+      queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all })
+    },
   })
 
   /**

@@ -34,8 +34,8 @@ export interface AuthContextType {
    */
   refreshUser: () => Promise<void>
   /**
-   * Vide le user en mémoire, sans appel réseau. À utiliser quand le serveur a déjà
-   * mis fin à la session, par exemple après une réinitialisation du mot de passe.
+   * Vide le user en mémoire, sans appel réseau et sans toucher au cookie, pour que
+   * la page de connexion affiche son formulaire après une réinitialisation.
    */
   clearUser: () => void
   loading: boolean
