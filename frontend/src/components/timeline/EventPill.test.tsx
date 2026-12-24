@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EventPill } from './EventPill'
-import { makePositionedEvent } from './fixtures'
+import { makePositionedEvent, withTimelineIntl } from './fixtures'
+import { TimelineView } from './TimelineView'
 import { INK_DARK, INK_LIGHT } from '@/lib/color'
 import { DEFAULT_COLOR } from '@/types/event'
 import { isPastEvent } from '../products/isPastEvent'
@@ -412,7 +413,7 @@ describe('EventPill', () => {
 })
 
 describe('#746 EventPill — libellés bornés à leur réserve d’empilage', () => {
-  it('pin : `--mt-label-max` = emprise − 11 px, `title` = titre complet', () => {
+  it('pin : `--mt-label-max` = emprise − 11 px, pas de `title` natif', () => {
     const title = 'Steuererklärung für das Geschäftsjahr abgeben'
     render(
       <EventPill
@@ -431,11 +432,11 @@ describe('#746 EventPill — libellés bornés à leur réserve d’empilage', (
       />,
     )
     const label = screen.getByTestId('timeline-event').querySelector('.mt-evt-pin__label')
-    expect(label).toHaveAttribute('title', title)
+    expect(label).not.toHaveAttribute('title')
     expect((label as HTMLElement).style.getPropertyValue('--mt-label-max')).toBe('169px')
   })
 
-  it('libellé extérieur : `--mt-label-max` = réserve − écart 6 px, `title` complet', () => {
+  it('libellé extérieur : `--mt-label-max` = réserve − écart 6 px, pas de `title` natif', () => {
     render(
       <EventPill
         event={makePositionedEvent({ color: '#787878', labelTrailPx: 120 })}
@@ -444,7 +445,7 @@ describe('#746 EventPill — libellés bornés à leur réserve d’empilage', (
       />,
     )
     const outside = screen.getByTestId('timeline-event-outside-label')
-    expect(outside).toHaveAttribute('title', 'Péremption')
+    expect(outside).not.toHaveAttribute('title')
     expect(outside.style.getPropertyValue('--mt-label-max')).toBe('114px')
     expect(outside.style.left).toBe(`${40 + 120 + 6}px`)
   })
@@ -459,6 +460,82 @@ describe('#746 EventPill — libellés bornés à leur réserve d’empilage', (
     )
     const outside = screen.getByTestId('timeline-event-outside-label')
     expect(outside.style.getPropertyValue('--mt-label-max')).toBe('')
+  })
+})
+
+describe('#599 EventPill — une seule bulle, celle de la frise', () => {
+  it('leaves the full title to the bubble, without native title attribute', async () => {
+    const pinTitle = 'Steuererklärung für das Geschäftsjahr abgeben'
+    const barTitle = 'Renouvellement du contrat d’assurance habitation'
+    const base = { productId: 'prod-1', productName: 'Maison', category: 'Logement' }
+    render(
+      withTimelineIntl(() => (
+        <TimelineView
+          events={[
+            {
+              id: 'pin',
+              title: pinTitle,
+              start: '2026-07-20',
+              end: '2026-07-20',
+              allDay: true,
+              resourceId: 'prod-1',
+              color: '#3B62D4',
+              extendedProps: { ...base, type: 'single' },
+            },
+            // Contraste insuffisant dans la barre : le nom passe dans le libellé extérieur.
+            {
+              id: 'bar',
+              title: barTitle,
+              start: '2026-07-10',
+              end: '2026-07-12',
+              allDay: true,
+              resourceId: 'prod-1',
+              color: '#787878',
+              extendedProps: { ...base, type: 'duration' },
+            },
+          ]}
+          resources={[{ id: 'prod-1', title: 'Maison', category: 'Logement' }]}
+          locale="fr-FR"
+          today={new Date(2026, 6, 15)}
+        />
+      )),
+    )
+    const user = userEvent.setup()
+    for (const title of [pinTitle, barTitle]) {
+      const pill = screen
+        .getAllByTestId('timeline-event')
+        .find((el) => el.getAttribute('data-event-title') === title)!
+      await user.hover(pill)
+      await waitFor(() =>
+        expect(screen.queryByTestId('timeline-event-tooltip'), title).toBeInTheDocument(),
+      )
+      await waitFor(() =>
+        expect(screen.getByTestId('timeline-event-tooltip')).toHaveTextContent(title),
+      )
+      expect(pill).not.toHaveAttribute('title')
+      expect(pill.querySelector('[title]')).toBeNull()
+    }
+
+    // Le nom écrit à côté de la barre ouvre la même bulle, qui reste en passant à la barre.
+    const bar = screen
+      .getAllByTestId('timeline-event')
+      .find((el) => el.getAttribute('data-event-title') === barTitle)!
+    const label = screen.getByTestId('timeline-event-outside-label')
+    await user.unhover(bar)
+    await waitFor(() =>
+      expect(screen.queryByTestId('timeline-event-tooltip')).not.toBeInTheDocument(),
+    )
+    await user.hover(label)
+    await waitFor(() =>
+      expect(screen.queryByTestId('timeline-event-tooltip'), 'survol du nom').toBeInTheDocument(),
+    )
+    expect(screen.getByTestId('timeline-event-tooltip')).toHaveTextContent(barTitle)
+    expect(label.closest('[title]')).toBeNull()
+
+    await user.hover(bar)
+    // Plus long que le délai de grâce de la bulle.
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 600)))
+    expect(screen.getByTestId('timeline-event-tooltip')).toHaveTextContent(barTitle)
   })
 })
 

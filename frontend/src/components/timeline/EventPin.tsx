@@ -36,13 +36,15 @@ export const EventPinContent: React.FC<{
    * plafond CSS historique (240 px).
    */
   labelMaxPx?: number
-}> = ({ title, recurring = false, labelMaxPx }) => (
+  /** #599 — `false` sur la frise large : sa bulle donne déjà le titre complet. */
+  nativeTitle?: boolean
+}> = ({ title, recurring = false, labelMaxPx, nativeTitle = true }) => (
   <>
     <span className="mt-evt-pin" aria-hidden="true" />
     {/* #746 — `title` : le titre complet reste lisible au survol quand il est coupé. */}
     <span
       className="mt-evt-pin__label"
-      title={title}
+      title={nativeTitle ? title : undefined}
       style={
         labelMaxPx === undefined ? undefined : { ['--mt-label-max' as string]: `${labelMaxPx}px` }
       }

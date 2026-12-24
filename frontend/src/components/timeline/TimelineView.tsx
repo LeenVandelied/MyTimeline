@@ -31,6 +31,8 @@ import {
 import { Minimap } from './Minimap'
 import { EventDrawer } from './EventDrawer'
 import { EventPill } from './EventPill'
+import { EventTooltip, type EventTooltipHandle } from './EventTooltip'
+import type { EventDetailsTranslator } from './event-details'
 import {
   MAX_PX_PER_DAY,
   MIN_PX_PER_DAY,
@@ -556,7 +558,7 @@ interface TimelineLaneRowProps {
   locale: string
   /** #812 — jour de référence de l'état « passé » des pastilles. */
   today: Date
-  t: (key: string) => string
+  t: EventDetailsTranslator
   onToggle: (resourceId: string) => void
   onSelect: (event: PositionedEvent) => void
   onPillKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>, lane: number, evt: number) => void
@@ -734,7 +736,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   // DOIVENT changer) : aucune frame de scroll ne l'invalide. Le libellé rendu reste
   // celui du `t` courant — une ref écrite en effet l'aurait au contraire PÉRIMÉ d'un
   // rendu sur une lane re-rendue dans la même passe qu'un changement de locale.
-  const translate = useCallback((key: string) => t(key), [t])
+  const translate = useCallback<EventDetailsTranslator>((key, values) => t(key, values), [t])
   // #593 — zoom CONTINU (px/jour) ; les frises mobiles gardent `zoomReducer` à paliers.
   const [zoom, dispatch] = useReducer(continuousZoomReducer, initialContinuousZoomState)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
@@ -771,6 +773,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
+  const tooltipRef = useRef<EventTooltipHandle>(null)
   const [viewportStart, setViewportStart] = useState(0)
 
   const now = useMemo(() => today ?? new Date(), [today])
@@ -1762,7 +1765,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
   // Raccourcis clavier globaux (T/[/]/+/-/F/Échap/?). Ignore quand un champ a le
   // focus (saisie utilisateur) ou qu'une couche modale recouvre la frise. Échap
-  // ferme le drawer en priorité.
+  // ferme une seule chose : bulle, panneau « Filtres », drawer, puis plein écran.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // #672 — COUCHE MODALE PAR-DESSUS LA FRISE. Le panneau de création du shell
@@ -1792,7 +1795,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         // #729 — une liste Radix se démonte sans délai : absente du DOM, elle échappe à la
         // garde ci-dessus. Son Échap, déjà consommé en capture, ne ferme rien d'autre.
         if (e.defaultPrevented) return
-        // #592 — le panneau superposé de la sidebar (< 1024 px) passe en premier :
+        // #599 — la bulle d'un événement d'abord, sans rien fermer d'autre.
+        if (tooltipRef.current?.dismiss()) return
+        // #592 — puis le panneau superposé de la sidebar (< 1024 px), avant le drawer :
         // c'est l'élément ouvert le plus récent, et le focus revient à son bouton.
         if (sidebarPanelOpen) closeSidebarPanel()
         else if (selected) setSelected(null)
@@ -2266,6 +2271,16 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
           </span>
         </div>
       )}
+
+      <EventTooltip
+        ref={tooltipRef}
+        rootRef={rootRef}
+        scrollRef={scrollRef}
+        lines={navLanes}
+        gutterPx={LANE_TRACK_OFFSET_PX}
+        locale={locale}
+        t={translate}
+      />
 
       {/* #712 — « Éditer » ouvre `EventFormDrawer` via `TimelineEditHost`, monté HORS
           de `rootRef` (comme le toaster qui confirmera l'enregistrement, #621) : on
