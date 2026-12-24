@@ -77,9 +77,20 @@ function expectRing(label: string, rings: Rings, minPx: number): void {
   }
 }
 
-async function measureMobileSettings(page: Page, minPx: number, mode: string): Promise<void> {
+/** Sans densité réellement appliquée, la mesure serait celle d'un écran ordinaire. */
+async function expectDensity(page: Page, density: number): Promise<void> {
+  expect(await page.evaluate(() => window.devicePixelRatio), "densité d'écran").toBe(density)
+}
+
+async function measureMobileSettings(
+  page: Page,
+  minPx: number,
+  mode: string,
+  density = 1,
+): Promise<void> {
   await page.setViewportSize(PHONE)
   await openSettingsPage(page)
+  await expectDensity(page, density)
   const check = async (label: string, target: Locator): Promise<void> => {
     await tabTo(page, target)
     expectRing(label, await measure(page, `${mode} ${label}`, target), minPx)
@@ -152,8 +163,10 @@ async function measureSelector(
   id: SelectorLocationId,
   minPx: number,
   mode: string,
+  density: number,
 ): Promise<void> {
   const trigger = await OPEN_LOCATION[id](page)
+  await expectDensity(page, density)
   await tabTo(page, trigger)
   expectRing('bouton', await measure(page, `${mode} ${id} bouton`, trigger), minPx)
   const highlighted = await openLanguages(page, trigger)
@@ -166,11 +179,15 @@ const APP_IDS: readonly SelectorLocationId[] = ['sidebar', 'dashboardDrawer']
 const PUBLIC_IDS = LOCATION_IDS.filter((id) => !APP_IDS.includes(id))
 
 /** Un test par emplacement, dans la session qui lui convient. */
-function selectorTests(minPx: number, mode: string, prepare?: (page: Page) => Promise<void>): void {
+function selectorTests(
+  minPx: number,
+  mode: string,
+  { prepare, density = 1 }: { prepare?: (page: Page) => Promise<void>; density?: number } = {},
+): void {
   const declare = (id: SelectorLocationId): void => {
     test(`sélecteur de langue : ${MEASURED_SELECTOR_LOCATIONS[id].label}`, async ({ page }) => {
       await prepare?.(page)
-      await measureSelector(page, id, minPx, mode)
+      await measureSelector(page, id, minPx, mode, density)
     })
   }
   PUBLIC_IDS.forEach(declare)
@@ -203,7 +220,7 @@ test.describe('#419 — keeps the focus indicator painted under emulated forced 
     await page.emulateMedia({ forcedColors: 'active' })
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true)
   }
-  selectorTests(1, 'T4', forceColors)
+  selectorTests(1, 'T4', { prepare: forceColors })
 
   test('bouton, lien, champ et entrée de menu', async ({ page }) => {
     await forceColors(page)
@@ -269,12 +286,12 @@ for (const deviceScaleFactor of [1.25, 2]) {
   test.describe(`#419 — paints the focus indicator at 3:1 or more at device scale factors 1.25 and 2 : ${deviceScaleFactor}`, () => {
     test.setTimeout(90_000)
     test.use({ deviceScaleFactor })
-    selectorTests(1, `T5@${deviceScaleFactor}`)
+    selectorTests(1, `T5@${deviceScaleFactor}`, { density: deviceScaleFactor })
 
     test.describe('en session', () => {
       test.use({ storageState: sessionState(PROD) })
       test('réglages sur téléphone', async ({ page }) => {
-        await measureMobileSettings(page, 1, `T5@${deviceScaleFactor}`)
+        await measureMobileSettings(page, 1, `T5@${deviceScaleFactor}`, deviceScaleFactor)
       })
     })
   })

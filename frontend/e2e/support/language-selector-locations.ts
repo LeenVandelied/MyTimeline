@@ -5,14 +5,14 @@
  * mesure chaque emplacement) et par `src/components/ui/language-selector.mounts.test.ts`
  * (qui rougit quand le code en monte un de plus).
  *
- * `component` monte `<LanguageSelector>` ; `mountedBy` monte ce composant. Les deux
- * comptent : le coin d'authentification est un seul composant pour quatre écrans.
+ * `component` monte `<LanguageSelector>` ; `route` est le fichier de `app/` qui l'affiche.
+ * Les deux comptent : le coin d'authentification est un seul composant pour quatre écrans.
  * Chemins relatifs à `frontend/`, séparateur `/`.
  */
 export interface SelectorLocation {
   label: string
   component: string
-  mountedBy: string
+  route: string
 }
 
 const AUTH_CORNER = 'src/components/auth/AuthCornerControls.tsx'
@@ -21,43 +21,48 @@ export const MEASURED_SELECTOR_LOCATIONS = {
   register: {
     label: 'inscription',
     component: AUTH_CORNER,
-    mountedBy: 'app/[locale]/register/page.tsx',
+    route: 'app/[locale]/register/page.tsx',
   },
   forgotPassword: {
     label: 'mot de passe oublié',
     component: AUTH_CORNER,
-    mountedBy: 'app/[locale]/forgot-password/page.tsx',
+    route: 'app/[locale]/forgot-password/page.tsx',
   },
   resetPassword: {
     label: 'réinitialisation',
     component: AUTH_CORNER,
-    mountedBy: 'app/[locale]/reset-password/page.tsx',
+    route: 'app/[locale]/reset-password/page.tsx',
   },
   landingHeader: {
     label: "en-tête de l'accueil",
     component: 'src/components/landing/HeaderSection.tsx',
-    mountedBy: 'src/components/pages/HomePage.tsx',
+    route: 'app/[locale]/page.tsx',
   },
   landingMenu: {
     label: "menu mobile de l'accueil",
     component: 'src/components/landing/LandingMobileMenu.tsx',
-    mountedBy: 'src/components/landing/HeaderSection.tsx',
+    route: 'app/[locale]/page.tsx',
   },
   sidebar: {
     label: "barre latérale de l'application",
     component: 'src/components/layout/AppShell.tsx',
-    mountedBy: 'app/[locale]/(app)/layout.tsx',
+    route: 'app/[locale]/(app)/layout.tsx',
   },
   dashboardDrawer: {
     label: 'tiroir mobile du tableau de bord',
     component: 'src/components/dashboard/MobileDrawer.tsx',
-    mountedBy: 'app/[locale]/(app)/dashboard/page.tsx',
+    route: 'app/[locale]/(app)/dashboard/page.tsx',
   },
 } as const satisfies Record<string, SelectorLocation>
 
 export type SelectorLocationId = keyof typeof MEASURED_SELECTOR_LOCATIONS
 
-/** Connexion : mesurée une fois au sprint 58, hors de la spec #419. */
-export const PREVIOUSLY_MEASURED_LOCATIONS: readonly SelectorLocation[] = [
-  { label: 'connexion', component: AUTH_CORNER, mountedBy: 'app/[locale]/login/page.tsx' },
+/** Emplacements que la spec #419 ne mesure pas, chacun avec sa raison. */
+export const PREVIOUSLY_MEASURED_LOCATIONS: ReadonlyArray<SelectorLocation & { reason: string }> = [
+  {
+    label: 'connexion',
+    component: AUTH_CORNER,
+    route: 'app/[locale]/login/page.tsx',
+    reason: 'mesurée au sprint 58, avec le même composant que les trois autres écrans du coin',
+  },
 ]
