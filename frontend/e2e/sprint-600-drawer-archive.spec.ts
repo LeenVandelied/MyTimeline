@@ -60,7 +60,10 @@ async function startServer(page: Page, archived = false): Promise<Server> {
     const body = request.postDataJSON() as { archived?: boolean; version?: number } | null
     server.writes.push({ method: request.method(), body })
     const known = server.products[0].events.includes(server.target)
-    if (!known) {
+    if (request.method() === 'DELETE') {
+      server.products[0].events = server.products[0].events.filter((e) => e !== server.target)
+      await route.fulfill({ status: 204 })
+    } else if (!known) {
       await route.fulfill({ status: 404, json: { message: 'Not found' } })
     } else if (body?.version !== server.target.version) {
       await route.fulfill({
@@ -264,6 +267,101 @@ test.describe('#600 — fiche complète et archivage depuis le détail', () => {
     await page.getByTestId('event-archive-cancel').click()
     await expect(dialog(page)).toHaveCount(0)
     await expectFocusOnTimeline(page)
+  })
+
+  // La frise du produit disparaît avec son dernier événement : le focus va à son titre.
+  const LAST_EVENT: { how: string; archived: boolean; act: (page: Page) => Promise<void> }[] = [
+    {
+      how: 'archivé depuis le détail, au clavier',
+      archived: false,
+      act: async (page) => {
+        await pill(page, TARGET).focus()
+        await page.keyboard.press('Enter')
+        await expect(page.getByTestId('timeline-drawer-close')).toBeFocused()
+        await page.keyboard.press('Tab')
+        await page.keyboard.press('Enter')
+        await expect(page.getByTestId('event-archive-cancel')).toBeFocused()
+        await page.keyboard.press('Tab')
+        await page.keyboard.press('Enter')
+      },
+    },
+    {
+      how: 'désarchivé depuis le détail',
+      archived: true,
+      act: async (page) => {
+        await openDetail(page)
+        await page.getByTestId('event-drawer-unarchive').click()
+      },
+    },
+    {
+      how: 'désarchivé depuis l’historique',
+      archived: true,
+      act: async (page) => {
+        await page.locator('[data-testid^="product-detail-unarchive-"]').click()
+      },
+    },
+    {
+      how: 'archivé par le formulaire',
+      archived: false,
+      act: async (page) => {
+        await openDetail(page)
+        await page.getByTestId('event-drawer-edit').click()
+        // La case est masquée, c'est son interrupteur (le libellé) qui se clique.
+        await page
+          .getByTestId('event-form-archived-toggle')
+          .locator('xpath=ancestor::label[1]')
+          .click()
+        await page.getByTestId('event-archive-confirm-button').click()
+        await page.getByTestId('event-form-submit').click()
+      },
+    },
+    {
+      how: 'supprimé',
+      archived: false,
+      act: async (page) => {
+        await openDetail(page)
+        await page.getByTestId('event-drawer-edit').click()
+        await page.getByTestId('event-form-delete').click()
+        await page.getByTestId('delete-confirm-button').click()
+      },
+    },
+  ]
+  for (const { how, archived, act } of LAST_EVENT) {
+    test(`dernier événement du produit ${how} : focus sur le titre de la frise`, async ({
+      page,
+    }) => {
+      const server = await startServer(page, archived)
+      server.products[0].events.splice(1, 1)
+      await page.goto(`/fr/products/${stubProductId(1)}`, { waitUntil: 'domcontentloaded' })
+      if (archived) await page.getByTestId('product-detail-filter-archived').click()
+      await expect(pill(page, TARGET)).toBeVisible()
+
+      await act(page)
+
+      const title = page.getByRole('heading', { name: 'Frise du produit' })
+      await expect(page.getByTestId('product-detail-timeline-empty')).toBeVisible()
+      await expect(title).toBeFocused()
+      await page.waitForTimeout(SETTLE_MS)
+      await expect(title).toBeFocused()
+      if (how.endsWith('clavier')) {
+        await expect(title).toHaveCSS('outline-style', 'solid')
+        await expect(title).toHaveCSS('outline-width', '2px')
+      }
+    })
+  }
+
+  test('changer de filtre vide la frise du produit et laisse le focus sur l’onglet', async ({
+    page,
+  }) => {
+    await startServer(page)
+    await page.goto(`/fr/products/${stubProductId(1)}`, { waitUntil: 'domcontentloaded' })
+    await expect(pill(page, TARGET)).toBeVisible()
+
+    await page.getByTestId('product-detail-filter-archived').click()
+
+    await expect(page.getByTestId('product-detail-timeline-empty')).toBeVisible()
+    await page.waitForTimeout(SETTLE_MS)
+    await expect(page.getByRole('tab', { selected: true })).toBeFocused()
   })
 
   for (const archived of [false, true]) {
