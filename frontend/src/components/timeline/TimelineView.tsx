@@ -20,6 +20,7 @@ import {
   buildEventAriaLabel,
   categoryColorsOf,
   countEventsByCategory,
+  flagOf,
   groupResourcesByCategory,
 } from './lib'
 import {
@@ -752,7 +753,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   // #349 — Bascules d'accordéon stabilisées (mise à jour fonctionnelle → aucune
   // dépendance) : elles sont des props des composants mémoïsés.
   const toggleCategory = useCallback((category: string) => {
-    setCollapsed((prev) => ({ ...prev, [category]: !(prev[category] ?? false) }))
+    setCollapsed((prev) => ({ ...prev, [category]: !flagOf(prev, category) }))
   }, [])
   const toggleResource = useCallback((resourceId: string) => {
     setCollapsedResources((prev) => ({ ...prev, [resourceId]: !(prev[resourceId] ?? false) }))
@@ -765,7 +766,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   // `toggleCategory`) : c'est une prop de la sidebar mémoïsée.
   const [hiddenCats, setHiddenCats] = useState<Record<string, boolean>>({})
   const toggleHiddenCategory = useCallback((category: string) => {
-    setHiddenCats((prev) => ({ ...prev, [category]: !(prev[category] ?? false) }))
+    setHiddenCats((prev) => ({ ...prev, [category]: !flagOf(prev, category) }))
   }, [])
   const scrollRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
@@ -855,14 +856,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   // identité que `groups` (aucune mémoïsation aval invalidée).
   const hiddenResourceIds = useMemo(() => {
     const ids = new Set<string>()
-    for (const r of resources) if (hiddenCats[r.category] ?? false) ids.add(r.id)
+    for (const r of resources) if (flagOf(hiddenCats, r.category)) ids.add(r.id)
     return ids
   }, [resources, hiddenCats])
   const visibleGroups = useMemo(
     () =>
       hiddenResourceIds.size === 0
         ? groups
-        : groups.filter(([category]) => !(hiddenCats[category] ?? false)),
+        : groups.filter(([category]) => !flagOf(hiddenCats, category)),
     [groups, hiddenCats, hiddenResourceIds],
   )
 
@@ -878,7 +879,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   const collapsedCategoryEvents = useMemo(() => {
     const byCategory = new Map<string, PositionedEvent[]>()
     for (const [category, resList] of visibleGroups) {
-      if (!(collapsed[category] ?? false)) continue
+      if (!flagOf(collapsed, category)) continue
       const all: PositionedEvent[] = []
       for (const resource of resList) {
         const laneEvents = eventsByResource.get(resource.id)
@@ -1011,7 +1012,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     const lines: Array<{ resourceId: string; row: number; events: PositionedEvent[] }> = []
     const line0ByResource = new Map<string, number>()
     for (const [category, resList] of visibleGroups) {
-      if (collapsed[category] ?? false) continue
+      if (flagOf(collapsed, category)) continue
       for (const resource of resList) {
         // #195 — Une lane produit collapsée n'a plus de pastilles rendues → on
         // l'exclut aussi de la nav clavier (comme les catégories collapsées),
@@ -1245,7 +1246,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
             name,
             color: categoryColors[name] ?? null,
             eventCount: eventCounts[name] ?? 0,
-            hidden: hiddenCats[name] ?? false,
+            hidden: flagOf(hiddenCats, name),
           }))
         : [],
     [isScreen, groups, categoryColors, eventCounts, hiddenCats],
@@ -1557,7 +1558,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     if (!el) return false
     const displayed: string[] = []
     for (const [category, resList] of visibleGroups) {
-      const categoryCollapsed = collapsed[category] ?? false
+      const categoryCollapsed = flagOf(collapsed, category)
       for (const resource of resList) {
         if (categoryCollapsed || !(collapsedResources[resource.id] ?? false)) {
           displayed.push(resource.id)
@@ -1904,7 +1905,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
   // #592 — `visibleGroups` : une catégorie masquée n'a ni en-tête ni lanes.
   const renderGroups = visibleGroups.map(([category, resList]) => {
-    const isCollapsed = collapsed[category] ?? false
+    const isCollapsed = flagOf(collapsed, category)
     // #601 — Résumé plié, fenêtré sur la MÊME bande horizontale que les lanes
     // (une catégorie peut agréger des centaines d'événements).
     let summary = NO_EVENTS

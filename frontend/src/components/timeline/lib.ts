@@ -228,9 +228,19 @@ export function formatDayParts(date: Date, locale: string): { weekday: string; d
   return { weekday: pick('weekday'), day: pick('day') || String(date.getDate()) }
 }
 
+// Les noms de catégorie sont saisis : `constructor` ou `__proto__` ne doivent rien hériter
+// d'`Object.prototype`. Tables sans prototype, états lus en propriété propre.
+export function nameTable<T>(): Record<string, T> {
+  return Object.create(null) as Record<string, T>
+}
+
+export function flagOf(flags: Record<string, boolean>, name: string): boolean {
+  return Object.prototype.hasOwnProperty.call(flags, name) && flags[name]
+}
+
 /** Groupe les ressources par catégorie (ordre d'insertion préservé). */
 export function groupResourcesByCategory(resources: Resource[]): Record<string, Resource[]> {
-  const grouped: Record<string, Resource[]> = {}
+  const grouped = nameTable<Resource[]>()
   for (const r of resources) {
     if (!grouped[r.category]) grouped[r.category] = []
     grouped[r.category].push(r)
@@ -251,7 +261,7 @@ export function groupResourcesByCategory(resources: Resource[]): Record<string, 
  * telle quelle).
  */
 export function categoryColorsOf(resources: Resource[]): Record<string, string | null> {
-  const colors: Record<string, string | null> = {}
+  const colors = nameTable<string | null>()
   for (const r of resources) {
     const current = colors[r.category]
     if (current == null) colors[r.category] = r.categoryColor ?? null
@@ -272,7 +282,7 @@ export function countEventsByCategory(
   resources: Resource[],
 ): Record<string, number> {
   const categoryOf = new Map<string, string>()
-  const counts: Record<string, number> = {}
+  const counts = nameTable<number>()
   for (const r of resources) {
     categoryOf.set(r.id, r.category)
     if (counts[r.category] === undefined) counts[r.category] = 0
