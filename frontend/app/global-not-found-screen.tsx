@@ -144,9 +144,8 @@ function resolveLocale(): Locale {
  * invalide ou une sonde en cours laissent l'état anonyme, en silence.
  *
  * `fetch` direct, ni `apiClient` ni `authService` : importer `apiClient` sur ce document
- * sans providers armerait le minuteur de rafraîchissement de 6 h (dont un 401 sur
- * `/auth/refresh` redirige vers la connexion), le store réseau et le poids d'axios,
- * react-hot-toast et Zod. Aucun intercepteur ici, donc aucun toast ni redirection.
+ * sans providers armerait le minuteur de rafraîchissement de 6 h, le store réseau et
+ * le poids d'axios, react-hot-toast et Zod. Aucun intercepteur ici, donc aucun toast ni redirection.
  * `authService.getUserProfile` importe `apiClient` : même raison.
  *
  * Un jeton d'accès expiré avec un rafraîchissement encore valide donne VOLONTAIREMENT

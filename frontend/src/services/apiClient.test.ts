@@ -135,6 +135,44 @@ describe('apiClient response interceptor', () => {
     }
   })
 
+  it('shows no toast and does not redirect on a 401 from /auth/refresh', async () => {
+    // Le renouvellement est géré par son appelant (`refreshToken` rend false) : pas de
+    // signalement global. Une vraie expiration reste signalée par les endpoints de données.
+    const setHref = vi.fn()
+    const originalDescriptor = Object.getOwnPropertyDescriptor(window, 'location')
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: {
+        pathname: '/fr/dashboard',
+        set href(value: string) {
+          setHref(value)
+        },
+      },
+    })
+
+    try {
+      const refreshError = {
+        response: { status: 401 },
+        config: { url: '/api/auth/refresh', method: 'post' },
+      }
+      await expect(rejectionHandler!(refreshError)).rejects.toBe(refreshError)
+
+      expect(toastErrorMock).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(5000)
+      expect(setHref).not.toHaveBeenCalled()
+
+      await expect(rejectionHandler!(makeError(401))).rejects.toBeDefined()
+      expect(toastErrorMock).toHaveBeenCalledTimes(1)
+      vi.advanceTimersByTime(1500)
+      expect(setHref).toHaveBeenCalledWith('/fr/login')
+    } finally {
+      if (originalDescriptor) {
+        Object.defineProperty(window, 'location', originalDescriptor)
+      }
+      vi.useRealTimers()
+    }
+  })
+
   /**
    * #733 — Un 403 = accès refusé à un utilisateur AUTHENTIFIÉ (ownership ou
    * `hasAuthority`), pas une session morte. Toast « accès refusé », AUCUNE

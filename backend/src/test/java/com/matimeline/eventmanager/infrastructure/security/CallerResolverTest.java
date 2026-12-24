@@ -1,7 +1,10 @@
 package com.matimeline.eventmanager.infrastructure.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -16,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -58,6 +62,34 @@ class CallerResolverTest {
         Optional<User> result = resolver().currentUser();
 
         assertThat(result).containsSame(caller);
+    }
+
+    private void authenticateAs(User account) {
+        List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_USER"));
+        CustomUserDetails details = new CustomUserDetails(account, authorities);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(details, null, authorities));
+    }
+
+    @Test
+    void currentUser_rereadsTheAccountById_whenPrincipalIsCustomUserDetails() {
+        UUID id = UUID.randomUUID();
+        User current = new User(id, "Alice", "alice2", "pwd", "ROLE_USER", "a@a.com");
+        when(userService.findDomainUserById(id)).thenReturn(Optional.of(current));
+        authenticateAs(new User(id, "Alice", "alice", "pwd", "ROLE_USER", "a@a.com"));
+
+        assertThat(resolver().currentUser()).containsSame(current);
+        verify(userService, never()).findDomainUserByUsername(anyString());
+    }
+
+    @Test
+    void currentUser_returnsEmpty_whenTheAccountOfThePrincipalIsGone() {
+        UUID id = UUID.randomUUID();
+        when(userService.findDomainUserById(id)).thenReturn(Optional.empty());
+        authenticateAs(new User(id, "Alice", "alice", "pwd", "ROLE_USER", "a@a.com"));
+
+        assertThat(resolver().currentUser()).isEmpty();
+        verify(userService, never()).findDomainUserByUsername(anyString());
     }
 
     @Test

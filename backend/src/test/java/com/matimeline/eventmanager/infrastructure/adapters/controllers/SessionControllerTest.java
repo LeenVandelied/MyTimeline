@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.matimeline.eventmanager.domain.models.User;
 import com.matimeline.eventmanager.domain.ports.services.SessionService;
 import com.matimeline.eventmanager.infrastructure.security.CallerResolver;
+import com.matimeline.eventmanager.infrastructure.security.CurrentJtiResolver;
 import com.matimeline.eventmanager.infrastructure.security.JwtService;
 
 /**
@@ -49,7 +50,8 @@ class SessionControllerTest {
 
     @BeforeEach
     void setUp() {
-        SessionController controller = new SessionController(sessionService, callerResolver, jwtService);
+        SessionController controller = new SessionController(
+                sessionService, callerResolver, new CurrentJtiResolver(jwtService));
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         callerId = UUID.randomUUID();
     }

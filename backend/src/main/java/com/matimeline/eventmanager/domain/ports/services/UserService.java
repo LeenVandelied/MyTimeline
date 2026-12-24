@@ -13,11 +13,13 @@ public interface UserService {
     /**
      * Change le mot de passe de l'utilisateur courant (#70, A8/DIP).
      * Vérifie {@code oldPassword} contre le hash courant puis re-hashe {@code newPassword}.
+     * Dans la même transaction, garde la session portant {@code currentJti} et révoque les
+     * autres sessions du compte ({@code SessionService.revokeOtherSessions}).
      *
      * @throws com.matimeline.eventmanager.domain.exceptions.InvalidCredentialsException
      *         si {@code oldPassword} ne correspond pas au hash courant.
      */
-    void changePassword(User caller, String oldPassword, String newPassword);
+    void changePassword(User caller, String oldPassword, String newPassword, String currentJti);
 
     /**
      * Supprime DÉFINITIVEMENT le compte du {@code caller} (DELETE /api/me, #78, RGPD

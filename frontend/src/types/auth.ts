@@ -34,6 +34,11 @@ export interface AuthContextType {
    */
   refreshUser: () => Promise<void>
   /**
+   * Vide le user en mémoire, sans appel réseau et sans toucher au cookie, pour que
+   * la page de connexion affiche son formulaire après une réinitialisation.
+   */
+  clearUser: () => void
+  /**
    * Reporte sur le user courant le profil rendu par `PATCH /api/me` (name,
    * username, email), sans appel réseau. Ignoré si l'id diffère.
    */

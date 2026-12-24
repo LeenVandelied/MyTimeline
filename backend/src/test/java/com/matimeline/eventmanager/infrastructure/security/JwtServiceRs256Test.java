@@ -71,13 +71,6 @@ class JwtServiceRs256Test {
         return Base64.getEncoder().encodeToString(pair.getPublic().getEncoded());
     }
 
-    private static org.springframework.security.core.userdetails.UserDetails alice() {
-        return org.springframework.security.core.userdetails.User.withUsername("alice")
-                .password("irrelevant")
-                .authorities("ROLE_USER")
-                .build();
-    }
-
     /** Jeton valide de alice (jti, iat, exp), signé par la clé fournie : seule la clé varie entre cas. */
     private static String tokenSignedBy(java.security.PrivateKey signingKey) {
         return Jwts.builder()
@@ -256,7 +249,7 @@ class JwtServiceRs256Test {
         JwtService service = serviceWithPreviousKey(privateKeyBase64, spki(previous));
         String oldToken = tokenSignedBy(previous.getPrivate());
 
-        assertThat(service.validateToken(oldToken, alice()))
+        assertThat(service.validateToken(oldToken))
                 .as("un jeton non expiré signé par la clé précédente reste accepté")
                 .isTrue();
     }
@@ -267,7 +260,7 @@ class JwtServiceRs256Test {
         // Mêmes claims que T5 : seule la clé de signature change.
         String foreign = tokenSignedBy(newKeyPair().getPrivate());
 
-        assertThat(service.validateToken(foreign, alice()))
+        assertThat(service.validateToken(foreign))
                 .as("une clé ni courante ni précédente est refusée")
                 .isFalse();
     }
@@ -342,7 +335,7 @@ class JwtServiceRs256Test {
     void extractJti_withEmptyToken_throwsJwtExceptionNotIllegalArgument() {
         JwtService service = serviceWithKey(privateKeyBase64);
 
-        // extractJti ne renvoie null QUE pour un token null (legacy sans jti) ; une chaîne
+        // extractJti ne renvoie null QUE pour un token null ou sans jti ; une chaîne
         // vide doit suivre le même chemin de parsing que extractUsername, pas un null silencieux.
         assertThatThrownBy(() -> service.extractJti(""))
                 .isInstanceOf(io.jsonwebtoken.JwtException.class)
@@ -352,15 +345,22 @@ class JwtServiceRs256Test {
     @Test
     void validateToken_withEmptyToken_returnsFalse_doesNotThrow() {
         JwtService service = serviceWithKey(privateKeyBase64);
-        org.springframework.security.core.userdetails.UserDetails userDetails =
-                org.springframework.security.core.userdetails.User.withUsername("alice")
-                        .password("irrelevant")
-                        .authorities("ROLE_USER")
-                        .build();
-
         // validateToken catche déjà Exception largement -> false, jamais de propagation.
         // Non-régression explicite après l'ajout de la garde dans parseClaims.
-        assertThat(service.validateToken("", userDetails)).isFalse();
+        assertThat(service.validateToken("")).isFalse();
+    }
+
+    @Test
+    void validateToken_withoutExpiration_returnsFalse() {
+        JwtService service = serviceWithKey(privateKeyBase64);
+        String withoutExpiration = Jwts.builder()
+                .subject("alice")
+                .id(java.util.UUID.randomUUID().toString())
+                .issuedAt(new Date())
+                .signWith(keyPair.getPrivate(), Jwts.SIG.RS256)
+                .compact();
+
+        assertThat(service.validateToken(withoutExpiration)).isFalse();
     }
 
     @Test

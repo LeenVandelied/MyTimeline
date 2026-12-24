@@ -24,6 +24,7 @@ import { createResetPasswordFormSchema, type ResetPasswordFormValues } from '@/l
 import { AuthCornerControls } from '@/components/auth/AuthCornerControls'
 import { AuthSplitLayout } from '@/components/auth/AuthSplitLayout'
 import { AppFooter } from '@/components/ui/footer-app'
+import { useAuth } from '@/hooks/useAuth'
 import { useTranslations } from 'next-intl'
 
 /**
@@ -33,6 +34,7 @@ import { useTranslations } from 'next-intl'
  */
 function ResetPasswordForm({ locale }: { locale: string }) {
   const t = useTranslations()
+  const { clearUser } = useAuth()
   const searchParams = useSearchParams()
   const token = searchParams.get('token') ?? ''
 
@@ -50,6 +52,7 @@ function ResetPasswordForm({ locale }: { locale: string }) {
     setServerError(null)
     try {
       await resetPassword(token, data.newPassword)
+      clearUser()
       setDone(true)
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 400) {
