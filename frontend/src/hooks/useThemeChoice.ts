@@ -119,7 +119,7 @@ export function markThemeOrigin(fromAccount: boolean): void {
     if (fromAccount) window.localStorage.setItem(THEME_FROM_ACCOUNT_KEY, '1')
     else window.localStorage.removeItem(THEME_FROM_ACCOUNT_KEY)
   } catch {
-    // Rien à mémoriser : le thème lui-même n'est pas enregistré non plus.
+    // La marque reste en l'état : le thème s'applique quand même.
   }
 }
 
@@ -146,8 +146,8 @@ export function useApplyAccountTheme(): (choice: ThemeChoice) => void {
   const { setTheme } = useTheme()
   return useCallback(
     (choice: ThemeChoice) => {
-      setTheme(choice)
       markThemeOrigin(true)
+      setTheme(choice)
     },
     [setTheme],
   )

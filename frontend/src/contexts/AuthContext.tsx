@@ -63,10 +63,10 @@ function safeErrorMessage(error: unknown): string {
  *    la restauration de session au montage : si le compte porte une préférence,
  *    elle est appliquée localement SANS réécriture ; sinon un thème choisi sans
  *    compte connecté est posé sur le compte ; sinon rien (le compte reste
- *    `null`). Un thème appliqué ou choisi pendant la session d'un compte n'est
- *    pas adopté par un autre (`markThemeOrigin`). `register` n'ouvre pas de
- *    session (le backend ne pose aucun cookie, l'écran renvoie vers /login) :
- *    l'arbitrage a lieu au login qui suit.
+ *    `null`). Un thème appliqué, choisi pendant la session d'un compte ou
+ *    adopté par lui n'est pas adopté par un autre (`markThemeOrigin`).
+ *    `register` n'ouvre pas de session (le backend ne pose aucun cookie,
+ *    l'écran renvoie vers /login) : l'arbitrage a lieu au login qui suit.
  *  - ENSUITE, `persistThemeChoice` (injecté dans `useThemeChoice` via
  *    `ThemePersistenceContext`) écrit chaque bascule sur le compte si un
  *    utilisateur est authentifié. Échec réseau : log assaini, thème local
@@ -152,8 +152,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   /**
    * #653 — Pose `choice` sur le compte si un utilisateur est authentifié et que
-   * le compte ne le porte pas déjà. Ne lève jamais : l'échec est journalisé
-   * (message assaini, jamais l'objet axios) et le thème local reste appliqué.
+   * le compte ne le porte pas déjà ; renvoie `true` si l'écriture a réussi.
+   * Ne lève jamais : l'échec est journalisé (message assaini, jamais l'objet
+   * axios) et le thème local reste appliqué.
    * 401, 409 (verrou optimiste) et échec réseau sont traités à l'identique :
    * la redirection vers /login sur 401 reste l'affaire de l'intercepteur de
    * `services/apiClient.ts` — ne pas la dupliquer ici (revue S111).
@@ -162,9 +163,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * #838 — la même option tait la bannière `OfflineBanner` sur ce 500 (bus réseau).
    */
   const persistThemeChoice = useCallback(
-    async (choice: ThemeChoice): Promise<void> => {
+    async (choice: ThemeChoice): Promise<boolean> => {
       const owner = userRef.current
-      if (owner === null || accountThemeRef.current === choice) return
+      if (owner === null || accountThemeRef.current === choice) return false
       accountThemeRef.current = choice
       const seq = ++persistSeqRef.current
       try {
@@ -177,6 +178,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (seq === persistSeqRef.current && userRef.current?.id === updated.id) {
           commitUser(updated)
         }
+        return true
       } catch (error) {
         console.error('Theme preference save failed', safeErrorMessage(error))
         // Le compte n'a pas bougé : la valeur attendue redevient la confirmée,
@@ -184,6 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (seq === persistSeqRef.current) {
           accountThemeRef.current = userRef.current?.themePreference ?? null
         }
+        return false
       }
     },
     [commitUser],
@@ -204,7 +207,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    *  1. `applyAccountThemeAtLogin` (avant publication) : le compte porte une
    *     préférence → appliquée localement, JAMAIS réécrite ;
    *  2. `adoptLocalThemeAtLogin` (après) : compte sans préférence → le thème
-   *     choisi sans compte connecté devient celui du compte ; sinon rien.
+   *     choisi sans compte connecté devient celui du compte ; sinon rien. Une
+   *     fois écrit, il n'est plus adoptable par un autre compte.
    */
   const applyAccountThemeAtLogin = useCallback(
     (account: User) => {
@@ -218,7 +222,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (account.themePreference !== null) return
       const local = readAdoptableThemeChoice()
       if (local === null) return // rien à adopter : le compte reste `null`
-      await persistThemeChoice(local)
+      if (await persistThemeChoice(local)) markThemeOrigin(true)
     },
     [persistThemeChoice],
   )

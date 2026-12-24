@@ -161,4 +161,32 @@ describe('thème choisi hors connexion', () => {
     expect(accounts.bob.themePreference).toBe('light')
     expect(screen.getByTestId('pref')).toHaveTextContent('light')
   })
+
+  it("n'est plus proposé au compte suivant une fois adopté", async () => {
+    seedAccounts(null)
+    const user = await mountAnonymous()
+
+    await user.click(screen.getByRole('button', { name: 'choose-light' }))
+    await loginAs(user, 'alice')
+    await logout(user)
+    await loginAs(user, 'bob')
+
+    expect(accounts.alice.themePreference).toBe('light')
+    expect(updatePreferencesMock).toHaveBeenCalledTimes(1)
+    expect(accounts.bob.themePreference).toBeNull()
+  })
+
+  it("reste adoptable après un échec d'écriture, à la connexion suivante", async () => {
+    seedAccounts(null)
+    updatePreferencesMock.mockRejectedValueOnce(new Error('500'))
+    const user = await mountAnonymous()
+
+    await user.click(screen.getByRole('button', { name: 'choose-light' }))
+    await loginAs(user, 'alice')
+    await logout(user)
+    await loginAs(user, 'alice')
+
+    expect(updatePreferencesMock).toHaveBeenCalledTimes(2)
+    expect(accounts.alice.themePreference).toBe('light')
+  })
 })

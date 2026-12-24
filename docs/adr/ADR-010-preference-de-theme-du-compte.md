@@ -132,6 +132,12 @@ restauration d'une session existante au montage (`GET /api/auth/me` sur cookie) 
 >   personnelle) signale un thème venu d'un compte : appliqué depuis sa préférence, ou choisi
 >   pendant qu'un compte est connecté. Un choix fait sans compte connecté la retire.
 >   `hooks/useThemeChoice.ts` la lit et l'écrit.
+> - Un thème choisi hors connexion puis adopté par un compte lui appartient : dès que
+>   l'écriture sur le compte a réussi, la marque est posée et il n'est plus proposé au compte
+>   suivant. Si l'écriture échoue, rien n'est marqué et l'adoption est retentée à la connexion
+>   suivante.
+> - Un thème choisi pendant une session dont l'écriture sur le compte échoue n'est pas repris
+>   à la reconnexion, car il porte déjà la marque.
 > - Les thèmes enregistrés avant ce changement n'ont pas de marque : ils restent adoptables,
 >   comme auparavant, quelle que soit leur origine.
 > - L'affichage après déconnexion ne change pas : le thème local n'est pas effacé.
