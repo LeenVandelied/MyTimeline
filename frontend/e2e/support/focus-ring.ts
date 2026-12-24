@@ -1,10 +1,15 @@
-import { expect, type Locator, type Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import {
   assertFocusVisible,
   captureRegion,
   contrastRatio,
+  MIN_UNANIMITY,
+  mode,
   settleForMeasurement,
+  toHex,
   WCAG_NON_TEXT,
+  type Box,
+  type PixelSample,
   type Rgb,
   type Side,
 } from './pixel'
@@ -18,7 +23,11 @@ import {
  * prise pour le trait (PIT-S58-001).
  *
  * Le FOND est lu dans l'interstice entre la commande et le trait, comme au sprint 62 : dans
- * la liste des langues, le trait touche la bordure du panneau par l'extérieur.
+ * la liste des langues, le trait touche la bordure du panneau par l'extérieur. Sur un bouton
+ * rond à densité 1, l'arc du trait mord sur l'interstice : le fond se lit alors au-delà.
+ *
+ * UNANIMITÉ : le trait et le fond suivent la règle de `pixel.ts`, sous `MIN_UNANIMITY` on
+ * LÈVE au lieu de publier un ratio. Contre-épreuve : `src/__tests__/e2e-focus-ring.test.ts`.
  *
  * La lecture se fait en pixels PÉRIPHÉRIQUES, sur une capture calée sur un multiple de
  * 4 px CSS : à densité 1,25 un trait de 2 px n'occupe que 2 pixels, et un cadrage
@@ -43,7 +52,7 @@ const ROUND_BAND_PX = 4
 export interface RingSide {
   /** Épaisseur peinte à 3:1 ou plus contre le fond, en px CSS. */
   thicknessPx: number
-  /** Contraste du trait contre le fond qui le borde ; 1 sans trait. */
+  /** Contraste de la ligne la plus contrastée du trait contre le fond ; 1 sans trait. */
   ratio: number
   stroke: string | null
   background: string | null
@@ -51,32 +60,22 @@ export interface RingSide {
 
 export type Ring = Record<Side, RingSide>
 
-interface Box {
-  x: number
-  y: number
-  width: number
-  height: number
-}
-type Read = (x: number, y: number) => Rgb
+/** Accès à une capture, en coordonnées CSS de page (rendu par `captureRegion`). */
+export type Read = (x: number, y: number) => Rgb
 
-export interface RingOptions {
-  /** Élément qui porte le trait quand ce n'est pas l'élément focalisé (interrupteur). */
-  visual?: Locator
+export interface RingGeometry {
+  box: Box
+  viewport: { width: number; height: number }
+  /** `devicePixelRatio` de la capture. */
+  scale: number
+  radiusPx: number
   /** Trait peint à l'intérieur de la boîte (`outline-offset` négatif) : px CSS à lire dedans. */
   insidePx?: number
 }
 
-const hex = (c: Rgb): string =>
-  `#${[c.r, c.g, c.b].map((v) => v.toString(16).padStart(2, '0')).join('')}`
-
-function modal(pixels: Rgb[]): Rgb {
-  const tally = new Map<string, { rgb: Rgb; count: number }>()
-  for (const rgb of pixels) {
-    const entry = tally.get(hex(rgb)) ?? { rgb, count: 0 }
-    entry.count += 1
-    tally.set(hex(rgb), entry)
-  }
-  return [...tally.values()].reduce((a, b) => (b.count > a.count ? b : a)).rgb
+export interface RingOptions extends Pick<RingGeometry, 'insidePx'> {
+  /** Élément qui porte le trait quand ce n'est pas l'élément focalisé (interrupteur). */
+  visual?: Locator
 }
 
 async function shoot(page: Page, box: Box): Promise<Read> {
@@ -89,9 +88,10 @@ async function shoot(page: Page, box: Box): Promise<Read> {
 
 async function setTheme(page: Page, theme: Theme): Promise<void> {
   await page.emulateMedia({ colorScheme: theme })
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
-    .toBe(theme === 'dark')
+  await page.waitForFunction(
+    (dark) => document.documentElement.classList.contains('dark') === dark,
+    theme === 'dark',
+  )
 }
 
 async function boxOf(locator: Locator): Promise<Box> {
@@ -100,13 +100,29 @@ async function boxOf(locator: Locator): Promise<Box> {
   return box
 }
 
+/** Une ligne de pixels périphériques parallèle au bord. */
+interface Row {
+  samples: PixelSample[]
+  /** Part des pixels que le focus a changés. */
+  changedShare: number
+}
+
+/** Couleur d'une ligne qui entre dans un ratio. LÈVE si la ligne est hétérogène. */
+function unanimousColor(row: Row, name: string, side: Side): Rgb {
+  const { rgb, unanimity } = mode(row.samples)
+  if (unanimity < MIN_UNANIMITY) {
+    throw new Error(
+      `Ratio NON publié : unanimité ${(unanimity * 100).toFixed(0)}% sur ${name} (côté ${side}, ` +
+        `seuil ${(MIN_UNANIMITY * 100).toFixed(0)}%). La couleur modale (${toHex(rgb)}) n'est ` +
+        `celle de rien : dégradé, arc ou bande à cheval sur deux zones.`,
+    )
+  }
+  return rgb
+}
+
 function readSide(
   side: Side,
-  box: Box,
-  scale: number,
-  radiusPx: number,
-  insidePx: number,
-  viewport: { width: number; height: number },
+  { box, viewport, scale, radiusPx, insidePx = 0 }: RingGeometry,
   focused: Read,
   blurred: Read,
 ): RingSide {
@@ -122,52 +138,73 @@ function readSide(
   )
   const outward = side === 'top' || side === 'left' ? -1 : 1
 
-  const rowAt = (offset: number): Array<[Rgb, Rgb]> | null => {
+  const rowAt = (offset: number): Row | null => {
     const across = outward < 0 ? edge - 1 - offset : edge + offset
     const limit = (horizontal ? viewport.height : viewport.width) * scale
     if (across < 0 || across >= limit) return null
-    const row: Array<[Rgb, Rgb]> = []
+    const samples: PixelSample[] = []
+    let changed = 0
     for (let along = from; along < to; along += 1) {
       const [x, y] = horizontal ? [along / scale, across / scale] : [across / scale, along / scale]
-      row.push([focused(x, y), blurred(x, y)])
+      const rgb = focused(x, y)
+      const before = blurred(x, y)
+      const delta = Math.max(
+        Math.abs(rgb.r - before.r),
+        Math.abs(rgb.g - before.g),
+        Math.abs(rgb.b - before.b),
+      )
+      if (delta > CHANGE_THRESHOLD) changed += 1
+      samples.push({ x, y, rgb, hex: toHex(rgb) })
     }
-    return row
+    return { samples, changedShare: changed / samples.length }
   }
-  const changed = ([a, b]: [Rgb, Rgb]): boolean =>
-    Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g), Math.abs(a.b - b.b)) > CHANGE_THRESHOLD
 
-  const rows: Rgb[] = []
-  let gap: Rgb | null = null
-  let beyond: Rgb | null = null
+  const strokeRows: Row[] = []
+  let gap: Row | null = null
+  let beyond: Row | null = null
   // Départ à 1 px périphérique : à densité fractionnaire, la surface de la commande peut
   // déborder d'un pixel sur sa boîte arrondie, et elle change aussi au focus.
   const first = insidePx > 0 ? -Math.round(insidePx * scale) : 1
-  for (let o = first; o < REACH_PX * scale; o += 1) {
+  for (let o = first; o < REACH_PX * scale && beyond == null; o += 1) {
     const row = rowAt(o)
     if (row == null) break
-    const share = row.filter(changed).length / row.length
-    const color = modal(row.map(([f]) => f))
-    if (share >= ROW_SHARE) rows.push(color)
-    else if (rows.length > 0) {
-      beyond = color
-      break
-    } else gap = color
+    if (row.changedShare >= ROW_SHARE) strokeRows.push(row)
+    // Le fond est une ligne que le trait ne touche pas du tout, même par anticrénelage.
+    else if (row.changedShare === 0) {
+      if (strokeRows.length > 0) beyond = row
+      else gap = row
+    }
   }
-  // Trait collé à la commande : pas d'interstice, on se rabat sur le fond extérieur.
-  const background = gap ?? beyond
-  if (rows.length === 0 || background == null) {
+  const backgroundRow = gap ?? beyond
+  if (strokeRows.length === 0 || backgroundRow == null) {
     return { thicknessPx: 0, ratio: 1, stroke: null, background: null }
   }
+  const background = unanimousColor(backgroundRow, 'le fond', side)
+
   // L'anticrénelage ne fait que diluer le trait dans le fond : sa couleur est celle de la
   // ligne la plus couverte. Sans risque d'attraper un voisin, qui ne change pas au focus.
-  const ratios = rows.map((color) => contrastRatio(color, background))
-  const ratio = Math.max(...ratios)
+  const contrastOf = (row: Row): number => contrastRatio(mode(row.samples).rgb, background)
+  const core = strokeRows.reduce((a, b) => (contrastOf(b) > contrastOf(a) ? b : a))
+  const stroke = unanimousColor(core, 'le trait de focus', side)
+
+  // L'épaisseur se compte pixel par pixel : les lignes de bord d'un arc sont hétérogènes par
+  // nature, leur couleur modale ne dirait rien.
+  const isPainted = ({ samples }: Row): boolean =>
+    samples.filter(({ rgb }) => contrastRatio(rgb, background) >= WCAG_NON_TEXT).length >=
+    samples.length * ROW_SHARE
   return {
-    thicknessPx: ratios.filter((value) => value >= WCAG_NON_TEXT).length / scale,
-    ratio,
-    stroke: hex(rows[ratios.indexOf(ratio)]),
-    background: hex(background),
+    thicknessPx: strokeRows.filter(isPainted).length / scale,
+    ratio: contrastRatio(stroke, background),
+    stroke: toHex(stroke),
+    background: toHex(background),
   }
+}
+
+/** Lit les quatre côtés sur deux captures de la même zone, avec puis sans le focus. */
+export function readRing(geometry: RingGeometry, focused: Read, blurred: Read): Ring {
+  return Object.fromEntries(
+    SIDES.map((side) => [side, readSide(side, geometry, focused, blurred)]),
+  ) as Ring
 }
 
 /**
@@ -177,7 +214,7 @@ function readSide(
 export async function measureRing(
   page: Page,
   target: Locator,
-  { visual = target, insidePx = 0 }: RingOptions = {},
+  { visual = target, insidePx }: RingOptions = {},
 ): Promise<Record<Theme, Ring>> {
   const viewport = page.viewportSize()
   if (viewport == null) throw new Error('viewport inconnu')
@@ -203,18 +240,18 @@ export async function measureRing(
   await assertFocusVisible(target)
   await target.evaluate((el) => (el as HTMLElement).blur())
   const blurred = await shootThemes()
-  expect(await boxOf(visual), 'la commande a bougé entre les deux captures').toEqual(box)
-
-  const rings = {} as Record<Theme, Ring>
-  for (const theme of THEMES) {
-    rings[theme] = Object.fromEntries(
-      SIDES.map((side) => [
-        side,
-        readSide(side, box, scale, radiusPx, insidePx, viewport, focused[theme], blurred[theme]),
-      ]),
-    ) as Ring
+  const after = await boxOf(visual)
+  if (JSON.stringify(after) !== JSON.stringify(box)) {
+    throw new Error(
+      `la commande a bougé entre les deux captures : ${JSON.stringify(box)} puis ${JSON.stringify(after)}`,
+    )
   }
-  return rings
+
+  const geometry: RingGeometry = { box, viewport, scale, radiusPx, insidePx }
+  return {
+    light: readRing(geometry, focused.light, blurred.light),
+    dark: readRing(geometry, focused.dark, blurred.dark),
+  }
 }
 
 /** Une ligne par côté, pour le compte rendu et les messages d'échec. */
