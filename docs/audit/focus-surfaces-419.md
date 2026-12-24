@@ -73,7 +73,7 @@ Quand on descend avec la flèche sur la deuxième langue (English), le bord haut
 - Les trois autres côtés restent peints, à 6,08:1 en clair et 6,48:1 en sombre. La langue reste donc repérable.
 - En contraste forcé, les quatre côtés sont peints.
 - Cette mesure vient d'un passage exploratoire. Aucun test permanent ne la surveille.
-- Ticket : TODO-TICKET, si l'équipe décide d'en faire un défaut.
+- Décision : ce n'est pas un défaut, car la langue garde un contour visible sur trois côtés. Aucun ticket n'est ouvert à ce stade, la question sera tranchée au bilan du sprint.
 
 ## Limites de la simulation
 
