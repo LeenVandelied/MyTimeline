@@ -85,12 +85,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   //    dernier PUT en vol abouti. Comparer au seul `user.themePreference`
   //    confirmé raterait l'aller-retour rapide (sombre, PUT en vol, puis retour
   //    à la valeur confirmée : sauté à tort, le compte finirait sur sombre) ;
-  //  - `persistSeqRef` : numéro du dernier PUT émis — seule SA réponse fait foi.
+  //  - `persistSeqRef` : numéro du dernier PUT émis — seule SA réponse fait foi ;
+  //  - `readSeqRef` : numéro de la dernière lecture `/me` encore valable.
   const userRef = useRef<User | null>(null)
   const accountThemeRef = useRef<ThemeChoice | null>(null)
   const persistSeqRef = useRef(0)
+  const readSeqRef = useRef(0)
 
   const commitUser = useCallback((next: User | null) => {
+    // Publier « anonyme » annule les lectures en cours.
+    if (next === null) readSeqRef.current += 1
     userRef.current = next
     accountThemeRef.current = next?.themePreference ?? null
     setUser(next)
@@ -101,18 +105,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * `beforeCommit` s'exécute juste avant la publication du user, dans le même
    * tour (rendu groupé par React 18) : l'écran de connexion, qui navigue dès que
    * `user` existe, ne peut pas peindre le thème local avant celui du compte.
+   * Une lecture périmée (plus récente lancée, ou déconnexion) ne publie rien et
+   * renvoie `null`.
    */
   const loadUser = useCallback(
     async (beforeCommit?: (loaded: User) => void): Promise<User | null> => {
+      const seq = ++readSeqRef.current
       try {
         const data = await getUserProfile()
+        if (seq !== readSeqRef.current) return null
         beforeCommit?.(data)
         commitUser(data)
         return data
       } catch (error) {
         // Pas de session valide (401/pas de cookie) OU /me en erreur : anonyme.
         console.error('User fetch failed', safeErrorMessage(error))
-        commitUser(null)
+        if (seq === readSeqRef.current) commitUser(null)
         return null
       } finally {
         setLoading(false)
