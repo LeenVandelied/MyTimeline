@@ -131,6 +131,7 @@ export const EventPill: React.FC<EventPillProps> = ({
         className={cn('mt-tlv__evt', 'mt-tlv__evt--pin', archived && 'mt-tlv__evt--archived')}
         data-testid="timeline-event"
         data-event-title={event.title}
+        data-event-id={event.id}
         data-event-kind="single"
         data-archived={archived ? 'true' : undefined}
         data-evt-nav={navKey}
@@ -148,6 +149,7 @@ export const EventPill: React.FC<EventPillProps> = ({
           title={event.title}
           recurring={recurring}
           labelMaxPx={pinLabelMaxPx(event.widthPx)}
+          nativeTitle={false}
         />
       </button>
     )
@@ -167,6 +169,7 @@ export const EventPill: React.FC<EventPillProps> = ({
         className={cn('mt-tlv__evt', archived && 'mt-tlv__evt--archived')}
         data-testid="timeline-event"
         data-event-title={event.title}
+        data-event-id={event.id}
         data-event-kind="duration"
         data-archived={archived ? 'true' : undefined}
         data-evt-nav={navKey}
@@ -212,14 +215,14 @@ export const EventPill: React.FC<EventPillProps> = ({
         <span aria-hidden={readableInside ? undefined : true}>{event.title}</span>
       </button>
       {/* #81 point 6 — libellé extérieur de secours si contraste < 4.5:1 dedans.
-          Décoratif (aria-hidden) : le bouton porte déjà l'annonce vocale complète. */}
+          Décoratif (aria-hidden) : le bouton porte déjà l'annonce vocale complète.
+          #599 — pas de `title` : son survol ouvre la bulle de l'événement, qui le retrouve
+          par le bouton qui PRÉCÈDE ce nom (`useEventTooltip`). */}
       {!readableInside && (
         <span
           className="mt-tlv__evt-outside"
           data-testid="timeline-event-outside-label"
           aria-hidden="true"
-          // #746 — `title` : titre complet au survol quand la réserve le coupe.
-          title={event.title}
           style={{
             left: `${event.leftPx + event.widthPx + OUTSIDE_LABEL_GAP_PX}px`,
             // #746 — boîte bornée à la place réservée dans l'empilage (`labelTrailPx`) :

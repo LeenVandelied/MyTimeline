@@ -1,5 +1,6 @@
 import { FullCalendarEvent } from '@/types/event'
-import { parseLocalDate } from '@/lib/date-iso'
+import { daysBetween, parseLocalDate, startOfDay } from '@/lib/date-iso'
+import { eventKind, type EventKind } from './event-kind'
 import { isPastTimelineEvent } from './lib'
 import { occurrenceStart, seriesHorizon, MAX_OCCURRENCES } from '@/lib/recurrence'
 
@@ -316,17 +317,8 @@ export function displayedEventDayExtent(
   return startDay === Infinity ? null : { startDay, endDay }
 }
 
-/** Ramène une date à minuit (comparaisons/arithmétique de jours stables). */
-export function startOfDay(d: Date): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate())
-}
-
-const MS_PER_DAY = 86_400_000
-
-/** Nombre entier de jours (calendaires) entre deux dates (b - a). */
-export function daysBetween(a: Date, b: Date): number {
-  return Math.round((startOfDay(b).getTime() - startOfDay(a).getTime()) / MS_PER_DAY)
-}
+// #599 — déplacés dans `lib/date-iso.ts` : `event-details.ts` en a besoin sans dépendre d'ici.
+export { daysBetween, startOfDay }
 
 export function addDays(d: Date, n: number): Date {
   const r = startOfDay(d)
@@ -412,18 +404,8 @@ export interface PositionedEvent extends FullCalendarEvent {
   past?: boolean
 }
 
-/**
- * #594 — Deux rendus distincts sur la frise (handoff « Traitement visuel des barres ») :
- * `duration` = barre pleine proportionnelle à la durée, `single` = pin compact centré
- * sur la date + libellé à droite en encre de page. Seul `type === 'single'` produit un
- * pin : toute autre valeur garde la barre (comportement historique, aucune donnée
- * existante ne change de rendu par défaut).
- */
-export type EventKind = 'single' | 'duration'
-
-export function eventKind(event: Pick<FullCalendarEvent, 'extendedProps'>): EventKind {
-  return event.extendedProps?.type === 'single' ? 'single' : 'duration'
-}
+// #599 — déplacé dans `event-kind.ts` : `event-details.ts` en a besoin sans dépendre d'ici.
+export { eventKind, type EventKind }
 
 /** Largeur minimale (px) d'une barre de durée aux zooms larges. */
 export const DEFAULT_MIN_WIDTH_PX = 6

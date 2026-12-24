@@ -352,9 +352,13 @@ export interface HitSpan {
  * autour du centre de la cible, à l'abscisse de son centre (ou de `x`, relatif au bord
  * gauche de la boîte). Un seuil de 44 px s'écrit `MIN_TARGET + HIT_STEP` (un point = un pas).
  * La boîte seule ne dit rien d'une zone tactile : un ancêtre `overflow:hidden` ou un
- * `filter` peut rogner le pseudo (PIT-S41-001, #877, #1069).
+ * `filter` peut rogner le pseudo (PIT-S41-001, #877, #1069). `step` : pas plus fin (#671).
  */
-export async function measureHitSpan(target: Locator, x?: number): Promise<HitSpan> {
+export async function measureHitSpan(
+  target: Locator,
+  x?: number,
+  step: number = HIT_STEP,
+): Promise<HitSpan> {
   return target.evaluate(
     (el, p) => {
       const box = el.getBoundingClientRect()
@@ -384,7 +388,7 @@ export async function measureHitSpan(target: Locator, x?: number): Promise<HitSp
         below: describe(bottom + p.step),
       }
     },
-    { step: HIT_STEP, range: HIT_RANGE, x: x ?? null },
+    { step, range: HIT_RANGE, x: x ?? null },
   )
 }
 

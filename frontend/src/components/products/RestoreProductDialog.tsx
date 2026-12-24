@@ -28,9 +28,9 @@ import {
  * `ui/button` sont réutilisées telles quelles — même responsive (bottom sheet < 640px /
  * modal centré ≥ 640px) que les deux autres dialogs.
  *
- * Contrairement à `ArchiveConfirmDialog` (qui n'arme qu'un champ de formulaire), la
- * confirmation déclenche ICI l'appel réseau : `onConfirm` est asynchrone, le bouton passe en
- * attente, et un rejet (axios) s'affiche INLINE — 404 (produit plus archivé / disparu) avec un
+ * Contrairement à `ArchiveConfirmDialog` (dont le parent porte l'attente et l'erreur), ce
+ * dialog les tient LUI-MÊME : `onConfirm` est asynchrone, le bouton passe en attente, et un
+ * rejet (axios) s'affiche INLINE — 404 (produit plus archivé / disparu) avec un
  * message dédié, tout le reste en générique. Aucun toast ici : l'appelant l'émet au succès.
  * La fermeture est bloquée pendant l'attente (pas de double soumission, pas d'erreur perdue).
  */

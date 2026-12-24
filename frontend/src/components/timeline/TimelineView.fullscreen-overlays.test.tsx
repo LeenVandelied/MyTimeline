@@ -1,7 +1,15 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it, onTestFinished, vi, type Mock } from 'vitest'
 
 import { TimelineView } from './TimelineView'
+import {
+  openDetail,
+  pill,
+  renderHost,
+  startServer,
+  stopServer,
+  TITLE,
+} from '@/__tests__/support/timelineArchive'
 import { CreateEventProvider } from '@/components/layout/CreateEventContext'
 import type { FullCalendarEvent } from '@/types/event'
 import type { Resource } from './lib'
@@ -25,7 +33,8 @@ import type { PositionedEvent } from './zoom'
  * qu'une fois le plein écran quitté).
  */
 
-vi.mock('next-intl', () => ({
+vi.mock('next-intl', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next-intl')>()),
   useTranslations: (namespace?: string) => (key: string) =>
     namespace ? `${namespace}.${key}` : key,
 }))
@@ -145,6 +154,40 @@ describe('#712 couches du shell ouvertes depuis la frise en plein écran', () =>
 
     await waitFor(() => expect(onEditEvent).toHaveBeenCalledTimes(1))
     expect(onEditEvent.mock.calls[0][0]).toMatchObject({ id: 'e1' })
+  })
+
+  it('leaves fullscreen before opening the archive confirmation', async () => {
+    // #600 — hôte réel : la confirmation est montée par `TimelineEditHost`, hors de la frise.
+    startServer()
+    onTestFinished(stopServer)
+    // Sortie du plein écran retenue : elle ne s'achève qu'à l'appel de `finishExit`.
+    let finishExit = () => {}
+    exitFullscreenMock.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishExit = () => {
+            fullscreenElement = null
+            resolve()
+          }
+        }),
+    )
+    const user = renderHost()
+    await waitFor(() => expect(pill(TITLE)).toBeInTheDocument())
+    enterFullscreen()
+    await openDetail(user)
+    const archive = screen.queryByTestId('event-drawer-archive')
+    expect(archive, 'bouton Archiver du panneau').toBeInTheDocument()
+    await user.click(archive!)
+
+    // Tant que le document est en plein écran, la confirmation y serait invisible.
+    await waitFor(() => expect(exitFullscreenMock).toHaveBeenCalledTimes(1))
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 100)))
+    expect(document.fullscreenElement).not.toBeNull()
+    expect(screen.queryByTestId('event-archive-confirm')).not.toBeInTheDocument()
+
+    await act(async () => finishExit())
+    expect(await screen.findByTestId('event-archive-confirm')).toBeInTheDocument()
+    expect(document.fullscreenElement).toBeNull()
   })
 
   it('« Nouvel événement » : le plein écran est QUITTÉ avant l’ouverture du drawer de création', async () => {

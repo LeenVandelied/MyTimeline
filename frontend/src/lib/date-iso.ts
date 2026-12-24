@@ -94,6 +94,18 @@ export function parseLocalDate(value: string): Date {
   return parseLocalIsoDate(value) ?? new Date(LOCAL_DATE.test(value) ? Number.NaN : value)
 }
 
+/** Ramène une date à minuit (comparaisons/arithmétique de jours stables). */
+export function startOfDay(d: Date): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate())
+}
+
+const MS_PER_DAY = 86_400_000
+
+/** Nombre entier de jours (calendaires) entre deux dates (b - a). */
+export function daysBetween(a: Date, b: Date): number {
+  return Math.round((startOfDay(b).getTime() - startOfDay(a).getTime()) / MS_PER_DAY)
+}
+
 /** Instant complet ISO 8601 (UTC), ou `null` si la `Date` est invalide. */
 export function toIsoInstant(date: Date): string | null {
   if (Number.isNaN(date.getTime())) return null
