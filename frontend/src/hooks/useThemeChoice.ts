@@ -53,6 +53,9 @@ import { THEME_OPTIONS, type ThemeOption } from '@/types/settings'
  * bascules sont rendues hors `<AuthProvider>` dans les tests et Storybook, où
  * `useAuth` lève. Sans fournisseur (`null`), le thème reste purement local —
  * c'est le comportement d'avant #653.
+ *
+ * Le module mémorise aussi l'ORIGINE du thème local (`markThemeOrigin`) : seul
+ * un thème choisi sans compte connecté est adoptable à la connexion (ADR-010).
  */
 
 /**
@@ -61,6 +64,9 @@ import { THEME_OPTIONS, type ThemeOption } from '@/types/settings'
  * `readStoredThemeChoice` et l'écriture de next-themes ne puissent pas diverger.
  */
 export const THEME_STORAGE_KEY = 'theme'
+
+/** Présente quand le thème local vient d'un compte. Ne porte aucun identifiant. */
+const THEME_FROM_ACCOUNT_KEY = 'theme-from-account'
 
 export type ThemeChoice = ThemeOption
 
@@ -93,10 +99,10 @@ export type ThemeChoicePersister = (choice: ThemeChoice) => void
 export const ThemePersistenceContext = createContext<ThemeChoicePersister | null>(null)
 
 /**
- * Choix local EXPLICITE, ou `null`. next-themes n'écrit `localStorage` que sur
- * `setTheme` : une clé absente signifie « aucun choix fait sur cet appareil »
- * (le thème affiché est alors le défaut `system`, qui n'est PAS un choix).
- * Stockage indisponible (navigation privée stricte) : `null`.
+ * Thème enregistré sur cet appareil, ou `null` (clé absente, valeur hors domaine,
+ * stockage indisponible). La clé ne dit pas qui a choisi : `setTheme` l'écrit
+ * aussi quand la préférence d'un compte est appliquée. Pour l'adoption à la
+ * connexion, passer par `readAdoptableThemeChoice`.
  */
 export function readStoredThemeChoice(): ThemeChoice | null {
   try {
@@ -107,6 +113,30 @@ export function readStoredThemeChoice(): ThemeChoice | null {
   }
 }
 
+/** Note si le thème local vient d'un compte. Stockage indisponible : sans effet. */
+export function markThemeOrigin(fromAccount: boolean): void {
+  try {
+    if (fromAccount) window.localStorage.setItem(THEME_FROM_ACCOUNT_KEY, '1')
+    else window.localStorage.removeItem(THEME_FROM_ACCOUNT_KEY)
+  } catch {
+    // La marque reste en l'état : le thème s'applique quand même.
+  }
+}
+
+/**
+ * Thème local qu'un compte sans préférence peut adopter : celui choisi sans
+ * compte connecté, sinon `null`. Sans marque (thème enregistré avant elle), le
+ * thème reste adoptable.
+ */
+export function readAdoptableThemeChoice(): ThemeChoice | null {
+  try {
+    if (window.localStorage.getItem(THEME_FROM_ACCOUNT_KEY) !== null) return null
+  } catch {
+    return null
+  }
+  return readStoredThemeChoice()
+}
+
 /**
  * RÉSERVÉ À `AuthProvider` : applique localement une préférence lue sur le
  * compte, sans passer par le persisteur (elle en vient). Tout autre appelant
@@ -114,7 +144,13 @@ export function readStoredThemeChoice(): ThemeChoice | null {
  */
 export function useApplyAccountTheme(): (choice: ThemeChoice) => void {
   const { setTheme } = useTheme()
-  return useCallback((choice: ThemeChoice) => setTheme(choice), [setTheme])
+  return useCallback(
+    (choice: ThemeChoice) => {
+      markThemeOrigin(true)
+      setTheme(choice)
+    },
+    [setTheme],
+  )
 }
 
 const noopSubscribe = () => () => {}

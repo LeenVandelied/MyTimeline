@@ -20,7 +20,8 @@ import { updatePreferences } from '@/services/userService'
 import { HANDLES_SERVER_ERROR_INLINE } from '@/services/inlineErrorHandling'
 import {
   ThemePersistenceContext,
-  readStoredThemeChoice,
+  markThemeOrigin,
+  readAdoptableThemeChoice,
   useApplyAccountTheme,
   type ThemeChoice,
   type ThemeChoicePersister,
@@ -60,11 +61,12 @@ function safeErrorMessage(error: unknown): string {
  * #653 — PRÉFÉRENCE DE THÈME DU COMPTE (ADR-010, BR-AUT-013).
  *  - ARBITRAGE à la CONNEXION EXPLICITE seulement (succès de `login`), jamais à
  *    la restauration de session au montage : si le compte porte une préférence,
- *    elle est appliquée localement SANS réécriture ; sinon un choix local
- *    EXPLICITE (clé next-themes présente) est posé sur le compte ; sinon rien
- *    (le compte reste `null`). `register` n'ouvre pas de session (le backend ne
- *    pose aucun cookie, l'écran renvoie vers /login) : l'arbitrage a lieu au
- *    login qui suit.
+ *    elle est appliquée localement SANS réécriture ; sinon un thème choisi sans
+ *    compte connecté est posé sur le compte ; sinon rien (le compte reste
+ *    `null`). Un thème appliqué, choisi pendant la session d'un compte ou
+ *    adopté par lui n'est pas adopté par un autre (`markThemeOrigin`).
+ *    `register` n'ouvre pas de session (le backend ne pose aucun cookie,
+ *    l'écran renvoie vers /login) : l'arbitrage a lieu au login qui suit.
  *  - ENSUITE, `persistThemeChoice` (injecté dans `useThemeChoice` via
  *    `ThemePersistenceContext`) écrit chaque bascule sur le compte si un
  *    utilisateur est authentifié. Échec réseau : log assaini, thème local
@@ -85,12 +87,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   //    dernier PUT en vol abouti. Comparer au seul `user.themePreference`
   //    confirmé raterait l'aller-retour rapide (sombre, PUT en vol, puis retour
   //    à la valeur confirmée : sauté à tort, le compte finirait sur sombre) ;
-  //  - `persistSeqRef` : numéro du dernier PUT émis — seule SA réponse fait foi.
+  //  - `persistSeqRef` : numéro du dernier PUT émis — seule SA réponse fait foi ;
+  //  - `readSeqRef` : numéro de la dernière lecture `/me` encore valable.
   const userRef = useRef<User | null>(null)
   const accountThemeRef = useRef<ThemeChoice | null>(null)
   const persistSeqRef = useRef(0)
+  const readSeqRef = useRef(0)
 
   const commitUser = useCallback((next: User | null) => {
+    // Publier « anonyme » annule les lectures en cours et termine le chargement.
+    if (next === null) {
+      readSeqRef.current += 1
+      setLoading(false)
+    }
     userRef.current = next
     accountThemeRef.current = next?.themePreference ?? null
     setUser(next)
@@ -101,21 +110,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * `beforeCommit` s'exécute juste avant la publication du user, dans le même
    * tour (rendu groupé par React 18) : l'écran de connexion, qui navigue dès que
    * `user` existe, ne peut pas peindre le thème local avant celui du compte.
+   * Une lecture périmée (plus récente lancée, ou déconnexion) ne publie rien,
+   * ne touche pas à `loading` et renvoie `null`.
    */
   const loadUser = useCallback(
     async (beforeCommit?: (loaded: User) => void): Promise<User | null> => {
+      const seq = ++readSeqRef.current
       try {
         const data = await getUserProfile()
+        if (seq !== readSeqRef.current) return null
         beforeCommit?.(data)
         commitUser(data)
         return data
       } catch (error) {
         // Pas de session valide (401/pas de cookie) OU /me en erreur : anonyme.
         console.error('User fetch failed', safeErrorMessage(error))
-        commitUser(null)
+        if (seq === readSeqRef.current) commitUser(null)
         return null
       } finally {
-        setLoading(false)
+        if (seq === readSeqRef.current) setLoading(false)
       }
     },
     [commitUser],
@@ -139,8 +152,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   /**
    * #653 — Pose `choice` sur le compte si un utilisateur est authentifié et que
-   * le compte ne le porte pas déjà. Ne lève jamais : l'échec est journalisé
-   * (message assaini, jamais l'objet axios) et le thème local reste appliqué.
+   * le compte ne le porte pas déjà ; renvoie `true` si l'écriture a réussi.
+   * Ne lève jamais : l'échec est journalisé (message assaini, jamais l'objet
+   * axios) et le thème local reste appliqué.
    * 401, 409 (verrou optimiste) et échec réseau sont traités à l'identique :
    * la redirection vers /login sur 401 reste l'affaire de l'intercepteur de
    * `services/apiClient.ts` — ne pas la dupliquer ici (revue S111).
@@ -149,9 +163,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * #838 — la même option tait la bannière `OfflineBanner` sur ce 500 (bus réseau).
    */
   const persistThemeChoice = useCallback(
-    async (choice: ThemeChoice): Promise<void> => {
+    async (choice: ThemeChoice): Promise<boolean> => {
       const owner = userRef.current
-      if (owner === null || accountThemeRef.current === choice) return
+      if (owner === null || accountThemeRef.current === choice) return false
       accountThemeRef.current = choice
       const seq = ++persistSeqRef.current
       try {
@@ -164,6 +178,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (seq === persistSeqRef.current && userRef.current?.id === updated.id) {
           commitUser(updated)
         }
+        return true
       } catch (error) {
         console.error('Theme preference save failed', safeErrorMessage(error))
         // Le compte n'a pas bougé : la valeur attendue redevient la confirmée,
@@ -171,6 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (seq === persistSeqRef.current) {
           accountThemeRef.current = userRef.current?.themePreference ?? null
         }
+        return false
       }
     },
     [commitUser],
@@ -178,6 +194,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const themePersister = useCallback<ThemeChoicePersister>(
     (choice) => {
+      markThemeOrigin(userRef.current !== null)
       void persistThemeChoice(choice)
     },
     [persistThemeChoice],
@@ -189,8 +206,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * que pour un utilisateur authentifié) et que le premier doit le précéder :
    *  1. `applyAccountThemeAtLogin` (avant publication) : le compte porte une
    *     préférence → appliquée localement, JAMAIS réécrite ;
-   *  2. `adoptLocalThemeAtLogin` (après) : compte sans préférence → le choix
-   *     local EXPLICITE devient celui du compte ; sans choix local, rien.
+   *  2. `adoptLocalThemeAtLogin` (après) : compte sans préférence → le thème
+   *     choisi sans compte connecté devient celui du compte ; sinon rien. Une
+   *     fois écrit, il n'est plus adoptable par un autre compte.
    */
   const applyAccountThemeAtLogin = useCallback(
     (account: User) => {
@@ -202,9 +220,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const adoptLocalThemeAtLogin = useCallback(
     async (account: User): Promise<void> => {
       if (account.themePreference !== null) return
-      const local = readStoredThemeChoice()
-      if (local === null) return // aucun choix nulle part : le compte reste `null`
-      await persistThemeChoice(local)
+      const local = readAdoptableThemeChoice()
+      if (local === null) return // rien à adopter : le compte reste `null`
+      if (await persistThemeChoice(local)) markThemeOrigin(true)
     },
     [persistThemeChoice],
   )
