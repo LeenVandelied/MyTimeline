@@ -331,7 +331,7 @@ interface Box {
  *     un offset vers l'extérieur d'un élément déjà collé au bord du viewport
  *     désigne un pixel qui n'existe simplement pas.
  */
-async function captureRegion(
+export async function captureRegion(
   page: Page,
   box: Box,
   marginPx: number,
