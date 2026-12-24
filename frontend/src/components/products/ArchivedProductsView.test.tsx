@@ -221,4 +221,40 @@ describe('ArchivedProductsView', () => {
     expect(screen.getByTestId('products-archived-row-p-3')).toBeInTheDocument()
     expect(screen.queryByTestId('products-archived-filter')).not.toBeInTheDocument()
   })
+
+  /** Désarchive ; la réponse retire le produit de la liste, comme `useRestoreProduct`. */
+  async function restoreFromRow(productId: string) {
+    const user = userEvent.setup()
+    restoreMutateAsync.mockImplementationOnce(async () => {
+      useArchivedMock.mockReturnValue(
+        queryState({ data: PRODUCTS.filter((product) => product.id !== productId) }),
+      )
+    })
+    await user.click(screen.getByTestId(`products-archived-restore-${productId}`))
+    await user.click(await screen.findByTestId('product-restore-confirm-button'))
+    await waitFor(() =>
+      expect(screen.queryByTestId('product-restore-confirm')).not.toBeInTheDocument(),
+    )
+    expect(screen.queryByTestId(`products-archived-row-${productId}`)).not.toBeInTheDocument()
+  }
+
+  it('#857 restore: focus moves to the neighbour archived name', async () => {
+    useArchivedMock.mockReturnValue(queryState({ data: PRODUCTS }))
+    render(<ArchivedProductsView />)
+    await restoreFromRow('p-1')
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Box' })).toHaveFocus())
+  })
+
+  // Seul AFFICHÉ : Box reste archivé, hors de la catégorie filtrée.
+  it('#857 restore of the last displayed product: focus goes to the screen title', async () => {
+    useArchivedMock.mockReturnValue(queryState({ data: PRODUCTS }))
+    render(<ArchivedProductsView categoryId="c-1" onClearCategoryFilter={vi.fn()} />)
+    await restoreFromRow('p-1')
+    expect(screen.getByTestId('products-archived-empty')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'products.archived.tableLabel' }),
+      ).toHaveFocus(),
+    )
+  })
 })

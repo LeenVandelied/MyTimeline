@@ -160,7 +160,7 @@ export interface StripOptions {
   edgeGuardPx?: number
 }
 
-const toHex = (c: Rgb): string =>
+export const toHex = (c: Rgb): string =>
   `#${[c.r, c.g, c.b].map((v) => v.toString(16).padStart(2, '0')).join('')}`
 
 /**
@@ -299,7 +299,7 @@ export async function assertFocusVisible(locator: Locator): Promise<void> {
 }
 
 /** Rectangle CSS dans le repère de la page. */
-interface Box {
+export interface Box {
   x: number
   y: number
   width: number
@@ -331,7 +331,7 @@ interface Box {
  *     un offset vers l'extérieur d'un élément déjà collé au bord du viewport
  *     désigne un pixel qui n'existe simplement pas.
  */
-async function captureRegion(
+export async function captureRegion(
   page: Page,
   box: Box,
   marginPx: number,
@@ -473,7 +473,7 @@ function samplePositions(box: Box, opts: StripOptions): Array<{ x: number; y: nu
  * décider vaut au mieux 50 %, donc bien sous le seuil de 0,6 que
  * {@link measureIndicatorContrast} impose. Le garde-fou est là, pas ici.
  */
-function mode(samples: PixelSample[]): { rgb: Rgb; unanimity: number } {
+export function mode(samples: PixelSample[]): { rgb: Rgb; unanimity: number } {
   if (samples.length === 0) {
     throw new Error(
       'mode() : aucun échantillon à agréger. Une bande vide ne peut produire ni ' +
@@ -631,6 +631,9 @@ export function formatProfile(profile: PixelStrip[]): string {
     .join('\n')
 }
 
+/** Unanimité sous laquelle une bande ne donne pas de ratio. Voir {@link PixelStrip.unanimity}. */
+export const MIN_UNANIMITY = 0.6
+
 export interface IndicatorMeasurement {
   /** Ratio WCAG entre l'indicateur peint et son fond adjacent peint. */
   ratio: number
@@ -697,7 +700,7 @@ export async function measureIndicatorContrast(
   locator: Locator,
   opts: IndicatorOptions,
 ): Promise<IndicatorMeasurement> {
-  const { indicatorOffsetPx, adjacentOffsetPx, minUnanimity = 0.6, ...strip } = opts
+  const { indicatorOffsetPx, adjacentOffsetPx, minUnanimity = MIN_UNANIMITY, ...strip } = opts
   const indicator = await readStrip(page, locator, { ...strip, offsetPx: indicatorOffsetPx })
   const adjacent = await readStrip(page, locator, { ...strip, offsetPx: adjacentOffsetPx })
 

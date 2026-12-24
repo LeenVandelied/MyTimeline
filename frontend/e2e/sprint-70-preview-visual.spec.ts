@@ -5,9 +5,16 @@ import { sessionState } from './support/session'
 import { ensureAuthenticated } from './support/auth'
 import { neutralizeDevToolingPointerEvents } from './support/dev-tooling'
 import { WCAG_AA_NON_TEXT, describeRendering, readStable, waitForFonts } from './support/contrast'
-import { getUserId, seedCategory, seedProduct, unique } from './support/products'
+import {
+  getUserId,
+  seedCategory,
+  seedProduct,
+  unique,
+  type SeededProduct,
+} from './support/products'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
+import { THEME_SURFACE } from '../src/lib/color'
 import { EVENT_PALETTE } from '../src/lib/event-palette'
 
 /**
@@ -59,6 +66,9 @@ const SCHEMES = ['light', 'dark'] as const
 /** Desktop COURT : c'est la hauteur où le bandeau d'aperçu ampute le plus le corps. */
 const DESKTOP_SHORT = { width: 1280, height: 700 }
 
+/** Téléphone en portrait : sous 1024 px, le formulaire s'ouvre dans la feuille du bas. */
+const PHONE = { width: 390, height: 844 }
+
 const CLICK_BUDGET = 15_000
 const FIRST_NAV_BUDGET = 60_000
 
@@ -104,13 +114,8 @@ function toRgbString(hex: string): string {
   return `rgb(${r}, ${g}, ${b})`
 }
 
-/**
- * Ouvre le drawer de création, choisit un produit et met le formulaire dans
- * l'état qui rend TOUS les éléments du §6 — c'est le seul état où le connecteur
- * et l'occurrence fantôme existent (`previewTimeline.ts` : pas de récurrence,
- * pas de fantôme, donc pas de connecteur).
- */
-async function openPreviewInRecurringState(page: Page): Promise<Locator> {
+/** Sème un produit (purgé par la fixture) et affiche la frise, formulaire fermé. */
+async function seedAndOpenTimeline(page: Page): Promise<SeededProduct> {
   await neutralizeDevToolingPointerEvents(page)
 
   await page.goto('/fr/dashboard', { waitUntil: 'domcontentloaded', timeout: FIRST_NAV_BUDGET })
@@ -127,6 +132,17 @@ async function openPreviewInRecurringState(page: Page): Promise<Locator> {
   await ensureAuthenticated(page)
 
   await page.goto('/fr/timeline', { waitUntil: 'domcontentloaded', timeout: FIRST_NAV_BUDGET })
+  return product
+}
+
+/**
+ * Ouvre le drawer de création, choisit un produit et met le formulaire dans
+ * l'état qui rend TOUS les éléments du §6 — c'est le seul état où le connecteur
+ * et l'occurrence fantôme existent (`previewTimeline.ts` : pas de récurrence,
+ * pas de fantôme, donc pas de connecteur).
+ */
+async function openPreviewInRecurringState(page: Page): Promise<Locator> {
+  const product = await seedAndOpenTimeline(page)
   await page.getByTestId('shell-sidebar-new-event-button').click({ timeout: CLICK_BUDGET })
 
   const panel = page.getByTestId('shell-new-event-drawer')
@@ -135,6 +151,28 @@ async function openPreviewInRecurringState(page: Page): Promise<Locator> {
   // bottom sheet, qui n'a PAS de bandeau d'aperçu — le test jugerait autre chose.
   await expect(panel).toHaveClass(/(^|\s)mt-drawer--form(\s|$)/)
 
+  await fillMonthlyEvent(page, product)
+  return panel
+}
+
+/** #503 — même état du formulaire, dans la feuille du bas ouverte par le bouton flottant. */
+async function openMobileSheetInRecurringState(page: Page): Promise<Locator> {
+  const product = await seedAndOpenTimeline(page)
+  await page.getByTestId('shell-mobile-new-event-button').click({ timeout: CLICK_BUDGET })
+
+  const panel = page.getByTestId('shell-new-event-drawer')
+  await expect(panel).toBeVisible({ timeout: CLICK_BUDGET })
+  // Oracle de CHEMIN : sans `.mt-sheet` la mesure porterait sur le tiroir de bureau.
+  await expect(panel).toHaveClass(/(^|\s)mt-sheet(\s|$)/)
+
+  await fillMonthlyEvent(page, product)
+  // L'aperçu est en flux dans la feuille, pas dans un bandeau épinglé.
+  await expect(panel.getByTestId('event-form-preview')).toBeVisible()
+  return panel
+}
+
+/** Choisit le produit et saisit un événement mensuel proche, sans toucher à la couleur. */
+async function fillMonthlyEvent(page: Page, product: SeededProduct): Promise<void> {
   await page.getByTestId('shell-new-event-drawer-product-trigger').click({ timeout: CLICK_BUDGET })
   await page.getByTestId(`product-option-${product.id}`).click({ timeout: CLICK_BUDGET })
   await expect(page.getByTestId('event-form')).toBeVisible()
@@ -155,7 +193,6 @@ async function openPreviewInRecurringState(page: Page): Promise<Locator> {
   await page.getByTestId('recurrence-unit-option-MONTH').click({ timeout: CLICK_BUDGET })
 
   await waitForFonts(page)
-  return panel
 }
 
 /** Applique une couleur et attend que l'aperçu débouncé (150 ms) l'ait prise. */
@@ -524,6 +561,15 @@ async function measurePaletteColour(
   colour: { readonly name: string; readonly hex: string },
 ): Promise<TraitMeasure[]> {
   await page.getByTestId('event-form-color-input').fill(colour.hex)
+  return measureTraits(page, scheme, colour)
+}
+
+/** Attend que l'aperçu soit peint dans `colour`, puis mesure les deux traits planchés. */
+async function measureTraits(
+  page: Page,
+  scheme: (typeof SCHEMES)[number],
+  colour: { readonly name: string; readonly hex: string },
+): Promise<TraitMeasure[]> {
   await page.mouse.move(0, 0)
   // Attente d'ÉTAT (l'aperçu est débouncé à 150 ms) : la barre pleine est peinte
   // par `--mt-evt`, elle prend la couleur saisie quand le rendu l'a reçue.
@@ -675,6 +721,88 @@ test.describe('#504 — palette complète, mini-frise d’aperçu', () => {
             'le test ne juge plus assez de couleurs',
         ).toBeLessThanOrEqual(1)
         expect(violations, violations.join('\n')).toEqual([])
+      })
+    })
+  }
+})
+
+/**
+ * #503 — LES MÊMES TRAITS SUR TÉLÉPHONE, dans la feuille du bas.
+ *
+ * Les blocs ci-dessus exigent le tiroir de bureau : rien ne mesurait l'aperçu en
+ * flux de la feuille. Mêmes mesures et même rapport d'échec que #504.
+ */
+const EXTREME_COLOURS = [
+  { name: 'blanc', hex: '#FFFFFF' },
+  { name: 'quasi noir', hex: '#101318' },
+  // Verrouillée sur le jeton `--color-surface` sombre par `src/lib/color.test.ts`.
+  { name: 'fond sombre', hex: THEME_SURFACE.dark },
+] as const
+
+/** Trace le contraste le plus bas : un vert dit ainsi quelle marge il reste. */
+function logLowest(label: string, measures: readonly TraitMeasure[]): void {
+  const m = measures.reduce((low, current) => (current.ratio < low.ratio ? current : low))
+  console.log(
+    `[#503] ${label}, thème ${m.scheme} : ${measures.length} mesures, plus bas ` +
+      `${m.ratio.toFixed(2)}:1 (${m.trait}, ${m.name} ${m.hex})`,
+  )
+}
+
+test.describe('#503 — feuille du bas sur téléphone, mini-frise d’aperçu', () => {
+  for (const scheme of SCHEMES) {
+    test.describe(`thème ${scheme}`, () => {
+      test.use({ storageState: sessionState(PROD), viewport: PHONE, colorScheme: scheme })
+
+      // T1 — couleur proposée par défaut : elle est LUE dans le champ, jamais saisie.
+      test('mobile sheet preview keeps connector and ghost outline at 3:1 or more in light and dark', async ({
+        page,
+      }) => {
+        test.setTimeout(180_000)
+        const sheet = await openMobileSheetInRecurringState(page)
+        await expectThemeApplied(page, scheme)
+        await expect(sheet.getByTestId('event-form-preview-connector')).toBeVisible()
+        await expect(sheet.getByTestId('event-form-preview-ghost')).toBeVisible()
+
+        const hex = await sheet.getByTestId('event-form-color-input').inputValue()
+        const measures = await measureTraits(page, scheme, { name: 'par défaut', hex })
+        logLowest('couleur par défaut', measures)
+        assertTraitFloor(measures)
+      })
+
+      // T2 — les douze couleurs, lues dans la palette de l'application.
+      test('mobile sheet keeps every palette colour at 3:1 or more in light and dark', async ({
+        page,
+      }) => {
+        test.setTimeout(180_000)
+        await openMobileSheetInRecurringState(page)
+        await expectThemeApplied(page, scheme)
+
+        const measures: TraitMeasure[] = []
+        for (const colour of PALETTE_UNDER_TEST) {
+          measures.push(...(await measurePaletteColour(page, scheme, colour)))
+        }
+        expect(
+          new Set(measures.map((m) => m.hex)).size,
+          `thème ${scheme} : la palette mesurée ne compte pas douze couleurs`,
+        ).toBe(12)
+        logLowest('palette', measures)
+        assertTraitFloor(measures)
+      })
+
+      // T3 — couleurs saisies à la main les plus défavorables.
+      test('mobile sheet keeps extreme free colours at 3:1 or more in light and dark', async ({
+        page,
+      }) => {
+        test.setTimeout(180_000)
+        await openMobileSheetInRecurringState(page)
+        await expectThemeApplied(page, scheme)
+
+        const measures: TraitMeasure[] = []
+        for (const colour of EXTREME_COLOURS) {
+          measures.push(...(await measurePaletteColour(page, scheme, colour)))
+        }
+        logLowest('couleurs extrêmes', measures)
+        assertTraitFloor(measures)
       })
     })
   }

@@ -311,3 +311,154 @@ test.describe('#836 — mobile : le focus revient au déclencheur', () => {
     })
   })
 })
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// #857 — la ligne disparaît après une action réussie : focus sur la voisine
+// ═══════════════════════════════════════════════════════════════════════════════
+test.describe('#857 — la ligne disparaît : le focus passe à la voisine', () => {
+  test.use({ viewport: DESKTOP })
+
+  /** Sème trois produits A, B, C (même date : l'ordre affiché suit le nom) dans une catégorie. */
+  async function seedThreeProducts(page: Page, label: string) {
+    const userId = await getUserId(page)
+    const token = unique(label)
+    const category = await seedCategory(page, `${token} Cat`)
+    const products = []
+    for (const suffix of ['A', 'B', 'C']) {
+      const name = `${token} ${suffix}`
+      products.push(await seedProduct(page, { userId, name, categoryId: category.id }))
+    }
+    return { userId, token, category, products }
+  }
+
+  /** Compte partagé : la recherche isole les trois lignes semées, dans l'ordre A, B, C. */
+  async function searchThreeRows(page: Page, token: string, products: { id: string }[]) {
+    await gotoProducts(page)
+    await page.getByTestId('products-search-input').fill(token)
+    await expect
+      .poll(() => testIdsOf(page, 'products-row-', 'tr'))
+      .toEqual(products.map((product) => `products-row-${product.id}`))
+  }
+
+  /** `data-testid` des éléments au préfixe donné, dans l'ordre de la page. */
+  const testIdsOf = (page: Page, prefix: string, tag: string) =>
+    page
+      .locator(`${tag}[data-testid^="${prefix}"]`)
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-testid') ?? ''))
+
+  async function pressEnterOn(page: Page, target: Locator) {
+    await target.focus()
+    await expect(target).toBeFocused()
+    await page.keyboard.press('Enter')
+  }
+
+  test('archiving a product row moves focus to the next row', async ({ page }) => {
+    const { token, products } = await seedThreeProducts(page, 'S857 Row')
+    const [first, second] = products
+    await searchThreeRows(page, token, products)
+
+    await pressEnterOn(page, page.getByTestId(`products-archive-${first.id}`))
+    await expect(deleteDialog(page)).toBeVisible()
+    await pressEnterOn(page, page.getByTestId('delete-confirm-button'))
+
+    await expect(deleteDialog(page)).toBeHidden()
+    await expect(page.getByTestId(`products-row-${first.id}`)).toHaveCount(0)
+    await expect(
+      page.getByTestId(`products-row-${second.id}`),
+      'focus sur la ligne suivante après archivage',
+    ).toBeFocused()
+  })
+
+  test('archiving from the edit drawer moves focus to the neighbour row', async ({ page }) => {
+    const { token, products } = await seedThreeProducts(page, 'S857 Drawer')
+    const [first, second] = products
+    await searchThreeRows(page, token, products)
+
+    await pressEnterOn(page, page.getByTestId(`products-edit-${first.id}`))
+    await expect(productDrawer(page)).toBeVisible()
+    await pressEnterOn(page, page.getByTestId('product-drawer-archive'))
+    await expect(deleteDialog(page)).toBeVisible()
+    await pressEnterOn(page, page.getByTestId('delete-confirm-button'))
+
+    await expect(deleteDialog(page)).toBeHidden()
+    await expect(productDrawer(page)).toBeHidden()
+    await expect(page.getByTestId(`products-row-${first.id}`)).toHaveCount(0)
+    await expect(
+      page.getByTestId(`products-row-${second.id}`),
+      'focus sur la ligne voisine après archivage depuis la fiche',
+    ).toBeFocused()
+  })
+
+  test('deleting a category keeps focus on the neighbour while the list reload is slow', async ({
+    page,
+  }) => {
+    const category = await seedCategory(page, unique('S857 DelCat'))
+    // Garantit une voisine, même sur un compte sans autre catégorie.
+    await seedCategory(page, unique('S857 KeepCat'))
+    await openCategoriesTab(page)
+    const deletedCard = page.getByTestId(`categories-card-${category.id}`)
+    await pressEnterOn(page, page.getByTestId(`categories-delete-${category.id}`))
+    await expect(deleteDialog(page)).toBeVisible()
+
+    let release = () => {}
+    const released = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route(
+      (url) => /\/api\/categories\/?$/.test(url.pathname),
+      async (route) => {
+        if (route.request().method() === 'GET') await released
+        await route.continue()
+      },
+    )
+    try {
+      // Compte partagé : la voisine est relevée dans la page juste avant de confirmer.
+      const cards = await testIdsOf(page, 'categories-card-', 'div')
+      const index = cards.indexOf(`categories-card-${category.id}`)
+      expect(index, 'carte à supprimer affichée').toBeGreaterThanOrEqual(0)
+      const neighbour = page.getByTestId(cards[index + 1] ?? cards[index - 1])
+
+      const reload = page.waitForRequest(
+        (request) =>
+          request.method() === 'GET' &&
+          /\/api\/categories\/?$/.test(new URL(request.url()).pathname),
+      )
+      await pressEnterOn(page, page.getByTestId('delete-confirm-button'))
+      await reload
+      await expect(deleteDialog(page)).toBeHidden()
+      await expect(deletedCard, 'rechargement retenu : la carte est encore là').toBeVisible()
+      await expect(neighbour, 'focus sur la voisine avant le rechargement').toBeFocused()
+
+      release()
+      await expect(deletedCard).toHaveCount(0)
+      await expect(neighbour, 'focus sur la voisine après le rechargement').toBeFocused()
+    } finally {
+      release()
+    }
+  })
+
+  test('restoring an archived product moves focus to the neighbour name', async ({ page }) => {
+    const { userId, category, products } = await seedThreeProducts(page, 'S857 Restore')
+    for (const product of products) await deleteProduct(page, { userId, productId: product.id })
+    // Compte partagé : le compteur d'archivés ouvre l'onglet Archivés filtré sur la catégorie.
+    await openCategoriesTab(page)
+    await page.getByTestId(`categories-archived-count-${category.id}`).click()
+    await expect(page.getByTestId('products-archived-filter')).toBeVisible()
+    const rows = page.locator('tr[data-testid^="products-archived-row-"]')
+    await expect(rows).toHaveCount(3)
+
+    // On désarchive la ligne du milieu : la voisine attendue est la troisième.
+    const [, restoredRow, neighbourRow] = await testIdsOf(page, 'products-archived-row-', 'tr')
+    await pressEnterOn(page, page.getByTestId(restoredRow).getByRole('button'))
+    const dialog = page.getByTestId('product-restore-confirm')
+    await expect(dialog).toBeVisible()
+    await pressEnterOn(page, page.getByTestId('product-restore-confirm-button'))
+
+    await expect(dialog).toBeHidden()
+    await expect(page.getByTestId(restoredRow)).toHaveCount(0)
+    await expect(
+      page.getByTestId(neighbourRow).getByRole('link'),
+      'focus sur le nom de l’archivé voisin',
+    ).toBeFocused()
+  })
+})

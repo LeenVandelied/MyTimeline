@@ -41,6 +41,11 @@ export interface RestoreProductDialogProps {
   productName: string
   /** Désarchivage ; DOIT rejeter en cas d'échec pour l'affichage inline. */
   onConfirm: () => Promise<void>
+  /**
+   * Relayé à `DialogContent` : permet à l'appelant de placer le focus (`preventDefault`)
+   * quand le déclencheur disparaît avec sa ligne (#857, `useFocusAfterRemoval`).
+   */
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 /** Code HTTP d'une erreur axios (lecture défensive, sans `any`). */
@@ -57,6 +62,7 @@ export function RestoreProductDialog({
   onOpenChange,
   productName,
   onConfirm,
+  onCloseAutoFocus,
 }: RestoreProductDialogProps) {
   const t = useTranslations('products.restoreDialog')
   const [pending, setPending] = React.useState(false)
@@ -95,6 +101,7 @@ export function RestoreProductDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : handleCancel())}>
       <DialogContent
+        onCloseAutoFocus={onCloseAutoFocus}
         data-testid="product-restore-confirm"
         className={cn(
           'top-auto right-0 bottom-0 left-0 max-w-full translate-x-0 translate-y-0 rounded-t-2xl rounded-b-none',

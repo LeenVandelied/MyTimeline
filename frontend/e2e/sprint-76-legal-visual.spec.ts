@@ -824,9 +824,13 @@ test.describe('#527 — auto-contrôle du harnais', () => {
     // libellés étaient un jour traduits. C'est le cas de figure de
     // [[PIT-S73-001]] : enfant direct d'un flex, `min-width:auto`.
     const PROBE = 'Datenschutzgrundverordnungsdurchfuehrungsbestimmungen'
+    // Depuis #865 le lien coupe les mots trop longs : on retire cette protection sur le
+    // seul lien sondé, sinon le jeton ne déborderait pas et le contrôle ne prouverait rien.
     await page.evaluate((probe) => {
-      const link = document.querySelector('[data-testid="terms-toc-link-preamble"]')
+      const link = document.querySelector<HTMLElement>('[data-testid="terms-toc-link-preamble"]')
       if (link === null) throw new Error('lien de sonde absent')
+      link.style.minWidth = 'auto'
+      link.style.overflowWrap = 'normal'
       link.textContent = probe
     }, PROBE)
 

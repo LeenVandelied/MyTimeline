@@ -24,6 +24,8 @@ import { createResetPasswordFormSchema, type ResetPasswordFormValues } from '@/l
 import { AuthCornerControls } from '@/components/auth/AuthCornerControls'
 import { AuthSplitLayout } from '@/components/auth/AuthSplitLayout'
 import { AppFooter } from '@/components/ui/footer-app'
+import { cn } from '@/lib/utils'
+import { WRAPPING_BUTTON } from '@/lib/wrappingButton'
 import { useTranslations } from 'next-intl'
 
 /**
@@ -149,9 +151,13 @@ function ResetPasswordForm({ locale }: { locale: string }) {
           </p>
         )}
 
+        {/* `px-2` : à 320 px, le libellé français tient sur une ligne au texte normal. */}
         <Button
           type="submit"
-          className="bg-accent text-accent-ink hover:bg-accent-hover w-full"
+          className={cn(
+            'bg-accent text-accent-ink hover:bg-accent-hover w-full px-2',
+            WRAPPING_BUTTON,
+          )}
           disabled={loading}
           aria-busy={loading}
           data-testid="reset-submit"
