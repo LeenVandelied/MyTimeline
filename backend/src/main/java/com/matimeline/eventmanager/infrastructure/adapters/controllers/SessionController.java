@@ -107,7 +107,7 @@ public class SessionController {
         return null;
     }
 
-    /** jti du token courant, ou {@code null} si absent/illisible (token legacy). */
+    /** jti du token courant, ou {@code null} si absent/illisible. */
     private String extractJtiOrNull(String token) {
         try {
             return jwtService.extractJti(token);

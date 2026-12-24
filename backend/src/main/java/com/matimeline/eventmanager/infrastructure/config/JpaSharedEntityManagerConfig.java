@@ -15,7 +15,8 @@ import org.springframework.orm.jpa.SharedEntityManagerCreator;
  * candidat à l'injection : c'est le FactoryBean {@code entityManagerFactory} lui-même qui fournit
  * l'{@link EntityManager} injecté. Or un FactoryBean pas encore instancié n'est reconnu que par son
  * type principal ({@link EntityManagerFactory}). Au démarrage de Tomcat, les filtres de sécurité
- * ({@code JwtFilter} → {@code UserDetailsService} → adaptateurs JPA) sont créés AVANT la fabrique :
+ * ({@code JwtFilter} → {@code SessionAccountResolver} → {@code SessionService} et
+ * {@code UserRepository} → adaptateurs JPA) sont créés AVANT la fabrique :
  * l'injection d'{@code EntityManager} échouait alors (« No qualifying bean »), au boot réel comme
  * dans les tests {@code RANDOM_PORT}, mais pas sous MockMvc.
  *
