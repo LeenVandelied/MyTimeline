@@ -74,7 +74,7 @@ export type { EventEditFormValues } from '@/types/event'
  * `HANDLES_FORBIDDEN_INLINE` ; le supprimer (ou le replier sur `error`) rendrait le
  * formulaire muet sur un refus d'accès.
  */
-export type EventSubmitState = 'idle' | 'submitting' | 'error' | 'forbidden' | 'conflict'
+export type EventSubmitState = 'idle' | 'submitting' | 'error' | 'forbidden' | 'quota' | 'conflict'
 
 /**
  * #300 — Mode du formulaire. Le composant reste mode-agnostique sur la mécanique
