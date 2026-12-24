@@ -12,16 +12,14 @@ import com.matimeline.eventmanager.application.dtos.SessionResponse;
 import com.matimeline.eventmanager.domain.models.User;
 import com.matimeline.eventmanager.domain.ports.services.SessionService;
 import com.matimeline.eventmanager.infrastructure.security.CallerResolver;
-import com.matimeline.eventmanager.infrastructure.security.JwtService;
-
-import io.jsonwebtoken.JwtException;
+import com.matimeline.eventmanager.infrastructure.security.CurrentJtiResolver;
 
 /**
  * Gestion des sessions actives de l'utilisateur courant (issue #73).
  *
  * <p>Hexagonal (A8/DIP) : dépend des PORTS {@code SessionService}, de {@code CallerResolver}
- * (identité via SecurityContext #93) et de {@code JwtService} pour extraire le jti COURANT du
- * cookie {@code jwt} (claim non porté par le SecurityContext), jamais d'un param. Sorties =
+ * (identité via SecurityContext #93) et de {@code CurrentJtiResolver} pour le jti COURANT
+ * (claim non porté par le SecurityContext), jamais d'un param. Sorties =
  * DTOs {@code SessionResponse}, jamais le domain model brut (le jti interne n'est jamais exposé).
  *
  * <ul>
@@ -36,14 +34,14 @@ public class SessionController {
 
     private final SessionService sessionService;
     private final CallerResolver callerResolver;
-    private final JwtService jwtService;
+    private final CurrentJtiResolver currentJtiResolver;
 
     public SessionController(SessionService sessionService,
                              CallerResolver callerResolver,
-                             JwtService jwtService) {
+                             CurrentJtiResolver currentJtiResolver) {
         this.sessionService = sessionService;
         this.callerResolver = callerResolver;
-        this.jwtService = jwtService;
+        this.currentJtiResolver = currentJtiResolver;
     }
 
     @GetMapping
@@ -55,7 +53,7 @@ public class SessionController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         User caller = callerOpt.get();
-        String currentJti = extractJtiOrNull(resolveToken(cookieToken, authHeader));
+        String currentJti = currentJtiResolver.resolve(cookieToken, authHeader);
         List<SessionResponse> body = sessionService.getActiveSessions(caller.getId()).stream()
                 .map(s -> SessionResponse.fromDomain(s, currentJti))
                 .toList();
@@ -75,7 +73,7 @@ public class SessionController {
         // Résout le jti COURANT comme JwtFilter (cookie PUIS Bearer, BR-AUT-011) : sinon un client
         // Bearer-only aurait token=null -> currentJti=null -> revokeAllByUserIdExcept(userId, null)
         // dégénère en revoke-all et révoque la session de l'appel elle-même (self-DoS).
-        String currentJti = extractJtiOrNull(resolveToken(cookieToken, authHeader));
+        String currentJti = currentJtiResolver.resolve(cookieToken, authHeader);
         sessionService.revokeOtherSessions(callerOpt.get().getId(), currentJti);
         return ResponseEntity.noContent().build();
     }
@@ -90,29 +88,5 @@ public class SessionController {
         // est inconnue OU appartient à autrui (anti-énumération, cf. GlobalExceptionHandler).
         sessionService.revokeSession(id, callerOpt.get().getId());
         return ResponseEntity.noContent().build();
-    }
-
-    /**
-     * Résout le token JWT courant à la MÊME source que {@link JwtFilter} (BR-AUT-011) : cookie
-     * {@code jwt} en priorité, sinon header {@code Authorization: Bearer <token>}, sinon {@code null}.
-     * Garantit que {@code extractJtiOrNull} fonctionne dans les DEUX modes d'auth (cookie ET Bearer).
-     */
-    private String resolveToken(String cookieToken, String authHeader) {
-        if (cookieToken != null && !cookieToken.isEmpty()) {
-            return cookieToken;
-        }
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            return authHeader.substring(7);
-        }
-        return null;
-    }
-
-    /** jti du token courant, ou {@code null} si absent/illisible (token legacy). */
-    private String extractJtiOrNull(String token) {
-        try {
-            return jwtService.extractJti(token);
-        } catch (JwtException e) {
-            return null;
-        }
     }
 }

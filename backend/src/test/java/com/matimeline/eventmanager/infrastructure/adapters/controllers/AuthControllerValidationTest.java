@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.matimeline.eventmanager.domain.ports.services.UserService;
 import com.matimeline.eventmanager.infrastructure.security.CustomUserDetailsService;
 import com.matimeline.eventmanager.infrastructure.security.JwtService;
+import com.matimeline.eventmanager.infrastructure.security.SessionAccountResolver;
 
 /**
  * Validates that @Valid on @RequestBody rejects malformed payloads with 400
@@ -40,6 +41,8 @@ class AuthControllerValidationTest {
     private com.matimeline.eventmanager.domain.ports.services.PasswordResetService passwordResetService;
     @Mock
     private com.matimeline.eventmanager.domain.ports.services.SessionService sessionService;
+    @Mock
+    private com.matimeline.eventmanager.domain.ports.repositories.UserRepository userRepository;
 
     private MockMvc mockMvc;
 
@@ -47,7 +50,8 @@ class AuthControllerValidationTest {
     void setUp() {
         AuthController controller = new AuthController(
                 authenticationManager, jwtService, userDetailsService, userService, passwordEncoder,
-                passwordResetService, sessionService);
+                passwordResetService, sessionService,
+                new SessionAccountResolver(jwtService, sessionService, userRepository));
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 

@@ -30,6 +30,7 @@ import com.matimeline.eventmanager.domain.ports.services.SessionService;
 import com.matimeline.eventmanager.domain.ports.services.UserService;
 import com.matimeline.eventmanager.infrastructure.security.CustomUserDetailsService;
 import com.matimeline.eventmanager.infrastructure.security.JwtService;
+import com.matimeline.eventmanager.infrastructure.security.SessionAccountResolver;
 
 /**
  * Issue #125 : contrat d'erreur JSON uniforme sur AuthController (/me, /register,
@@ -61,6 +62,8 @@ class AuthControllerErrorContractTest {
     private PasswordResetService passwordResetService;
     @Mock
     private SessionService sessionService;
+    @Mock
+    private com.matimeline.eventmanager.domain.ports.repositories.UserRepository userRepository;
 
     private MockMvc mockMvc;
 
@@ -68,7 +71,8 @@ class AuthControllerErrorContractTest {
     void setUp() {
         AuthController controller = new AuthController(
                 authenticationManager, jwtService, userDetailsService, userService, passwordEncoder,
-                passwordResetService, sessionService);
+                passwordResetService, sessionService,
+                new SessionAccountResolver(jwtService, sessionService, userRepository));
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 
@@ -83,12 +87,15 @@ class AuthControllerErrorContractTest {
                 .andExpect(jsonPath("$.error").value("unauthorized"));
     }
 
-    // #289 : anti-énumération — un username inexistant dans un token signé valide
+    // #289 : anti-énumération — un compte disparu derrière un token signé valide
     // renvoie le MÊME 401 générique que /refresh (plus de 404 "User not found" distinct).
     @Test
     void me_unknownUser_returns401Generic() throws Exception {
-        when(jwtService.extractUsername(anyString())).thenReturn("ghost");
-        when(userService.findDomainUserByUsername("ghost")).thenReturn(Optional.empty());
+        UUID ownerId = UUID.randomUUID();
+        when(jwtService.extractJti(anyString())).thenReturn("ghost-jti");
+        when(jwtService.validateToken(anyString())).thenReturn(true);
+        when(sessionService.findActiveSessionOwner("ghost-jti")).thenReturn(Optional.of(ownerId));
+        when(userRepository.findDomainUserById(ownerId)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/auth/me").cookie(new Cookie("jwt", "dummy-token")))
                 .andExpect(status().isUnauthorized())

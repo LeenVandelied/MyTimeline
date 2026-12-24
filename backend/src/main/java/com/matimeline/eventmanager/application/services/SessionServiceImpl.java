@@ -2,6 +2,7 @@ package com.matimeline.eventmanager.application.services;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.matimeline.eventmanager.domain.exceptions.SessionNotFoundException;
 import com.matimeline.eventmanager.domain.models.Session;
 import com.matimeline.eventmanager.domain.ports.repositories.SessionRepository;
+import com.matimeline.eventmanager.domain.ports.repositories.UserRepository;
 import com.matimeline.eventmanager.domain.ports.services.SessionService;
 
 /**
@@ -25,16 +27,24 @@ import com.matimeline.eventmanager.domain.ports.services.SessionService;
 public class SessionServiceImpl implements SessionService {
 
     private final SessionRepository sessionRepository;
+    private final UserRepository userRepository;
 
     @Autowired
-    public SessionServiceImpl(SessionRepository sessionRepository) {
+    public SessionServiceImpl(SessionRepository sessionRepository, UserRepository userRepository) {
         this.sessionRepository = sessionRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
     @Transactional
-    public Session createSession(String jti, UUID userId, String deviceInfo, String ipAddress,
-                                 LocalDateTime expiresAt) {
+    public Optional<Session> createSession(String jti, UUID userId, String authenticatedPasswordHash,
+                                           String deviceInfo, String ipAddress, LocalDateTime expiresAt) {
+        boolean accountUnchanged = userRepository.lockCurrentPasswordHash(userId)
+                .filter(currentHash -> currentHash.equals(authenticatedPasswordHash))
+                .isPresent();
+        if (!accountUnchanged) {
+            return Optional.empty();
+        }
         LocalDateTime now = LocalDateTime.now();
         Session session = new Session(
             UUID.randomUUID(),
@@ -47,25 +57,22 @@ public class SessionServiceImpl implements SessionService {
             expiresAt,
             null       // revokedAt (active)
         );
-        return sessionRepository.save(session);
+        return Optional.of(sessionRepository.save(session));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public boolean isSessionActive(String jti) {
+    public Optional<UUID> findActiveSessionOwner(String jti) {
         if (jti == null) {
-            // Token legacy sans jti (émis avant cette feature) : pas de session à
-            // vérifier -> on ne bloque pas. Le JwtFilter décide de la politique
-            // (cf. commentaire dans JwtFilter). Ici, absence de jti != révoqué.
-            return true;
+            return Optional.empty(); // sans jti, aucune session à désigner.
         }
         // Cohérence avec findActiveByUserId (GET /sessions) : une session non révoquée
-        // mais expirée n'est pas active. En pratique le JWT expiré est déjà rejeté par
-        // validateToken en amont ; ce filtre aligne les deux chemins de lecture (defense-in-depth).
+        // mais expirée n'est pas active. En pratique le JWT expiré est déjà rejeté en
+        // amont ; ce filtre aligne les deux chemins de lecture (defense-in-depth).
         return sessionRepository.findByJti(jti)
                 .filter(s -> s.getExpiresAt() == null || s.getExpiresAt().isAfter(LocalDateTime.now()))
-                .map(Session::isActive)
-                .orElse(false);
+                .filter(Session::isActive)
+                .map(Session::getUserId);
     }
 
     @Override
@@ -76,9 +83,20 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
+    public boolean rotateSession(String currentJti, String newJti, String deviceInfo, String ipAddress,
+                                 LocalDateTime expiresAt) {
+        if (currentJti == null) {
+            return false; // sans jti, aucune session à renouveler.
+        }
+        return sessionRepository.rotateJti(
+                currentJti, newJti, deviceInfo, ipAddress, LocalDateTime.now(), expiresAt) == 1;
+    }
+
+    @Override
+    @Transactional
     public void revokeCurrentSession(String jti) {
         if (jti == null) {
-            return; // logout d'un token legacy sans jti : rien à révoquer.
+            return; // logout d'un token sans jti : rien à révoquer.
         }
         sessionRepository.revokeByJti(jti);
     }
@@ -104,7 +122,7 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public int revokeAllSessions(UUID userId) {
-        // Déconnexion globale (consommé par #78). exceptJti null -> tout révoquer.
+        // Déconnexion globale. exceptJti null -> tout révoquer.
         return sessionRepository.revokeAllByUserIdExcept(userId, null);
     }
 }

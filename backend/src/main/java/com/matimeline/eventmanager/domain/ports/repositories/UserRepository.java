@@ -11,6 +11,13 @@ public interface UserRepository {
     Optional<User> findDomainUserByUsername(String username);
     Optional<User> findDomainUserByEmail(String email);
     Optional<User> findDomainUserById(UUID id);
+
+    /**
+     * Hash courant du mot de passe du compte, garanti inchangé jusqu'à la fin de la transaction
+     * de l'appelant (verrou partagé sur la ligne). Vide si le compte n'existe plus.
+     */
+    Optional<String> lockCurrentPasswordHash(UUID userId);
+
     /**
      * Crée ou met à jour un utilisateur. En MISE À JOUR, {@code themePreference} n'est
      * PAS recopiée (#653, ADR-010 § 3) : elle ne s'écrit que par

@@ -4,7 +4,7 @@
 
 ## État du projet
 
-- Migrations : Flyway est la source de vérité. `backend/src/main/resources/db/migration/` contient V1 à V18 (dernière : `V18__products_user_id_not_null.sql`), avec `ddl-auto=validate` en dev comme en prod. Tout changement de schéma exige une migration V{N} et un mapping d'entité exact, sinon `SchemaManagementException` au démarrage. Prochaine migration : V19.
+- Migrations : Flyway est la source de vérité. `backend/src/main/resources/db/migration/` contient V1 à V19 (dernière : `V19__revoke_active_sessions.sql`), avec `ddl-auto=validate` en dev comme en prod. Tout changement de schéma exige une migration V{N} et un mapping d'entité exact, sinon `SchemaManagementException` au démarrage. Prochaine migration : V20.
 
 ## Stack
 

@@ -2,6 +2,7 @@ package com.matimeline.eventmanager.infrastructure.adapters.controllers;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -39,6 +40,7 @@ import com.matimeline.eventmanager.domain.ports.services.UserService;
 import com.matimeline.eventmanager.infrastructure.security.CustomUserDetails;
 import com.matimeline.eventmanager.infrastructure.security.CustomUserDetailsService;
 import com.matimeline.eventmanager.infrastructure.security.JwtService;
+import com.matimeline.eventmanager.infrastructure.security.SessionAccountResolver;
 
 /**
  * Issue #32 — couverture sécurité :
@@ -62,6 +64,8 @@ class AuthControllerSecurityTest {
     private com.matimeline.eventmanager.domain.ports.services.PasswordResetService passwordResetService;
     @Mock
     private com.matimeline.eventmanager.domain.ports.services.SessionService sessionService;
+    @Mock
+    private com.matimeline.eventmanager.domain.ports.repositories.UserRepository userRepository;
 
     private MockMvc mockMvc;
 
@@ -69,7 +73,8 @@ class AuthControllerSecurityTest {
     void setUp() {
         AuthController controller = new AuthController(
                 authenticationManager, jwtService, userDetailsService, userService, passwordEncoder,
-                passwordResetService, sessionService);
+                passwordResetService, sessionService,
+                new SessionAccountResolver(jwtService, sessionService, userRepository));
         // #99 — les attributs cookie Secure/Domain sont désormais injectés par @Value
         // (app.cookie.*). En setup standalone, Spring ne les renseigne pas : on simule
         // le profil prod (Secure=true, Domain défini) pour vérifier la COHÉRENCE des
@@ -89,6 +94,13 @@ class AuthControllerSecurityTest {
                 "alice@example.com");
     }
 
+    /** Token valide dont la session active appartient à {@code ownerId}. */
+    private void stubActiveSession(String token, UUID ownerId) {
+        when(jwtService.extractJti(token)).thenReturn("jti-1");
+        when(jwtService.validateToken(token)).thenReturn(true);
+        when(sessionService.findActiveSessionOwner("jti-1")).thenReturn(Optional.of(ownerId));
+    }
+
     /**
      * Issue #104 — BR-AUT-007 / anti-pattern A3 : le login ne renvoie plus le JWT
      * brut dans le body. Le token est posé UNIQUEMENT dans le cookie HttpOnly.
@@ -98,6 +110,7 @@ class AuthControllerSecurityTest {
         String jwt = "eyJhbGciOiJIUzI1NiJ9.payload.signature";
         Authentication authentication = org.mockito.Mockito.mock(Authentication.class);
         when(authenticationManager.authenticate(any())).thenReturn(authentication);
+        when(authentication.getPrincipal()).thenReturn(new CustomUserDetails(sampleUser(), java.util.List.of()));
         when(jwtService.generateToken(any(Authentication.class))).thenReturn(jwt);
 
         String body = "{\"username\":\"alice\",\"password\":\"Secret60\"}";
@@ -138,13 +151,10 @@ class AuthControllerSecurityTest {
     @Test
     void me_doesNotExposePasswordHash() throws Exception {
         User user = sampleUser();
-        when(jwtService.extractUsername("valid-token")).thenReturn("alice");
-        when(userService.findDomainUserByUsername("alice")).thenReturn(Optional.of(user));
-        when(jwtService.validateToken(anyString(), any(CustomUserDetails.class))).thenReturn(true);
-        // Correctif review S13 (fix #1) : /me vérifie désormais la révocation du jti.
+        stubActiveSession("valid-token", user.getId());
+        when(userRepository.findDomainUserById(user.getId())).thenReturn(Optional.of(user));
         // Session active -> 200 (cas nominal). Cf. me_afterRevocation_* (intégration)
         // pour le cas révoqué -> 401.
-        when(sessionService.isSessionActive(any())).thenReturn(true);
 
         mockMvc.perform(get("/api/auth/me").cookie(new Cookie("jwt", "valid-token")))
                 .andExpect(status().isOk())
@@ -157,15 +167,16 @@ class AuthControllerSecurityTest {
 
     /**
      * Issue #289 — anti-énumération de compte sur /me : un token à SIGNATURE VALIDE
-     * (extractUsername ne lève pas) dont le username n'existe pas (user.isEmpty())
+     * (extractJti ne lève pas) dont le compte n'existe plus
      * renvoie le MÊME 401 générique {"error":"unauthorized"} que /refresh,
      * jamais un 404 "User not found" qui révélerait l'ABSENCE du compte. Aucune
      * distinction observable entre "compte inexistant" et "token invalide".
      */
     @Test
     void me_withUnknownUserInValidToken_returns401Generic_notFound() throws Exception {
-        when(jwtService.extractUsername("ghost-token")).thenReturn("ghost");
-        when(userService.findDomainUserByUsername("ghost")).thenReturn(Optional.empty());
+        UUID ownerId = UUID.randomUUID();
+        stubActiveSession("ghost-token", ownerId);
+        when(userRepository.findDomainUserById(ownerId)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/auth/me").cookie(new Cookie("jwt", "ghost-token")))
                 .andExpect(status().isUnauthorized())
@@ -185,7 +196,7 @@ class AuthControllerSecurityTest {
      */
     @Test
     void me_withInvalidSignature_returns401Generic() throws Exception {
-        when(jwtService.extractUsername("tampered-token"))
+        when(jwtService.extractJti("tampered-token"))
                 .thenThrow(new SignatureException("invalid signature"));
 
         mockMvc.perform(get("/api/auth/me").cookie(new Cookie("jwt", "tampered-token")))
@@ -200,7 +211,7 @@ class AuthControllerSecurityTest {
      */
     @Test
     void me_withExpiredToken_returns401Generic() throws Exception {
-        when(jwtService.extractUsername("expired-token"))
+        when(jwtService.extractJti("expired-token"))
                 .thenThrow(new ExpiredJwtException(null, null, "expired"));
 
         mockMvc.perform(get("/api/auth/me").cookie(new Cookie("jwt", "expired-token")))
@@ -215,7 +226,7 @@ class AuthControllerSecurityTest {
      */
     @Test
     void me_withMalformedToken_returns401Generic() throws Exception {
-        when(jwtService.extractUsername("malformed-token"))
+        when(jwtService.extractJti("malformed-token"))
                 .thenThrow(new MalformedJwtException("malformed"));
 
         mockMvc.perform(get("/api/auth/me").cookie(new Cookie("jwt", "malformed-token")))
@@ -227,14 +238,14 @@ class AuthControllerSecurityTest {
      * FU2 (S57) — cookie {@code jwt=} VIDE sur /me : jjwt lève nativement une
      * {@code IllegalArgumentException} sur un jeton vide/blanc, hors de la hiérarchie
      * {@code JwtException} — elle échappait donc au {@code catch (JwtException)} (#312) et
-     * retombait dans le {@code catch (Exception)} générique -> 500. {@link JwtService#extractUsername}
+     * retombait dans le {@code catch (Exception)} générique -> 500. {@link JwtService#extractJti}
      * lève désormais {@link MalformedJwtException} pour ce cas (cf. {@code JwtServiceRs256Test}),
      * déjà couverte par le catch existant : ce test ancre le 401 générique côté contrôleur, au
      * même titre que token expiré/malformé/signature invalide.
      */
     @Test
     void me_withEmptyToken_returns401Generic_notInternalError() throws Exception {
-        when(jwtService.extractUsername(""))
+        when(jwtService.extractJti(""))
                 .thenThrow(new MalformedJwtException("Jeton JWT absent ou blanc."));
 
         mockMvc.perform(get("/api/auth/me").cookie(new Cookie("jwt", "")))
@@ -307,12 +318,11 @@ class AuthControllerSecurityTest {
     @Test
     void refresh_withValidToken_reissuesTokenAnd200() throws Exception {
         User user = sampleUser();
-        when(jwtService.extractUsername("valid-token")).thenReturn("alice");
-        when(userService.findDomainUserByUsername("alice")).thenReturn(Optional.of(user));
-        when(jwtService.validateToken(anyString(), any(CustomUserDetails.class))).thenReturn(true);
-        // #73 : le jti courant doit être ACTIF pour autoriser le refresh (BR-AUT-009 étendue).
-        when(sessionService.isSessionActive(any())).thenReturn(true);
+        stubActiveSession("valid-token", user.getId());
+        when(userRepository.findDomainUserById(user.getId())).thenReturn(Optional.of(user));
         when(jwtService.generateToken(any(Authentication.class))).thenReturn("new-token");
+        when(jwtService.extractJti("new-token")).thenReturn("jti-2");
+        when(sessionService.rotateSession(eq("jti-1"), eq("jti-2"), any(), any(), any())).thenReturn(true);
 
         mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie("jwt", "valid-token")))
                 .andExpect(status().isOk())
@@ -321,14 +331,51 @@ class AuthControllerSecurityTest {
                 .andExpect(cookie().httpOnly("jwt", true));
     }
 
+    /** Compte modifié depuis l'authentification : réponse des identifiants refusés, sans cookie. */
+    @Test
+    void login_whenAccountChangedSinceAuthentication_returns401WithoutCookie() throws Exception {
+        User user = sampleUser();
+        Authentication authentication = org.mockito.Mockito.mock(Authentication.class);
+        when(authenticationManager.authenticate(any())).thenReturn(authentication);
+        when(authentication.getPrincipal()).thenReturn(new CustomUserDetails(user, java.util.List.of()));
+        when(jwtService.generateToken(any(Authentication.class))).thenReturn("login-token");
+        when(jwtService.extractJti("login-token")).thenReturn("jti-1");
+        when(sessionService.createSession(eq("jti-1"), eq(user.getId()), eq(user.getPassword()), any(), any(), any()))
+                .thenReturn(Optional.empty());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"alice\",\"password\":\"Secret60\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().json("{\"error\":\"unauthorized\"}", org.springframework.test.json.JsonCompareMode.STRICT))
+                .andExpect(cookie().doesNotExist("jwt"));
+    }
+
+    /** Rotation refusée (session plus active) : même 401 générique, cookie ni posé ni effacé. */
+    @Test
+    void refresh_whenRotationRefused_returns401AndLeavesCookieUntouched() throws Exception {
+        User user = sampleUser();
+        stubActiveSession("valid-token", user.getId());
+        when(userRepository.findDomainUserById(user.getId())).thenReturn(Optional.of(user));
+        when(jwtService.generateToken(any(Authentication.class))).thenReturn("new-token");
+        when(jwtService.extractJti("new-token")).thenReturn("jti-2");
+        when(sessionService.rotateSession(eq("jti-1"), eq("jti-2"), any(), any(), any())).thenReturn(false);
+
+        mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie("jwt", "valid-token")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("unauthorized"))
+                .andExpect(content().string(not(containsString("new-token"))))
+                .andExpect(cookie().doesNotExist("jwt"));
+    }
+
     /**
      * Issue #105 — BR-AUT-009 : un token EXPIRÉ ne doit jamais être ré-émis.
-     * extractUsername lève ExpiredJwtException -> 401 {"error":"unauthorized"},
+     * extractJti lève ExpiredJwtException -> 401 {"error":"unauthorized"},
      * aucun nouveau token généré ni cookie posé.
      */
     @Test
     void refresh_withExpiredToken_returns401AndDoesNotReissue() throws Exception {
-        when(jwtService.extractUsername("expired-token"))
+        when(jwtService.extractJti("expired-token"))
                 .thenThrow(new ExpiredJwtException(null, null, "expired"));
 
         mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie("jwt", "expired-token")))
@@ -342,12 +389,12 @@ class AuthControllerSecurityTest {
 
     /**
      * Issue #105 — BR-AUT-009 : un token à signature invalide ne doit jamais être
-     * ré-émis. extractUsername lève SignatureException (sous-type de JwtException)
+     * ré-émis. extractJti lève SignatureException (sous-type de JwtException)
      * -> 401, jamais de 500 ni de ré-émission.
      */
     @Test
     void refresh_withInvalidSignature_returns401AndDoesNotReissue() throws Exception {
-        when(jwtService.extractUsername("tampered-token"))
+        when(jwtService.extractJti("tampered-token"))
                 .thenThrow(new SignatureException("invalid signature"));
 
         mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie("jwt", "tampered-token")))
@@ -361,14 +408,15 @@ class AuthControllerSecurityTest {
 
     /**
      * Review PR #113 — anti-énumération de compte : un token SIGNÉ VALIDE dont le
-     * username n'existe pas (user.isEmpty()) doit renvoyer le MÊME 401 générique
+     * compte n'existe plus doit renvoyer le MÊME 401 générique
      * {"error":"unauthorized"} qu'un token invalide/expiré — jamais un
      * 404 "User not found" qui révélerait l'absence du compte. Aucune ré-émission.
      */
     @Test
     void refresh_withUnknownUserInValidToken_returns401NotFound_andDoesNotReissue() throws Exception {
-        when(jwtService.extractUsername("ghost-token")).thenReturn("ghost");
-        when(userService.findDomainUserByUsername("ghost")).thenReturn(Optional.empty());
+        UUID ownerId = UUID.randomUUID();
+        stubActiveSession("ghost-token", ownerId);
+        when(userRepository.findDomainUserById(ownerId)).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie("jwt", "ghost-token")))
                 .andExpect(status().isUnauthorized())
@@ -386,7 +434,7 @@ class AuthControllerSecurityTest {
      */
     @Test
     void refresh_withEmptyToken_returns401Generic_notInternalError() throws Exception {
-        when(jwtService.extractUsername(""))
+        when(jwtService.extractJti(""))
                 .thenThrow(new MalformedJwtException("Jeton JWT absent ou blanc."));
 
         mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie("jwt", "")))
@@ -409,6 +457,7 @@ class AuthControllerSecurityTest {
         // login
         Authentication authentication = org.mockito.Mockito.mock(Authentication.class);
         when(authenticationManager.authenticate(any())).thenReturn(authentication);
+        when(authentication.getPrincipal()).thenReturn(new CustomUserDetails(sampleUser(), java.util.List.of()));
         when(jwtService.generateToken(any(Authentication.class))).thenReturn("login-token");
         Cookie loginCookie = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -418,10 +467,9 @@ class AuthControllerSecurityTest {
 
         // refresh
         User user = sampleUser();
-        when(jwtService.extractUsername("valid-token")).thenReturn("alice");
-        when(userService.findDomainUserByUsername("alice")).thenReturn(Optional.of(user));
-        when(jwtService.validateToken(anyString(), any(CustomUserDetails.class))).thenReturn(true);
-        when(sessionService.isSessionActive(any())).thenReturn(true);
+        stubActiveSession("valid-token", user.getId());
+        when(userRepository.findDomainUserById(user.getId())).thenReturn(Optional.of(user));
+        when(sessionService.rotateSession(eq("jti-1"), any(), any(), any(), any())).thenReturn(true);
         Cookie refreshCookie = mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie("jwt", "valid-token")))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getCookie("jwt");

@@ -21,8 +21,8 @@ import jakarta.persistence.EntityManager;
  * ({@link #findByJti}) s'appuie sur l'index UNIQUE {@code uq_sessions_jti} (V10)
  * — il est exécuté à chaque requête authentifiée par le JwtFilter.
  *
- * <p>Révocations = UPDATE bulk bindés (JPQL {@code executeUpdate}) : on ne charge
- * pas l'entité pour poser {@code revoked_at}, ce qui évite le round-trip SELECT et
+ * <p>Rotation et révocations = UPDATE bulk bindés (JPQL {@code executeUpdate}) : on ne charge
+ * pas l'entité pour la modifier, ce qui évite le round-trip SELECT et
  * reste atomique côté SGBD. Aucune {@code @Version} sur SessionEntity -> pas de
  * conflit optimiste sur ces updates ciblés.
  */
@@ -44,7 +44,7 @@ public class SessionRepositoryJpaImpl
     @Override
     public Session save(Session session) {
         // CRÉATION uniquement (id assigné applicativement). Les mutations d'état
-        // (revoked_at, last_activity) passent par des UPDATE bindés dédiés ci-dessous,
+        // (revoked_at, rotation du jti) passent par des UPDATE bindés dédiés ci-dessous,
         // pas par un save() qui reconstruirait une entité détachée.
         SessionEntity saved = super.save(sessionMapper.toEntity(session));
         return sessionMapper.toDomain(saved);
@@ -85,12 +85,34 @@ public class SessionRepositoryJpaImpl
     }
 
     @Override
+    public int rotateJti(String currentJti, String newJti, String deviceInfo, String ipAddress,
+                         LocalDateTime now, LocalDateTime expiresAt) {
+        // La condition est réévaluée par Postgres après l'attente d'un verrou sur la ligne :
+        // une rotation ou une révocation commitée entre-temps donne 0 ligne.
+        return entityManager
+            .createQuery(
+                "UPDATE SessionEntity s SET s.jti = :newJti, s.deviceInfo = :deviceInfo, "
+                + "s.ipAddress = :ipAddress, s.lastActivity = :now, s.expiresAt = :expiresAt "
+                + "WHERE s.jti = :currentJti AND s.revokedAt IS NULL AND s.expiresAt > :now")
+            .setParameter("newJti", newJti)
+            .setParameter("deviceInfo", deviceInfo)
+            .setParameter("ipAddress", ipAddress)
+            .setParameter("now", now)
+            .setParameter("expiresAt", expiresAt)
+            .setParameter("currentJti", currentJti)
+            .executeUpdate();
+    }
+
+    @Override
     public void revokeByJti(String jti) {
         // Idempotent : ne touche que les sessions ENCORE actives (revoked_at IS NULL).
+        // Ligne ciblée par son id : la révocation s'applique encore si un renouvellement a
+        // changé le jti pendant l'attente du verrou.
         entityManager
             .createQuery(
                 "UPDATE SessionEntity s SET s.revokedAt = :now "
-                + "WHERE s.jti = :jti AND s.revokedAt IS NULL")
+                + "WHERE s.id = (SELECT c.id FROM SessionEntity c WHERE c.jti = :jti) "
+                + "AND s.revokedAt IS NULL")
             .setParameter("now", LocalDateTime.now())
             .setParameter("jti", jti)
             .executeUpdate();
@@ -109,6 +131,8 @@ public class SessionRepositoryJpaImpl
 
     @Override
     public int revokeAllByUserIdExcept(UUID userId, String exceptJti) {
+        // Les écritures en attente sur le compte partent avant la révocation : compte puis sessions.
+        entityManager.flush();
         // exceptJti NULL -> révocation totale du user. Sinon on épargne la session courante.
         if (exceptJti == null) {
             return entityManager

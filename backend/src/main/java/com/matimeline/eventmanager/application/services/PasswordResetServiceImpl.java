@@ -24,12 +24,13 @@ import com.matimeline.eventmanager.domain.ports.repositories.PasswordResetTokenR
 import com.matimeline.eventmanager.domain.ports.repositories.UserRepository;
 import com.matimeline.eventmanager.domain.ports.services.EmailService;
 import com.matimeline.eventmanager.domain.ports.services.PasswordResetService;
+import com.matimeline.eventmanager.domain.ports.services.SessionService;
 
 /**
  * Implémentation du flux "mot de passe oublié" (issue #49).
  *
  * <p>Architecture hexagonale : dépend UNIQUEMENT de ports (UserRepository,
- * PasswordResetTokenRepository, EmailService) + PasswordEncoder. Aucune dépendance
+ * PasswordResetTokenRepository, EmailService, SessionService) + PasswordEncoder. Aucune dépendance
  * à Brevo/HTTP (cachée derrière {@link EmailService}).
  *
  * <p>Sécurité :
@@ -51,6 +52,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository tokenRepository;
     private final EmailService emailService;
+    private final SessionService sessionService;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
@@ -64,12 +66,14 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             UserRepository userRepository,
             PasswordResetTokenRepository tokenRepository,
             EmailService emailService,
+            SessionService sessionService,
             PasswordEncoder passwordEncoder,
             Clock clock,
             @Value("${app.password-reset.token-validity-minutes:15}") long tokenValidityMinutes) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
         this.emailService = emailService;
+        this.sessionService = sessionService;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
         this.tokenValidity = Duration.ofMinutes(tokenValidityMinutes);
@@ -184,6 +188,9 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         } catch (ObjectOptimisticLockingFailureException | OptimisticLockException ex) {
             throw new InvalidPasswordResetTokenException();
         }
+
+        // En dernier : un token refusé, y compris en conflit de version, ne révoque rien.
+        sessionService.revokeAllSessions(user.getId());
     }
 
     private UUID parseToken(String rawToken) {

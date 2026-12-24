@@ -146,7 +146,7 @@ class KeyRotationSessionIntegrationTest extends AbstractPostgresIntegrationTest 
                 .expiration(new Date(now.getTime() + JwtService.TOKEN_VALIDITY_MS))
                 .signWith(PREVIOUS.getPrivate(), Jwts.SIG.RS256)
                 .compact();
-        sessionService.createSession(jti, user.getId(), "rotation-test", "10.89.0.0",
+        sessionService.createSession(jti, user.getId(), user.getPassword(), "rotation-test", "10.89.0.0",
                 LocalDateTime.now().plusSeconds(JwtService.TOKEN_VALIDITY_MS / 1000));
         return new Cookie("jwt", token);
     }
@@ -183,7 +183,7 @@ class KeyRotationSessionIntegrationTest extends AbstractPostgresIntegrationTest 
                 .as("le jeton rafraîchi se vérifie avec la clé courante et porte un jti")
                 .isNotBlank();
 
-        // Le nouveau cookie ouvre la route protégée ; l'ancien jti est révoqué par /refresh.
+        // Le nouveau cookie ouvre la route protégée ; l'ancien jti ne désigne plus de session.
         mockMvc.perform(get("/api/sessions").cookie(refreshed))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/sessions").cookie(oldCookie))

@@ -108,8 +108,8 @@ se matérialise que dans le cas marginal du cookie présent-mais-expiré.
    - le cas **cookie présent mais token invalide/expiré** (cf. §Limites).
 
 5. **La validation RÉELLE reste backend.** Signature, expiration et session active
-   sont vérifiées par `JwtFilter` (`validateToken` + `isSessionActive`), qui répond
-   401 sur token forgé/expiré/révoqué. Le middleware n'est **pas** une frontière
+   sont vérifiées par `JwtFilter` via `SessionAccountResolver` (`validateToken` +
+   `SessionService.findActiveSessionOwner`), qui répond 401 sur token forgé/expiré/révoqué. Le middleware n'est **pas** une frontière
    d'autorisation : c'est une optimisation de rendu.
 
 ## Limites assumées (à lire avant de s'appuyer sur cette garde)

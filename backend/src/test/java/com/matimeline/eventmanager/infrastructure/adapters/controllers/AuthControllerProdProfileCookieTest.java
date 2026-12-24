@@ -7,6 +7,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
+import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -20,9 +23,12 @@ import org.springframework.test.context.junit.jupiter.web.SpringJUnitWebConfig;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.matimeline.eventmanager.domain.models.User;
 import com.matimeline.eventmanager.domain.ports.services.UserService;
+import com.matimeline.eventmanager.infrastructure.security.CustomUserDetails;
 import com.matimeline.eventmanager.infrastructure.security.CustomUserDetailsService;
 import com.matimeline.eventmanager.infrastructure.security.JwtService;
+import com.matimeline.eventmanager.infrastructure.security.SessionAccountResolver;
 
 /**
  * Issue #129 — filet de régression sur le FICHIER {@code application-prod.properties}
@@ -108,7 +114,7 @@ class AuthControllerProdProfileCookieTest {
                 com.matimeline.eventmanager.domain.ports.services.SessionService sessionService) {
             return new AuthController(
                     authenticationManager, jwtService, customUserDetailsService, userService, passwordEncoder,
-                    passwordResetService, sessionService);
+                    passwordResetService, sessionService, mock(SessionAccountResolver.class));
         }
     }
 
@@ -131,6 +137,8 @@ class AuthControllerProdProfileCookieTest {
     void login_inProdProfile_setsCookieSecureTrue() throws Exception {
         Authentication authentication = mock(Authentication.class);
         when(authenticationManager.authenticate(any())).thenReturn(authentication);
+        when(authentication.getPrincipal()).thenReturn(new CustomUserDetails(
+                new User(UUID.randomUUID(), "Alice", "alice", "hash", "ROLE_USER", "alice@example.test"), List.of()));
         when(jwtService.generateToken(any(Authentication.class))).thenReturn("prod-token");
 
         // standaloneSetup sur le bean AuthController résolu par Spring : les
