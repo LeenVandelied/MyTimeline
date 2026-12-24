@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EventPill } from './EventPill'
@@ -515,7 +515,27 @@ describe('#599 EventPill — une seule bulle, celle de la frise', () => {
       expect(pill).not.toHaveAttribute('title')
       expect(pill.querySelector('[title]')).toBeNull()
     }
-    expect(screen.getByTestId('timeline-event-outside-label')).not.toHaveAttribute('title')
+
+    // Le nom écrit à côté de la barre ouvre la même bulle, qui reste en passant à la barre.
+    const bar = screen
+      .getAllByTestId('timeline-event')
+      .find((el) => el.getAttribute('data-event-title') === barTitle)!
+    const label = screen.getByTestId('timeline-event-outside-label')
+    await user.unhover(bar)
+    await waitFor(() =>
+      expect(screen.queryByTestId('timeline-event-tooltip')).not.toBeInTheDocument(),
+    )
+    await user.hover(label)
+    await waitFor(() =>
+      expect(screen.queryByTestId('timeline-event-tooltip'), 'survol du nom').toBeInTheDocument(),
+    )
+    expect(screen.getByTestId('timeline-event-tooltip')).toHaveTextContent(barTitle)
+    expect(label.closest('[title]')).toBeNull()
+
+    await user.hover(bar)
+    // Plus long que le délai de grâce de la bulle.
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 600)))
+    expect(screen.getByTestId('timeline-event-tooltip')).toHaveTextContent(barTitle)
   })
 })
 

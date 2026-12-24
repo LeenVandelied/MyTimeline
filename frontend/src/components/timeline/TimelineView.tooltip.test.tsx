@@ -155,6 +155,37 @@ async function setup(layout: 'embedded' | 'screen' = 'embedded') {
 
 type User = Awaited<ReturnType<typeof setup>>
 
+/** Avance avec Tab jusqu'à l'événement. */
+async function tabTo(user: User, title: string): Promise<void> {
+  for (let i = 0; i < 30 && document.activeElement !== pill(title); i++) await user.tab()
+  expect(pill(title), 'événement atteint avec Tab').toHaveFocus()
+}
+
+/** Images de défilement provoquées par une flèche, puis `scrollend`, comme un navigateur. */
+const ARROW_SCROLL_FRAMES = 5
+
+/**
+ * `scrollIntoView` fait défiler la frise en douceur : `scroll` arrive aux images suivantes,
+ * une fois le focus posé. Rend le nombre d'images où la bulle manquait.
+ */
+function scrollOnArrow(): { frames: number; withoutBubble: number } {
+  const seen = { frames: 0, withoutBubble: 0 }
+  vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {
+    const step = () => {
+      act(() => {
+        scroller().scrollLeft += 60
+        fireEvent.scroll(scroller())
+      })
+      seen.frames += 1
+      if (!bubble()) seen.withoutBubble += 1
+      if (seen.frames < ARROW_SCROLL_FRAMES) requestAnimationFrame(step)
+      else fireEvent(scroller(), new Event('scrollend'))
+    }
+    requestAnimationFrame(step)
+  })
+  return seen
+}
+
 /** Survole l'événement à la souris et rend sa bulle ouverte. */
 async function hoverOpens(user: User, title: string): Promise<HTMLElement> {
   await user.hover(pill(title))
@@ -253,19 +284,44 @@ describe('#599 TimelineView — bulle des événements', () => {
     expect(bubble()).not.toHaveTextContent(/durée|\d+\s*(jour|semaine|mois|an)/i)
   })
 
-  it('opens on keyboard focus and closes on blur', async () => {
-    const user = await setup()
-    const target = pill(BAR)
-    for (let i = 0; i < 30 && document.activeElement !== target; i++) await user.tab()
-    expect(target, 'événement atteint avec Tab').toHaveFocus()
-    await waitFor(() => expect(bubble(), 'bulle au focus clavier').toBeInTheDocument(), {
-      timeout: OPEN_MS,
-    })
+  it(
+    'opens on keyboard focus and closes on blur',
+    async () => {
+      const user = await setup()
+      const opensOnFocus = () =>
+        waitFor(() => expect(bubble(), 'bulle au focus clavier').toBeInTheDocument(), {
+          timeout: OPEN_MS,
+        })
 
-    await user.tab()
-    expect(target).not.toHaveFocus()
-    await waitFor(() => expect(bubble()).not.toBeInTheDocument())
-  })
+      await tabTo(user, BAR)
+      await opensOnFocus()
+      await user.tab()
+      expect(pill(BAR)).not.toHaveFocus()
+      await waitFor(() => expect(bubble()).not.toBeInTheDocument())
+
+      // Une flèche passe à l'événement suivant et fait défiler la frise : la bulle suit le focus.
+      await tabTo(user, BAR)
+      await opensOnFocus()
+      expect(bubble()).toHaveTextContent(BAR)
+      const before = scroller().scrollLeft
+      const scrolled = scrollOnArrow()
+      await user.keyboard('{ArrowRight}')
+      expect(pill(PIN), 'événement atteint avec une flèche').toHaveFocus()
+      await waitFor(() => expect(bubble()).toHaveTextContent(PIN), { timeout: OPEN_MS })
+      await waitFor(() => expect(scrolled.frames).toBe(ARROW_SCROLL_FRAMES))
+      expect(scroller().scrollLeft, 'la flèche fait défiler la frise').toBeGreaterThan(before)
+      expect(scrolled.withoutBubble, 'images de défilement sans bulle').toBe(0)
+      await settle()
+      expect(bubble(), 'bulle après le défilement de la flèche').toBeInTheDocument()
+      expect(bubble()).toHaveTextContent(PIN)
+      expect(bubble(), 'ancien événement').not.toHaveTextContent(BAR)
+
+      await user.tab()
+      expect(pill(PIN)).not.toHaveFocus()
+      await waitFor(() => expect(bubble()).not.toBeInTheDocument())
+    },
+    LONG_CASE_MS,
+  )
 
   it('closes on Escape without other effect and stays while hovered', async () => {
     const user = await setup('screen')
