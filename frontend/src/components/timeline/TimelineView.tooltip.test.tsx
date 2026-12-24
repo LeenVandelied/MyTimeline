@@ -161,15 +161,24 @@ async function hoverOpens(user: User, title: string): Promise<HTMLElement> {
  */
 function fireMousePointer(
   target: Element,
-  type: 'pointerdown' | 'pointermove' | 'pointerup',
+  type:
+    | 'pointerdown'
+    | 'pointermove'
+    | 'pointerup'
+    | 'pointerout'
+    | 'pointerleave'
+    | 'pointerover'
+    | 'pointerenter',
   clientX: number,
+  relatedTarget: Element | null = null,
 ): void {
   const event = new MouseEvent(type, {
-    bubbles: true,
+    bubbles: type !== 'pointerenter' && type !== 'pointerleave',
     cancelable: true,
+    relatedTarget,
     clientX,
     clientY: 100,
-    button: type === 'pointermove' ? -1 : 0,
+    button: type === 'pointerdown' || type === 'pointerup' ? 0 : -1,
     buttons: type === 'pointerup' ? 0 : 1,
   })
   Object.defineProperties(event, {
@@ -178,6 +187,26 @@ function fireMousePointer(
     isPrimary: { value: true },
   })
   fireEvent(target, event)
+}
+
+/** Le pointeur passe d'un événement à l'autre, bouton toujours enfoncé. */
+function crossWithButtonHeld(from: Element, to: Element, clientX: number): void {
+  fireMousePointer(from, 'pointerout', clientX, to)
+  fireMousePointer(from, 'pointerleave', clientX, to)
+  fireMousePointer(to, 'pointerover', clientX, from)
+  fireMousePointer(to, 'pointerenter', clientX, from)
+  fireEvent.mouseOver(to, { buttons: 1, relatedTarget: from })
+  fireMousePointer(to, 'pointermove', clientX)
+}
+
+/** Rafale de défilement : un événement `scroll` par image, comme un navigateur. */
+async function scrollBurst(steps: number): Promise<void> {
+  for (let i = 0; i < steps; i++) {
+    scroller().scrollLeft += 20
+    fireEvent.scroll(scroller())
+    await nextFrame()
+    expect(bubble(), 'bulle pendant le défilement').not.toBeInTheDocument()
+  }
 }
 
 describe('#599 TimelineView — bulle des événements', () => {
@@ -199,7 +228,9 @@ describe('#599 TimelineView — bulle des événements', () => {
   it('shows recurrence only when it applies and omits empty lines', async () => {
     const user = await setup()
 
-    expect(await hoverOpens(user, BAR)).toHaveTextContent('récurrent chaque mois')
+    const opened = await hoverOpens(user, BAR)
+    expect(opened).toHaveTextContent('récurrent chaque mois')
+    expect(opened).toHaveTextContent('4 jours')
 
     await user.hover(pill(PIN))
     await waitFor(() => expect(bubble()).toHaveTextContent(PIN))
@@ -251,15 +282,16 @@ describe('#599 TimelineView — bulle des événements', () => {
     await settle()
 
     await hoverOpens(user, BAR)
-    for (const left of [START_LEFT + 40, START_LEFT + 80]) {
-      scroller().scrollLeft = left
-      fireEvent.scroll(scroller())
-      await nextFrame()
-      expect(bubble(), 'bulle pendant le défilement').not.toBeInTheDocument()
-    }
-    await user.unhover(pill(BAR))
+    await scrollBurst(4)
+    // Entre deux défilements, un autre événement arrive sous le pointeur.
+    await user.hover(pill(PIN))
+    expect(bubble(), 'autre événement survolé en défilant').not.toBeInTheDocument()
+    await scrollBurst(4)
     await settle()
+    expect(bubble(), 'aucune ouverture différée après le défilement').not.toBeInTheDocument()
+    await user.unhover(pill(PIN))
 
+    // Le geste fini, un survol rouvre la bulle.
     await hoverOpens(user, BAR)
     const before = scroller().scrollLeft
     fireMousePointer(pill(BAR), 'pointerdown', 600)
@@ -270,8 +302,19 @@ describe('#599 TimelineView — bulle des événements', () => {
       expect(scroller()).toHaveAttribute('data-panning', 'true')
       expect(bubble(), 'bulle pendant le glissement').not.toBeInTheDocument()
     }
-    fireMousePointer(pill(BAR), 'pointerup', 480)
-  })
+    // Souris immobile, bouton tenu : le défilement est fini, seul le glissement retient la bulle.
+    await settle()
+    crossWithButtonHeld(pill(BAR), pill(PIN), 480)
+    await settle()
+    expect(scroller(), 'bouton toujours enfoncé').toHaveAttribute('data-panning', 'true')
+    expect(bubble(), 'autre événement survolé en glissant').not.toBeInTheDocument()
+    fireMousePointer(pill(PIN), 'pointerup', 480)
+    await settle()
+    expect(bubble(), 'aucune ouverture différée après le glissement').not.toBeInTheDocument()
+
+    await user.unhover(pill(BAR))
+    await hoverOpens(user, BAR)
+  }, 15_000)
 
   it('does not open on touch pointer, tap opens the detail', async () => {
     const user = await setup()
@@ -281,11 +324,11 @@ describe('#599 TimelineView — bulle des événements', () => {
     await waitFor(() => expect(bubble()).not.toBeInTheDocument())
 
     await user.pointer({ keys: '[TouchA>]', target: pill(BAR) })
-    await nextFrame()
+    await settle()
     expect(bubble(), 'bulle pendant l’appui du doigt').not.toBeInTheDocument()
     await user.pointer({ keys: '[/TouchA]', target: pill(BAR) })
     expect(screen.getByTestId('timeline-drawer')).toBeInTheDocument()
-    await nextFrame()
+    await settle()
     expect(bubble(), 'bulle après l’appui du doigt').not.toBeInTheDocument()
   })
 })

@@ -40,7 +40,8 @@ function evt(
 
 describe('#599 getEventDetails', () => {
   it('gives the entered duration and unit, falls back to the day count', () => {
-    const entered = evt('2026-07-10', '2026-10-10', { durationValue: 3, durationUnit: 'months' })
+    // Écart réel : 72 jours, soit deux mois et dix jours. La saisie fait foi, sans recalcul.
+    const entered = evt('2026-07-10', '2026-09-20', { durationValue: 3, durationUnit: 'months' })
     expect(getEventDetails(entered, LOCALE, t).duration).toBe('3 mois')
 
     // Ancien événement sans durée enregistrée, à cheval sur le passage à l'heure d'été
