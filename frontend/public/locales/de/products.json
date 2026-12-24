@@ -238,6 +238,7 @@
       "notFound": "Dieses Ereignis existiert nicht mehr.",
       "gone": "Dieses Ereignis wird hier nicht mehr angezeigt: Es wurde anderswo geändert oder gelöscht.",
       "conflict": "Dieses Ereignis wurde anderswo geändert. Die Daten wurden aktualisiert, bitte erneut versuchen.",
+      "conflictStale": "Dieses Ereignis wurde anderswo geändert. Lade die Seite neu und versuche es erneut.",
       "generic": "Archivieren fehlgeschlagen. Bitte erneut versuchen."
     }
   }

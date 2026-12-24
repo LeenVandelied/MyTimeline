@@ -22,8 +22,9 @@ import {
  *
  * POURQUOI UN COMPOSANT DÉDIÉ plutôt qu'une 4e variante de `DeleteConfirmDialog` :
  * ce dernier est un dialog DESTRUCTIF (bouton `variant="destructive"`, `Select` de
- * réassignation de catégorie). L'archivage est réversible. Y greffer une variante non destructive aurait fait diverger la sémantique du
- * composant partagé (le bouton rouge notamment). Les primitives `ui/dialog` +
+ * réassignation de catégorie). L'archivage est réversible. Y greffer une variante non
+ * destructive aurait fait diverger la sémantique du composant partagé (le bouton rouge
+ * notamment). Les primitives `ui/dialog` +
  * `ui/button` sont, elles, réutilisées telles quelles — même responsive
  * (bottom sheet < 640px / modal centré ≥ 640px) que `DeleteConfirmDialog`.
  *
@@ -37,12 +38,13 @@ import {
  *  - `EventEditForm` : la confirmation n'écrit rien, elle arme le champ `archived` que le
  *    PATCH portera au submit. Seules les trois premières props servent ;
  *  - panneau de détail de la frise (#600, `useArchiveFromDetail`) : la confirmation ÉCRIT.
- *    La fenêtre montre l'envoi en cours (`pending`) puis l'échec (`errorMessage`).
+ *    La fenêtre montre l'envoi en cours (`pending`) puis l'échec (`errorMessage`), sauf celui
+ *    que le toast global a déjà dit : elle se ferme.
  */
 export interface ArchiveConfirmDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** Confirmation : le parent bascule alors `archived` à `true`. */
+  /** Confirmation : le parent arme `archived` dans son formulaire, ou l'écrit (#600). */
   onConfirm: () => void
   /** #600 — envoi en cours : ni second envoi, ni fermeture. */
   pending?: boolean

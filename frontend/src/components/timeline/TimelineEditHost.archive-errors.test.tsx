@@ -13,7 +13,10 @@ import {
 } from '@/__tests__/support/timelineArchive'
 import apiClient from '@/services/apiClient'
 
-/** #600 — Un échec d'archivage ou de désarchivage se dit une seule fois. */
+/**
+ * #600 — Un refus d'archivage (403) et tout échec de désarchivage se disent une seule fois.
+ * Les autres échecs d'archivage : `TimelineEditHost.archive-limits.test.tsx`.
+ */
 
 beforeEach(startServer)
 afterEach(stopServer)

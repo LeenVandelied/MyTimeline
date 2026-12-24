@@ -1,36 +1,39 @@
 'use client'
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import type { ArchiveConfirmDialogProps } from '@/components/events/ArchiveConfirmDialog'
-import { useSetEventArchived } from '@/hooks/useSetEventArchived'
+import { useAuth } from '@/hooks/useAuth'
+import { useSetEventArchived, type SetEventArchivedError } from '@/hooks/useSetEventArchived'
+import { queryKeys } from '@/lib/query-keys'
 import { HANDLES_FORBIDDEN_INLINE } from '@/services/inlineErrorHandling'
 import type { FullCalendarEvent } from '@/types/event'
+import type { Product } from '@/types/product'
 import type { TimelineFocusHandle } from './TimelineView'
 import type { PositionedEvent } from './zoom'
 
 /**
  * #600 — Archiver et désarchiver depuis le panneau de détail de la frise large.
  *
- * Archiver passe par une confirmation, qui reste ouverte sur un échec ; désarchiver est immédiat.
+ * Archiver passe par une confirmation, qui reste ouverte sur un échec, sauf si le toast global l'a
+ * déjà dit ; désarchiver est immédiat. Un échec se dit une seule fois, même si la page est quittée.
  * La version envoyée est celle que la frise connaît au moment d'écrire, pas celle de l'ouverture :
  * après un 409, les données sont rafraîchies et un nouvel essai peut passer.
  */
 
-type Failure = 'forbidden' | 'notFound' | 'conflict' | 'generic'
+type Failure = 'forbidden' | 'notFound' | 'gone' | 'conflict' | 'conflictStale' | 'generic'
 
 /** Statuts déjà dits par le toast global d'`apiClient` : pas de second message. */
 const TOLD_GLOBALLY = new Set([400, 401, 500])
 
-function statusOf(error: unknown): number | undefined {
-  return (error as { response?: { status?: number } } | null)?.response?.status
-}
-
-function failureOf(status: number | undefined): Failure {
+function failureOf({ response, dataStale }: SetEventArchivedError): Failure | 'toldGlobally' {
+  const status = response?.status
+  if (status && TOLD_GLOBALLY.has(status)) return 'toldGlobally'
   if (status === 403) return 'forbidden'
   if (status === 404) return 'notFound'
-  if (status === 409) return 'conflict'
+  if (status === 409) return dataStale ? 'conflictStale' : 'conflict'
   return 'generic'
 }
 
@@ -49,6 +52,8 @@ export function useArchiveFromDetail(events: FullCalendarEvent[]): ArchiveFromDe
   const tToast = useTranslations('common.toast')
   // La fenêtre et le toast ci-dessous disent le 403 eux-mêmes.
   const { mutateAsync } = useSetEventArchived(HANDLES_FORBIDDEN_INLINE)
+  const queryClient = useQueryClient()
+  const userId = useAuth().user?.id
 
   const [targetId, setTargetId] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -60,8 +65,9 @@ export function useArchiveFromDetail(events: FullCalendarEvent[]): ArchiveFromDe
   const writingRef = useRef(false)
   /** Événement écrit, qui va peut-être quitter la frise au rafraîchissement. */
   const writtenRef = useRef<{ id: string; archived: boolean } | null>(null)
-  /** Message à dire si l'hôte est démonté avec la fenêtre (dernier événement d'un produit). */
-  const lostMessageRef = useRef<string | null>(null)
+  const mountedRef = useRef(true)
+  /** Fenêtre ouverte, et le message à dire si elle disparaît avec la frise. */
+  const openRef = useRef<{ id: string; lostMessage: string } | null>(null)
 
   useLayoutEffect(() => {
     eventsRef.current = events
@@ -74,24 +80,49 @@ export function useArchiveFromDetail(events: FullCalendarEvent[]): ArchiveFromDe
     if (!event && document.activeElement === document.body) focusRef.current?.focus()
   }, [events])
 
-  useEffect(
-    () => () => {
-      if (lostMessageRef.current) toast.error(lostMessageRef.current)
+  /** Supprimé ou archivé d'après les données lues, que l'hôte démonté ne reçoit plus. */
+  const hasLeft = useCallback(
+    (id: string): boolean => {
+      const key = queryKeys.products.withEvents(userId ?? '')
+      const products = queryClient.getQueryData<Product[]>(key)
+      if (!products) return false
+      const event = products.flatMap((product) => product.events ?? []).find((e) => e.id === id)
+      return !event || event.archived
     },
-    [],
+    [queryClient, userId],
   )
+  const hasLeftRef = useRef(hasLeft)
+  useLayoutEffect(() => {
+    hasLeftRef.current = hasLeft
+  }, [hasLeft])
 
-  /** Écrit et rend l'erreur, `null` si tout s'est bien passé. */
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      const open = openRef.current
+      // Pendant l'envoi, `confirm` dira lui-même l'échec.
+      if (!open || writingRef.current) return
+      // Encore dans les derniers événements reçus : la fenêtre n'a pas pu dire son départ. C'est
+      // le dernier événement d'un produit, dont la frise vient d'être retirée.
+      if (findEvent(eventsRef.current, open.id) && hasLeftRef.current(open.id)) {
+        toast.error(open.lostMessage)
+      }
+    }
+  }, [])
+
+  /** Écrit et rend l'échec, `null` si tout s'est bien passé. */
   const write = useCallback(
-    async (id: string, archived: boolean): Promise<{ status?: number } | null> => {
+    async (id: string, archived: boolean): Promise<Failure | 'toldGlobally' | null> => {
+      const event = findEvent(eventsRef.current, id)
+      if (!event) return 'gone'
       writingRef.current = true
-      const version = findEvent(eventsRef.current, id)?.extendedProps.version
       try {
-        await mutateAsync({ id, archived, version })
+        await mutateAsync({ id, archived, version: event.extendedProps.version })
         writtenRef.current = { id, archived }
         return null
       } catch (error) {
-        return { status: statusOf(error) }
+        return failureOf(error as SetEventArchivedError)
       } finally {
         writingRef.current = false
       }
@@ -101,19 +132,21 @@ export function useArchiveFromDetail(events: FullCalendarEvent[]): ArchiveFromDe
 
   const unarchive = useCallback(
     async (id: string) => {
-      const error = await write(id, false)
-      if (!error) {
+      const failed = await write(id, false)
+      if (!failed) {
         toast.success(tToast('eventUnarchived'))
         return
       }
-      if (error.status && TOLD_GLOBALLY.has(error.status)) return
+      if (failed === 'toldGlobally') return
       const messages: Record<Failure, string> = {
         forbidden: t('errors.forbidden'),
         notFound: t('errors.notFound'),
+        gone: t('errors.gone'),
         conflict: tDetail('unarchiveConflict'),
+        conflictStale: t('errors.conflictStale'),
         generic: tDetail('unarchiveError'),
       }
-      toast.error(messages[failureOf(error.status)])
+      toast.error(messages[failed])
     },
     [write, t, tDetail, tToast],
   )
@@ -124,44 +157,55 @@ export function useArchiveFromDetail(events: FullCalendarEvent[]): ArchiveFromDe
       if (archived) {
         setFailure(null)
         setTargetId(event.id)
+        openRef.current = { id: event.id, lostMessage: t('errors.gone') }
       } else {
         void unarchive(event.id)
       }
     },
-    [unarchive],
+    [unarchive, t],
   )
 
   const closeDialog = () => {
-    lostMessageRef.current = null
+    openRef.current = null
     setTargetId(null)
+  }
+
+  const messages: Record<Failure, string> = {
+    forbidden: t('errors.forbidden'),
+    notFound: t('errors.notFound'),
+    gone: t('errors.gone'),
+    conflict: t('errors.conflict'),
+    conflictStale: t('errors.conflictStale'),
+    generic: t('errors.generic'),
   }
 
   const confirm = async (id: string) => {
     if (writingRef.current) return
     setPending(true)
     setFailure(null)
-    const error = await write(id, true)
+    const failed = await write(id, true)
     setPending(false)
-    if (!error) {
+    if (!failed) {
       closeDialog()
       toast.success(tToast('eventArchived'))
       return
     }
-    const next = failureOf(error.status)
-    lostMessageRef.current =
-      next === 'notFound' ? t('errors.notFound') : next === 'conflict' ? t('errors.gone') : null
-    setFailure(next)
+    if (failed === 'toldGlobally') {
+      closeDialog()
+      return
+    }
+    if (!mountedRef.current) {
+      const left = failed === 'conflict' && hasLeftRef.current(id)
+      toast.error(messages[left ? 'gone' : failed])
+      return
+    }
+    if (failed === 'notFound' && openRef.current) openRef.current.lostMessage = messages.notFound
+    setFailure(failed)
   }
 
   if (targetId === null) return { onSetArchived, focusRef, dialog: null }
 
   const gone = !pending && !findEvent(events, targetId)
-  const messages: Record<Failure, string> = {
-    forbidden: t('errors.forbidden'),
-    notFound: t('errors.notFound'),
-    conflict: t('errors.conflict'),
-    generic: t('errors.generic'),
-  }
   return {
     onSetArchived,
     focusRef,
@@ -171,8 +215,7 @@ export function useArchiveFromDetail(events: FullCalendarEvent[]): ArchiveFromDe
       },
       onConfirm: () => void confirm(targetId),
       pending,
-      errorMessage:
-        gone && failure !== 'notFound' ? t('errors.gone') : failure && messages[failure],
+      errorMessage: gone && failure !== 'notFound' ? messages.gone : failure && messages[failure],
       unavailable: gone || failure === 'notFound',
       onCloseAutoFocus: (event) => {
         if (findEvent(eventsRef.current, targetId)) return

@@ -238,6 +238,7 @@
       "notFound": "Este evento ya no existe.",
       "gone": "Este evento ya no se muestra aquí: se modificó o se eliminó en otro lugar.",
       "conflict": "Este evento se modificó en otro lugar. Los datos se han actualizado, inténtalo de nuevo.",
+      "conflictStale": "Este evento se modificó en otro lugar. Recarga la página y vuelve a intentarlo.",
       "generic": "No se pudo archivar. Inténtalo de nuevo."
     }
   }

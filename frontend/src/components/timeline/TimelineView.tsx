@@ -1611,19 +1611,24 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   }, [zoom, dayWidth, recordScrollAnchor])
 
   // `tabindex` posé le temps du focus : à demeure, un simple clic dans la frise la focaliserait.
-  useImperativeHandle(
-    focusRef,
-    () => ({
+  useImperativeHandle(focusRef, () => {
+    const release = (event: FocusEvent) => {
+      const root = event.currentTarget as HTMLElement
+      // Changement d'onglet ou de fenêtre : la frise reste l'élément actif.
+      if (document.activeElement === root) return
+      root.removeEventListener('blur', release)
+      root.removeAttribute('tabindex')
+    }
+    return {
       focus: () => {
         const root = rootRef.current
         if (!root) return
         root.tabIndex = -1
-        root.addEventListener('blur', () => root.removeAttribute('tabindex'), { once: true })
+        root.addEventListener('blur', release)
         root.focus({ preventScroll: true })
       },
-    }),
-    [],
-  )
+    }
+  }, [])
 
   const toggleFullscreen = useCallback(() => {
     const node = rootRef.current
