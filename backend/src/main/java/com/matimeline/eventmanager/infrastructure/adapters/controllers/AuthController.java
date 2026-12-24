@@ -331,7 +331,8 @@ public class AuthController {
 
     /**
      * Réinitialise le mot de passe (#49). Token valide (existant, non expiré >15 min,
-     * non consommé) -> met à jour le hash BCrypt + marque consommé -> 200. Token
+     * non consommé) -> met à jour le hash BCrypt + marque consommé + révoque toutes les
+     * sessions du compte -> 200. Token
      * invalide/expiré/déjà utilisé -> InvalidPasswordResetTokenException -> 400
      * (GlobalExceptionHandler).
      */

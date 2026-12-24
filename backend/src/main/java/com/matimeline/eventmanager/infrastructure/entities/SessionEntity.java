@@ -13,8 +13,9 @@ import java.util.UUID;
  * <p>ddl-auto=validate (dev/test/prod) : ce mapping DOIT correspondre EXACTEMENT à
  * V10 (colonnes id, jti UNIQUE non nul, user_id, device_info, ip_address,
  * last_activity, created_at, expires_at, revoked_at). Aucune {@code @Version} ni
- * audit listener : table technique pilotée applicativement (createdAt/lastActivity
- * posés à la création, revokedAt écrit via update ciblé). Pas de relation
+ * audit listener : table technique pilotée applicativement (createdAt
+ * posé à la création ; jti, deviceInfo, ipAddress, lastActivity et expiresAt posés à la
+ * création puis à chaque renouvellement ; revokedAt écrit via update ciblé). Pas de relation
  * {@code @ManyToOne} vers UserEntity — {@code user_id} est un UUID simple, aligné
  * sur l'absence de relations JPA du domaine auth (cf. br-auth §4).
  *

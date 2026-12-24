@@ -183,7 +183,7 @@ class KeyRotationSessionIntegrationTest extends AbstractPostgresIntegrationTest 
                 .as("le jeton rafraîchi se vérifie avec la clé courante et porte un jti")
                 .isNotBlank();
 
-        // Le nouveau cookie ouvre la route protégée ; l'ancien jti est révoqué par /refresh.
+        // Le nouveau cookie ouvre la route protégée ; l'ancien jti ne désigne plus de session.
         mockMvc.perform(get("/api/sessions").cookie(refreshed))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/sessions").cookie(oldCookie))

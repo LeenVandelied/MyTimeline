@@ -31,8 +31,8 @@ public interface PasswordResetService {
      * et révoque toutes les sessions du compte, dans une seule transaction.
      *
      * @param token       token brut reçu par email
-     * @param newPassword nouveau mot de passe en clair (>= 6 caractères, BR-AUT-003,
-     *                    validé en amont par le DTO)
+     * @param newPassword nouveau mot de passe en clair (8 à 100 caractères, une majuscule,
+     *                    un chiffre, BR-AUT-003, validé en amont par le DTO)
      * @throws com.matimeline.eventmanager.domain.exceptions.InvalidPasswordResetTokenException
      *         si le token est inexistant, mal formé, expiré ou déjà consommé (-> 400).
      */

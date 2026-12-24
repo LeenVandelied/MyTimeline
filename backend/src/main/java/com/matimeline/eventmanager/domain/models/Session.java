@@ -4,8 +4,9 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
- * Session JWT active (issue #73). Représente une émission de token identifiée par
- * son {@code jti} (claim unique du JWT). Persistée en base (pas de Redis sur ce
+ * Session JWT active (issue #73). Représente une connexion, désignée par le {@code jti}
+ * (claim unique du JWT) de son token courant : un renouvellement change le jti, pas
+ * l'id. Persistée en base (pas de Redis sur ce
  * projet) pour permettre la RÉVOCATION d'un token stateless avant son expiration
  * naturelle (BR-AUT-010 logout, BR-AUT-011 filtre, BR-AUT-009 refresh).
  *

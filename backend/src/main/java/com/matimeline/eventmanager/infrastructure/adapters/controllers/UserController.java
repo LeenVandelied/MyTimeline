@@ -176,8 +176,8 @@ public class UserController {
     /**
      * POST /api/me/change-password — délègue au port {@code UserService.changePassword}
      * (vérif ancien hash + re-hash, A8/DIP), qui garde la session courante et révoque les autres
-     * sessions du compte. Le nouveau pwd est validé (>=6 via
-     * {@code @Valid}). 400 si l'ancien est faux ({@code InvalidCredentialsException}
+     * sessions du compte. Le nouveau pwd est validé via {@code @Valid}
+     * ({@code StrongPassword} : 8 à 100 caractères, une majuscule, un chiffre). 400 si l'ancien est faux ({@code InvalidCredentialsException}
      * mappée par {@code GlobalExceptionHandler}), 204 en cas de succès.
      */
     @PostMapping("/change-password")

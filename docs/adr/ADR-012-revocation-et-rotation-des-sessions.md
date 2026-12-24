@@ -8,8 +8,9 @@
 ## Contexte
 
 Chaque requête authentifiée retrouve sa session par le `jti` de son jeton. La session désigne le
-compte. Deux règles restaient à fixer : ce que devient une session quand le mot de passe change,
-et comment une session passe d'un jeton au suivant.
+compte. Trois règles restaient à fixer : ce que devient une session quand le mot de passe change,
+comment une session passe d'un jeton au suivant, et dans quel ordre s'écrivent le compte et ses
+sessions.
 
 ## Décision
 
@@ -21,7 +22,8 @@ et comment une session passe d'un jeton au suivant.
   révoquées. La révocation vient après la consommation du jeton de réinitialisation. Un jeton
   refusé ne révoque rien.
 
-La révocation et le nouveau mot de passe sont enregistrés dans la même transaction.
+La révocation et le nouveau mot de passe sont enregistrés dans la même transaction. Le compte
+s'écrit d'abord, ses sessions ensuite.
 
 ### 2. Le renouvellement change le `jti` sur la même ligne
 
@@ -34,6 +36,18 @@ anonymisée, la dernière activité et l'expiration.
 - Si aucune ligne n'est touchée, la réponse est le 401 générique. Aucun cookie n'est posé ni
   effacé.
 
+### 3. La connexion revérifie le compte
+
+La connexion relit le mot de passe haché du compte sous un verrou partagé, dans la transaction qui
+enregistre la session. S'il a changé depuis l'authentification, ou si le compte n'existe plus, la
+réponse est le 401 des identifiants refusés. Aucune session n'est ouverte et aucun cookie n'est
+posé.
+
+### 4. La déconnexion suit la session
+
+La déconnexion cible la ligne de la session par son id. Si elle attend un renouvellement en cours,
+elle s'applique à la session renouvelée.
+
 ## Alternative écartée
 
 **Révoquer l'ancienne session puis en insérer une nouvelle.** Une révocation globale simultanée
@@ -43,6 +57,8 @@ suffit : la révocation attend le renouvellement, puis s'applique à la session 
 
 ## Conséquences
 
+- Une connexion et un nouveau mot de passe simultanés passent l'un après l'autre. La session est
+  soit refusée, soit ouverte puis révoquée.
 - Deux renouvellements simultanés du même jeton donnent un 200 et un 401. Le second appelant
   doit utiliser le cookie reçu par le premier.
 - La liste des sessions garde une seule entrée par connexion, avec le même id après un

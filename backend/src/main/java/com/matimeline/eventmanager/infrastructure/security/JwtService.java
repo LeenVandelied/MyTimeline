@@ -219,7 +219,7 @@ public class JwtService {
      * la révocation côté serveur (une session = un jti en base) et de la résolution du
      * compte. Seule surcharge à utiliser pour un token de session : {@link #generateToken(String)}
      * ne pose pas de jti. Le caller récupère le jti via {@link #extractJti(String)} pour
-     * enregistrer la session.
+     * enregistrer la session (login) ou la faire passer à ce jti (refresh).
      */
     public String generateToken(Authentication authentication) {
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
