@@ -1,5 +1,6 @@
 import type { DurationUnit, FullCalendarEvent } from '@/types/event'
 import { daysBetween, parseLocalDate } from '@/lib/date-iso'
+import { eventKind } from './event-kind'
 
 /** Informations d'un événement, textes déjà localisés ; `null` quand l'une ne s'applique pas. */
 export interface EventDetails {
@@ -24,8 +25,8 @@ const DURATION_KEYS: Record<DurationUnit, string> = {
 }
 
 /**
- * Durée saisie, sinon (anciens événements) nombre de jours entre début et fin. `null` pour un
- * ponctuel : même règle qu'`eventKind` (`zoom.ts`), non importée car `zoom.ts` dépend de `lib.ts`.
+ * Durée saisie, sinon (anciens événements, valeur nulle ou négative) nombre de jours entre début
+ * et fin. `null` pour un ponctuel.
  */
 function durationOf(
   event: FullCalendarEvent,
@@ -33,10 +34,10 @@ function durationOf(
   end: Date,
   t: EventDetailsTranslator,
 ): string | null {
-  const props = event.extendedProps
-  if (props?.type === 'single') return null
-  if (props?.durationValue && props.durationUnit) {
-    return t(DURATION_KEYS[props.durationUnit], { value: props.durationValue })
+  if (eventKind(event) === 'single') return null
+  const { durationValue, durationUnit } = event.extendedProps ?? {}
+  if (durationValue && durationValue > 0 && durationUnit) {
+    return t(DURATION_KEYS[durationUnit], { value: durationValue })
   }
   const days = daysBetween(start, end)
   return days > 0 ? t(DURATION_KEYS.days, { value: days }) : null
