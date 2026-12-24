@@ -33,6 +33,7 @@ import {
 import { NO_LANE_OFFSETS, windowEvents, windowLanes } from './virtualization'
 import { isRecurringSeries, NO_SERIES, windowRecurrenceMarks } from './recurrence-marks'
 import { RecurrenceMarks } from './RecurrenceMarks'
+import { TimelineMobileGroupHead } from './TimelineMobileGroupHead'
 import { LANE_ROW_PITCH_PX, SINGLE_ROW_LAYOUT, inRowOrder, laneExtraHeightPx } from './lane-layout'
 
 /**
@@ -46,6 +47,7 @@ import { LANE_ROW_PITCH_PX, SINGLE_ROW_LAYOUT, inRowOrder, laneExtraHeightPx } f
  * Interactions mobiles :
  *  - Scroll horizontal natif, règle sticky (top) pendant le scroll.
  *  - Tap sur bloc → bottom sheet détail. Blocs tronqués → titre complet au tap.
+ *  - Tap sur un en-tête de catégorie → replie ou déplie ses lanes (#671).
  *  - Long-press OU bouton `⋯` → action sheet (modifier/supprimer). Le `⋯` est
  *    l'alternative a11y visible au long-press (réserve ui-design).
  *  - Pinch-zoom (2 doigts) → mêmes niveaux/actions que desktop (`zoom.ts`), sans
@@ -229,242 +231,221 @@ export const TimelineMobilePortrait: React.FC<TimelineMobilePortraitProps> = ({
               model.listTops[category] ?? 0,
               state.verticalBand,
             )
-            const color = categoryColors[category] ?? null
+            const isCollapsed = state.collapsedCategories[category] ?? false
             return (
               <div key={category} data-testid="timeline-group">
-                {/* #601 — pastille + compteur de produits (DEC-S85-001/005), dans une
-                    CELLULE sticky : l'en-tête pleine largeur du rail, lui, ne peut
-                    pas glisser (même défaut que le desktop avant #601). Pas de repli
-                    de catégorie en mobile → pas de résumé plié. Nom lu par le
-                    lecteur d'écran = texte sr-only « <catégorie>, N produits ». */}
-                <div
-                  className="mt-tlm__group-head"
-                  data-testid="timeline-group-head"
-                  data-category={category}
-                >
-                  <span className="mt-tlm__group-cell">
-                    <span
-                      className="mt-tlm__group-swatch"
-                      data-color={color === null ? 'none' : 'set'}
-                      style={
-                        color === null ? undefined : { backgroundColor: color, borderColor: color }
-                      }
-                      aria-hidden="true"
-                      data-testid="timeline-group-swatch"
-                    />
-                    <span className="mt-tlm__group-label" aria-hidden="true">
-                      {category}
-                    </span>
-                    <span
-                      className="mt-tlm__group-count"
-                      aria-hidden="true"
-                      data-testid="timeline-group-count"
-                    >
-                      {resList.length}
-                    </span>
-                    <span className="sr-only">
-                      {t('dashboard.timeline.groupHead.label', {
-                        category,
-                        count: resList.length,
-                      })}
-                    </span>
-                  </span>
-                </div>
+                <TimelineMobileGroupHead
+                  category={category}
+                  color={categoryColors[category] ?? null}
+                  productCount={resList.length}
+                  isCollapsed={isCollapsed}
+                  summary={windowEvents(
+                    state.collapsedCategoryEvents.get(category) ?? [],
+                    state.horizontalBand,
+                  )}
+                  onToggle={state.toggleCategory}
+                />
                 {/* #69 (a11y) — `role="list"` + `aria-setsize`/`aria-posinset` :
                   le rang réel de la lane reste annoncé même quand la
                   virtualisation ne monte qu'une partie des lanes. */}
-                <div role="list" aria-label={category} data-testid="timeline-lane-list">
-                  {laneWindow.topSpacerPx > 0 && (
-                    <div
-                      role="presentation"
-                      aria-hidden="true"
-                      data-testid="timeline-lane-spacer"
-                      style={{ height: `${laneWindow.topSpacerPx}px` }}
-                    />
-                  )}
-                  {resList.slice(laneWindow.startIndex, laneWindow.endIndex).map((resource, i) => {
-                    // #709 — empilage en rangées : chaque occurrence est posée sur sa
-                    // rangée (`--mt-row-y`), la lane grandit d'un pas par rangée en plus
-                    // (`--mt-lane-extra`), et l'ordre DOM — donc de tabulation — suit les
-                    // rangées (`inRowOrder`).
-                    const layout = state.laneLayouts.get(resource.id) ?? SINGLE_ROW_LAYOUT
-                    const pitch = LANE_ROW_PITCH_PX.portrait
-                    const extra = laneExtraHeightPx(layout.rows, pitch)
-                    const laneEvents = inRowOrder(
-                      windowEvents(
-                        state.eventsByResource.get(resource.id) || [],
-                        state.horizontalBand,
-                      ),
-                      layout,
-                    )
-                    return (
+                {!isCollapsed && (
+                  <div role="list" aria-label={category} data-testid="timeline-lane-list">
+                    {laneWindow.topSpacerPx > 0 && (
                       <div
-                        key={resource.id}
-                        // #596 — zébrure : une lane sur deux dans sa catégorie, d'après
-                        // le rang STABLE (pas `:nth-child`, faussé par la cale #69).
-                        className={
-                          (laneWindow.startIndex + i) % 2 === 1
-                            ? 'mt-tlm__lane mt-tlm__lane--alt'
-                            : 'mt-tlm__lane'
-                        }
-                        aria-posinset={laneWindow.startIndex + i + 1}
-                        aria-setsize={resList.length}
-                        role="listitem"
-                        data-testid="timeline-resource-row"
-                        data-lane-rows={layout.rows}
-                        data-lane-extra={extra}
-                        style={
-                          extra > 0 ? { ['--mt-lane-extra' as string]: `${extra}px` } : undefined
-                        }
-                      >
-                        <span
-                          className="mt-tlm__lane-label"
-                          data-testid="timeline-resource-title"
-                          title={resource.title}
-                        >
-                          {resource.title}
-                        </span>
-                        {/* #595 — fantômes + connecteurs AVANT les occurrences réelles
-                            (ordre de peinture), fenêtrés sur la même bande. */}
-                        <RecurrenceMarks
-                          variant="mobile"
-                          marks={windowRecurrenceMarks(
-                            state.recurrenceByResource.get(resource.id) ?? NO_SERIES,
+                        role="presentation"
+                        aria-hidden="true"
+                        data-testid="timeline-lane-spacer"
+                        style={{ height: `${laneWindow.topSpacerPx}px` }}
+                      />
+                    )}
+                    {resList
+                      .slice(laneWindow.startIndex, laneWindow.endIndex)
+                      .map((resource, i) => {
+                        // #709 — empilage en rangées : chaque occurrence est posée sur sa
+                        // rangée (`--mt-row-y`), la lane grandit d'un pas par rangée en plus
+                        // (`--mt-lane-extra`), et l'ordre DOM — donc de tabulation — suit les
+                        // rangées (`inRowOrder`).
+                        const layout = state.laneLayouts.get(resource.id) ?? SINGLE_ROW_LAYOUT
+                        const pitch = LANE_ROW_PITCH_PX.portrait
+                        const extra = laneExtraHeightPx(layout.rows, pitch)
+                        const laneEvents = inRowOrder(
+                          windowEvents(
+                            state.eventsByResource.get(resource.id) || [],
                             state.horizontalBand,
-                          )}
-                          rowByEventId={layout.rowByEventId}
-                          rowPitchPx={pitch}
-                        />
-                        {laneEvents.map(({ item: { event }, row }) => {
-                          const color = event.color || 'var(--color-accent)'
-                          // #230 (BR-EVE-011/013) — archivé = GRISÉ, pas masqué.
-                          // Même traitement que la frise desktop (`EventPill`).
-                          const archived = event.extendedProps?.archived === true
-                          // #812 — passé (règle de l'historique produit) : pastille grisée.
-                          const past = event.past ?? isPastTimelineEvent(event, state.now)
-                          // #230 (correction review S61) — encre calculée sur la
-                          // couleur RENDUE : le DS désature la barre archivée, donc
-                          // l'encre doit suivre le gris peint (cf. `eventInkColor`),
-                          // sans quoi une encre noire figée tombe sous AA.
-                          const ink = event.color
-                            ? eventInkColor(event.color, archived)
-                            : 'var(--color-accent-ink)'
-                          // #594 — ponctuel = pin + libellé (même règle que desktop,
-                          // corps partagé `EventPinContent`). Le wrap est centré sur la
-                          // date (`left − 5`), le bouton épouse pin + libellé (44 px
-                          // de haut, CSS `.mt-tlm__evt--pin`) ; le `⋯` reste à côté.
-                          const pin = eventKind(event) === 'single'
-                          const bar = (
-                            <button
-                              type="button"
-                              className={cn(
-                                'mt-tlm__evt',
-                                pin && 'mt-tlm__evt--pin',
-                                archived && 'mt-tlm__evt--archived',
-                              )}
-                              data-testid="timeline-event"
-                              data-event-title={event.title}
-                              data-event-kind={pin ? 'single' : 'duration'}
-                              data-archived={archived ? 'true' : undefined}
-                              aria-label={buildEventAriaLabel(event, locale, t)}
-                              onClick={gestures.onEvtClick(event)}
-                              onPointerDown={gestures.onEvtPointerDown(event)}
-                              onPointerMove={gestures.onEvtPointerMove}
-                              onPointerUp={gestures.clearLongPress}
-                              onPointerCancel={gestures.clearLongPress}
-                              style={
-                                pin
-                                  ? { ['--mt-evt' as string]: color }
-                                  : {
-                                      width: `${event.widthPx}px`,
-                                      background: color,
-                                      color: ink,
-                                      ['--mt-evt-status' as string]: statusToVar(event.status),
-                                    }
-                              }
+                          ),
+                          layout,
+                        )
+                        return (
+                          <div
+                            key={resource.id}
+                            // #596 — zébrure : une lane sur deux dans sa catégorie, d'après
+                            // le rang STABLE (pas `:nth-child`, faussé par la cale #69).
+                            className={
+                              (laneWindow.startIndex + i) % 2 === 1
+                                ? 'mt-tlm__lane mt-tlm__lane--alt'
+                                : 'mt-tlm__lane'
+                            }
+                            aria-posinset={laneWindow.startIndex + i + 1}
+                            aria-setsize={resList.length}
+                            role="listitem"
+                            data-testid="timeline-resource-row"
+                            data-lane-rows={layout.rows}
+                            data-lane-extra={extra}
+                            style={
+                              extra > 0
+                                ? { ['--mt-lane-extra' as string]: `${extra}px` }
+                                : undefined
+                            }
+                          >
+                            <span
+                              className="mt-tlm__lane-label"
+                              data-testid="timeline-resource-title"
+                              title={resource.title}
                             >
-                              {pin ? (
-                                <EventPinContent
-                                  title={event.title}
-                                  recurring={isRecurringSeries(event)}
-                                  labelMaxPx={pinLabelMaxPx(event.widthPx)}
-                                />
-                              ) : (
-                                <>
-                                  {/* #230 — `.mt-evt--archived` (opacity .45) réutilisée
+                              {resource.title}
+                            </span>
+                            {/* #595 — fantômes + connecteurs AVANT les occurrences réelles
+                            (ordre de peinture), fenêtrés sur la même bande. */}
+                            <RecurrenceMarks
+                              variant="mobile"
+                              marks={windowRecurrenceMarks(
+                                state.recurrenceByResource.get(resource.id) ?? NO_SERIES,
+                                state.horizontalBand,
+                              )}
+                              rowByEventId={layout.rowByEventId}
+                              rowPitchPx={pitch}
+                            />
+                            {laneEvents.map(({ item: { event }, row }) => {
+                              const color = event.color || 'var(--color-accent)'
+                              // #230 (BR-EVE-011/013) — archivé = GRISÉ, pas masqué.
+                              // Même traitement que la frise desktop (`EventPill`).
+                              const archived = event.extendedProps?.archived === true
+                              // #812 — passé (règle de l'historique produit) : pastille grisée.
+                              const past = event.past ?? isPastTimelineEvent(event, state.now)
+                              // #230 (correction review S61) — encre calculée sur la
+                              // couleur RENDUE : le DS désature la barre archivée, donc
+                              // l'encre doit suivre le gris peint (cf. `eventInkColor`),
+                              // sans quoi une encre noire figée tombe sous AA.
+                              const ink = event.color
+                                ? eventInkColor(event.color, archived)
+                                : 'var(--color-accent-ink)'
+                              // #594 — ponctuel = pin + libellé (même règle que desktop,
+                              // corps partagé `EventPinContent`). Le wrap est centré sur la
+                              // date (`left − 5`), le bouton épouse pin + libellé (44 px
+                              // de haut, CSS `.mt-tlm__evt--pin`) ; le `⋯` reste à côté.
+                              const pin = eventKind(event) === 'single'
+                              const bar = (
+                                <button
+                                  type="button"
+                                  className={cn(
+                                    'mt-tlm__evt',
+                                    pin && 'mt-tlm__evt--pin',
+                                    archived && 'mt-tlm__evt--archived',
+                                  )}
+                                  data-testid="timeline-event"
+                                  data-event-title={event.title}
+                                  data-event-kind={pin ? 'single' : 'duration'}
+                                  data-archived={archived ? 'true' : undefined}
+                                  aria-label={buildEventAriaLabel(event, locale, t)}
+                                  onClick={gestures.onEvtClick(event)}
+                                  onPointerDown={gestures.onEvtPointerDown(event)}
+                                  onPointerMove={gestures.onEvtPointerMove}
+                                  onPointerUp={gestures.clearLongPress}
+                                  onPointerCancel={gestures.clearLongPress}
+                                  style={
+                                    pin
+                                      ? { ['--mt-evt' as string]: color }
+                                      : {
+                                          width: `${event.widthPx}px`,
+                                          background: color,
+                                          color: ink,
+                                          ['--mt-evt-status' as string]: statusToVar(event.status),
+                                        }
+                                  }
+                                >
+                                  {pin ? (
+                                    <EventPinContent
+                                      title={event.title}
+                                      recurring={isRecurringSeries(event)}
+                                      labelMaxPx={pinLabelMaxPx(event.widthPx)}
+                                    />
+                                  ) : (
+                                    <>
+                                      {/* #230 — `.mt-evt--archived` (opacity .45) réutilisée
                                       sur le seul élément DÉCORATIF : sur la barre elle
                                       ferait passer le titre sous AA (décision #307). */}
-                                  <span
-                                    className={cn(
-                                      'mt-tlm__evt-dot',
-                                      archived && 'mt-evt--archived',
-                                      past && 'mt-evt--past',
-                                    )}
-                                    style={{ background: statusToVar(event.status) }}
-                                    aria-hidden="true"
-                                  />
-                                  {/* #595 — glyphe de série (décoratif, cf. `EventPill`). */}
-                                  {isRecurringSeries(event) && (
-                                    <span className="mt-evt-recur" aria-hidden="true">
-                                      ↻
-                                    </span>
+                                      <span
+                                        className={cn(
+                                          'mt-tlm__evt-dot',
+                                          archived && 'mt-evt--archived',
+                                          past && 'mt-evt--past',
+                                        )}
+                                        style={{ background: statusToVar(event.status) }}
+                                        aria-hidden="true"
+                                      />
+                                      {/* #595 — glyphe de série (décoratif, cf. `EventPill`). */}
+                                      {isRecurringSeries(event) && (
+                                        <span className="mt-evt-recur" aria-hidden="true">
+                                          ↻
+                                        </span>
+                                      )}
+                                      <span className="mt-tlm__evt-title">{event.title}</span>
+                                    </>
                                   )}
-                                  <span className="mt-tlm__evt-title">{event.title}</span>
-                                </>
-                              )}
-                            </button>
-                          )
-                          return (
-                            <div
-                              key={event.id}
-                              className={cn(
-                                'mt-tlm__evt-wrap',
-                                pin && 'mt-tlm__evt-wrap--pin',
-                                // #1070 — dernière rangée : sa zone tactile dépasse sous la lane
-                                // (CSS `.mt-tlm__evt::before`).
-                                row === layout.rows - 1 && 'mt-tlm__evt-wrap--tail',
-                              )}
-                              style={{
-                                left: `${pin ? event.leftPx - PIN_HALF_WIDTH_PX : event.leftPx}px`,
-                                ...(row > 0
-                                  ? { ['--mt-row-y' as string]: `${row * pitch}px` }
-                                  : null),
-                              }}
-                            >
-                              {/* #1070 — durée archivée : le grisage (`filter`) passe à ce
+                                </button>
+                              )
+                              return (
+                                <div
+                                  key={event.id}
+                                  className={cn(
+                                    'mt-tlm__evt-wrap',
+                                    pin && 'mt-tlm__evt-wrap--pin',
+                                    // #1070 — dernière rangée : sa zone tactile dépasse sous la lane
+                                    // (CSS `.mt-tlm__evt::before`).
+                                    row === layout.rows - 1 && 'mt-tlm__evt-wrap--tail',
+                                  )}
+                                  style={{
+                                    left: `${pin ? event.leftPx - PIN_HALF_WIDTH_PX : event.leftPx}px`,
+                                    ...(row > 0
+                                      ? { ['--mt-row-y' as string]: `${row * pitch}px` }
+                                      : null),
+                                  }}
+                                >
+                                  {/* #1070 — durée archivée : le grisage (`filter`) passe à ce
                                   conteneur, pas à la barre, pour ne pas rogner sa zone
                                   tactile (cf. CSS `.mt-tlm__evt-grey`). */}
-                              {archived && !pin ? (
-                                <span className="mt-tlm__evt-grey">{bar}</span>
-                              ) : (
-                                bar
-                              )}
-                              <button
-                                type="button"
-                                className="mt-tlm__evt-more"
-                                onClick={() => setActionTarget(event)}
-                                aria-label={t('dashboard.timeline.actions.label')}
-                                data-testid="timeline-event-more"
-                                // Pas d'encre inline : le `⋯` est sur le fond de lane,
-                                // jamais sur la barre → encre de page (CSS `.mt-tlm__evt-more`).
-                              >
-                                <MoreHorizontal size={16} strokeWidth={2} aria-hidden="true" />
-                              </button>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    )
-                  })}
-                  {laneWindow.bottomSpacerPx > 0 && (
-                    <div
-                      role="presentation"
-                      aria-hidden="true"
-                      data-testid="timeline-lane-spacer"
-                      style={{ height: `${laneWindow.bottomSpacerPx}px` }}
-                    />
-                  )}
-                </div>
+                                  {archived && !pin ? (
+                                    <span className="mt-tlm__evt-grey">{bar}</span>
+                                  ) : (
+                                    bar
+                                  )}
+                                  <button
+                                    type="button"
+                                    className="mt-tlm__evt-more"
+                                    onClick={() => setActionTarget(event)}
+                                    aria-label={t('dashboard.timeline.actions.label')}
+                                    data-testid="timeline-event-more"
+                                    // Pas d'encre inline : le `⋯` est sur le fond de lane,
+                                    // jamais sur la barre → encre de page (CSS `.mt-tlm__evt-more`).
+                                  >
+                                    <MoreHorizontal size={16} strokeWidth={2} aria-hidden="true" />
+                                  </button>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        )
+                      })}
+                    {laneWindow.bottomSpacerPx > 0 && (
+                      <div
+                        role="presentation"
+                        aria-hidden="true"
+                        data-testid="timeline-lane-spacer"
+                        style={{ height: `${laneWindow.bottomSpacerPx}px` }}
+                      />
+                    )}
+                  </div>
+                )}
               </div>
             )
           })}
