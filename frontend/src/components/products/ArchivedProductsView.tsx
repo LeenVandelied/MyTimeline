@@ -75,7 +75,6 @@ export function ArchivedProductsView({
     if (!target) throw new Error('produit à désarchiver manquant')
     await restoreMutation.mutateAsync({ productId: target.id })
     toast.success(tToast('productRestored'))
-    // #857 : `products` est celui du rendu où l'on a confirmé, produit restauré compris.
     armFocus(products, target.id)
   }
 

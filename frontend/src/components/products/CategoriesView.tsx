@@ -157,7 +157,6 @@ export function CategoriesView({ onShowArchived }: CategoriesViewProps = {}) {
     // useMutation → invalide categories.all + products.all onSuccess (#245).
     // mutateAsync REJETTE en cas d'erreur pour l'affichage inline du dialog (#65).
     await deleteMutation.mutateAsync({ id: deleteCategoryState.id, reassignToCategoryId })
-    // #857 : `categories` est celui du rendu où l'on a confirmé, catégorie supprimée comprise.
     armFocus(categories, deleteCategoryState.id)
     setDeleteCategoryState(null)
   }
@@ -258,6 +257,8 @@ export function CategoriesView({ onShowArchived }: CategoriesViewProps = {}) {
                     if (e.target !== e.currentTarget) return
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault()
+                      // #857 : touche encore enfoncée depuis la confirmation, focus arrivé ici.
+                      if (e.repeat) return
                       setEditCategory(category)
                     }
                   }}

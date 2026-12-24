@@ -219,7 +219,6 @@ export function ProductsListView() {
     if (!userId || !archiveProduct) throw new Error('userId/produit manquant')
     await archiveMutation.mutateAsync({ productId: archiveProduct.id })
     toast.success(tToast('productArchived'))
-    // #857 : `visible` est celui du rendu où l'on a confirmé, produit archivé compris.
     armFocus(visible, archiveProduct.id)
     setArchiveProduct(null)
   }
@@ -387,12 +386,16 @@ export function ProductsListView() {
                       if (e.target !== e.currentTarget) return
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault()
+                        // #857 : touche encore enfoncée depuis la confirmation, focus arrivé ici.
+                        if (e.repeat) return
                         goToDetail(product.id)
                       }
                     }}
                     className={cn(
                       'border-rule hover:bg-accent-soft border-b last:border-b-0',
                       'cursor-pointer transition-colors',
+                      // #857 : contour à l'intérieur, sinon rogné par la boîte `overflow-x-auto`.
+                      '-outline-offset-2',
                     )}
                     data-testid={`products-row-${product.id}`}
                   >
