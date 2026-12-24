@@ -9,6 +9,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { parseServerDateTime, toLocalIsoDate } from '@/lib/date-iso'
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog'
 import { EventEditForm, type EventEditFormValues } from '@/components/EventEditForm'
+import { ArchiveConfirmDialog } from '@/components/events/ArchiveConfirmDialog'
 import { EventCategoryField } from '@/components/events/EventCategoryField'
 import { EventFormDrawer } from '@/components/events/EventFormDrawer'
 import { useEventEditConflict } from '@/hooks/useEventEditConflict'
@@ -16,6 +17,7 @@ import { deleteEvent } from '@/services/eventService'
 import { HANDLES_FORBIDDEN_INLINE } from '@/services/inlineErrorHandling'
 import { categoryColorsOf } from './lib'
 import { TimelineResponsive, type TimelineResponsiveProps } from './TimelineResponsive'
+import { useArchiveFromDetail } from './useArchiveFromDetail'
 import type { PositionedEvent } from './zoom'
 
 /**
@@ -42,7 +44,7 @@ import type { PositionedEvent } from './zoom'
  * (gap B) rend le 409 déterministe.
  *
  * Props = celles de `TimelineResponsive` (events/resources/locale/today) ; le host injecte
- * `onEditEvent` ET `onDeleteEvent`.
+ * `onEditEvent` ET `onDeleteEvent`, plus `onSetArchived` et `focusRef` (#600, `useArchiveFromDetail`).
  *
  * #309 — suppression mobile : `TimelineActionSheet` (mobile) désigne l'event ciblé SANS
  * passer par l'ouverture de l'éditeur (contrairement au chemin desktop, qui supprime
@@ -55,7 +57,10 @@ import type { PositionedEvent } from './zoom'
  * Les deux chemins convergent ensuite sur l'unique `runDelete` (pas de second callback →
  * pas de divergence d'invalidation de cache entre desktop et mobile, cf. plan #309).
  */
-export type TimelineEditHostProps = Omit<TimelineResponsiveProps, 'onEditEvent' | 'onDeleteEvent'>
+export type TimelineEditHostProps = Omit<
+  TimelineResponsiveProps,
+  'onEditEvent' | 'onDeleteEvent' | 'onSetArchived' | 'focusRef'
+>
 
 export const TimelineEditHost: React.FC<TimelineEditHostProps> = (props) => {
   const t = useTranslations('products.edit')
@@ -65,6 +70,7 @@ export const TimelineEditHost: React.FC<TimelineEditHostProps> = (props) => {
   // Cible de suppression MOBILE (action sheet) : non nulle ⇒ dialog de confirmation ouvert.
   const [deleteTarget, setDeleteTarget] = useState<PositionedEvent | null>(null)
   const queryClient = useQueryClient()
+  const archive = useArchiveFromDetail(props.events)
 
   const closeEditor = useCallback(() => setEditing(null), [])
 
@@ -231,7 +237,16 @@ export const TimelineEditHost: React.FC<TimelineEditHostProps> = (props) => {
 
   return (
     <>
-      <TimelineResponsive {...props} onEditEvent={setEditing} onDeleteEvent={requestDelete} />
+      <TimelineResponsive
+        {...props}
+        onEditEvent={setEditing}
+        onDeleteEvent={requestDelete}
+        onSetArchived={archive.onSetArchived}
+        focusRef={archive.focusRef}
+      />
+
+      {/* #600 — Confirmation d'archivage demandée depuis `EventDrawer`. */}
+      {archive.dialog && <ArchiveConfirmDialog open {...archive.dialog} />}
 
       {/* Confirmation MOBILE — même composant que le chemin desktop (`EventEditForm` →
           `DeleteConfirmDialog` #65). Monté seulement quand une cible est armée. */}

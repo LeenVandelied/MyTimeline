@@ -3,6 +3,7 @@
 import React, {
   useCallback,
   useEffect,
+  useImperativeHandle,
   useId,
   useLayoutEffect,
   useMemo,
@@ -678,6 +679,10 @@ const TimelineLaneRow = React.memo(
   }),
 )
 
+export interface TimelineFocusHandle {
+  focus: () => void
+}
+
 export interface TimelineViewProps {
   events: FullCalendarEvent[]
   resources: Resource[]
@@ -688,6 +693,10 @@ export interface TimelineViewProps {
    * `TimelineEditHost`. Absent → drawer lecture seule historique (aucune régression).
    */
   onEditEvent?: (event: PositionedEvent) => void
+  /** #600 — archive ou désarchive un event depuis le drawer. Absent → pas de bouton. */
+  onSetArchived?: (event: PositionedEvent, archived: boolean) => void
+  /** #600 — pose le focus sur la frise quand l'event qui le portait vient d'en sortir. */
+  focusRef?: React.Ref<TimelineFocusHandle>
   /**
    * #592 (DEC-S85-005) — CONTEXTE DE MONTAGE de la frise desktop, opt-in.
    *
@@ -720,6 +729,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   locale,
   today,
   onEditEvent,
+  onSetArchived,
+  focusRef,
   layout = 'embedded',
   onVisibleRangeChange,
   rangePadDays = DESKTOP_RANGE_PAD_DAYS,
@@ -1599,6 +1610,26 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     recordScrollAnchor()
   }, [zoom, dayWidth, recordScrollAnchor])
 
+  // `tabindex` posé le temps du focus : à demeure, un simple clic dans la frise la focaliserait.
+  useImperativeHandle(focusRef, () => {
+    const release = (event: FocusEvent) => {
+      const root = event.currentTarget as HTMLElement
+      // Changement d'onglet ou de fenêtre : la frise reste l'élément actif.
+      if (document.activeElement === root) return
+      root.removeEventListener('blur', release)
+      root.removeAttribute('tabindex')
+    }
+    return {
+      focus: () => {
+        const root = rootRef.current
+        if (!root) return
+        root.tabIndex = -1
+        root.addEventListener('blur', release)
+        root.focus({ preventScroll: true })
+      },
+    }
+  }, [])
+
   const toggleFullscreen = useCallback(() => {
     const node = rootRef.current
     if (!node) return
@@ -2285,7 +2316,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       {/* #712 — « Éditer » ouvre `EventFormDrawer` via `TimelineEditHost`, monté HORS
           de `rootRef` (comme le toaster qui confirmera l'enregistrement, #621) : on
           quitte le plein écran d'abord, symétriquement à « Nouvel événement » (#602).
-          `EventDrawer` lui-même est DANS `rootRef`, donc peint en plein écran. */}
+          `EventDrawer` lui-même est DANS `rootRef`, donc peint en plein écran.
+          #600 — même chemin pour archiver (confirmation) et désarchiver (toast). */}
       <EventDrawer
         event={selected}
         locale={locale}
@@ -2295,6 +2327,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
             ? (event) => {
                 setSelected(null)
                 runOutsideFullscreen(() => onEditEvent(event))
+              }
+            : undefined
+        }
+        onSetArchived={
+          onSetArchived
+            ? (event, archived) => {
+                setSelected(null)
+                runOutsideFullscreen(() => onSetArchived(event, archived))
               }
             : undefined
         }

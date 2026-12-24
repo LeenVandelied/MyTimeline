@@ -231,6 +231,15 @@
     "reversible": "No se elimina nada: lo encontrarás en la pestaña «Archivados» del producto, donde podrás desarchivarlo.",
     "readOnly": "Mientras esté archivado, sus campos pasan a solo lectura: solo se podrá desarchivar.",
     "cancel": "Cancelar",
-    "confirm": "Archivar"
+    "confirm": "Archivar",
+    "confirming": "Archivando",
+    "errors": {
+      "forbidden": "Acción denegada: no tienes permiso para modificar este evento.",
+      "notFound": "Este evento ya no existe.",
+      "gone": "Este evento ya no se muestra aquí: se modificó o se eliminó en otro lugar.",
+      "conflict": "Este evento se modificó en otro lugar. Los datos se han actualizado, inténtalo de nuevo.",
+      "conflictStale": "Este evento se modificó en otro lugar. Recarga la página y vuelve a intentarlo.",
+      "generic": "No se pudo archivar. Inténtalo de nuevo."
+    }
   }
 }

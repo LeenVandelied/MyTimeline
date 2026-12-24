@@ -231,6 +231,15 @@
     "reversible": "Es wird nichts gelöscht: Du findest es im Reiter „Archiviert“ des Produkts wieder und kannst es dort wiederherstellen.",
     "readOnly": "Solange es archiviert ist, sind seine Felder schreibgeschützt – nur das Wiederherstellen bleibt möglich.",
     "cancel": "Abbrechen",
-    "confirm": "Archivieren"
+    "confirm": "Archivieren",
+    "confirming": "Wird archiviert",
+    "errors": {
+      "forbidden": "Aktion verweigert: Du bist nicht berechtigt, dieses Ereignis zu ändern.",
+      "notFound": "Dieses Ereignis existiert nicht mehr.",
+      "gone": "Dieses Ereignis wird hier nicht mehr angezeigt: Es wurde anderswo geändert oder gelöscht.",
+      "conflict": "Dieses Ereignis wurde anderswo geändert. Die Daten wurden aktualisiert, bitte erneut versuchen.",
+      "conflictStale": "Dieses Ereignis wurde anderswo geändert. Lade die Seite neu und versuche es erneut.",
+      "generic": "Archivieren fehlgeschlagen. Bitte erneut versuchen."
+    }
   }
 }

@@ -114,17 +114,20 @@ export const updateEvent = async (
  * ne compare QUE si le client la fournit. L'omettre transformerait un désarchivage
  * fondé sur un cache périmé en écrasement silencieux ; la fournir donne un 409
  * déterministe, que l'appelant traite. Erreur PROPAGÉE (jamais avalée).
+ * #600 — `options` : opt-out par requête du toast global (cf. `inlineErrorHandling.ts`).
  */
 export const setEventArchived = async (
   eventId: string,
   archived: boolean,
   version?: number | null,
+  options?: InlineErrorOptions,
 ): Promise<void> => {
   try {
-    await apiClient.patch(`/events/${eventId}`, {
-      archived,
-      ...(typeof version === 'number' ? { version } : {}),
-    })
+    await apiClient.patch(
+      `/events/${eventId}`,
+      { archived, ...(typeof version === 'number' ? { version } : {}) },
+      options,
+    )
   } catch (error) {
     console.error("Erreur lors du (dés)archivage de l'événement :", safeErrorMessage(error))
     throw error

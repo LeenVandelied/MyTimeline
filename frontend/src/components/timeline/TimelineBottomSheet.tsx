@@ -5,6 +5,7 @@ import { X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { PositionedEvent } from './zoom'
 import { useFocusTrap } from './useFocusTrap'
+import { getEventDetails } from './event-details'
 import { parseLocalDate, toLocalIsoDate } from '@/lib/date-iso'
 
 /**
@@ -89,17 +90,15 @@ export const TimelineBottomSheet: React.FC<TimelineBottomSheetProps> = ({
 
   if (!event) return null
 
-  const fmt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
   const startDate = parseLocalDate(event.start)
   const endDate = parseLocalDate(event.end || event.start)
-  const startLabel = fmt.format(startDate)
-  const endLabel = fmt.format(endDate)
+  const details = getEventDetails(event, locale, t)
   const statusLabel = t(`dashboard.timeline.status.${event.status}`)
 
   /* #518 — la VALEUR d'une ligne devient un `ReactNode` (et non plus un `string`)
      pour que les deux lignes de date portent un `<time datetime>` (convention DS,
-     `i18n.css` §7) tout en gardant le rendu générique `rows.map()` : trois lignes
-     sur cinq restent du texte nu. `.mt-date--long` vaut 13px, la taille que
+     `i18n.css` §7) tout en gardant le rendu générique `rows.map()` : les autres
+     lignes restent du texte nu. `.mt-date--long` vaut 13px, la taille que
      `.mt-drawer__row` pose déjà — seules la fonte mono et le `nowrap` changent.
      Les `key` sont posées pour `react/jsx-key` : la règle voit un littéral de
      tableau contenant du JSX et ne distingue pas un TUPLE (clé, valeur) d'une
@@ -110,17 +109,20 @@ export const TimelineBottomSheet: React.FC<TimelineBottomSheetProps> = ({
     [
       t('dashboard.timeline.drawer.start'),
       <time key="start" className="mt-date--long" dateTime={toLocalIsoDate(startDate) ?? undefined}>
-        {startLabel}
+        {details.start}
       </time>,
     ],
     [
       t('dashboard.timeline.drawer.end'),
       <time key="end" className="mt-date--long" dateTime={toLocalIsoDate(endDate) ?? undefined}>
-        {endLabel}
+        {details.end}
       </time>,
     ],
-    [t('dashboard.timeline.drawer.status'), statusLabel],
   ]
+  // #600 — absentes quand elles ne s'appliquent pas (ponctuel, non récurrent).
+  if (details.duration) rows.push([t('dashboard.timeline.drawer.duration'), details.duration])
+  if (details.recurrence) rows.push([t('dashboard.timeline.drawer.recurrence'), details.recurrence])
+  rows.push([t('dashboard.timeline.drawer.status'), statusLabel])
 
   return (
     <>
