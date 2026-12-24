@@ -87,9 +87,7 @@ export default async function LocaleLayout({
         {/*
           Ordre des providers (imposé) : Theme (S6 #45) > Auth (S7 #40)
           > Query (S7 #48, inséré entre AuthProvider et {children}).
-          #48 : envelopper {children} d'un <QueryClientProvider> ici, sous
-          <AuthProvider>, sans déplacer Theme ni Auth.
-          QueryProvider lit useAuth() : il doit donc rester sous AuthProvider.
+          #48 : <QueryProvider> reste sous <AuthProvider>, car il lit useAuth().
         */}
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <AuthProvider>

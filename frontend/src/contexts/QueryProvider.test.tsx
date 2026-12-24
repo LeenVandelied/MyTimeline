@@ -242,14 +242,16 @@ describe('QueryProvider : données affichées après un changement de compte', (
     await signIn(actor, USER_A)
     await screen.findByText('Catégorie A')
     await screen.findByText('Appareil A')
+    const cachedKeys = () =>
+      queryClient
+        .getQueryCache()
+        .getAll()
+        .filter((query) => query.state.data !== undefined)
+        .map((query) => query.queryKey)
+    expect(cachedKeys()).toEqual(expect.arrayContaining([['categories'], ['sessions']]))
     await signOut(actor)
 
-    const cachedKeys = queryClient
-      .getQueryCache()
-      .getAll()
-      .filter((query) => query.state.data !== undefined)
-      .map((query) => query.queryKey)
-    expect(cachedKeys).toEqual([])
+    expect(cachedKeys()).toEqual([])
   })
 
   it('ignore une écriture tardive du compte précédent', async () => {

@@ -29,6 +29,8 @@ function createQueryClient() {
  * créé au niveau module pourrait être partagé entre requêtes SSR concurrentes.
  * Il est lié au compte connecté, pour que les données affichées soient celles de
  * ce compte : quitter un compte en crée un nouveau, se connecter le garde.
+ * À la déconnexion le sous-arbre n'est pas remonté : tout composant qui lit des
+ * données de compte doit être démonté sans utilisateur, ce que fait `AppShell`.
  *
  * v5 STRICT : `gcTime` (ex-`cacheTime` de v4). Defaults conservateurs adaptés à
  * une app authentifiée — refetch silencieux au focus désactivé pour éviter les
