@@ -1,13 +1,14 @@
 'use client'
 
 import { RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { placeBubble } from './event-tooltip-placement'
 
 /**
  * #599 — Ouverture, fermeture et place de la bulle des événements de la frise large.
  *
  * Écouteurs délégués, posés une fois sur la racine de la frise : l'état vit dans `EventTooltip`,
  * un survol ne re-rend donc jamais `TimelineView`. Échap passe par l'écouteur clavier de la
- * frise, qui appelle `dismiss`.
+ * frise, qui appelle `dismiss` ; `trackKeyboardFocus` ne fait que noter la dernière touche.
  */
 
 /** Le temps de passer de l'événement à la bulle, ou de son nom à sa barre. */
@@ -19,7 +20,7 @@ const SCROLL_QUIET_MS = 200
  * défiler en douceur : chaque `scroll` prolonge ce délai, un geste de la personne y met fin.
  */
 const FOCUS_SCROLL_MS = 500
-/** Touches qui déplacent le focus : le défilement qu'elles causent ne ferme pas la bulle. */
+/** Touches qui déplacent le focus d'un événement à l'autre. */
 const FOCUS_KEYS = new Set([
   'ArrowLeft',
   'ArrowRight',
@@ -30,9 +31,6 @@ const FOCUS_KEYS = new Set([
   'Tab',
   'Shift',
 ])
-/** Écart (px) entre l'événement et la bulle, puis entre la bulle et les bords visibles. */
-const GAP_PX = 8
-const EDGE_PX = 8
 
 const PILL_SELECTOR = '[data-testid="timeline-event"]'
 const LABEL_SELECTOR = '[data-testid="timeline-event-outside-label"]'
@@ -54,33 +52,40 @@ function targetAt(node: EventTarget | null): TooltipTarget | null {
 }
 
 /**
- * Au-dessus de l'événement, dessous si la place manque, centrée sur sa partie visible.
- * `position:fixed` : la racine et la zone de défilement masquent leur débordement.
+ * Focus posé par la navigation au clavier, et défilement qu'il cause.
+ *
+ * `:focus-visible` ne suffit pas : il vaut aussi pour le focus RENDU à l'événement quand Échap ou
+ * Entrée ferme le détail ou le formulaire d'édition. La dernière touche départage les deux, sans
+ * délai. Écoutée sur la fenêtre, car le formulaire est monté hors de la frise, et en capture, car
+ * le piège de focus arrête la propagation d'Échap.
  */
-function placeBubble(
-  bubble: HTMLElement,
-  anchor: Element,
-  scroller: Element,
-  gutterPx: number,
-): void {
-  if (!anchor.isConnected) return
-  const event = anchor.getBoundingClientRect()
-  const frame = scroller.getBoundingClientRect()
-  const { width, height } = bubble.getBoundingClientRect()
-  const { clientWidth, clientHeight } = document.documentElement
-  const minLeft = Math.max(frame.left, 0) + EDGE_PX
-  const maxRight = Math.min(frame.right, clientWidth) - EDGE_PX
-
-  const from = Math.max(event.left, frame.left + gutterPx)
-  const to = Math.min(event.right, maxRight)
-  const left = Math.max(minLeft, Math.min((from + to - width) / 2, maxRight - width))
-
-  const above = event.top - GAP_PX - height
-  const below = Math.min(event.bottom + GAP_PX, clientHeight - EDGE_PX - height)
-  const top = above >= EDGE_PX ? above : Math.max(EDGE_PX, below)
-
-  bubble.style.left = `${left}px`
-  bubble.style.top = `${top}px`
+function trackKeyboardFocus() {
+  let navigating = true
+  let scrollUntil = -Infinity
+  const endScroll = () => {
+    scrollUntil = -Infinity
+  }
+  const onKeyDown = (event: KeyboardEvent) => {
+    navigating = FOCUS_KEYS.has(event.key)
+    if (!navigating) endScroll()
+  }
+  window.addEventListener('keydown', onKeyDown, { capture: true })
+  return {
+    /** Le focus reçu vient-il d'une touche de navigation ? */
+    isNavigation: (target: Element) => navigating && target.matches(':focus-visible'),
+    startScroll: () => {
+      scrollUntil = performance.now() + FOCUS_SCROLL_MS
+    },
+    /** Un geste de la personne : le défilement qui suit est le sien. */
+    endScroll,
+    /** Ce défilement vient-il du focus ? Si oui, il prolonge le délai. */
+    ownsScroll: (now: number) => {
+      if (now >= scrollUntil) return false
+      scrollUntil = now + FOCUS_SCROLL_MS
+      return true
+    },
+    dispose: () => window.removeEventListener('keydown', onKeyDown, { capture: true }),
+  }
 }
 
 export interface EventTooltipState {
@@ -119,9 +124,11 @@ export function useEventTooltip(
     let overBubble = false
     /** Événement fermé sous le pointeur (Échap, appui) : muet jusqu'à ce que le pointeur en sorte. */
     let muted: Element | null = null
+    /** Pastille dont le focus, posé par la navigation, tient la bulle ouverte. */
+    let held: Element | null = null
     let graceTimer: ReturnType<typeof setTimeout> | null = null
     let lastScrollAt = -Infinity
-    let focusScrollUntil = -Infinity
+    const keyboardFocus = trackKeyboardFocus()
 
     const inBubble = (node: EventTarget | null) =>
       node instanceof Node && (bubbleRef.current?.contains(node) ?? false)
@@ -133,6 +140,7 @@ export function useEventTooltip(
     const close = () => {
       cancelGrace()
       overBubble = false
+      held = null
       if (!current) return
       current = null
       setShown(null)
@@ -142,8 +150,7 @@ export function useEventTooltip(
       if (!current) return
       graceTimer = setTimeout(() => {
         graceTimer = null
-        // L'événement qui a le focus clavier garde sa bulle quand la souris s'en va.
-        if (!current?.pill.matches(':focus-visible')) close()
+        if (current?.pill !== held) close()
       }, GRACE_MS)
     }
     const open = (target: TooltipTarget) => {
@@ -194,34 +201,30 @@ export function useEventTooltip(
       const target = targetAt(event.target)
       if (!target || target.pill === current?.pill || target.pill === muted) return
       if (performance.now() - lastScrollAt < SCROLL_QUIET_MS) return
-      focusScrollUntil = -Infinity
+      keyboardFocus.endScroll()
       open(target)
     }
-    const onPointerDown = (event: PointerEvent) => {
-      focusScrollUntil = -Infinity
-      if (!inBubble(event.target)) closeAndMute()
-    }
-    // Entrée ou Espace sur l'événement : un clic sans appui.
-    const onClick = (event: MouseEvent) => {
-      if (!inBubble(event.target)) closeAndMute()
+    // Sur la bulle aussi : le clic suivant atteint l'événement qu'elle couvrait.
+    const onPointerDown = () => {
+      keyboardFocus.endScroll()
+      closeAndMute()
     }
 
     const onFocusIn = (event: FocusEvent) => {
       const target = targetAt(event.target)
-      if (!target?.pill.matches(':focus-visible')) return
-      focusScrollUntil = performance.now() + FOCUS_SCROLL_MS
+      if (!target || !keyboardFocus.isNavigation(target.pill)) return
+      keyboardFocus.startScroll()
+      held = target.pill
       open(target)
     }
     const onFocusOut = (event: FocusEvent) => {
+      if (event.target === held) held = null
       if (!current || event.target !== current.pill) return
       if (hovered !== current.pill && !overBubble) close()
     }
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!FOCUS_KEYS.has(event.key)) focusScrollUntil = -Infinity
-    }
     const onWheel = (event: WheelEvent) => {
-      focusScrollUntil = -Infinity
+      keyboardFocus.endScroll()
       if (!inBubble(event.target)) return
       // Zoom de la frise raté de peu : il ne doit pas zoomer la page.
       if (event.ctrlKey || event.metaKey) event.preventDefault()
@@ -230,13 +233,11 @@ export function useEventTooltip(
     const onScroll = (event: Event) => {
       // La frise, la page ou un conteneur parent : tout ce qui déplace les événements.
       if (!(event.target instanceof Node) || !event.target.contains(scroller)) return
-      const now = performance.now()
-      lastScrollAt = now
-      if (now >= focusScrollUntil) {
+      lastScrollAt = performance.now()
+      if (!keyboardFocus.ownsScroll(lastScrollAt)) {
         close()
         return
       }
-      focusScrollUntil = now + FOCUS_SCROLL_MS
       if (current && bubbleRef.current) {
         placeBubble(bubbleRef.current, current.anchor, scroller, gutterPx)
       }
@@ -246,25 +247,25 @@ export function useEventTooltip(
     root.addEventListener('pointerout', onPointerOut)
     root.addEventListener('pointermove', onPointerMove)
     root.addEventListener('pointerdown', onPointerDown)
-    root.addEventListener('click', onClick)
+    // Entrée ou Espace sur l'événement : un clic sans appui.
+    root.addEventListener('click', closeAndMute)
     root.addEventListener('focusin', onFocusIn)
     root.addEventListener('focusout', onFocusOut)
-    root.addEventListener('keydown', onKeyDown)
     root.addEventListener('wheel', onWheel, { passive: false })
     // `scroll` ne remonte pas : seule la capture voit celui des conteneurs parents.
     window.addEventListener('scroll', onScroll, { passive: true, capture: true })
     window.addEventListener('resize', close)
     return () => {
       cancelGrace()
+      keyboardFocus.dispose()
       dismissRef.current = () => {}
       root.removeEventListener('pointerover', onPointerOver)
       root.removeEventListener('pointerout', onPointerOut)
       root.removeEventListener('pointermove', onPointerMove)
       root.removeEventListener('pointerdown', onPointerDown)
-      root.removeEventListener('click', onClick)
+      root.removeEventListener('click', closeAndMute)
       root.removeEventListener('focusin', onFocusIn)
       root.removeEventListener('focusout', onFocusOut)
-      root.removeEventListener('keydown', onKeyDown)
       root.removeEventListener('wheel', onWheel)
       window.removeEventListener('scroll', onScroll, { capture: true })
       window.removeEventListener('resize', close)
