@@ -11,7 +11,7 @@ Mesures du 24 décembre 2026, sur un build de production, avec Chromium (Playwri
 
 ## Méthode
 
-Chaque commande est atteinte par de vraies frappes de Tab et son état de focus est vérifié. On capture ensuite la zone avec le focus, puis sans le focus. Ce qui change autour de la commande est le contour réellement peint, quel que soit le style déclaré. Chaque capture attend au moins 450 ms, le temps que les transitions se terminent.
+Chaque commande est atteinte par de vraies frappes de Tab et son état de focus est vérifié. On capture ensuite la zone avec le focus, puis sans le focus. Ce qui change autour de la commande est le contour réellement peint, quel que soit le style déclaré. Chaque capture attend au moins 450 ms, le temps que les transitions se terminent. La densité d'écran réellement appliquée est vérifiée avant les mesures des surfaces du ticket.
 
 Le fond comparé au trait est celui de l'interstice entre la commande et le contour. Les quatre côtés doivent porter le trait. L'épaisseur exigée est de 2 px sur les trois commandes des réglages à densité 1, et d'au moins 1 px ailleurs.
 
@@ -19,7 +19,7 @@ Les fichiers de mesure :
 
 - `frontend/e2e/sprint-419-focus-surfaces.spec.ts` joue les mesures à chaque passage de la suite E2E.
 - `frontend/e2e/support/focus-ring.ts` contient la sonde.
-- `frontend/src/components/ui/language-selector.mounts.test.ts` signale tout nouvel emplacement du sélecteur de langue absent de la table des mesures.
+- `frontend/src/components/ui/language-selector.mounts.test.ts` remonte les imports du sélecteur de langue jusqu'aux pages. Il signale tout composant ou toute page qui le propose sans figurer dans la table des mesures.
 
 ## Résultats par surface
 
@@ -83,6 +83,7 @@ Quand on descend avec la flèche sur la deuxième langue (English), le bord haut
 - Sur les boutons ronds, seule la partie centrale de chaque côté est lue. Les arcs ne sont pas mesurés.
 - La liste des langues est mesurée à son ouverture, sur la langue active.
 - Seul Chromium est couvert, et seulement en français.
+- Le contrôle des emplacements ne voit pas un import dynamique dont le chemin est calculé, ni un second montage du même composant sur une page déjà dans la table.
 
 ## Vérification sur un vrai Safari
 
