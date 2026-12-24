@@ -16,6 +16,8 @@ import { RefObject, useEffect } from 'react'
 const PAN_THRESHOLD_PX = 5
 /** Masque du bouton principal dans `PointerEvent.buttons`. */
 const PRIMARY_BUTTON_MASK = 1
+/** Épaisseur (px) écartée pour une barre superposée, dont le navigateur ne donne pas la taille. */
+const OVERLAY_SCROLLBAR_PX = 16
 /** Titres de catégorie et de produit : ils plient au clic et ne tirent jamais la frise. */
 const HEADS_SELECTOR = '[data-testid="timeline-group-head"], [data-testid="timeline-resource-head"]'
 
@@ -26,10 +28,15 @@ interface PanGesture {
   panning: boolean
 }
 
-/** La barre de défilement native n'a pas de nœud : l'appui vise le conteneur, sous sa hauteur utile. */
+/**
+ * La barre de défilement native n'a pas de nœud : l'appui vise le conteneur, en bas de sa boîte.
+ * Superposée (macOS), elle ne réserve aucune hauteur : on écarte alors une bande de son épaisseur.
+ */
 function isOnScrollbar(el: HTMLElement, event: PointerEvent): boolean {
   if (event.target !== el) return false
-  return event.clientY >= el.getBoundingClientRect().top + el.clientTop + el.clientHeight
+  let thickness = el.offsetHeight - el.clientHeight
+  if (thickness === 0 && el.scrollWidth > el.clientWidth) thickness = OVERLAY_SCROLLBAR_PX
+  return event.clientY >= el.getBoundingClientRect().bottom - thickness
 }
 
 export function useTimelinePan(scrollRef: RefObject<HTMLDivElement | null>): void {
