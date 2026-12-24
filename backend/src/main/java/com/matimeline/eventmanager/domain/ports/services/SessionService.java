@@ -18,6 +18,7 @@ import com.matimeline.eventmanager.domain.models.Session;
  * <ul>
  *   <li>{@link #createSession} : enregistre une émission de token (au login).</li>
  *   <li>{@link #findActiveSessionOwner} : consulté à chaque requête authentifiée.</li>
+ *   <li>{@link #rotateSession} : renouvellement du token, sur la même session.</li>
  *   <li>{@link #revokeCurrentSession} : logout (révoque le jti courant).</li>
  *   <li>{@link #revokeSession} : révocation ciblée avec ownership.</li>
  *   <li>{@link #revokeOtherSessions} : "déconnecter les autres appareils".</li>
@@ -48,6 +49,18 @@ public interface SessionService {
 
     /** Sessions actives du user courant (GET /api/sessions). */
     List<Session> getActiveSessions(UUID userId);
+
+    /**
+     * Fait passer la session active portant {@code currentJti} au jti du nouveau token
+     * (POST /refresh, BR-AUT-009). La session garde son id, son propriétaire et sa date de
+     * création ; l'ancien jti ne désigne plus aucune session.
+     *
+     * @param ipAddress IP DÉJÀ TRONQUÉE, comme pour {@link #createSession}
+     * @return {@code false} si {@code currentJti} est {@code null} ou ne désigne plus une
+     *         session active : le nouveau token ne doit alors pas être remis au client.
+     */
+    boolean rotateSession(String currentJti, String newJti, String deviceInfo, String ipAddress,
+                          java.time.LocalDateTime expiresAt);
 
     /**
      * Révoque le token courant (POST /logout, BR-AUT-010). No-op idempotent si le jti

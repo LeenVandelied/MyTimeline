@@ -282,10 +282,13 @@ public class AuthController {
 
             String newToken = jwtService.generateToken(authentication);
 
-            // Rotation de session : révoquer l'ancien jti et enregistrer le nouveau, pour
-            // que la liste des sessions reste cohérente et que l'ancien token soit neutralisé.
-            revokeSessionSilently(token);
-            registerSession(newToken, userDetails.getUser().getId(), request);
+            // Rotation de session : la même ligne passe au nouveau jti, en une écriture. Si la
+            // session a été révoquée ou renouvelée depuis la résolution ci-dessus, le nouveau
+            // token n'est pas remis : même 401 générique, cookie inchangé.
+            if (!rotateSession(token, newToken, request)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of("error", ErrorCode.UNAUTHORIZED.getCode()));
+            }
 
             response.addCookie(buildJwtCookie(newToken, COOKIE_MAX_AGE));
             return ResponseEntity.ok(Map.of("message", "Token refreshed successfully"));
@@ -352,8 +355,18 @@ public class AuthController {
                 jti,
                 userId,
                 deviceInfo(request),
-                ClientIpAnonymizer.anonymize(request.getRemoteAddr()),
-                LocalDateTime.now().plusSeconds(COOKIE_MAX_AGE));
+                anonymizedIp(request),
+                sessionExpiry());
+    }
+
+    /** Passe la session du token courant au jti du nouveau, avec les mêmes règles que registerSession. */
+    private boolean rotateSession(String currentToken, String newToken, HttpServletRequest request) {
+        return sessionService.rotateSession(
+                jwtService.extractJti(currentToken),
+                jwtService.extractJti(newToken),
+                deviceInfo(request),
+                anonymizedIp(request),
+                sessionExpiry());
     }
 
     /**
@@ -378,5 +391,13 @@ public class AuthController {
             return null;
         }
         return ua.length() > 255 ? ua.substring(0, 255) : ua;
+    }
+
+    private String anonymizedIp(HttpServletRequest request) {
+        return ClientIpAnonymizer.anonymize(request.getRemoteAddr());
+    }
+
+    private LocalDateTime sessionExpiry() {
+        return LocalDateTime.now().plusSeconds(COOKIE_MAX_AGE);
     }
 }

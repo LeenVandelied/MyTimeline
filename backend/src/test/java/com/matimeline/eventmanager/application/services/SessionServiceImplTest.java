@@ -1,10 +1,14 @@
 package com.matimeline.eventmanager.application.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
@@ -76,6 +80,28 @@ class SessionServiceImplTest {
         // Sans jti, aucune session à désigner : refusé. Aucun lookup DB.
         assertTrue(service.findActiveSessionOwner(null).isEmpty());
         verify(sessionRepository, never()).findByJti(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void rotateSession_oneRowUpdated_true() {
+        LocalDateTime expiresAt = LocalDateTime.now().plusDays(2);
+        when(sessionRepository.rotateJti(eq("old"), eq("new"), eq("UA"), eq("192.168.1.0"), any(), eq(expiresAt)))
+                .thenReturn(1);
+        assertTrue(service.rotateSession("old", "new", "UA", "192.168.1.0", expiresAt));
+    }
+
+    @Test
+    void rotateSession_noRowUpdated_false() {
+        LocalDateTime expiresAt = LocalDateTime.now().plusDays(2);
+        when(sessionRepository.rotateJti(eq("old"), eq("new"), eq("UA"), eq("192.168.1.0"), any(), eq(expiresAt)))
+                .thenReturn(0);
+        assertFalse(service.rotateSession("old", "new", "UA", "192.168.1.0", expiresAt));
+    }
+
+    @Test
+    void rotateSession_nullCurrentJti_false() {
+        assertFalse(service.rotateSession(null, "new", "UA", "192.168.1.0", LocalDateTime.now().plusDays(2)));
+        verifyNoInteractions(sessionRepository);
     }
 
     @Test

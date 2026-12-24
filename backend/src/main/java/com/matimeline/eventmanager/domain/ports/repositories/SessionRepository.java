@@ -1,5 +1,6 @@
 package com.matimeline.eventmanager.domain.ports.repositories;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,6 +25,15 @@ public interface SessionRepository {
 
     /** Sessions ACTIVES (revoked_at IS NULL) et non expirées du user, triées activité desc. */
     List<Session> findActiveByUserId(UUID userId);
+
+    /**
+     * Remplace en un seul UPDATE conditionnel le jti de la session active (ni révoquée, ni
+     * expirée à {@code now}) qui porte {@code currentJti}, avec ses informations de connexion ;
+     * {@code now} devient sa dernière activité. id, userId et createdAt ne changent pas.
+     * Renvoie le nombre de lignes touchées (0 si la session n'est plus active).
+     */
+    int rotateJti(String currentJti, String newJti, String deviceInfo, String ipAddress,
+                  LocalDateTime now, LocalDateTime expiresAt);
 
     /**
      * Révoque (revoked_at = now) la session portant ce jti si elle est active.

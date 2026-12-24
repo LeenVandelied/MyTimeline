@@ -74,6 +74,17 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
+    public boolean rotateSession(String currentJti, String newJti, String deviceInfo, String ipAddress,
+                                 LocalDateTime expiresAt) {
+        if (currentJti == null) {
+            return false; // sans jti, aucune session à renouveler.
+        }
+        return sessionRepository.rotateJti(
+                currentJti, newJti, deviceInfo, ipAddress, LocalDateTime.now(), expiresAt) == 1;
+    }
+
+    @Override
+    @Transactional
     public void revokeCurrentSession(String jti) {
         if (jti == null) {
             return; // logout d'un token sans jti : rien à révoquer.

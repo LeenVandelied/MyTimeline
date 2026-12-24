@@ -2,6 +2,7 @@ package com.matimeline.eventmanager.infrastructure.adapters.controllers;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -320,12 +321,31 @@ class AuthControllerSecurityTest {
         stubActiveSession("valid-token", user.getId());
         when(userRepository.findDomainUserById(user.getId())).thenReturn(Optional.of(user));
         when(jwtService.generateToken(any(Authentication.class))).thenReturn("new-token");
+        when(jwtService.extractJti("new-token")).thenReturn("jti-2");
+        when(sessionService.rotateSession(eq("jti-1"), eq("jti-2"), any(), any(), any())).thenReturn(true);
 
         mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie("jwt", "valid-token")))
                 .andExpect(status().isOk())
                 .andExpect(cookie().exists("jwt"))
                 .andExpect(cookie().value("jwt", "new-token"))
                 .andExpect(cookie().httpOnly("jwt", true));
+    }
+
+    /** Rotation refusée (session plus active) : même 401 générique, cookie ni posé ni effacé. */
+    @Test
+    void refresh_whenRotationRefused_returns401AndLeavesCookieUntouched() throws Exception {
+        User user = sampleUser();
+        stubActiveSession("valid-token", user.getId());
+        when(userRepository.findDomainUserById(user.getId())).thenReturn(Optional.of(user));
+        when(jwtService.generateToken(any(Authentication.class))).thenReturn("new-token");
+        when(jwtService.extractJti("new-token")).thenReturn("jti-2");
+        when(sessionService.rotateSession(eq("jti-1"), eq("jti-2"), any(), any(), any())).thenReturn(false);
+
+        mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie("jwt", "valid-token")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("unauthorized"))
+                .andExpect(content().string(not(containsString("new-token"))))
+                .andExpect(cookie().doesNotExist("jwt"));
     }
 
     /**
@@ -429,6 +449,7 @@ class AuthControllerSecurityTest {
         User user = sampleUser();
         stubActiveSession("valid-token", user.getId());
         when(userRepository.findDomainUserById(user.getId())).thenReturn(Optional.of(user));
+        when(sessionService.rotateSession(eq("jti-1"), any(), any(), any(), any())).thenReturn(true);
         Cookie refreshCookie = mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie("jwt", "valid-token")))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getCookie("jwt");
