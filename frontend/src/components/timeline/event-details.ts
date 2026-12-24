@@ -43,7 +43,8 @@ function durationOf(
   return days > 0 ? t(DURATION_KEYS.days, { value: days }) : null
 }
 
-/** #599 — Source unique de la bulle de survol et de l'annonce vocale (`buildEventAriaLabel`). */
+/** #599 — Source unique de la bulle de survol, de l'annonce vocale (`buildEventAriaLabel`) et des
+ * panneaux de détail (#600). */
 export function getEventDetails(
   event: FullCalendarEvent,
   locale: string,

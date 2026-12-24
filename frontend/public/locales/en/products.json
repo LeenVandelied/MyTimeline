@@ -231,6 +231,14 @@
     "reversible": "Nothing is deleted: you will find it again in the product’s “Archived” tab, where you can unarchive it.",
     "readOnly": "While it is archived, its fields become read-only — only unarchiving remains possible.",
     "cancel": "Cancel",
-    "confirm": "Archive"
+    "confirm": "Archive",
+    "confirming": "Archiving",
+    "errors": {
+      "forbidden": "Action denied: you are not allowed to change this event.",
+      "notFound": "This event no longer exists.",
+      "gone": "This event is no longer shown here: it was changed or deleted elsewhere.",
+      "conflict": "This event was changed elsewhere. The data has been refreshed, try again.",
+      "generic": "Archiving failed. Try again."
+    }
   }
 }

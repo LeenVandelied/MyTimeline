@@ -52,7 +52,7 @@ describe('useSetEventArchived', () => {
 
     await result.current.mutateAsync({ id: 'evt-1', archived: false, version: 7 })
 
-    expect(setEventArchivedMock).toHaveBeenCalledWith('evt-1', false, 7)
+    expect(setEventArchivedMock).toHaveBeenCalledWith('evt-1', false, 7, undefined)
   })
 
   it('invalide products.all sur succès', async () => {

@@ -510,9 +510,12 @@
 .mt-drawer__close:focus-visible{outline:2px solid var(--color-focus); outline-offset:2px;}
 /* #absorb (gap A) — pied du drawer + bouton « Éditer » (ouvre EventEditForm). Tokens DS,
    theme clair+sombre via var(). Hitbox >= 44px (min-height). */
-.mt-drawer__footer{padding:var(--space-4) var(--space-5); border-top:1px solid var(--color-rule); display:flex; justify-content:flex-end;}
+.mt-drawer__footer{padding:var(--space-4) var(--space-5); border-top:1px solid var(--color-rule); display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--space-2);}
 .mt-drawer__action{display:inline-flex; align-items:center; gap:var(--space-2); min-height:44px; padding:0 var(--space-4); background:var(--color-accent); color:var(--color-accent-ink); border:none; border-radius:var(--radius-md); font-family:var(--font-ui); font-size:14px; font-weight:500; cursor:pointer;}
 .mt-drawer__action:hover{background:var(--color-accent-hover);}
+/* #600 — action secondaire (Archiver, Désarchiver) : contour, « Modifier » reste pleine. */
+.mt-drawer__action--secondary{background:none; color:var(--color-ink); border:1px solid var(--color-rule-emphasis);}
+.mt-drawer__action--secondary:hover{background:var(--color-accent-soft);}
 .mt-drawer__action:focus-visible{outline:2px solid var(--color-focus); outline-offset:2px;}
 
 /* #300 — VARIANTE « formulaire » du drawer (création d'événement, handoff §6).

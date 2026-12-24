@@ -101,6 +101,8 @@
       "category": "Categoría",
       "start": "Inicio",
       "end": "Fin",
+      "duration": "Duración",
+      "recurrence": "Recurrencia",
       "status": "Estado"
     },
     "help": {
