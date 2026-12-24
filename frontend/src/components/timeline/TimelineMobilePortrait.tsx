@@ -47,6 +47,7 @@ import { LANE_ROW_PITCH_PX, SINGLE_ROW_LAYOUT, inRowOrder, laneExtraHeightPx } f
  * Interactions mobiles :
  *  - Scroll horizontal natif, règle sticky (top) pendant le scroll.
  *  - Tap sur bloc → bottom sheet détail. Blocs tronqués → titre complet au tap.
+ *  - Tap sur un en-tête de catégorie → replie ou déplie ses lanes (#671).
  *  - Long-press OU bouton `⋯` → action sheet (modifier/supprimer). Le `⋯` est
  *    l'alternative a11y visible au long-press (réserve ui-design).
  *  - Pinch-zoom (2 doigts) → mêmes niveaux/actions que desktop (`zoom.ts`), sans

@@ -806,7 +806,11 @@
    #671 — la rangée est le bouton de repli : 44 px (cible tactile), filets compris,
    en portrait comme en paysage, pliée comme dépliée (hauteur mesurée par la
    virtualisation). NON positionnée : elle recouvrirait sinon ce qui dépasse sous
-   la dernière lane de la catégorie du dessus. */
+   la dernière lane de la catégorie du dessus.
+   LIMITE : les zones tactiles des événements voisins débordent sur la rangée. Zone qui
+   réagit, mesurée au pas de 0,1 px (`sprint-671-mobile-collapse`) : 43,1 px au nom, sans
+   événement voisin ; entre deux événements, 33,1 à 33,5 px en paysage et 42,6 à 43 px en
+   portrait. Sur une position fractionnaire de la rangée : 43,1, 33,1 et 42,6 px. */
 .mt-tlm__group-head{display:flex; align-items:stretch; box-sizing:border-box; width:100%; height:var(--space-11); margin:0; padding:0; background:var(--color-surface-2); border:0; border-top:1px solid var(--color-rule); border-bottom:1px solid var(--color-rule); font-family:var(--font-mono); font-size:9px; letter-spacing:.08em; text-align:left; text-transform:uppercase; color:var(--color-ink-muted); cursor:pointer;}
 /* Focus porté par la cellule sticky, même raison que `.mt-tlv__group-head`. */
 .mt-tlm__group-head:focus-visible{outline:2px solid transparent; outline-offset:-2px;}
