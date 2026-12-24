@@ -1,5 +1,5 @@
 import { FullCalendarEvent } from '@/types/event'
-import { parseLocalDate } from '@/lib/date-iso'
+import { daysBetween, parseLocalDate, startOfDay } from '@/lib/date-iso'
 import { isPastTimelineEvent } from './lib'
 import { occurrenceStart, seriesHorizon, MAX_OCCURRENCES } from '@/lib/recurrence'
 
@@ -316,17 +316,8 @@ export function displayedEventDayExtent(
   return startDay === Infinity ? null : { startDay, endDay }
 }
 
-/** Ramène une date à minuit (comparaisons/arithmétique de jours stables). */
-export function startOfDay(d: Date): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate())
-}
-
-const MS_PER_DAY = 86_400_000
-
-/** Nombre entier de jours (calendaires) entre deux dates (b - a). */
-export function daysBetween(a: Date, b: Date): number {
-  return Math.round((startOfDay(b).getTime() - startOfDay(a).getTime()) / MS_PER_DAY)
-}
+// #599 — déplacés dans `lib/date-iso.ts` : `event-details.ts` en a besoin sans dépendre d'ici.
+export { daysBetween, startOfDay }
 
 export function addDays(d: Date, n: number): Date {
   const r = startOfDay(d)

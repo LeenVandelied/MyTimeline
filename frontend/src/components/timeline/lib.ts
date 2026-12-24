@@ -2,6 +2,7 @@ import { FullCalendarEvent } from '@/types/event'
 import { parseLocalDate } from '@/lib/date-iso'
 import { isPastEvent } from '@/lib/isPastEvent'
 import { contrastRatio, contrastInk, grayscaleHex, WCAG_AA_NORMAL } from '@/lib/color'
+import { getEventDetails, type EventDetailsTranslator } from './event-details'
 
 /**
  * #47 — Logique de calcul partagée par les sous-composants Timeline.
@@ -41,11 +42,10 @@ export function isPastTimelineEvent(
  * #81 (a11y) — Libellé `aria-label` AGRÉGÉ d'un bloc event, annoncé en UNE
  * SEULE phrase au focus clavier / lecteur d'écran (VoiceOver, NVDA).
  *
- * Ordre : titre, statut (À venir / En cours / Terminé), plage de dates, produit,
- * puis — si présent — le statut de RÉCURRENCE (BR-EVE-006). Réutilise le format
- * de date `medium` + les clés i18n de statut du drawer → même contexte au focus
- * qu'à l'ouverture. Récurrence localisée via `dashboard.timeline.recurrence.*`
- * (fallback silencieux si l'event n'est pas récurrent).
+ * Ordre : titre, statut (À venir / En cours / Terminé), plage de dates, durée,
+ * produit, puis le statut de RÉCURRENCE (BR-EVE-006). Une information qui ne
+ * s'applique pas est tue. #599 — mêmes informations que la bulle de survol, lues à
+ * la même source (`getEventDetails`).
  *
  * ⚠ Extrait ici (`lib.ts`) depuis `zoom.ts` (#63) pour centraliser les helpers
  * NON liés au zoom et rester réutilisable desktop ↔ mobile. `zoom.ts` ré-exporte
@@ -55,14 +55,11 @@ export function isPastTimelineEvent(
 export function buildEventAriaLabel(
   event: FullCalendarEvent & { status: EventLabelStatus },
   locale: string,
-  t: (key: string) => string,
+  t: EventDetailsTranslator,
 ): string {
-  const fmt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
-  const start = fmt.format(parseLocalDate(event.start))
-  const end = fmt.format(parseLocalDate(event.end || event.start))
+  const { title, product, start, end, duration, recurrence } = getEventDetails(event, locale, t)
   const status = t(`dashboard.timeline.status.${event.status}`)
-  const product = event.extendedProps?.productName
-  const parts = [event.title, status]
+  const parts = [title, status]
   // #230 (BR-EVE-011/013) — l'état ARCHIVÉ est rendu visuellement par une
   // désaturation (`.mt-tlv__evt--archived` / `.mt-tlm__evt--archived`). Une
   // information portée par la SEULE couleur est un échec WCAG 1.4.1 : on
@@ -70,13 +67,9 @@ export function buildEventAriaLabel(
   // pour un event actif (aucune clé émise) — parité avec la récurrence.
   if (event.extendedProps?.archived) parts.push(t('dashboard.timeline.archived'))
   parts.push(`${start} – ${end}`)
+  if (duration) parts.push(duration)
   if (product) parts.push(product)
-  // BR-EVE-006 : n'annonce la récurrence QUE si l'event est récurrent avec une
-  // fréquence connue. `recurrenceUnit` = enum MAJUSCULE WEEK/MONTH/YEAR.
-  if (event.extendedProps?.isRecurring && event.extendedProps.recurrenceUnit) {
-    const unitKey = event.extendedProps.recurrenceUnit.toLowerCase()
-    parts.push(t(`dashboard.timeline.recurrence.${unitKey}`))
-  }
+  if (recurrence) parts.push(recurrence)
   return parts.join(', ')
 }
 

@@ -31,6 +31,7 @@ import {
 import { Minimap } from './Minimap'
 import { EventDrawer } from './EventDrawer'
 import { EventPill } from './EventPill'
+import type { EventDetailsTranslator } from './event-details'
 import {
   MAX_PX_PER_DAY,
   MIN_PX_PER_DAY,
@@ -556,7 +557,7 @@ interface TimelineLaneRowProps {
   locale: string
   /** #812 — jour de référence de l'état « passé » des pastilles. */
   today: Date
-  t: (key: string) => string
+  t: EventDetailsTranslator
   onToggle: (resourceId: string) => void
   onSelect: (event: PositionedEvent) => void
   onPillKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>, lane: number, evt: number) => void
@@ -734,7 +735,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   // DOIVENT changer) : aucune frame de scroll ne l'invalide. Le libellé rendu reste
   // celui du `t` courant — une ref écrite en effet l'aurait au contraire PÉRIMÉ d'un
   // rendu sur une lane re-rendue dans la même passe qu'un changement de locale.
-  const translate = useCallback((key: string) => t(key), [t])
+  const translate = useCallback<EventDetailsTranslator>((key, values) => t(key, values), [t])
   // #593 — zoom CONTINU (px/jour) ; les frises mobiles gardent `zoomReducer` à paliers.
   const [zoom, dispatch] = useReducer(continuousZoomReducer, initialContinuousZoomState)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})

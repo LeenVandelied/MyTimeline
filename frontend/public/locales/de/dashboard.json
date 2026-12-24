@@ -144,6 +144,12 @@
       "maxZoom": "Maximaler Zoom erreicht.",
       "minZoom": "Minimaler Zoom erreicht."
     },
+    "duration": {
+      "days": "{value, plural, one {# Tag} other {# Tage}}",
+      "weeks": "{value, plural, one {# Woche} other {# Wochen}}",
+      "months": "{value, plural, one {# Monat} other {# Monate}}",
+      "years": "{value, plural, one {# Jahr} other {# Jahre}}"
+    },
     "recurrence": {
       "week": "wöchentlich wiederkehrend",
       "month": "monatlich wiederkehrend",

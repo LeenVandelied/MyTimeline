@@ -128,9 +128,9 @@ const DYNAMIC_KEY_EXCEPTIONS: readonly DynamicKeyException[] = [
   {
     prefix: 'dashboard.timeline.recurrence.',
     values: ['week', 'month', 'year'],
-    file: 'src/components/timeline/lib.ts',
+    file: 'src/components/timeline/event-details.ts',
     reason:
-      't(`dashboard.timeline.recurrence.${unitKey}`), unitKey = recurrenceUnit en minuscules (WEEK, MONTH, YEAR)',
+      't(`dashboard.timeline.recurrence.${…}`), recurrenceUnit en minuscules (WEEK, MONTH, YEAR)',
   },
   {
     prefix: 'dashboard.timeline.status.',
