@@ -64,9 +64,9 @@ function safeErrorMessage(error: unknown): string {
  *    elle est appliquée localement SANS réécriture ; sinon un thème choisi sans
  *    compte connecté est posé sur le compte ; sinon rien (le compte reste
  *    `null`). Un thème appliqué ou choisi pendant la session d'un compte n'est
- *    pas adopté par un autre (`markThemeOrigin`). `register` n'ouvre pas de session (le backend ne
- *    pose aucun cookie, l'écran renvoie vers /login) : l'arbitrage a lieu au
- *    login qui suit.
+ *    pas adopté par un autre (`markThemeOrigin`). `register` n'ouvre pas de
+ *    session (le backend ne pose aucun cookie, l'écran renvoie vers /login) :
+ *    l'arbitrage a lieu au login qui suit.
  *  - ENSUITE, `persistThemeChoice` (injecté dans `useThemeChoice` via
  *    `ThemePersistenceContext`) écrit chaque bascule sur le compte si un
  *    utilisateur est authentifié. Échec réseau : log assaini, thème local
@@ -95,8 +95,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const readSeqRef = useRef(0)
 
   const commitUser = useCallback((next: User | null) => {
-    // Publier « anonyme » annule les lectures en cours.
-    if (next === null) readSeqRef.current += 1
+    // Publier « anonyme » annule les lectures en cours et termine le chargement.
+    if (next === null) {
+      readSeqRef.current += 1
+      setLoading(false)
+    }
     userRef.current = next
     accountThemeRef.current = next?.themePreference ?? null
     setUser(next)
@@ -107,8 +110,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * `beforeCommit` s'exécute juste avant la publication du user, dans le même
    * tour (rendu groupé par React 18) : l'écran de connexion, qui navigue dès que
    * `user` existe, ne peut pas peindre le thème local avant celui du compte.
-   * Une lecture périmée (plus récente lancée, ou déconnexion) ne publie rien et
-   * renvoie `null`.
+   * Une lecture périmée (plus récente lancée, ou déconnexion) ne publie rien,
+   * ne touche pas à `loading` et renvoie `null`.
    */
   const loadUser = useCallback(
     async (beforeCommit?: (loaded: User) => void): Promise<User | null> => {
@@ -125,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (seq === readSeqRef.current) commitUser(null)
         return null
       } finally {
-        setLoading(false)
+        if (seq === readSeqRef.current) setLoading(false)
       }
     },
     [commitUser],
