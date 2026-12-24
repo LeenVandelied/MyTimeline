@@ -43,6 +43,7 @@ export function useSettings() {
 
   const changePasswordMutation = useMutation<void, unknown, ChangePasswordPayload>({
     mutationFn: (payload) => changePassword(payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all }),
   })
 
   /**

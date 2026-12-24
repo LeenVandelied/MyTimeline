@@ -11,6 +11,7 @@ import ResetPasswordPage from './page'
  */
 
 const resetPasswordMock = vi.fn()
+const clearUserMock = vi.fn()
 let searchToken = 'valid-token'
 
 // #872 — `t` renvoie la clé ; l'espion garde les valeurs pour lire le délai passé à la traduction.
@@ -18,6 +19,10 @@ const tSpy = vi.hoisted(() => vi.fn((key: string) => key))
 
 vi.mock('@/services/authService', () => ({
   resetPassword: (...args: unknown[]) => resetPasswordMock(...args),
+}))
+
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({ clearUser: clearUserMock }),
 }))
 
 vi.mock('next-intl', () => ({
@@ -65,6 +70,7 @@ function make400(): AxiosError {
 describe('ResetPasswordPage', () => {
   beforeEach(() => {
     resetPasswordMock.mockReset()
+    clearUserMock.mockReset()
     tSpy.mockClear()
     searchToken = 'valid-token'
   })
@@ -83,6 +89,7 @@ describe('ResetPasswordPage', () => {
     })
     expect(resetPasswordMock).toHaveBeenCalledWith('valid-token', 'Secret12')
     expect(screen.getByTestId('reset-go-login')).toBeInTheDocument()
+    expect(clearUserMock).toHaveBeenCalledOnce()
   })
 
   it('affiche une erreur inline sur token invalide (400)', async () => {
@@ -99,6 +106,7 @@ describe('ResetPasswordPage', () => {
         'common.resetPassword.errors.invalidToken',
       )
     })
+    expect(clearUserMock).not.toHaveBeenCalled()
   })
 
   it('affiche un message si le token est absent du lien', () => {

@@ -110,6 +110,10 @@ if (typeof window !== 'undefined') {
  * l'utilisateur fraîchement connecté sur /login (échec golden-path, 2026-07-11).
  * L'expiration RÉELLE d'une session reste couverte par les endpoints de données
  * authentifiés (produits/événements/...), eux non exclus.
+ *
+ * `/auth/refresh` : l'échec est absorbé par `refreshToken()`. Un renouvellement
+ * simultané dans deux onglets donne un 401 à l'un alors que la session reste valide
+ * (ADR-012). Une vraie expiration reste signalée par les endpoints de données.
  */
 const INLINE_AUTH_ENDPOINTS = [
   '/auth/login',
@@ -117,6 +121,7 @@ const INLINE_AUTH_ENDPOINTS = [
   '/auth/forgot-password',
   '/auth/reset-password',
   '/auth/me',
+  '/auth/refresh',
 ]
 
 /**

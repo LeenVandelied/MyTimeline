@@ -33,5 +33,10 @@ export interface AuthContextType {
    * du user en mémoire reflète le nouvel état backend.
    */
   refreshUser: () => Promise<void>
+  /**
+   * Vide le user en mémoire, sans appel réseau. À utiliser quand le serveur a déjà
+   * mis fin à la session, par exemple après une réinitialisation du mot de passe.
+   */
+  clearUser: () => void
   loading: boolean
 }

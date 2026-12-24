@@ -125,6 +125,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await loadUser()
   }, [loadUser])
 
+  const clearUser = useCallback(() => commitUser(null), [commitUser])
+
   // Restauration de session au montage depuis la source de vérité serveur (/me),
   // et non depuis un miroir localStorage (#135). Le cookie JWT HttpOnly suffit.
   // #653 — AUCUN arbitrage de thème ici (décision S111 : connexion explicite
@@ -264,8 +266,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Mémoïsé : `useApplyAccountTheme` abonne ce fournisseur au contexte de thème,
   // qui change à chaque bascule — sans mémo, tous les `useAuth()` re-rendraient.
   const value = useMemo<AuthContextType>(
-    () => ({ user, login, register, logout, refreshUser, loading }),
-    [user, login, register, logout, refreshUser, loading],
+    () => ({ user, login, register, logout, refreshUser, clearUser, loading }),
+    [user, login, register, logout, refreshUser, clearUser, loading],
   )
 
   return (
