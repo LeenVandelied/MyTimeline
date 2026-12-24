@@ -176,6 +176,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [commitUser],
   )
 
+  // Seuls ces trois champs sont repris : le thème et l'avatar de la réponse peuvent
+  // dater d'avant une écriture plus récente.
+  const publishProfile = useCallback(
+    (updated: User) => {
+      const current = userRef.current
+      if (current === null || current.id !== updated.id) return
+      const { name, username, email } = updated
+      // `commitUser` ramène la valeur attendue à la confirmée : un PUT de thème
+      // en vol doit garder la sienne.
+      const expectedTheme = accountThemeRef.current
+      commitUser({ ...current, name, username, email })
+      accountThemeRef.current = expectedTheme
+    },
+    [commitUser],
+  )
+
   const themePersister = useCallback<ThemeChoicePersister>(
     (choice) => {
       void persistThemeChoice(choice)
@@ -264,8 +280,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Mémoïsé : `useApplyAccountTheme` abonne ce fournisseur au contexte de thème,
   // qui change à chaque bascule — sans mémo, tous les `useAuth()` re-rendraient.
   const value = useMemo<AuthContextType>(
-    () => ({ user, login, register, logout, refreshUser, loading }),
-    [user, login, register, logout, refreshUser, loading],
+    () => ({ user, login, register, logout, refreshUser, publishProfile, loading }),
+    [user, login, register, logout, refreshUser, publishProfile, loading],
   )
 
   return (

@@ -55,14 +55,22 @@ function account(themePreference: User['themePreference']): User {
   }
 }
 
+const RENAMED: User = { ...account('light'), username: 'alicia' }
+
 /** Sonde : déclencheurs + état du user tel que vu par `useAuth()`. */
 function Probe() {
-  const { user, login, logout } = useAuth()
+  const { user, login, logout, publishProfile } = useAuth()
   const { setThemeChoice } = useThemeChoice()
   return (
     <>
       <span data-testid="who">{user ? user.username : 'anonymous'}</span>
       <span data-testid="pref">{user ? String(user.themePreference) : '-'}</span>
+      <button type="button" onClick={() => publishProfile(RENAMED)}>
+        publish-profile
+      </button>
+      <button type="button" onClick={() => publishProfile({ ...RENAMED, id: 'other-id' })}>
+        publish-other-profile
+      </button>
       <button type="button" onClick={() => login('alice', 'secret123')}>
         do-login
       </button>
@@ -331,5 +339,47 @@ describe('#653 — bascules après connexion', () => {
     await waitFor(() => expect(screen.getByTestId('who')).toHaveTextContent('anonymous'))
 
     expect(setTheme).not.toHaveBeenCalled()
+  })
+})
+
+describe('publication locale du profil enregistré', () => {
+  it('PUT de thème en vol : sa valeur attendue est gardée, le retour est bien écrit', async () => {
+    updatePreferencesMock.mockImplementationOnce(() => new Promise<User>(() => {}))
+    updatePreferencesMock.mockResolvedValueOnce(account('light'))
+    const user = await mountWithSession(account('light'))
+
+    await user.click(screen.getByRole('button', { name: 'choose-dark' }))
+    await user.click(screen.getByRole('button', { name: 'publish-profile' }))
+    expect(screen.getByTestId('who')).toHaveTextContent('alicia')
+    await user.click(screen.getByRole('button', { name: 'choose-light' }))
+
+    expect(updatePreferencesMock).toHaveBeenNthCalledWith(
+      2,
+      { themePreference: 'light' },
+      HANDLES_SERVER_ERROR_INLINE,
+    )
+  })
+
+  it('autre id que le user connecté : rien n’est publié', async () => {
+    const user = await mountWithSession(account('light'))
+
+    await user.click(screen.getByRole('button', { name: 'publish-other-profile' }))
+
+    expect(screen.getByTestId('who')).toHaveTextContent('alice')
+  })
+
+  it('personne de connecté : rien n’est publié', async () => {
+    getUserProfileMock.mockRejectedValue(new Error('401'))
+    const user = userEvent.setup()
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    )
+    await waitFor(() => expect(getUserProfileMock).toHaveBeenCalledTimes(1))
+
+    await user.click(screen.getByRole('button', { name: 'publish-profile' }))
+
+    expect(screen.getByTestId('who')).toHaveTextContent('anonymous')
   })
 })
