@@ -761,6 +761,21 @@ test.describe('#671 /timeline — repli de catégorie sur téléphone', () => {
         await vehicles.scrollIntoViewIfNeeded()
         const scroll = page.getByTestId('timeline-scroll')
         const scrollLeft = () => scroll.evaluate((el) => el.scrollLeft)
+        const stableScrollLeft = async () => {
+          let current = await scrollLeft()
+          await expect
+            .poll(
+              async () => {
+                const previous = current
+                await page.waitForTimeout(200)
+                current = await scrollLeft()
+                return current - previous
+              },
+              { message: 'le défilement est terminé' },
+            )
+            .toBe(0)
+          return current
+        }
         const row = await box(vehicles)
         const y = row.y + row.height / 2
         const startX = 320
@@ -779,7 +794,9 @@ test.describe('#671 /timeline — repli de catégorie sur téléphone', () => {
             touchPoints: x === undefined ? [] : [{ x, y, id: 1 }],
           })
 
-        const before = await scrollLeft()
+        // Le positionnement initial de la frise ne doit pas passer pour le glissement.
+        await settle(page)
+        const before = await stableScrollLeft()
         await touch('touchStart', startX)
         for (let x = startX - 20; x >= startX - 200; x -= 20) {
           await touch('touchMove', x)
@@ -800,18 +817,7 @@ test.describe('#671 /timeline — repli de catégorie sur téléphone', () => {
         await expect(lane(page, 'S85 Moto')).toHaveCount(1)
         await expect(lane(page, 'S85 Mutuelle')).toHaveCount(1)
 
-        let settled = await scrollLeft()
-        await expect
-          .poll(
-            async () => {
-              const previous = settled
-              await page.waitForTimeout(200)
-              settled = await scrollLeft()
-              return settled - previous
-            },
-            { message: 'le défilement est terminé' },
-          )
-          .toBe(0)
+        const settled = await stableScrollLeft()
         expect(await fingerOnHead(), 'le doigt se repose sur l’en-tête').toBe(true)
         await touch('touchStart', startX)
         await touch('touchEnd')
