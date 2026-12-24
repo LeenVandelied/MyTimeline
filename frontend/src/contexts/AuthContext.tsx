@@ -162,9 +162,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           HANDLES_SERVER_ERROR_INLINE,
         )
         // Réponse périmée (un PUT plus récent est parti) ou session changée
-        // entre-temps (logout, autre compte) : on ne la recopie pas.
-        if (seq === persistSeqRef.current && userRef.current?.id === updated.id) {
-          commitUser(updated)
+        // entre-temps (logout, autre compte) : on ne la recopie pas. Seul le
+        // thème est repris, le reste peut dater d'avant un PATCH du profil.
+        const current = userRef.current
+        if (seq === persistSeqRef.current && current !== null && current.id === updated.id) {
+          commitUser({ ...current, themePreference: updated.themePreference })
         }
       } catch (error) {
         console.error('Theme preference save failed', safeErrorMessage(error))
@@ -174,6 +176,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           accountThemeRef.current = userRef.current?.themePreference ?? null
         }
       }
+    },
+    [commitUser],
+  )
+
+  // Seuls ces trois champs sont repris : le thème et l'avatar de la réponse peuvent
+  // dater d'avant une écriture plus récente.
+  const publishProfile = useCallback(
+    (updated: User) => {
+      const current = userRef.current
+      if (current === null || current.id !== updated.id) return
+      const { name, username, email } = updated
+      // `commitUser` ramène la valeur attendue à la confirmée : un PUT de thème
+      // en vol doit garder la sienne.
+      const expectedTheme = accountThemeRef.current
+      commitUser({ ...current, name, username, email })
+      accountThemeRef.current = expectedTheme
     },
     [commitUser],
   )
@@ -266,8 +284,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Mémoïsé : `useApplyAccountTheme` abonne ce fournisseur au contexte de thème,
   // qui change à chaque bascule — sans mémo, tous les `useAuth()` re-rendraient.
   const value = useMemo<AuthContextType>(
-    () => ({ user, login, register, logout, refreshUser, clearUser, loading }),
-    [user, login, register, logout, refreshUser, clearUser, loading],
+    () => ({
+      user,
+      login,
+      register,
+      logout,
+      refreshUser,
+      clearUser,
+      publishProfile,
+      loading,
+    }),
+    [user, login, register, logout, refreshUser, clearUser, publishProfile, loading],
   )
 
   return (

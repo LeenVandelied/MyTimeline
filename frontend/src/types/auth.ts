@@ -38,5 +38,10 @@ export interface AuthContextType {
    * la page de connexion affiche son formulaire après une réinitialisation.
    */
   clearUser: () => void
+  /**
+   * Reporte sur le user courant le profil rendu par `PATCH /api/me` (name,
+   * username, email), sans appel réseau. Ignoré si l'id diffère.
+   */
+  publishProfile: (updated: User) => void
   loading: boolean
 }
