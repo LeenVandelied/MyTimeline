@@ -1,5 +1,6 @@
 package com.matimeline.eventmanager.infrastructure.adapters.repositories.jpa;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -66,6 +67,16 @@ public class UserRepositoryJpaImpl
     @Override
     public Optional<User> findDomainUserById(UUID id) {
         return super.findById(id).map(this::toDomain);
+    }
+
+    // Natif : la valeur relue vient de la ligne verrouillée, jamais du contexte de persistance.
+    @Override
+    public Optional<String> lockCurrentPasswordHash(UUID userId) {
+        List<?> results = entityManager
+                .createNativeQuery("SELECT password FROM users WHERE id = :id FOR SHARE")
+                .setParameter("id", userId)
+                .getResultList();
+        return results.isEmpty() ? Optional.empty() : Optional.ofNullable((String) results.get(0));
     }
 
     // PIT-S10-003 (aligné sur Product/EventRepositoryJpaImpl.save) : UserEntity porte

@@ -12,7 +12,6 @@ import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -124,7 +123,11 @@ public class AuthController {
             // de session. deviceInfo = User-Agent (borné) ; IP TRONQUÉE (RGPD) avant
             // persistance (jamais l'IP complète en clair).
             CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-            registerSession(jwtToken, userDetails.getUser().getId(), request);
+            if (!registerSession(jwtToken, userDetails.getUser(), request)) {
+                // Mot de passe changé (ou compte supprimé) depuis l'authentification : même
+                // réponse que des identifiants refusés.
+                throw new BadCredentialsException("compte modifié pendant la connexion");
+            }
 
             response.addCookie(buildJwtCookie(jwtToken, COOKIE_MAX_AGE));
             // BR-AUT-007 / anti-pattern A3 : le JWT est transmis UNIQUEMENT via le
@@ -344,19 +347,21 @@ public class AuthController {
      * complète n'est JAMAIS persistée. expiresAt aligné sur la durée de vie du JWT.
      * Best-effort : un jti absent (ne devrait pas arriver) ne casse pas le login.
      *
-     * @param userId compte déjà authentifié par l'appelant, propriétaire de la session
+     * @param user compte authentifié par l'appelant, tel que lu à l'authentification
+     * @return {@code false} si le compte a changé depuis : le token ne doit pas être remis
      */
-    private void registerSession(String token, UUID userId, HttpServletRequest request) {
+    private boolean registerSession(String token, User user, HttpServletRequest request) {
         String jti = jwtService.extractJti(token);
         if (jti == null) {
-            return;
+            return true;
         }
-        sessionService.createSession(
+        return sessionService.createSession(
                 jti,
-                userId,
+                user.getId(),
+                user.getPassword(),
                 deviceInfo(request),
                 anonymizedIp(request),
-                sessionExpiry());
+                sessionExpiry()).isPresent();
     }
 
     /** Passe la session du token courant au jti du nouveau, avec les mêmes règles que registerSession. */

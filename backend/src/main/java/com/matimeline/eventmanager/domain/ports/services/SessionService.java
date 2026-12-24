@@ -28,16 +28,22 @@ import com.matimeline.eventmanager.domain.models.Session;
 public interface SessionService {
 
     /**
-     * Enregistre une nouvelle session active à l'émission d'un token.
+     * Enregistre une nouvelle session active à l'émission d'un token, si le mot de passe du
+     * compte est toujours celui avec lequel la connexion a été authentifiée. La vérification
+     * et l'enregistrement partagent une transaction.
      *
      * @param jti          identifiant unique du JWT (claim jti)
      * @param userId       propriétaire de la session
+     * @param authenticatedPasswordHash hash du mot de passe vérifié à l'authentification
      * @param deviceInfo   User-Agent (ou description device), peut être {@code null}
      * @param ipAddress    IP DÉJÀ TRONQUÉE (dernier octet IPv4 à zéro), jamais l'IP complète
      * @param expiresAt    expiration du token (alignée sur la durée de vie du JWT)
+     * @return la session, ou vide si le mot de passe a changé ou si le compte n'existe plus :
+     *         le token ne doit alors pas être remis au client.
      */
-    Session createSession(String jti, UUID userId, String deviceInfo, String ipAddress,
-                          java.time.LocalDateTime expiresAt);
+    Optional<Session> createSession(String jti, UUID userId, String authenticatedPasswordHash,
+                                    String deviceInfo, String ipAddress,
+                                    java.time.LocalDateTime expiresAt);
 
     /**
      * Id du propriétaire de la session ACTIVE (ni révoquée, ni expirée) qui porte ce
@@ -79,7 +85,7 @@ public interface SessionService {
      * Révoque toutes les sessions actives du user SAUF celle du jti courant
      * (DELETE /api/sessions/others, changement de mot de passe). Renvoie le nombre de
      * sessions révoquées.
-     * {@code currentJti} NULL -> toutes sont révoquées ; exclu pour une requête authentifiée par JwtFilter.
+     * {@code currentJti} NULL -> toutes sont révoquées.
      */
     int revokeOtherSessions(UUID userId, String currentJti);
 

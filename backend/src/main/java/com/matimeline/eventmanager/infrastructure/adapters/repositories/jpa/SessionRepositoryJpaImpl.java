@@ -106,10 +106,13 @@ public class SessionRepositoryJpaImpl
     @Override
     public void revokeByJti(String jti) {
         // Idempotent : ne touche que les sessions ENCORE actives (revoked_at IS NULL).
+        // Ligne ciblée par son id : la révocation s'applique encore si un renouvellement a
+        // changé le jti pendant l'attente du verrou.
         entityManager
             .createQuery(
                 "UPDATE SessionEntity s SET s.revokedAt = :now "
-                + "WHERE s.jti = :jti AND s.revokedAt IS NULL")
+                + "WHERE s.id = (SELECT c.id FROM SessionEntity c WHERE c.jti = :jti) "
+                + "AND s.revokedAt IS NULL")
             .setParameter("now", LocalDateTime.now())
             .setParameter("jti", jti)
             .executeUpdate();
@@ -128,6 +131,8 @@ public class SessionRepositoryJpaImpl
 
     @Override
     public int revokeAllByUserIdExcept(UUID userId, String exceptJti) {
+        // Les écritures en attente sur le compte partent avant la révocation : compte puis sessions.
+        entityManager.flush();
         // exceptJti NULL -> révocation totale du user. Sinon on épargne la session courante.
         if (exceptJti == null) {
             return entityManager

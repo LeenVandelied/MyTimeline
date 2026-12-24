@@ -24,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.matimeline.eventmanager.domain.exceptions.SessionNotFoundException;
 import com.matimeline.eventmanager.domain.models.Session;
 import com.matimeline.eventmanager.domain.ports.repositories.SessionRepository;
+import com.matimeline.eventmanager.domain.ports.repositories.UserRepository;
 
 /**
  * #73 : sémantique de révocation portée par {@link SessionServiceImpl} — ownership
@@ -35,12 +36,51 @@ class SessionServiceImplTest {
     @Mock
     private SessionRepository sessionRepository;
 
+    @Mock
+    private UserRepository userRepository;
+
     @InjectMocks
     private SessionServiceImpl service;
 
     private Session activeSession(UUID id, String jti, UUID userId, LocalDateTime revokedAt) {
         LocalDateTime now = LocalDateTime.now();
         return new Session(id, jti, userId, "UA", "192.168.1.0", now, now, now.plusDays(2), revokedAt);
+    }
+
+    @Test
+    void createSession_passwordUnchanged_savesActiveSession() {
+        UUID userId = UUID.randomUUID();
+        LocalDateTime expiresAt = LocalDateTime.now().plusDays(2);
+        when(userRepository.lockCurrentPasswordHash(userId)).thenReturn(Optional.of("hash"));
+        when(sessionRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+
+        Session session = service.createSession("jti", userId, "hash", "UA", "192.168.1.0", expiresAt)
+                .orElseThrow();
+
+        assertEquals("jti", session.getJti());
+        assertEquals(userId, session.getUserId());
+        assertEquals(expiresAt, session.getExpiresAt());
+        assertTrue(session.isActive());
+    }
+
+    @Test
+    void createSession_passwordChanged_emptyAndNothingSaved() {
+        UUID userId = UUID.randomUUID();
+        when(userRepository.lockCurrentPasswordHash(userId)).thenReturn(Optional.of("new-hash"));
+
+        assertTrue(service.createSession("jti", userId, "hash", "UA", "192.168.1.0",
+                LocalDateTime.now().plusDays(2)).isEmpty());
+        verifyNoInteractions(sessionRepository);
+    }
+
+    @Test
+    void createSession_accountGone_emptyAndNothingSaved() {
+        UUID userId = UUID.randomUUID();
+        when(userRepository.lockCurrentPasswordHash(userId)).thenReturn(Optional.empty());
+
+        assertTrue(service.createSession("jti", userId, "hash", "UA", "192.168.1.0",
+                LocalDateTime.now().plusDays(2)).isEmpty());
+        verifyNoInteractions(sessionRepository);
     }
 
     @Test

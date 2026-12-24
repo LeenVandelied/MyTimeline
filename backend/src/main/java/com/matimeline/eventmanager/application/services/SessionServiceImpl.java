@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.matimeline.eventmanager.domain.exceptions.SessionNotFoundException;
 import com.matimeline.eventmanager.domain.models.Session;
 import com.matimeline.eventmanager.domain.ports.repositories.SessionRepository;
+import com.matimeline.eventmanager.domain.ports.repositories.UserRepository;
 import com.matimeline.eventmanager.domain.ports.services.SessionService;
 
 /**
@@ -26,16 +27,24 @@ import com.matimeline.eventmanager.domain.ports.services.SessionService;
 public class SessionServiceImpl implements SessionService {
 
     private final SessionRepository sessionRepository;
+    private final UserRepository userRepository;
 
     @Autowired
-    public SessionServiceImpl(SessionRepository sessionRepository) {
+    public SessionServiceImpl(SessionRepository sessionRepository, UserRepository userRepository) {
         this.sessionRepository = sessionRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
     @Transactional
-    public Session createSession(String jti, UUID userId, String deviceInfo, String ipAddress,
-                                 LocalDateTime expiresAt) {
+    public Optional<Session> createSession(String jti, UUID userId, String authenticatedPasswordHash,
+                                           String deviceInfo, String ipAddress, LocalDateTime expiresAt) {
+        boolean accountUnchanged = userRepository.lockCurrentPasswordHash(userId)
+                .filter(currentHash -> currentHash.equals(authenticatedPasswordHash))
+                .isPresent();
+        if (!accountUnchanged) {
+            return Optional.empty();
+        }
         LocalDateTime now = LocalDateTime.now();
         Session session = new Session(
             UUID.randomUUID(),
@@ -48,7 +57,7 @@ public class SessionServiceImpl implements SessionService {
             expiresAt,
             null       // revokedAt (active)
         );
-        return sessionRepository.save(session);
+        return Optional.of(sessionRepository.save(session));
     }
 
     @Override

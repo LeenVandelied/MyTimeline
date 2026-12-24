@@ -146,7 +146,7 @@ class KeyRotationSessionIntegrationTest extends AbstractPostgresIntegrationTest 
                 .expiration(new Date(now.getTime() + JwtService.TOKEN_VALIDITY_MS))
                 .signWith(PREVIOUS.getPrivate(), Jwts.SIG.RS256)
                 .compact();
-        sessionService.createSession(jti, user.getId(), "rotation-test", "10.89.0.0",
+        sessionService.createSession(jti, user.getId(), user.getPassword(), "rotation-test", "10.89.0.0",
                 LocalDateTime.now().plusSeconds(JwtService.TOKEN_VALIDITY_MS / 1000));
         return new Cookie("jwt", token);
     }

@@ -331,6 +331,26 @@ class AuthControllerSecurityTest {
                 .andExpect(cookie().httpOnly("jwt", true));
     }
 
+    /** Compte modifié depuis l'authentification : réponse des identifiants refusés, sans cookie. */
+    @Test
+    void login_whenAccountChangedSinceAuthentication_returns401WithoutCookie() throws Exception {
+        User user = sampleUser();
+        Authentication authentication = org.mockito.Mockito.mock(Authentication.class);
+        when(authenticationManager.authenticate(any())).thenReturn(authentication);
+        when(authentication.getPrincipal()).thenReturn(new CustomUserDetails(user, java.util.List.of()));
+        when(jwtService.generateToken(any(Authentication.class))).thenReturn("login-token");
+        when(jwtService.extractJti("login-token")).thenReturn("jti-1");
+        when(sessionService.createSession(eq("jti-1"), eq(user.getId()), eq(user.getPassword()), any(), any(), any()))
+                .thenReturn(Optional.empty());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"alice\",\"password\":\"Secret60\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().json("{\"error\":\"unauthorized\"}", org.springframework.test.json.JsonCompareMode.STRICT))
+                .andExpect(cookie().doesNotExist("jwt"));
+    }
+
     /** Rotation refusée (session plus active) : même 401 générique, cookie ni posé ni effacé. */
     @Test
     void refresh_whenRotationRefused_returns401AndLeavesCookieUntouched() throws Exception {
