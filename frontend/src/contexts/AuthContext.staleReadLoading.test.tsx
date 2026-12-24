@@ -136,9 +136,7 @@ describe('chargement et lectures périmées', () => {
 
   it("une déconnexion avant la lecture de la connexion n'applique ni le compte ni son thème", async () => {
     const atLogin = deferredRead()
-    getUserProfileMock
-      .mockRejectedValueOnce(new Error('401'))
-      .mockReturnValueOnce(atLogin.promise)
+    getUserProfileMock.mockRejectedValueOnce(new Error('401')).mockReturnValueOnce(atLogin.promise)
     const user = userEvent.setup()
     render(tree)
     await waitFor(() => expect(loading()).toHaveTextContent('false'))
