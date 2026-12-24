@@ -360,6 +360,21 @@ describe('publication locale du profil enregistré', () => {
     )
   })
 
+  it('réponse de thème reçue après la publication : le nouveau profil reste', async () => {
+    let release: (u: User) => void = () => {}
+    updatePreferencesMock.mockImplementationOnce(
+      () => new Promise<User>((resolve) => (release = resolve)),
+    )
+    const user = await mountWithSession(account('light'))
+
+    await user.click(screen.getByRole('button', { name: 'choose-dark' }))
+    await user.click(screen.getByRole('button', { name: 'publish-profile' }))
+    await act(async () => release(account('dark')))
+
+    expect(screen.getByTestId('who')).toHaveTextContent('alicia')
+    expect(screen.getByTestId('pref')).toHaveTextContent('dark')
+  })
+
   it('autre id que le user connecté : rien n’est publié', async () => {
     const user = await mountWithSession(account('light'))
 

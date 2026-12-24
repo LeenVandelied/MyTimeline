@@ -26,8 +26,8 @@ export function useSettings() {
   const queryClient = useQueryClient()
   const { user, refreshUser, publishProfile } = useAuth()
 
-  // Le profil rendu par le PATCH est publié tel quel, sans relire /me : le cookie
-  // JWT porte encore l'ancien username, un changement de username y donnerait 401.
+  // Seuls name, username et email rendus par le PATCH sont publiés, sans relire /me :
+  // le cookie JWT porte encore l'ancien username, un changement y donnerait 401.
   const updateProfileMutation = useMutation<User, unknown, ProfileUpdatePayload>({
     mutationFn: (payload) => updateProfile(payload),
     onSuccess: (updated) => {
