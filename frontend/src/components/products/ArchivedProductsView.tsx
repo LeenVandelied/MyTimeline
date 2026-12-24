@@ -13,6 +13,7 @@ import { EmptyState } from '@/components/shared/EmptyState'
 import { LoadingSkeleton } from '@/components/shared/LoadingSkeleton'
 import { useAuth } from '@/hooks/useAuth'
 import { useArchivedProducts } from '@/hooks/useArchivedProducts'
+import { useFocusAfterRemoval } from '@/hooks/useFocusAfterRemoval'
 import { useRestoreProduct } from '@/hooks/useRestoreProduct'
 import type { ArchivedProduct } from '@/types/product'
 import { RestoreProductDialog } from './RestoreProductDialog'
@@ -42,6 +43,8 @@ export interface ArchivedProductsViewProps {
   onClearCategoryFilter?: () => void
 }
 
+const nameDomId = (productId: string) => `products-archived-name-${productId}`
+
 export function ArchivedProductsView({
   categoryId,
   categoryName,
@@ -60,6 +63,9 @@ export function ArchivedProductsView({
   const [target, setTarget] = React.useState<ArchivedProduct | null>(null)
   const [dialogOpen, setDialogOpen] = React.useState(false)
 
+  const headingRef = React.useRef<HTMLHeadingElement>(null)
+  const { armFocus, onCloseAutoFocus } = useFocusAfterRemoval(nameDomId, headingRef)
+
   const openRestore = (product: ArchivedProduct) => {
     setTarget(product)
     setDialogOpen(true)
@@ -69,9 +75,9 @@ export function ArchivedProductsView({
     if (!target) throw new Error('produit à désarchiver manquant')
     await restoreMutation.mutateAsync({ productId: target.id })
     toast.success(tToast('productRestored'))
+    armFocus(products, target.id)
   }
 
-  const headingRef = React.useRef<HTMLHeadingElement>(null)
   const clearFilter = () => {
     onClearCategoryFilter?.()
     headingRef.current?.focus()
@@ -89,7 +95,7 @@ export function ArchivedProductsView({
     <div className="flex flex-col gap-6" data-testid="products-archived-view">
       <div>
         {/* tabIndex -1 : point de chute stable du focus quand le filtre est retiré (la
-            pastille et sa croix se démontent). */}
+            pastille et sa croix se démontent) ou que la liste se vide (#857). */}
         <h1
           ref={headingRef}
           tabIndex={-1}
@@ -175,6 +181,7 @@ export function ArchivedProductsView({
                         />
                         <div className="flex min-w-0 flex-col">
                           <Link
+                            id={nameDomId(product.id)}
                             href={`/${locale}/products/${product.id}`}
                             className="text-ink truncate font-medium hover:underline"
                           >
@@ -218,6 +225,7 @@ export function ArchivedProductsView({
         onOpenChange={setDialogOpen}
         productName={target?.name ?? ''}
         onConfirm={handleRestoreConfirm}
+        onCloseAutoFocus={onCloseAutoFocus}
       />
     </div>
   )

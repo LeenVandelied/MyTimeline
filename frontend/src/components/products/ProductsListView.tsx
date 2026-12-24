@@ -26,6 +26,7 @@ import { LoadingSkeleton } from '@/components/shared/LoadingSkeleton'
 import { useProductsWithEvents } from '@/hooks/useProductsWithEvents'
 import { useAuth } from '@/hooks/useAuth'
 import { useArchiveProduct } from '@/hooks/useArchiveProduct'
+import { useFocusAfterRemoval } from '@/hooks/useFocusAfterRemoval'
 import { HANDLES_FORBIDDEN_INLINE } from '@/services/inlineErrorHandling'
 import type { Product } from '@/types/product'
 
@@ -80,6 +81,8 @@ const TH =
 type SortKey = 'nextEvent' | 'nameAsc' | 'nameDesc'
 
 const SORT_KEYS: SortKey[] = ['nextEvent', 'nameAsc', 'nameDesc']
+
+const rowDomId = (productId: string) => `products-row-${productId}`
 
 export function ProductsListView() {
   const t = useTranslations('products.list')
@@ -141,6 +144,7 @@ export function ProductsListView() {
   // #766 — `handleArchiveConfirm` relance l'erreur et `DeleteConfirmDialog` affiche `errors.forbidden`
   // sur un 403 : la requête se retire du toast global (sinon double signalement).
   const archiveMutation = useArchiveProduct(userId, HANDLES_FORBIDDEN_INLINE)
+  const { armFocus, onCloseAutoFocus } = useFocusAfterRemoval(rowDomId, newButtonRef)
 
   const numberFmt = React.useMemo(() => new Intl.NumberFormat(locale), [locale])
 
@@ -215,6 +219,7 @@ export function ProductsListView() {
     if (!userId || !archiveProduct) throw new Error('userId/produit manquant')
     await archiveMutation.mutateAsync({ productId: archiveProduct.id })
     toast.success(tToast('productArchived'))
+    armFocus(visible, archiveProduct.id)
     setArchiveProduct(null)
   }
 
@@ -367,6 +372,7 @@ export function ProductsListView() {
                 return (
                   <tr
                     key={product.id}
+                    id={rowDomId(product.id)}
                     role="link"
                     tabIndex={0}
                     aria-label={t('actions.openDetail')}
@@ -380,12 +386,16 @@ export function ProductsListView() {
                       if (e.target !== e.currentTarget) return
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault()
+                        // #857 : touche encore enfoncée depuis la confirmation, focus arrivé ici.
+                        if (e.repeat) return
                         goToDetail(product.id)
                       }
                     }}
                     className={cn(
                       'border-rule hover:bg-accent-soft border-b last:border-b-0',
                       'cursor-pointer transition-colors',
+                      // #857 : contour à l'intérieur, sinon rogné par la boîte `overflow-x-auto`.
+                      '-outline-offset-2',
                     )}
                     data-testid={`products-row-${product.id}`}
                   >
@@ -549,6 +559,8 @@ export function ProductsListView() {
           }}
           mode="edit"
           product={editProduct}
+          onDeleted={() => armFocus(visible, editProduct.id)}
+          onCloseAutoFocus={onCloseAutoFocus}
         />
       )}
 
@@ -561,6 +573,7 @@ export function ProductsListView() {
           }}
           variant="product"
           onConfirm={handleArchiveConfirm}
+          onCloseAutoFocus={onCloseAutoFocus}
         />
       )}
     </div>

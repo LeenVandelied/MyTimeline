@@ -95,6 +95,11 @@ export interface DeleteConfirmDialogProps {
   archivedProductsCount?: number
   /** Variante category : id de la catégorie à supprimer (exclue du select). */
   categoryId?: string
+  /**
+   * Relayé à `DialogContent` : permet à l'appelant de placer le focus (`preventDefault`)
+   * quand le déclencheur disparaît avec sa ligne (#857, `useFocusAfterRemoval`).
+   */
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 /**
@@ -120,6 +125,7 @@ export function DeleteConfirmDialog({
   activeProductsCount = 0,
   archivedProductsCount = 0,
   categoryId,
+  onCloseAutoFocus,
 }: DeleteConfirmDialogProps) {
   const t = useTranslations('common.deleteDialog')
 
@@ -233,6 +239,7 @@ export function DeleteConfirmDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : handleCancel())}>
       <DialogContent
+        onCloseAutoFocus={onCloseAutoFocus}
         className={cn(
           // Mobile : bottom sheet ancré en bas, pleine largeur, coins arrondis
           // haut. Le glissement vers le bas ne ferme pas : Échap, le fond et le bouton

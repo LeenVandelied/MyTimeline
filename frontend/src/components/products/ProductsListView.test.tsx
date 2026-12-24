@@ -101,18 +101,35 @@ vi.mock('./ProductDrawer', async () => {
     },
   }
 })
+// #857 — la confirmation rejoue la fermeture réelle : succès → `onOpenChange(false)`, puis
+// `onCloseAutoFocus(event annulable)` une fois la fenêtre démontée (minuterie du `FocusScope`).
+// La simulation ne pose jamais le focus elle-même.
 vi.mock('@/components/shared/DeleteConfirmDialog', () => ({
   DeleteConfirmDialog: ({
     open,
     variant,
     onConfirm,
+    onOpenChange,
+    onCloseAutoFocus,
   }: {
     open: boolean
     variant: string
     onConfirm: (id?: string) => void | Promise<void>
+    onOpenChange: (open: boolean) => void
+    onCloseAutoFocus?: (event: Event) => void
   }) =>
     open ? (
-      <button type="button" data-testid={`delete-dialog-${variant}`} onClick={() => onConfirm()}>
+      <button
+        type="button"
+        data-testid={`delete-dialog-${variant}`}
+        onClick={async () => {
+          await onConfirm()
+          onOpenChange(false)
+          setTimeout(() => {
+            onCloseAutoFocus?.(new Event('focusScope.autoFocusOnUnmount', { cancelable: true }))
+          }, 0)
+        }}
+      >
         confirm
       </button>
     ) : null,
@@ -570,5 +587,45 @@ describe('ProductsListView', () => {
     expect(cat).toHaveTextContent('Véhicules')
     expect(cat).toHaveClass('font-mono')
     expect(cat.closest('td')).toHaveTextContent('Alpha')
+  })
+
+  /** Archive depuis la ligne ; la réponse retire le produit de la liste, comme `useArchiveProduct`. */
+  async function archiveFromRow(productId: string, listed: Product[]) {
+    const user = userEvent.setup()
+    archiveMutateAsync.mockImplementationOnce(async () => {
+      mockProducts({ data: listed.filter((product) => product.id !== productId) })
+    })
+    await user.click(screen.getByTestId(`products-archive-${productId}`))
+    await user.click(screen.getByTestId('delete-dialog-product'))
+    await waitFor(() =>
+      expect(screen.queryByTestId(`products-row-${productId}`)).not.toBeInTheDocument(),
+    )
+  }
+
+  // Ordre affiché (tri par défaut) : Beta, Alpha, Gamma.
+  it('#857 archive: focus moves to the next displayed row', async () => {
+    render(<ProductsListView />)
+    await archiveFromRow('p-alpha', PRODUCTS)
+    await waitFor(() => expect(screen.getByTestId('products-row-p-gamma')).toHaveFocus())
+  })
+
+  it('#857 archive of last row: focus moves to the previous row', async () => {
+    render(<ProductsListView />)
+    await archiveFromRow('p-gamma', PRODUCTS)
+    await waitFor(() => expect(screen.getByTestId('products-row-p-alpha')).toHaveFocus())
+  })
+
+  describe.each([
+    { situation: 'sans recherche', listed: [PRODUCTS[0]], search: '' },
+    { situation: 'avec une recherche en cours', listed: PRODUCTS, search: 'alph' },
+  ])('$situation', ({ listed, search }) => {
+    it('#857 archive of the only displayed row: focus goes to the new product button', async () => {
+      mockProducts({ data: listed })
+      render(<ProductsListView />)
+      if (search) await userEvent.type(screen.getByTestId('products-search-input'), search)
+      expect(rowIds()).toEqual(['products-row-p-alpha'])
+      await archiveFromRow('p-alpha', listed)
+      await waitFor(() => expect(screen.getByTestId('products-new-button')).toHaveFocus())
+    })
   })
 })
