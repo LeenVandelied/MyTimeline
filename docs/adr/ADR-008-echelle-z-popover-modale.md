@@ -13,7 +13,7 @@ L'échelle `z` du design system (`frontend/src/styles/ds/tokens/spacing.css`) co
 |---|---|---|
 | `--z-sticky` | 10 | règles/en-têtes collants de la frise (`timeline.css`) |
 | `--z-cursor` | 20 | curseur et ligne TODAY (`timeline.css`) |
-| `--z-popover` | 50 | `.mt-select__menu`, `.mt-tooltip__bubble` (`core.css:97,286`), `.mt-tlv__help-pop` (`timeline.css:316`) |
+| `--z-popover` | 50 | `.mt-select__menu`, `.mt-tooltip__pop` (`core.css`), `.mt-tlv__help-pop`, `.mt-tlv__tip` (#599), `.mt-tlv-side` (`timeline.css`) |
 | `--z-toast` | 60 | **aucun consommateur** (`react-hot-toast` pose son propre `z-index` en ligne) — *état au S63 ; voir l'amendement S92 : 78, consommé par `AppToaster`* |
 | `--z-modal` | 70 | `.mt-drawer` / `.mt-drawer__overlay` (271, 270), `.mt-sheet` (406), `.mt-actionsheet` (432), `.mt-dialog__overlay` (`core.css:293`) |
 | `--z-netbanner` | 80 | `.mt-sysbanner--sticky` (`i18n.css:122`, #76) |

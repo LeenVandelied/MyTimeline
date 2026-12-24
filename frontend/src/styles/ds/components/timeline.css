@@ -378,8 +378,9 @@
      rogné par la troncature héritée de la barre.
    - Libellé borné à la place que l'empilage lui RÉSERVE (#746, `--mt-label-max` posée
      en ligne = emprise estimée − 11 px, `label-reserve.ts`), ellipse au-delà + titre
-     complet au survol (`title` au téléphone, bulle #599 au bureau) : il ne se peint plus sur l'occurrence suivante de sa rangée.
-     Repli 240 px (plafond historique) si la variable est absente. */
+     complet au survol (`title` au téléphone, bulle #599 au bureau) : il ne se peint plus
+     sur l'occurrence suivante de sa rangée. Repli 240 px (plafond historique) si la
+     variable est absente. */
 .mt-tlv__evt--pin{top:var(--mt-row-y, 0px); height:44px; min-width:44px; padding:0; gap:6px; border-radius:var(--radius-sm); background:transparent; color:var(--color-ink); box-shadow:none; overflow:visible;}
 .mt-tlv__evt--pin:hover{box-shadow:none; filter:none;}
 .mt-tlv__evt--pin:hover .mt-evt-pin{box-shadow:var(--shadow-md);}
