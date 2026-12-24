@@ -43,13 +43,17 @@ export function ProfileSection() {
     },
   })
 
-  // Réinitialise le formulaire quand le user d'AuthContext arrive/change.
+  // Le formulaire suit le profil d'AuthContext, qui peut changer après le montage
+  // (PATCH abouti après un retour sur le chapitre). Les saisies en cours restent.
   useEffect(() => {
     if (user) {
-      form.reset({ name: user.name, username: user.username, email: user.email })
+      form.reset(
+        { name: user.name, username: user.username, email: user.email },
+        { keepDirtyValues: true },
+      )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id])
+  }, [user?.id, user?.name, user?.username, user?.email])
 
   const onSubmit = async (values: ProfileFormValues) => {
     setSaved(false)

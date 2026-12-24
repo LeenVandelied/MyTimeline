@@ -24,19 +24,14 @@ import type { User } from '@/types/user'
  */
 export function useSettings() {
   const queryClient = useQueryClient()
-  const { user, refreshUser } = useAuth()
+  const { user, refreshUser, publishProfile } = useAuth()
 
-  /**
-   * Après un PATCH /me réussi, `AuthContext` (source unique du user) doit
-   * refléter le nouveau profil. Il n'expose pas de setter public ; on invalide
-   * la clé `auth.me` (pont TanStack) — mais AuthContext ne relit pas cette clé.
-   * On force donc une resynchro via `refreshUser` si dispo. Faute de setter, on
-   * invalide au moins le cache Query et on renvoie le user à jour à l'appelant
-   * pour un affichage optimiste local.
-   */
+  // Seuls name, username et email rendus par le PATCH sont publiés, sans relire /me :
+  // le cookie JWT porte encore l'ancien username, un changement y donnerait 401.
   const updateProfileMutation = useMutation<User, unknown, ProfileUpdatePayload>({
     mutationFn: (payload) => updateProfile(payload),
-    onSuccess: () => {
+    onSuccess: (updated) => {
+      publishProfile(updated)
       queryClient.invalidateQueries({ queryKey: queryKeys.auth.me })
     },
   })

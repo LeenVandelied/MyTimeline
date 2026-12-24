@@ -33,5 +33,10 @@ export interface AuthContextType {
    * du user en mémoire reflète le nouvel état backend.
    */
   refreshUser: () => Promise<void>
+  /**
+   * Reporte sur le user courant le profil rendu par `PATCH /api/me` (name,
+   * username, email), sans appel réseau. Ignoré si l'id diffère.
+   */
+  publishProfile: (updated: User) => void
   loading: boolean
 }
