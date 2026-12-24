@@ -1,4 +1,4 @@
-import type { Resource } from './lib'
+import { flagOf, nameTable, type Resource } from './lib'
 import { eventTrackExtent, type PositionedEvent } from './zoom'
 
 /**
@@ -241,8 +241,8 @@ export function buildVerticalModel(
   metrics: TimelineMetrics,
   laneHeightOf?: (resource: Resource) => number,
 ): VerticalModel {
-  const listTops: Record<string, number> = {}
-  const laneOffsetsByCategory: Record<string, number[]> = {}
+  const listTops = nameTable<number>()
+  const laneOffsetsByCategory = nameTable<number[]>()
   const laneTops = new Map<string, number>()
   const laneHeights = new Map<string, number>()
   let y = metrics.rulerHeight
@@ -251,7 +251,7 @@ export function buildVerticalModel(
   for (const [category, resources] of groups) {
     y += metrics.headHeight
     listTops[category] = y
-    if (collapsedCategories[category] ?? false) continue
+    if (flagOf(collapsedCategories, category)) continue
     const offsets = new Array<number>(resources.length + 1)
     offsets[0] = 0
     for (let i = 0; i < resources.length; i++) {
