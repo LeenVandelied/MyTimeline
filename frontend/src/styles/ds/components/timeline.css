@@ -774,9 +774,11 @@
 .mt-tlm__today-btn{min-height:var(--space-11); padding:0 var(--space-3); background:var(--color-surface); border:1px solid var(--color-rule-emphasis); border-radius:var(--radius-md); color:var(--color-ink); font-family:var(--font-mono); font-size:11px; white-space:nowrap; cursor:pointer; transition:background var(--dur-micro);}
 .mt-tlm__today-btn:hover{background:var(--color-surface-2);}
 
-/* Frise scrollable horizontale. `touch-action:pan-x` : autorise le scroll
-   horizontal natif mais laisse le composant gérer le pinch (2 doigts). */
-.mt-tlm__scroll{position:relative; overflow-x:auto; overflow-y:hidden; touch-action:pan-x; -webkit-overflow-scrolling:touch;}
+/* Frise scrollable horizontale. `touch-action:pan-x pan-y` : défilement natif
+   horizontal de la frise et vertical de la page. Ni `pinch-zoom` ni
+   `manipulation`, sinon le navigateur prend le pincement et le zoom de la frise
+   (`useTimelineMobileGestures`) est perdu. */
+.mt-tlm__scroll{position:relative; overflow-x:auto; overflow-y:hidden; touch-action:pan-x pan-y; -webkit-overflow-scrolling:touch;}
 .mt-tlm__rail{position:relative;}
 
 /* Règle sticky. ⚠ iOS Safari 16+ : `position:sticky` DANS un conteneur
