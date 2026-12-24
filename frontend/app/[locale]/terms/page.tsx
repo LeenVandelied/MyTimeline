@@ -43,7 +43,10 @@ export default async function TermsOfService({ params }: { params: Promise<{ loc
       <div className="container mx-auto px-4 py-8">
         <div className="mb-6 flex flex-wrap items-center gap-y-2">
           <Link href={`/${locale}`} passHref>
-            <Button variant="ghost" className="mr-4 p-0 hover:bg-transparent">
+            <Button
+              variant="ghost"
+              className={cn('mr-4 p-0 hover:bg-transparent', WRAPPING_BUTTON)}
+            >
               <ArrowLeft className="mr-2 h-5 w-5" />
               <span>{tCommon('navigation.back')}</span>
             </Button>
