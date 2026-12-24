@@ -37,7 +37,9 @@ public interface ProductService {
     /**
      * #711 (BR-PRO-007/011) : (Archived) -> (Created). Throws ProductNotFoundException when
      * no row matched — unknown id, product not archived, or owned by another user (a single
-     * outcome on purpose: anti-enumeration, same as BR-PRO-010).
+     * outcome on purpose: anti-enumeration, same as BR-PRO-010). Throws
+     * EventQuotaExceededException, leaving the product archived, when its active events would
+     * exceed the owner's plan limit.
      */
     void restoreProduct(UUID productId, UUID userId);
 
