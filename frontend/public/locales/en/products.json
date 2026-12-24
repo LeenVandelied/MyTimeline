@@ -144,6 +144,7 @@
     "unarchiving": "Unarchiving…",
     "unarchiveError": "Unarchiving failed. Try again.",
     "unarchiveConflict": "This event was changed elsewhere. The data has been refreshed, try again.",
+    "unarchiveQuota": "You have reached the active event limit of your plan. Archive or delete another event, then try again.",
     "filter": {
       "label": "Filter events",
       "active": "Active",
@@ -222,7 +223,8 @@
     "confirming": "Unarchiving",
     "errors": {
       "notFound": "This product is no longer archived. The list has been refreshed.",
-      "generic": "Unarchiving failed. Try again."
+      "generic": "Unarchiving failed. Try again.",
+      "quota": "Unarchiving this product would exceed the active event limit of your plan. Archive or delete other events, then try again."
     }
   },
   "archiveDialog": {

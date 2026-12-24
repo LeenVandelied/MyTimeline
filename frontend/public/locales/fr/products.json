@@ -144,6 +144,7 @@
     "unarchiving": "Désarchivage…",
     "unarchiveError": "Le désarchivage a échoué. Réessaie.",
     "unarchiveConflict": "Cet événement a été modifié ailleurs. Les données ont été rafraîchies, réessaie.",
+    "unarchiveQuota": "Tu as atteint la limite d'événements actifs de ta formule. Archive ou supprime un autre événement, puis réessaie.",
     "filter": {
       "label": "Filtrer les événements",
       "active": "Actifs",
@@ -222,7 +223,8 @@
     "confirming": "Désarchivage en cours",
     "errors": {
       "notFound": "Ce produit n'est plus dans les archivés. La liste a été rafraîchie.",
-      "generic": "Le désarchivage a échoué. Réessaie."
+      "generic": "Le désarchivage a échoué. Réessaie.",
+      "quota": "Désarchiver ce produit dépasserait la limite d'événements actifs de ta formule. Archive ou supprime d'autres événements, puis réessaie."
     }
   },
   "archiveDialog": {

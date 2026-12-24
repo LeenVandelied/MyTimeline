@@ -144,6 +144,7 @@
     "unarchiving": "Wird wiederhergestellt…",
     "unarchiveError": "Wiederherstellen fehlgeschlagen. Bitte erneut versuchen.",
     "unarchiveConflict": "Dieses Ereignis wurde anderswo geändert. Die Daten wurden aktualisiert, bitte erneut versuchen.",
+    "unarchiveQuota": "Du hast das Limit für aktive Ereignisse deines Tarifs erreicht. Archiviere oder lösche ein anderes Ereignis und versuche es dann erneut.",
     "filter": {
       "label": "Ereignisse filtern",
       "active": "Aktiv",
@@ -222,7 +223,8 @@
     "confirming": "Wird wiederhergestellt",
     "errors": {
       "notFound": "Dieses Produkt ist nicht mehr archiviert. Die Liste wurde aktualisiert.",
-      "generic": "Wiederherstellen fehlgeschlagen. Versuche es erneut."
+      "generic": "Wiederherstellen fehlgeschlagen. Versuche es erneut.",
+      "quota": "Das Wiederherstellen dieses Produkts würde das Limit für aktive Ereignisse deines Tarifs überschreiten. Archiviere oder lösche andere Ereignisse und versuche es dann erneut."
     }
   },
   "archiveDialog": {

@@ -31,6 +31,7 @@
     "colorInvalid": "Couleur invalide (format hexadécimal attendu, ex. #3B82F6)",
     "submitError": "Une erreur est survenue lors de l'enregistrement, veuillez réessayer.",
     "forbidden": "Modification refusée : vous n'avez pas l'autorisation de modifier cet événement.",
+    "quota": "Vous avez atteint la limite d'événements actifs de votre formule. Archivez ou supprimez un autre événement, puis réessayez.",
     "conflict": "Cet événement a été modifié entre-temps. Rechargez pour voir la dernière version."
   }
 }

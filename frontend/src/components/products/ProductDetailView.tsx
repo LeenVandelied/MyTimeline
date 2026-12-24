@@ -27,6 +27,7 @@ import { useArchivedProductDetail } from '@/hooks/useArchivedProductDetail'
 import { HANDLES_FORBIDDEN_INLINE } from '@/services/inlineErrorHandling'
 import { mapToFullCalendarEvent, type Event, type FullCalendarEvent } from '@/types/event'
 import type { Product } from '@/types/product'
+import { isEventQuotaExceeded } from '@/types/api-error'
 import { isPastEvent } from './isPastEvent'
 import { formatEventSpan, formatSpan } from './eventSpan'
 import { ArchivedProductDetailView } from './ArchivedProductDetailView'
@@ -201,7 +202,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
   const [unarchivingId, setUnarchivingId] = React.useState<string | null>(null)
   const [unarchiveError, setUnarchiveError] = React.useState<{
     id: string
-    kind: 'conflict' | 'conflictStale' | 'generic'
+    kind: 'conflict' | 'conflictStale' | 'quota' | 'generic'
   } | null>(null)
 
   const setEventArchived = useSetEventArchived()
@@ -303,7 +304,8 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
         return
       }
       const conflict = (error as SetEventArchivedError).dataStale ? 'conflictStale' : 'conflict'
-      setUnarchiveError({ id: event.id, kind: status === 409 ? conflict : 'generic' })
+      const other = isEventQuotaExceeded(error) ? 'quota' : 'generic'
+      setUnarchiveError({ id: event.id, kind: status === 409 ? conflict : other })
     } finally {
       setUnarchivingId(null)
     }
@@ -664,7 +666,9 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                         ? t('unarchiveConflict')
                         : unarchiveError.kind === 'conflictStale'
                           ? tArchive('errors.conflictStale')
-                          : t('unarchiveError')}
+                          : unarchiveError.kind === 'quota'
+                            ? t('unarchiveQuota')
+                            : t('unarchiveError')}
                     </p>
                   )}
                 </li>

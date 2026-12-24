@@ -11,6 +11,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { HANDLES_FORBIDDEN_INLINE } from '@/services/inlineErrorHandling'
 import type { FullCalendarEvent } from '@/types/event'
 import type { Product } from '@/types/product'
+import { isEventQuotaExceeded } from '@/types/api-error'
 import type { TimelineFocusHandle } from './TimelineView'
 import type { PositionedEvent } from './zoom'
 
@@ -23,18 +24,26 @@ import type { PositionedEvent } from './zoom'
  * après un 409, les données sont rafraîchies et un nouvel essai peut passer.
  */
 
-type Failure = 'forbidden' | 'notFound' | 'gone' | 'conflict' | 'conflictStale' | 'generic'
+type Failure =
+  | 'forbidden'
+  | 'notFound'
+  | 'gone'
+  | 'conflict'
+  | 'conflictStale'
+  | 'quota'
+  | 'generic'
 
 /** Statuts déjà dits par le toast global d'`apiClient` : pas de second message. */
 const TOLD_GLOBALLY = new Set([400, 401, 500])
 
-function failureOf({ response, dataStale }: SetEventArchivedError): Failure | 'toldGlobally' {
+function failureOf(error: SetEventArchivedError): Failure | 'toldGlobally' {
+  const { response, dataStale } = error
   const status = response?.status
   if (status && TOLD_GLOBALLY.has(status)) return 'toldGlobally'
   if (status === 403) return 'forbidden'
   if (status === 404) return 'notFound'
   if (status === 409) return dataStale ? 'conflictStale' : 'conflict'
-  return 'generic'
+  return isEventQuotaExceeded(error) ? 'quota' : 'generic'
 }
 
 const findEvent = (events: FullCalendarEvent[], id: string) => events.find((e) => e.id === id)
@@ -144,6 +153,7 @@ export function useArchiveFromDetail(events: FullCalendarEvent[]): ArchiveFromDe
         gone: t('errors.gone'),
         conflict: tDetail('unarchiveConflict'),
         conflictStale: t('errors.conflictStale'),
+        quota: tDetail('unarchiveQuota'),
         generic: tDetail('unarchiveError'),
       }
       toast.error(messages[failed])
@@ -176,6 +186,8 @@ export function useArchiveFromDetail(events: FullCalendarEvent[]): ArchiveFromDe
     gone: t('errors.gone'),
     conflict: t('errors.conflict'),
     conflictStale: t('errors.conflictStale'),
+    // Refus propre au désarchivage.
+    quota: tDetail('unarchiveQuota'),
     generic: t('errors.generic'),
   }
 

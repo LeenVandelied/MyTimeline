@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { TOUCH_TARGET_BUTTON } from '@/lib/touchTarget'
 import { Spinner } from '@/components/ui/spinner'
+import { isEventQuotaExceeded } from '@/types/api-error'
 import {
   Dialog,
   DialogContent,
@@ -30,8 +31,8 @@ import {
  *
  * Contrairement à `ArchiveConfirmDialog` (dont le parent porte l'attente et l'erreur), ce
  * dialog les tient LUI-MÊME : `onConfirm` est asynchrone, le bouton passe en attente, et un
- * rejet (axios) s'affiche INLINE — 404 (produit plus archivé / disparu) avec un
- * message dédié, tout le reste en générique. Aucun toast ici : l'appelant l'émet au succès.
+ * rejet (axios) s'affiche INLINE — 404 (produit plus archivé / disparu) et quota de la
+ * formule (402) avec un message dédié, tout le reste en générique. Aucun toast ici : l'appelant l'émet au succès.
  * La fermeture est bloquée pendant l'attente (pas de double soumission, pas d'erreur perdue).
  */
 export interface RestoreProductDialogProps {
@@ -60,7 +61,7 @@ export function RestoreProductDialog({
 }: RestoreProductDialogProps) {
   const t = useTranslations('products.restoreDialog')
   const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState<'notFound' | 'generic' | null>(null)
+  const [error, setError] = React.useState<'notFound' | 'quota' | 'generic' | null>(null)
 
   // Reset à chaque (ré)ouverture : une erreur d'une session précédente ne doit pas persister.
   // #891 — ajustement d'état PENDANT le rendu au changement de la prop (patron « valeur
@@ -81,7 +82,8 @@ export function RestoreProductDialog({
       await onConfirm()
       onOpenChange(false)
     } catch (caught) {
-      setError(httpStatusOf(caught) === 404 ? 'notFound' : 'generic')
+      const other = isEventQuotaExceeded(caught) ? 'quota' : 'generic'
+      setError(httpStatusOf(caught) === 404 ? 'notFound' : other)
     } finally {
       setPending(false)
     }
@@ -116,7 +118,11 @@ export function RestoreProductDialog({
             data-testid="product-restore-error"
             data-kind={error}
           >
-            {error === 'notFound' ? t('errors.notFound') : t('errors.generic')}
+            {error === 'notFound'
+              ? t('errors.notFound')
+              : error === 'quota'
+                ? t('errors.quota')
+                : t('errors.generic')}
           </p>
         )}
 

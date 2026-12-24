@@ -144,6 +144,7 @@
     "unarchiving": "Desarchivando…",
     "unarchiveError": "No se pudo desarchivar. Inténtalo de nuevo.",
     "unarchiveConflict": "Este evento se modificó en otro lugar. Los datos se han actualizado, inténtalo de nuevo.",
+    "unarchiveQuota": "Has alcanzado el límite de eventos activos de tu plan. Archiva o elimina otro evento y vuelve a intentarlo.",
     "filter": {
       "label": "Filtrar eventos",
       "active": "Activos",
@@ -222,7 +223,8 @@
     "confirming": "Desarchivando",
     "errors": {
       "notFound": "Este producto ya no está archivado. La lista se ha actualizado.",
-      "generic": "No se pudo desarchivar. Inténtalo de nuevo."
+      "generic": "No se pudo desarchivar. Inténtalo de nuevo.",
+      "quota": "Desarchivar este producto superaría el límite de eventos activos de tu plan. Archiva o elimina otros eventos y vuelve a intentarlo."
     }
   },
   "archiveDialog": {

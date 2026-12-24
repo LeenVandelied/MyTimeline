@@ -49,10 +49,10 @@ export type { EventEditFormValues } from '@/types/event'
  *     (design v3 #44 — plus de border/text). `text-white` hardcodé remplacé par
  *     un ink de contraste calculé (AA sur couleurs claires `--evt-*`).
  *
- * `submitState` (piloté par le parent, ex. mutation TanStack) à 5 états :
+ * `submitState` (piloté par le parent, ex. mutation TanStack) à 6 états :
  *   idle | submitting (spinner + bouton désactivé) | error (message inline) |
- *   forbidden (#766 — 403, cause explicite inline) | conflict (409 optimistic
- *   locking). Depuis #77, l'état `conflict` ouvre le
+ *   forbidden (#766 — 403, cause explicite inline) | quota (402, limite d'événements
+ *   actifs de la formule, inline) | conflict (409 optimistic locking). Depuis #77, l'état `conflict` ouvre le
  *   `ConflictDialog` partagé (Dialog DS Radix : role=dialog, focus-trap, Échap) au
  *   lieu d'un bloc inline. Le conteneur du dialog préserve
  *   `data-testid="event-form-conflict"` (tests existants #66). Le contrat 409 #200
@@ -101,7 +101,7 @@ interface EventEditFormProps {
   onCancel: () => void
   /** #300 — `'create'` masque les champs PATCH-only. Défaut `'edit'` (non-cassant). */
   mode?: EventFormMode
-  /** État de soumission (idle/submitting/error/forbidden/conflict). Défaut `idle`. */
+  /** État de soumission (idle/submitting/error/forbidden/quota/conflict). Défaut `idle`. */
   submitState?: EventSubmitState
   /**
    * Rechargement (état `conflict`) : recharge/invalide l'événement à jour.
@@ -275,7 +275,7 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
    * donc au `<form>` (`tabIndex={-1}`), qui reste dans le panneau hôte.
    *
    * #860 — « Enregistrer » reprend ensuite le focus, mais seulement après un ÉCHEC du renvoi
-   * (`forbidden` ou `error`) : il redevient actionnable, et la personne n'a pas déplacé le
+   * (`forbidden`, `quota` ou `error`) : il redevient actionnable, et la personne n'a pas déplacé le
    * focus ailleurs (seuls `<form>` et `body` sont « perdus »). Toute autre sortie de l'envoi
    * (`idle`, succès) baisse le drapeau sans toucher au focus.
    */
@@ -296,7 +296,7 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
   React.useEffect(() => {
     if (!refocusSubmitPending.current || submitState === 'submitting' || submitState === 'conflict')
       return
-    if (submitState !== 'forbidden' && submitState !== 'error') {
+    if (submitState !== 'forbidden' && submitState !== 'quota' && submitState !== 'error') {
       refocusSubmitPending.current = false
       return
     }
@@ -1019,6 +1019,17 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({
                   data-reason="forbidden"
                 >
                   {tErr('forbidden')}
+                </p>
+              )}
+
+              {submitState === 'quota' && (
+                <p
+                  role="alert"
+                  className="text-destructive text-sm"
+                  data-testid="event-form-error"
+                  data-reason="quota"
+                >
+                  {tErr('quota')}
                 </p>
               )}
 

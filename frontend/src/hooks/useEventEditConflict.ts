@@ -10,6 +10,7 @@ import { safeErrorMessage } from '@/lib/safe-error'
 import type { InlineErrorOptions } from '@/services/inlineErrorHandling'
 import { eventConflictBodySchema, type Event, type EventEditFormValues } from '@/types/event'
 import type { EventSubmitState } from '@/components/EventEditForm'
+import { isEventQuotaExceeded } from '@/types/api-error'
 
 /**
  * #absorb (BR-EVE-015) — Machine à états PARTAGÉE de soumission + conflit 409 comparatif
@@ -169,7 +170,9 @@ export function useEventEditConflict(
         } else {
           // #766 — 403 (ownership refusee) : cause explicite inline (`forbidden`), pas le
           // message generique. C'est ce rendu qui justifie l'opt-out du toast global.
-          setSubmitState(status === 403 ? 'forbidden' : 'error')
+          // Le 402 du quota de la formule a lui aussi sa cause explicite (`quota`).
+          const other = isEventQuotaExceeded(error) ? 'quota' : 'error'
+          setSubmitState(status === 403 ? 'forbidden' : other)
           // Sortie du flux conflit (erreur generique) : le plafond n'a plus d'objet.
           setKeepMineAttempts(0)
         }

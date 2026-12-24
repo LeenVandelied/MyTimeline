@@ -31,6 +31,7 @@
     "colorInvalid": "Color inválido (se espera formato hexadecimal, p. ej. #3B82F6)",
     "submitError": "Se produjo un error al guardar, inténtalo de nuevo.",
     "forbidden": "Modificación denegada: no tienes permiso para editar este evento.",
+    "quota": "Has alcanzado el límite de eventos activos de tu plan. Archiva o elimina otro evento y vuelve a intentarlo.",
     "conflict": "Este evento se modificó mientras tanto. Recarga para ver la última versión."
   }
 }
