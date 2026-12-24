@@ -60,6 +60,7 @@ import {
   type DateSpan,
   visibleWindowSpan,
 } from './zoom'
+import { useTimelinePan } from './useTimelinePan'
 import { useTimelineViewport } from './useTimelineViewport'
 import { useVisibleSpanAnnouncer } from './useVisibleSpanAnnouncer'
 import {
@@ -1728,6 +1729,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       if (frame !== null) cancelAnimationFrame(frame)
     }
   }, [])
+
+  useTimelinePan(scrollRef)
 
   /**
    * #672, #729 — Vrai dès qu'un dialogue, menu ou liste (maison ou Radix) est monté HORS de la frise,
