@@ -14,7 +14,7 @@ import { sessionState } from './support/session'
  * convertit en `pointerdown/move/up` de type touch, captés par le scroller
  * (`useTimelineMobileGestures`) : c'est le parcours réel, pas un appel du handler.
  * Les doigts s'écartent ou se rapprochent symétriquement autour du centre de la zone de
- * piste (barycentre fixe : aucun défilement `pan-x` ne démarre, donc pas de
+ * piste (barycentre fixe : aucun défilement natif ne démarre, donc pas de
  * `pointercancel`). Écarts choisis pour UN seul niveau par geste : 100 → 140 px
  * (ratio 1,4, au-delà de `PINCH_IN_RATIO` 1,22 et en deçà de 1,22²), puis 140 → 100 px
  * (0,71, en deçà de `PINCH_OUT_RATIO` 0,82 et au-delà de 0,82²).
