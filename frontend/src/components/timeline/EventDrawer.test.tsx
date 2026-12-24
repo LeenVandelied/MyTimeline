@@ -45,7 +45,7 @@ describe('#600 EventDrawer', () => {
       id: 'e1',
       title: 'Location utilitaire',
       start: '2026-07-10',
-      end: '2026-07-14',
+      end: '2026-10-10',
       allDay: true,
       resourceId: 'p1',
       color: '#3B62D4',
@@ -54,7 +54,7 @@ describe('#600 EventDrawer', () => {
         productName: 'Camion blanc',
         category: 'Véhicules',
         type: 'duration',
-        // Différente de l'écart des dates (4 jours) : la saisie fait foi.
+        // Trois mois saisis : la fiche ne dit pas « 92 jours ».
         durationValue: 3,
         durationUnit: 'months',
       },
@@ -82,13 +82,13 @@ describe('#600 EventDrawer', () => {
   it('shows the recurrence row only for a recurring event', () => {
     const single = makePositionedEvent()
     const recurring = makePositionedEvent({
-      extendedProps: { ...single.extendedProps, isRecurring: true, recurrenceUnit: 'MONTH' },
+      extendedProps: { ...single.extendedProps, isRecurring: true, recurrenceUnit: 'YEAR' },
     })
 
     const { unmount } = renderFr(
       <EventDrawer event={recurring} locale={LOCALE} onClose={() => {}} />,
     )
-    expect(rowValue('Récurrence'), 'événement récurrent').toBe('récurrent chaque mois')
+    expect(rowValue('Récurrence'), 'événement récurrent').toBe('récurrent chaque année')
     unmount()
 
     renderFr(<EventDrawer event={single} locale={LOCALE} onClose={() => {}} />)
