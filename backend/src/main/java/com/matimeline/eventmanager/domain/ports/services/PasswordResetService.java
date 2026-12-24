@@ -27,7 +27,8 @@ public interface PasswordResetService {
     /**
      * Étape "réinitialiser le mot de passe". Vérifie que le token existe, n'est pas
      * expiré (>15 min) et n'est pas déjà consommé ; ré-encode {@code newPassword}
-     * en BCrypt (BR-AUT-002), met à jour le compte et marque le token consommé.
+     * en BCrypt (BR-AUT-002), met à jour le compte, marque le token consommé
+     * et révoque toutes les sessions du compte, dans une seule transaction.
      *
      * @param token       token brut reçu par email
      * @param newPassword nouveau mot de passe en clair (>= 6 caractères, BR-AUT-003,

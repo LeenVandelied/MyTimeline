@@ -41,6 +41,8 @@ import com.matimeline.eventmanager.domain.models.User;
 import com.matimeline.eventmanager.domain.ports.services.AvatarService;
 import com.matimeline.eventmanager.domain.ports.services.UserService;
 import com.matimeline.eventmanager.infrastructure.security.CallerResolver;
+import com.matimeline.eventmanager.infrastructure.security.CurrentJtiResolver;
+import com.matimeline.eventmanager.infrastructure.security.JwtService;
 
 /**
  * Issue #70 — endpoints profil (/api/me).
@@ -60,17 +62,21 @@ class UserControllerTest {
     private CallerResolver callerResolver;
     @Mock
     private AvatarService avatarService;
+    @Mock
+    private JwtService jwtService;
 
     private MockMvc mockMvc;
 
     private static final String TOKEN = "valid-token";
+    private static final String JTI = "jti-current";
     private static final String HASH = "$2a$10$bcryptHashThatMustNeverLeak";
 
     private User caller;
 
     @BeforeEach
     void setUp() {
-        UserController controller = new UserController(userService, callerResolver, avatarService);
+        UserController controller = new UserController(
+                userService, callerResolver, avatarService, new CurrentJtiResolver(jwtService));
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
@@ -206,10 +212,11 @@ class UserControllerTest {
     @Test
     void changePassword_returns400_whenOldPasswordWrong() throws Exception {
         stubAuthenticatedCaller();
+        when(jwtService.extractJti(TOKEN)).thenReturn(JTI);
         // A8/DIP : la vérif du hash vit dans le port. Le contrôleur délègue ;
         // l'échec remonte en InvalidCredentialsException -> 400 via GlobalExceptionHandler.
         doThrow(new InvalidCredentialsException())
-                .when(userService).changePassword(eq(caller), eq("wrongold"), eq("NewSecret1"));
+                .when(userService).changePassword(eq(caller), eq("wrongold"), eq("NewSecret1"), eq(JTI));
 
         String body = "{\"oldPassword\":\"wrongold\",\"newPassword\":\"NewSecret1\"}";
 
@@ -226,7 +233,8 @@ class UserControllerTest {
     @Test
     void changePassword_returns204_andDelegatesToPort_onSuccess() throws Exception {
         stubAuthenticatedCaller();
-        doNothing().when(userService).changePassword(eq(caller), eq("RightOld1"), eq("NewSecret1"));
+        when(jwtService.extractJti(TOKEN)).thenReturn(JTI);
+        doNothing().when(userService).changePassword(eq(caller), eq("RightOld1"), eq("NewSecret1"), eq(JTI));
 
         String body = "{\"oldPassword\":\"RightOld1\",\"newPassword\":\"NewSecret1\"}";
 
@@ -236,15 +244,16 @@ class UserControllerTest {
                         .content(body))
                 .andExpect(status().isNoContent());
 
-        verify(userService).changePassword(eq(caller), eq("RightOld1"), eq("NewSecret1"));
+        verify(userService).changePassword(eq(caller), eq("RightOld1"), eq("NewSecret1"), eq(JTI));
     }
 
     @Test
     void changePassword_returns400_whenNewPasswordSameAsOld() throws Exception {
         stubAuthenticatedCaller();
+        when(jwtService.extractJti(TOKEN)).thenReturn(JTI);
         // Review PR #132 : new == old (après validation BCrypt de l'ancien) -> 400.
         doThrow(new SamePasswordException())
-                .when(userService).changePassword(eq(caller), eq("RightOld1"), eq("RightOld1"));
+                .when(userService).changePassword(eq(caller), eq("RightOld1"), eq("RightOld1"), eq(JTI));
 
         String body = "{\"oldPassword\":\"RightOld1\",\"newPassword\":\"RightOld1\"}";
 

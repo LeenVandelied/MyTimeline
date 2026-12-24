@@ -21,8 +21,8 @@ import com.matimeline.eventmanager.domain.models.Session;
  *   <li>{@link #rotateSession} : renouvellement du token, sur la même session.</li>
  *   <li>{@link #revokeCurrentSession} : logout (révoque le jti courant).</li>
  *   <li>{@link #revokeSession} : révocation ciblée avec ownership.</li>
- *   <li>{@link #revokeOtherSessions} : "déconnecter les autres appareils".</li>
- *   <li>{@link #revokeAllSessions} : révocation totale — consommé par #78.</li>
+ *   <li>{@link #revokeOtherSessions} : "déconnecter les autres appareils", changement de mot de passe.</li>
+ *   <li>{@link #revokeAllSessions} : réinitialisation de mot de passe, suppression de compte.</li>
  * </ul>
  */
 public interface SessionService {
@@ -77,13 +77,15 @@ public interface SessionService {
 
     /**
      * Révoque toutes les sessions actives du user SAUF celle du jti courant
-     * (DELETE /api/sessions/others). Renvoie le nombre de sessions révoquées.
+     * (DELETE /api/sessions/others, changement de mot de passe). Renvoie le nombre de
+     * sessions révoquées.
+     * {@code currentJti} NULL -> toutes sont révoquées ; exclu pour une requête authentifiée par JwtFilter.
      */
     int revokeOtherSessions(UUID userId, String currentJti);
 
     /**
      * Révoque TOUTES les sessions actives du user (déconnexion globale).
-     * Consommé par #78 (changement de mot de passe / suppression de compte).
+     * Consommé par la réinitialisation de mot de passe et la suppression de compte (#78).
      * Renvoie le nombre de sessions révoquées.
      */
     int revokeAllSessions(UUID userId);

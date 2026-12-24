@@ -113,7 +113,7 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public int revokeAllSessions(UUID userId) {
-        // Déconnexion globale (consommé par #78). exceptJti null -> tout révoquer.
+        // Déconnexion globale. exceptJti null -> tout révoquer.
         return sessionRepository.revokeAllByUserIdExcept(userId, null);
     }
 }

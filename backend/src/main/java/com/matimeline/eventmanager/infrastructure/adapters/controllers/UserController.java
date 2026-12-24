@@ -24,6 +24,7 @@ import com.matimeline.eventmanager.domain.models.User;
 import com.matimeline.eventmanager.domain.ports.services.AvatarService;
 import com.matimeline.eventmanager.domain.ports.services.UserService;
 import com.matimeline.eventmanager.infrastructure.security.CallerResolver;
+import com.matimeline.eventmanager.infrastructure.security.CurrentJtiResolver;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
@@ -39,8 +40,8 @@ import jakarta.validation.Valid;
  *
  * <p>Hexagonal (A8) : dépend des PORTS ({@code UserService}) et de {@code CallerResolver}
  * (infra/security, identité via SecurityContext #93), pas du concret {@code UserServiceImpl}.
- * La logique de change-password (vérif ancien hash + re-hash) vit dans {@code UserServiceImpl}
- * via le port, pas ici.
+ * La logique de change-password (vérif ancien hash + re-hash + révocation des autres sessions)
+ * vit dans {@code UserServiceImpl} via le port, pas ici.
  *
  * <p>BR-AUT-008 : aucune réponse n'expose le hash — {@code GET}/{@code PATCH} renvoient
  * {@code UserResponse} (projection sans {@code password}).
@@ -53,13 +54,16 @@ public class UserController {
     private final CallerResolver callerResolver;
     // #75 : gestion avatar via le PORT (A8/DIP), jamais l'impl concrète.
     private final AvatarService avatarService;
+    private final CurrentJtiResolver currentJtiResolver;
 
     public UserController(UserService userService,
                           CallerResolver callerResolver,
-                          AvatarService avatarService) {
+                          AvatarService avatarService,
+                          CurrentJtiResolver currentJtiResolver) {
         this.userService = userService;
         this.callerResolver = callerResolver;
         this.avatarService = avatarService;
+        this.currentJtiResolver = currentJtiResolver;
     }
 
     private static final String JWT_COOKIE = "jwt";
@@ -171,19 +175,24 @@ public class UserController {
 
     /**
      * POST /api/me/change-password — délègue au port {@code UserService.changePassword}
-     * (vérif ancien hash + re-hash, A8/DIP). Le nouveau pwd est validé (>=6 via
+     * (vérif ancien hash + re-hash, A8/DIP), qui garde la session courante et révoque les autres
+     * sessions du compte. Le nouveau pwd est validé (>=6 via
      * {@code @Valid}). 400 si l'ancien est faux ({@code InvalidCredentialsException}
      * mappée par {@code GlobalExceptionHandler}), 204 en cas de succès.
      */
     @PostMapping("/change-password")
-    public ResponseEntity<?> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+    public ResponseEntity<?> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            @CookieValue(value = "jwt", required = false) String cookieToken,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
         Optional<User> callerOpt = callerResolver.currentUser();
         if (callerOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         User caller = callerOpt.get();
 
-        userService.changePassword(caller, request.getOldPassword(), request.getNewPassword());
+        userService.changePassword(caller, request.getOldPassword(), request.getNewPassword(),
+                currentJtiResolver.resolve(cookieToken, authHeader));
         return ResponseEntity.noContent().build();
     }
 

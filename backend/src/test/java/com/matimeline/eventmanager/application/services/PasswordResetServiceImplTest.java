@@ -6,6 +6,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -21,8 +23,10 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.matimeline.eventmanager.domain.exceptions.InvalidPasswordResetTokenException;
@@ -31,6 +35,7 @@ import com.matimeline.eventmanager.domain.models.User;
 import com.matimeline.eventmanager.domain.ports.repositories.PasswordResetTokenRepository;
 import com.matimeline.eventmanager.domain.ports.repositories.UserRepository;
 import com.matimeline.eventmanager.domain.ports.services.EmailService;
+import com.matimeline.eventmanager.domain.ports.services.SessionService;
 
 /**
  * Tests unitaires de {@link PasswordResetServiceImpl} (issue #49).
@@ -38,7 +43,8 @@ import com.matimeline.eventmanager.domain.ports.services.EmailService;
  * <p>Couvre les AC : forgot-password no-op + no-leak sur email inconnu (BR-AUT-012),
  * envoi email + persistance token sur email connu ; reset-password token inexistant /
  * expiré (>15 min) / déjà consommé -> InvalidPasswordResetTokenException (->400) ;
- * succès -> re-hash BCrypt (BR-AUT-002) + marquage consommé (usage unique).
+ * succès -> re-hash BCrypt (BR-AUT-002) + marquage consommé (usage unique)
+ * + révocation de toutes les sessions, qui n'a pas lieu si le token est refusé.
  *
  * <p>Clock FIXE pour piloter l'expiration sans Thread.sleep.
  */
@@ -48,6 +54,7 @@ class PasswordResetServiceImplTest {
     @Mock private UserRepository userRepository;
     @Mock private PasswordResetTokenRepository tokenRepository;
     @Mock private EmailService emailService;
+    @Mock private SessionService sessionService;
     @Mock private PasswordEncoder passwordEncoder;
 
     // Instant fixe : 2026-06-30T12:00:00Z. Validité 15 min => expiration à 12:15.
@@ -56,7 +63,8 @@ class PasswordResetServiceImplTest {
 
     private PasswordResetServiceImpl newService() {
         return new PasswordResetServiceImpl(
-                userRepository, tokenRepository, emailService, passwordEncoder, fixedClock, 15L);
+                userRepository, tokenRepository, emailService, sessionService, passwordEncoder,
+                fixedClock, 15L);
     }
 
     private LocalDateTime now() {
@@ -137,6 +145,7 @@ class PasswordResetServiceImplTest {
                 .isInstanceOf(InvalidPasswordResetTokenException.class);
 
         verify(userRepository, never()).save(any());
+        verifyNoInteractions(sessionService);
     }
 
     @Test
@@ -146,6 +155,7 @@ class PasswordResetServiceImplTest {
 
         verifyNoInteractions(tokenRepository);
         verify(userRepository, never()).save(any());
+        verifyNoInteractions(sessionService);
     }
 
     @Test
@@ -160,6 +170,7 @@ class PasswordResetServiceImplTest {
                 .isInstanceOf(InvalidPasswordResetTokenException.class);
 
         verify(userRepository, never()).save(any());
+        verifyNoInteractions(sessionService);
     }
 
     @Test
@@ -175,6 +186,7 @@ class PasswordResetServiceImplTest {
                 .isInstanceOf(InvalidPasswordResetTokenException.class);
 
         verify(userRepository, never()).save(any());
+        verifyNoInteractions(sessionService);
     }
 
     @Test
@@ -203,6 +215,28 @@ class PasswordResetServiceImplTest {
         verify(tokenRepository).markConsumed(tokenCaptor.capture());
         verify(tokenRepository, never()).create(any());
         assertThat(tokenCaptor.getValue().getUsedAt()).isEqualTo(now());
+
+        InOrder order = inOrder(tokenRepository, sessionService);
+        order.verify(tokenRepository).markConsumed(any());
+        order.verify(sessionService).revokeAllSessions(userId);
+    }
+
+    @Test
+    void resetPassword_versionConflict_throws_withoutRevokingSessions() {
+        UUID userId = UUID.randomUUID();
+        UUID tokenValue = UUID.randomUUID();
+        PasswordResetToken valid = new PasswordResetToken(
+                UUID.randomUUID(), userId, tokenValue, now().plusMinutes(10), null);
+        when(tokenRepository.findByToken(tokenValue)).thenReturn(Optional.of(valid));
+        when(userRepository.findDomainUserById(userId)).thenReturn(Optional.of(user(userId)));
+        when(passwordEncoder.encode("newsecret")).thenReturn("$2a$10$newHash");
+        doThrow(new ObjectOptimisticLockingFailureException(PasswordResetToken.class, tokenValue))
+                .when(tokenRepository).markConsumed(any());
+
+        assertThatThrownBy(() -> newService().resetPassword(tokenValue.toString(), "newsecret"))
+                .isInstanceOf(InvalidPasswordResetTokenException.class);
+
+        verifyNoInteractions(sessionService);
     }
 
     @Test
@@ -218,6 +252,7 @@ class PasswordResetServiceImplTest {
                 .isInstanceOf(InvalidPasswordResetTokenException.class);
 
         verify(userRepository, never()).save(any());
+        verifyNoInteractions(sessionService);
     }
 
     @Test
@@ -230,5 +265,7 @@ class PasswordResetServiceImplTest {
 
         assertThatThrownBy(() -> newService().resetPassword(tokenValue.toString(), "newsecret"))
                 .isInstanceOf(InvalidPasswordResetTokenException.class);
+
+        verifyNoInteractions(sessionService);
     }
 }

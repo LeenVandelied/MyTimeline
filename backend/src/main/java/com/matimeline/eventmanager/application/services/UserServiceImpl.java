@@ -65,7 +65,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void changePassword(User caller, String oldPassword, String newPassword) {
+    public void changePassword(User caller, String oldPassword, String newPassword, String currentJti) {
         // A8/DIP : logique métier (vérif ancien hash + re-hash) en couche application,
         // plus dans le contrôleur. BR-AUT-005 : échec -> InvalidCredentialsException (400).
         if (!passwordEncoder.matches(oldPassword, caller.getPassword())) {
@@ -86,6 +86,7 @@ public class UserServiceImpl implements UserService {
                 caller.getEmail(),
                 caller.getAvatar());
         userRepository.save(updated);
+        sessionService.revokeOtherSessions(caller.getId(), currentJti);
     }
 
     @Override
