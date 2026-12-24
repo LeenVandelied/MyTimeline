@@ -31,6 +31,7 @@ import {
 import { Minimap } from './Minimap'
 import { EventDrawer } from './EventDrawer'
 import { EventPill } from './EventPill'
+import { EventTooltip, type EventTooltipHandle } from './EventTooltip'
 import type { EventDetailsTranslator } from './event-details'
 import {
   MAX_PX_PER_DAY,
@@ -772,6 +773,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
+  const tooltipRef = useRef<EventTooltipHandle>(null)
   const [viewportStart, setViewportStart] = useState(0)
 
   const now = useMemo(() => today ?? new Date(), [today])
@@ -1793,6 +1795,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         // #729 — une liste Radix se démonte sans délai : absente du DOM, elle échappe à la
         // garde ci-dessus. Son Échap, déjà consommé en capture, ne ferme rien d'autre.
         if (e.defaultPrevented) return
+        // #599 — la bulle d'un événement d'abord, sans rien fermer d'autre.
+        if (tooltipRef.current?.dismiss()) return
         // #592 — le panneau superposé de la sidebar (< 1024 px) passe en premier :
         // c'est l'élément ouvert le plus récent, et le focus revient à son bouton.
         if (sidebarPanelOpen) closeSidebarPanel()
@@ -2267,6 +2271,16 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
           </span>
         </div>
       )}
+
+      <EventTooltip
+        ref={tooltipRef}
+        rootRef={rootRef}
+        scrollRef={scrollRef}
+        lines={navLanes}
+        gutterPx={LANE_TRACK_OFFSET_PX}
+        locale={locale}
+        t={translate}
+      />
 
       {/* #712 — « Éditer » ouvre `EventFormDrawer` via `TimelineEditHost`, monté HORS
           de `rootRef` (comme le toaster qui confirmera l'enregistrement, #621) : on
