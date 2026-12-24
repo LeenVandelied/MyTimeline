@@ -82,8 +82,9 @@
      DEUX PALIERS DE POPOVER, ET C'EST VOULU (#446, ADR-008).
 
      `--z-popover` (50) est le palier des popovers rendus DANS LE FLUX de la
-     page : `.mt-select__menu` (core.css:97), le tooltip `.mt-tooltip__bubble`
-     (core.css:286), `.mt-tlv__help-pop` (timeline.css:316). Ils appartiennent à
+     page : `.mt-select__menu` et le tooltip `.mt-tooltip__pop` (core.css),
+     `.mt-tlv__help-pop`, la bulle des événements `.mt-tlv__tip` (#599) et le
+     panneau « Filtres » `.mt-tlv-side` (timeline.css). Ils appartiennent à
      leur écran et DOIVENT passer sous une modale — c'est l'invariant du DS,
      inchangé.
 

@@ -3,6 +3,7 @@
 import React, {
   useCallback,
   useEffect,
+  useImperativeHandle,
   useId,
   useLayoutEffect,
   useMemo,
@@ -31,6 +32,8 @@ import {
 import { Minimap } from './Minimap'
 import { EventDrawer } from './EventDrawer'
 import { EventPill } from './EventPill'
+import { EventTooltip, type EventTooltipHandle } from './EventTooltip'
+import type { EventDetailsTranslator } from './event-details'
 import {
   MAX_PX_PER_DAY,
   MIN_PX_PER_DAY,
@@ -60,6 +63,7 @@ import {
   type DateSpan,
   visibleWindowSpan,
 } from './zoom'
+import { useTimelinePan } from './useTimelinePan'
 import { useTimelineViewport } from './useTimelineViewport'
 import { useVisibleSpanAnnouncer } from './useVisibleSpanAnnouncer'
 import {
@@ -555,7 +559,7 @@ interface TimelineLaneRowProps {
   locale: string
   /** #812 — jour de référence de l'état « passé » des pastilles. */
   today: Date
-  t: (key: string) => string
+  t: EventDetailsTranslator
   onToggle: (resourceId: string) => void
   onSelect: (event: PositionedEvent) => void
   onPillKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>, lane: number, evt: number) => void
@@ -675,6 +679,10 @@ const TimelineLaneRow = React.memo(
   }),
 )
 
+export interface TimelineFocusHandle {
+  focus: () => void
+}
+
 export interface TimelineViewProps {
   events: FullCalendarEvent[]
   resources: Resource[]
@@ -685,6 +693,10 @@ export interface TimelineViewProps {
    * `TimelineEditHost`. Absent → drawer lecture seule historique (aucune régression).
    */
   onEditEvent?: (event: PositionedEvent) => void
+  /** #600 — archive ou désarchive un event depuis le drawer. Absent → pas de bouton. */
+  onSetArchived?: (event: PositionedEvent, archived: boolean) => void
+  /** #600 — pose le focus sur la frise quand l'event qui le portait vient d'en sortir. */
+  focusRef?: React.Ref<TimelineFocusHandle>
   /**
    * #592 (DEC-S85-005) — CONTEXTE DE MONTAGE de la frise desktop, opt-in.
    *
@@ -717,6 +729,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   locale,
   today,
   onEditEvent,
+  onSetArchived,
+  focusRef,
   layout = 'embedded',
   onVisibleRangeChange,
   rangePadDays = DESKTOP_RANGE_PAD_DAYS,
@@ -733,7 +747,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   // DOIVENT changer) : aucune frame de scroll ne l'invalide. Le libellé rendu reste
   // celui du `t` courant — une ref écrite en effet l'aurait au contraire PÉRIMÉ d'un
   // rendu sur une lane re-rendue dans la même passe qu'un changement de locale.
-  const translate = useCallback((key: string) => t(key), [t])
+  const translate = useCallback<EventDetailsTranslator>((key, values) => t(key, values), [t])
   // #593 — zoom CONTINU (px/jour) ; les frises mobiles gardent `zoomReducer` à paliers.
   const [zoom, dispatch] = useReducer(continuousZoomReducer, initialContinuousZoomState)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
@@ -770,6 +784,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
+  const tooltipRef = useRef<EventTooltipHandle>(null)
   const [viewportStart, setViewportStart] = useState(0)
 
   const now = useMemo(() => today ?? new Date(), [today])
@@ -1595,6 +1610,26 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     recordScrollAnchor()
   }, [zoom, dayWidth, recordScrollAnchor])
 
+  // `tabindex` posé le temps du focus : à demeure, un simple clic dans la frise la focaliserait.
+  useImperativeHandle(focusRef, () => {
+    const release = (event: FocusEvent) => {
+      const root = event.currentTarget as HTMLElement
+      // Changement d'onglet ou de fenêtre : la frise reste l'élément actif.
+      if (document.activeElement === root) return
+      root.removeEventListener('blur', release)
+      root.removeAttribute('tabindex')
+    }
+    return {
+      focus: () => {
+        const root = rootRef.current
+        if (!root) return
+        root.tabIndex = -1
+        root.addEventListener('blur', release)
+        root.focus({ preventScroll: true })
+      },
+    }
+  }, [])
+
   const toggleFullscreen = useCallback(() => {
     const node = rootRef.current
     if (!node) return
@@ -1729,6 +1764,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     }
   }, [])
 
+  useTimelinePan(scrollRef)
+
   /**
    * #672, #729 — Vrai dès qu'un dialogue, menu ou liste (maison ou Radix) est monté HORS de la frise,
    * c.-à-d. superposé à elle. Lu à la frappe et non mémorisé : ces couches
@@ -1759,7 +1796,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
   // Raccourcis clavier globaux (T/[/]/+/-/F/Échap/?). Ignore quand un champ a le
   // focus (saisie utilisateur) ou qu'une couche modale recouvre la frise. Échap
-  // ferme le drawer en priorité.
+  // ferme une seule chose : bulle, panneau « Filtres », drawer, puis plein écran.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // #672 — COUCHE MODALE PAR-DESSUS LA FRISE. Le panneau de création du shell
@@ -1789,7 +1826,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         // #729 — une liste Radix se démonte sans délai : absente du DOM, elle échappe à la
         // garde ci-dessus. Son Échap, déjà consommé en capture, ne ferme rien d'autre.
         if (e.defaultPrevented) return
-        // #592 — le panneau superposé de la sidebar (< 1024 px) passe en premier :
+        // #599 — la bulle d'un événement d'abord, sans rien fermer d'autre.
+        if (tooltipRef.current?.dismiss()) return
+        // #592 — puis le panneau superposé de la sidebar (< 1024 px), avant le drawer :
         // c'est l'élément ouvert le plus récent, et le focus revient à son bouton.
         if (sidebarPanelOpen) closeSidebarPanel()
         else if (selected) setSelected(null)
@@ -2264,10 +2303,21 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         </div>
       )}
 
+      <EventTooltip
+        ref={tooltipRef}
+        rootRef={rootRef}
+        scrollRef={scrollRef}
+        lines={navLanes}
+        gutterPx={LANE_TRACK_OFFSET_PX}
+        locale={locale}
+        t={translate}
+      />
+
       {/* #712 — « Éditer » ouvre `EventFormDrawer` via `TimelineEditHost`, monté HORS
           de `rootRef` (comme le toaster qui confirmera l'enregistrement, #621) : on
           quitte le plein écran d'abord, symétriquement à « Nouvel événement » (#602).
-          `EventDrawer` lui-même est DANS `rootRef`, donc peint en plein écran. */}
+          `EventDrawer` lui-même est DANS `rootRef`, donc peint en plein écran.
+          #600 — même chemin pour archiver (confirmation) et désarchiver (toast). */}
       <EventDrawer
         event={selected}
         locale={locale}
@@ -2277,6 +2327,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
             ? (event) => {
                 setSelected(null)
                 runOutsideFullscreen(() => onEditEvent(event))
+              }
+            : undefined
+        }
+        onSetArchived={
+          onSetArchived
+            ? (event, archived) => {
+                setSelected(null)
+                runOutsideFullscreen(() => onSetArchived(event, archived))
               }
             : undefined
         }

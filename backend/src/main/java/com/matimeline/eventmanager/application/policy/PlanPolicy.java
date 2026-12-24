@@ -6,18 +6,17 @@ import org.springframework.stereotype.Component;
 import com.matimeline.eventmanager.domain.models.User;
 
 /**
- * Politique de plan (issue #88) : décide si un utilisateur peut créer un événement de plus.
+ * Politique de plan (issue #88) : décide si un utilisateur peut avoir un événement actif de plus
+ * (création, désarchivage d'un événement, restauration d'un produit).
  * BR-EVE-011 couvre « actif = non archivé » et le quota.
  *
  * <p>Limites connues :
  * <ul>
  *   <li>Le mode hors-ligne (#76) n'existe pas encore. Quand il arrivera, ses créations devront
  *   passer par cette politique.</li>
- *   <li>Concurrence : le décompte est une lecture sans verrou, donc N créations simultanées
- *   peuvent dépasser le plafond de N-1. Accepté tant que la monétisation est désactivée, à
- *   traiter avant son activation.</li>
- *   <li>Désarchiver un événement ou restaurer un produit ne passe pas par la politique
- *   (hors périmètre de #88).</li>
+ *   <li>Concurrence : le décompte est une lecture sans verrou, donc N créations, désarchivages
+ *   ou restaurations simultanés peuvent dépasser le plafond. Accepté tant que la
+ *   monétisation est désactivée, à traiter avant son activation.</li>
  * </ul>
  */
 @Component
@@ -36,7 +35,7 @@ public class PlanPolicy {
     }
 
     /**
-     * @param activeCount nombre d'événements actifs déjà possédés AVANT la création.
+     * @param activeCount nombre d'événements actifs déjà possédés AVANT celui à ajouter.
      */
     public boolean canCreateEvent(User user, long activeCount) {
         if (!enabled || user == null) {

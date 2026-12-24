@@ -144,6 +144,7 @@
     "unarchiving": "Unarchiving…",
     "unarchiveError": "Unarchiving failed. Try again.",
     "unarchiveConflict": "This event was changed elsewhere. The data has been refreshed, try again.",
+    "unarchiveQuota": "You have reached the active event limit of your plan. Archive or delete another event, then try again.",
     "filter": {
       "label": "Filter events",
       "active": "Active",
@@ -222,7 +223,8 @@
     "confirming": "Unarchiving",
     "errors": {
       "notFound": "This product is no longer archived. The list has been refreshed.",
-      "generic": "Unarchiving failed. Try again."
+      "generic": "Unarchiving failed. Try again.",
+      "quota": "Unarchiving this product would exceed the active event limit of your plan. Archive or delete other events, then try again."
     }
   },
   "archiveDialog": {
@@ -231,6 +233,15 @@
     "reversible": "Nothing is deleted: you will find it again in the product’s “Archived” tab, where you can unarchive it.",
     "readOnly": "While it is archived, its fields become read-only — only unarchiving remains possible.",
     "cancel": "Cancel",
-    "confirm": "Archive"
+    "confirm": "Archive",
+    "confirming": "Archiving",
+    "errors": {
+      "forbidden": "Action denied: you are not allowed to change this event.",
+      "notFound": "This event no longer exists.",
+      "gone": "This event is no longer shown here: it was changed or deleted elsewhere.",
+      "conflict": "This event was changed elsewhere. The data has been refreshed, try again.",
+      "conflictStale": "This event was changed elsewhere. Reload the page, then try again.",
+      "generic": "Archiving failed. Try again."
+    }
   }
 }

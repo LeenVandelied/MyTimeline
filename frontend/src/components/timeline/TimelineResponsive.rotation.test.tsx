@@ -1,4 +1,4 @@
-import { render, screen, act } from '@testing-library/react'
+import { render, screen, act, fireEvent } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi, afterEach } from 'vitest'
@@ -275,6 +275,44 @@ describe('#328 — rotation portrait ↔ paysage et scroll horizontal', () => {
     })
     media.rotate(isLandscape)
     expect(scrollEl().scrollLeft).toBe(todayLeftPx + 180)
+  })
+})
+
+/** #671 — Le repli d'une catégorie vit au-dessus des variantes, comme le zoom et le défilement. */
+describe('#671 — rotation et catégorie repliée', () => {
+  let media: ReturnType<typeof mockMatchMedia> | null = null
+
+  afterEach(() => {
+    media?.restore()
+    media = null
+  })
+
+  const lanes = () => screen.queryAllByTestId('timeline-resource-title').map((el) => el.textContent)
+  /** Au-delà du plus long délai de la frise (400 ms) : un dépliage tardif se verrait. */
+  const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 500)))
+
+  it('portrait → paysage → portrait conserve la catégorie repliée', async () => {
+    media = mockMatchMedia(isPortrait)
+    renderResponsive()
+    expect(lanes()).toEqual(['Lait bio', 'Pain'])
+
+    const head = screen
+      .getAllByTestId('timeline-group-head')
+      .find((h) => h.getAttribute('data-category') === 'Frais')!
+    fireEvent.click(head)
+    expect(lanes(), 'Frais repliée en portrait').toEqual(['Pain'])
+
+    media.rotate(isLandscape)
+    expect(screen.getByTestId('timeline-mobile-landscape')).toBeInTheDocument()
+    expect(lanes(), 'toujours repliée en paysage').toEqual(['Pain'])
+    await settle()
+    expect(lanes(), 'toujours repliée en paysage, après délai').toEqual(['Pain'])
+
+    media.rotate(isPortrait)
+    expect(screen.getByTestId('timeline-mobile-portrait')).toBeInTheDocument()
+    expect(lanes(), 'toujours repliée au retour en portrait').toEqual(['Pain'])
+    await settle()
+    expect(lanes(), 'toujours repliée au retour, après délai').toEqual(['Pain'])
   })
 })
 

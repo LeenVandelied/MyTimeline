@@ -20,13 +20,14 @@ import { TimelineEditHost } from '@/components/timeline'
 import type { Resource } from '@/components/timeline'
 import { DEFAULT_RANGE_PAD_DAYS, type DateSpan } from '@/components/timeline/zoom'
 import { useProductsWithEvents } from '@/hooks/useProductsWithEvents'
-import { useSetEventArchived } from '@/hooks/useSetEventArchived'
+import { useSetEventArchived, type SetEventArchivedError } from '@/hooks/useSetEventArchived'
 import { useAuth } from '@/hooks/useAuth'
 import { useArchiveProduct, useIsProductArchivedHere } from '@/hooks/useArchiveProduct'
 import { useArchivedProductDetail } from '@/hooks/useArchivedProductDetail'
 import { HANDLES_FORBIDDEN_INLINE } from '@/services/inlineErrorHandling'
 import { mapToFullCalendarEvent, type Event, type FullCalendarEvent } from '@/types/event'
 import type { Product } from '@/types/product'
+import { isEventQuotaExceeded } from '@/types/api-error'
 import { isPastEvent } from './isPastEvent'
 import { formatEventSpan, formatSpan } from './eventSpan'
 import { ArchivedProductDetailView } from './ArchivedProductDetailView'
@@ -151,6 +152,7 @@ function ArchivedProductLookup({
 
 export function ProductDetailView({ productId }: ProductDetailViewProps) {
   const t = useTranslations('products.detail')
+  const tArchive = useTranslations('products.archiveDialog')
   const tToast = useTranslations('common.toast')
   const locale = useLocale()
   const openCreateEvent = useOpenCreateEvent()
@@ -200,7 +202,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
   const [unarchivingId, setUnarchivingId] = React.useState<string | null>(null)
   const [unarchiveError, setUnarchiveError] = React.useState<{
     id: string
-    kind: 'conflict' | 'generic'
+    kind: 'conflict' | 'conflictStale' | 'quota' | 'generic'
   } | null>(null)
 
   const setEventArchived = useSetEventArchived()
@@ -215,6 +217,18 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
         mapToFullCalendarEvent(event, product.name, product.category?.name ?? '', product.id),
       )
   }, [product, filter])
+
+  // #600 — la frise disparaît avec son dernier événement, et le focus avec elle. Un changement de
+  // filtre ou de produit la vide aussi, mais le focus y reste où la personne l'a mis.
+  const timelineTitleRef = React.useRef<HTMLHeadingElement>(null)
+  const timelineView = `${productId}:${filter}`
+  const seenRef = React.useRef({ view: timelineView, count: events.length })
+  React.useEffect(() => {
+    const seen = seenRef.current
+    seenRef.current = { view: timelineView, count: events.length }
+    if (seen.view !== timelineView || seen.count === 0 || events.length > 0) return
+    if (document.activeElement === document.body) timelineTitleRef.current?.focus()
+  }, [timelineView, events.length])
 
   // BR-EVE-011 — `active` est la SEULE source du compteur d'événements actifs :
   // indépendante du filtre de vue, un archivé n'y entre jamais.
@@ -272,6 +286,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
    * données (fait par le hook) pour que le re-clic reparte d'une version fraîche. La modale
    * comparative d'`EventEditForm` n'est PAS réutilisée ici : elle diffe champ par champ des
    * saisies utilisateur, alors que ce flux n'écrit qu'un booléen (aucun diff à arbitrer).
+   * #600 — sur un 404, le rafraîchissement retire la ligne : le message passe par un toast.
    */
   const handleUnarchive = async (event: Event) => {
     setUnarchiveError(null)
@@ -283,10 +298,14 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
         version: event.version ?? null,
       })
     } catch (error) {
-      setUnarchiveError({
-        id: event.id,
-        kind: httpStatusOf(error) === 409 ? 'conflict' : 'generic',
-      })
+      const status = httpStatusOf(error)
+      if (status === 404) {
+        toast.error(tArchive('errors.notFound'))
+        return
+      }
+      const conflict = (error as SetEventArchivedError).dataStale ? 'conflictStale' : 'conflict'
+      const other = isEventQuotaExceeded(error) ? 'quota' : 'generic'
+      setUnarchiveError({ id: event.id, kind: status === 409 ? conflict : other })
     } finally {
       setUnarchivingId(null)
     }
@@ -502,7 +521,11 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             (11 px maquette → plus bas palier du DS). `flex-wrap` : en `de` à 375 px,
             titre + plage avec années peuvent dépasser la carte → la plage passe dessous. */}
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h2 className="text-ink font-display min-w-0 text-sm font-semibold">
+          <h2
+            ref={timelineTitleRef}
+            tabIndex={-1}
+            className="text-ink font-display min-w-0 text-sm font-semibold"
+          >
             {t('timelineTitle')}
           </h2>
           {events.length > 0 && timelineRange && (
@@ -641,7 +664,11 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                     >
                       {unarchiveError.kind === 'conflict'
                         ? t('unarchiveConflict')
-                        : t('unarchiveError')}
+                        : unarchiveError.kind === 'conflictStale'
+                          ? tArchive('errors.conflictStale')
+                          : unarchiveError.kind === 'quota'
+                            ? t('unarchiveQuota')
+                            : t('unarchiveError')}
                     </p>
                   )}
                 </li>

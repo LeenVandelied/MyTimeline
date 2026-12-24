@@ -1,7 +1,13 @@
 import { renderHook, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider, MutationCache } from '@tanstack/react-query'
+import {
+  QueryClient,
+  QueryClientProvider,
+  QueryObserver,
+  MutationCache,
+  onlineManager,
+} from '@tanstack/react-query'
 import { useSetEventArchived } from './useSetEventArchived'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -52,7 +58,7 @@ describe('useSetEventArchived', () => {
 
     await result.current.mutateAsync({ id: 'evt-1', archived: false, version: 7 })
 
-    expect(setEventArchivedMock).toHaveBeenCalledWith('evt-1', false, 7)
+    expect(setEventArchivedMock).toHaveBeenCalledWith('evt-1', false, 7, undefined)
   })
 
   it('invalide products.all sur succès', async () => {
@@ -66,8 +72,11 @@ describe('useSetEventArchived', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.products.all })
   })
 
-  it('invalide products.all sur 409 (version périmée)', async () => {
-    setEventArchivedMock.mockRejectedValue({ response: { status: 409 } })
+  it.each([
+    [409, 'version périmée'],
+    [404, 'événement disparu'],
+  ])('invalide products.all sur %i (%s)', async (status) => {
+    setEventArchivedMock.mockRejectedValue({ response: { status } })
     const client = makeClient()
     const invalidateSpy = vi.spyOn(client, 'invalidateQueries')
     const { result } = renderHook(() => useSetEventArchived(), { wrapper: makeWrapper(client) })
@@ -89,5 +98,95 @@ describe('useSetEventArchived', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true))
     expect(invalidateSpy).not.toHaveBeenCalled()
+  })
+
+  describe('#600 — hors ligne et relecture après un conflit', () => {
+    afterEach(() => {
+      onlineManager.setOnline(true)
+      vi.useRealTimers()
+    })
+
+    /** Une vue affiche les produits ; `reread` est la réponse de la relecture. */
+    async function setupWithProducts(reread: () => Promise<unknown>) {
+      const client = makeClient()
+      const queryFn = vi.fn(reread).mockResolvedValueOnce([])
+      const queryKey = queryKeys.products.withEvents('user-1')
+      const unsubscribe = new QueryObserver(client, { queryKey, queryFn }).subscribe(() => {})
+      await waitFor(() => expect(client.getQueryData(queryKey)).toEqual([]))
+      const { result } = renderHook(() => useSetEventArchived(), { wrapper: makeWrapper(client) })
+      const settled = vi.fn()
+      const write = () =>
+        result.current.mutate(
+          { id: 'evt-1', archived: true, version: 1 },
+          { onError: (error) => settled(error) },
+        )
+      return { write, settled, queryFn, unsubscribe }
+    }
+
+    it('hors ligne : échoue aussitôt, rien ne part au retour du réseau', async () => {
+      setEventArchivedMock.mockRejectedValue(new Error('Network Error'))
+      onlineManager.setOnline(false)
+      const { result } = renderHook(() => useSetEventArchived(), {
+        wrapper: makeWrapper(makeClient()),
+      })
+
+      result.current.mutate({ id: 'evt-1', archived: true, version: 1 })
+
+      await waitFor(() => expect(result.current.isError).toBe(true))
+      onlineManager.setOnline(true)
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(setEventArchivedMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('409, relecture réussie : les données ne sont pas dites périmées', async () => {
+      setEventArchivedMock.mockRejectedValue({ response: { status: 409 } })
+      const { write, settled, queryFn, unsubscribe } = await setupWithProducts(async () => [])
+
+      write()
+
+      await waitFor(() => expect(settled).toHaveBeenCalledTimes(1))
+      expect(queryFn).toHaveBeenCalledTimes(2)
+      expect(settled.mock.calls[0][0]).toMatchObject({ dataStale: false })
+      unsubscribe()
+    })
+
+    it('409, relecture en échec : les données sont dites périmées', async () => {
+      setEventArchivedMock.mockRejectedValue({ response: { status: 409 } })
+      const { write, settled, unsubscribe } = await setupWithProducts(() =>
+        Promise.reject(new Error('Network Error')),
+      )
+
+      write()
+
+      await waitFor(() => expect(settled).toHaveBeenCalledTimes(1))
+      expect(settled.mock.calls[0][0]).toMatchObject({ dataStale: true })
+      unsubscribe()
+    })
+
+    it('409 après avoir quitté la page : rien n’est relu, les données sont dites périmées', async () => {
+      setEventArchivedMock.mockRejectedValue({ response: { status: 409 } })
+      const { write, settled, unsubscribe } = await setupWithProducts(async () => [])
+      unsubscribe()
+
+      write()
+
+      await waitFor(() => expect(settled).toHaveBeenCalledTimes(1))
+      expect(settled.mock.calls[0][0]).toMatchObject({ dataStale: true })
+    })
+
+    it.each([409, 404])('%i, relecture sans réponse : l’attente est bornée', async (status) => {
+      setEventArchivedMock.mockRejectedValue({ response: { status } })
+      const { write, settled, unsubscribe } = await setupWithProducts(() => new Promise(() => {}))
+      vi.useFakeTimers()
+
+      write()
+      await vi.advanceTimersByTimeAsync(1_000)
+      expect(settled, 'la relecture a sa chance').not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(9_000)
+
+      expect(settled).toHaveBeenCalledTimes(1)
+      expect(settled.mock.calls[0][0]).toMatchObject({ dataStale: true })
+      unsubscribe()
+    })
   })
 })

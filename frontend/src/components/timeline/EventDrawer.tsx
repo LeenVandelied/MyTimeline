@@ -1,10 +1,11 @@
 'use client'
 
 import React, { useRef } from 'react'
-import { Pencil, X } from 'lucide-react'
+import { Archive, ArchiveRestore, Pencil, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { PositionedEvent } from './zoom'
 import { useFocusTrap } from './useFocusTrap'
+import { getEventDetails } from './event-details'
 import { parseLocalDate, toLocalIsoDate } from '@/lib/date-iso'
 
 /**
@@ -20,6 +21,9 @@ import { parseLocalDate, toLocalIsoDate } from '@/lib/date-iso'
  * #absorb (gap A) — affordance « Éditer » optionnelle : quand `onEdit` est câblé
  * (via `TimelineEditHost`), un bouton ouvre `EventEditForm` pré-rempli. Sans `onEdit`
  * (usage lecture seule historique), le bouton n'est pas rendu → aucune régression.
+ *
+ * #600 — fiche complète (durée et récurrence, mêmes textes que la bulle) et action secondaire
+ * Archiver ou Désarchiver selon l'état de l'événement, rendue seulement avec `onSetArchived`.
  */
 export interface EventDrawerProps {
   event: PositionedEvent | null
@@ -27,9 +31,17 @@ export interface EventDrawerProps {
   onClose: () => void
   /** #absorb — ouvre l'édition de l'event (mount `EventEditForm` côté parent). */
   onEdit?: (event: PositionedEvent) => void
+  /** #600 — archive (`true`) ou désarchive (`false`) l'event ; le parent confirme et écrit. */
+  onSetArchived?: (event: PositionedEvent, archived: boolean) => void
 }
 
-export const EventDrawer: React.FC<EventDrawerProps> = ({ event, locale, onClose, onEdit }) => {
+export const EventDrawer: React.FC<EventDrawerProps> = ({
+  event,
+  locale,
+  onClose,
+  onEdit,
+  onSetArchived,
+}) => {
   const t = useTranslations()
   const panelRef = useRef<HTMLDivElement>(null)
 
@@ -39,11 +51,10 @@ export const EventDrawer: React.FC<EventDrawerProps> = ({ event, locale, onClose
 
   if (!event) return null
 
-  const fmt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
   const startDate = parseLocalDate(event.start)
   const endDate = parseLocalDate(event.end || event.start)
-  const startLabel = fmt.format(startDate)
-  const endLabel = fmt.format(endDate)
+  const details = getEventDetails(event, locale, t)
+  const archived = event.extendedProps.archived === true
   const statusLabel = t(`dashboard.timeline.status.${event.status}`)
 
   return (
@@ -88,7 +99,7 @@ export const EventDrawer: React.FC<EventDrawerProps> = ({ event, locale, onClose
               className="mt-drawer__v mt-date--long"
               dateTime={toLocalIsoDate(startDate) ?? undefined}
             >
-              {startLabel}
+              {details.start}
             </time>
           </div>
           <div className="mt-drawer__row">
@@ -97,25 +108,54 @@ export const EventDrawer: React.FC<EventDrawerProps> = ({ event, locale, onClose
               className="mt-drawer__v mt-date--long"
               dateTime={toLocalIsoDate(endDate) ?? undefined}
             >
-              {endLabel}
+              {details.end}
             </time>
           </div>
+          {details.duration && (
+            <div className="mt-drawer__row">
+              <span className="mt-drawer__k">{t('dashboard.timeline.drawer.duration')}</span>
+              <span className="mt-drawer__v">{details.duration}</span>
+            </div>
+          )}
+          {details.recurrence && (
+            <div className="mt-drawer__row">
+              <span className="mt-drawer__k">{t('dashboard.timeline.drawer.recurrence')}</span>
+              <span className="mt-drawer__v">{details.recurrence}</span>
+            </div>
+          )}
           <div className="mt-drawer__row">
             <span className="mt-drawer__k">{t('dashboard.timeline.drawer.status')}</span>
             <span className="mt-drawer__v">{statusLabel}</span>
           </div>
         </div>
-        {onEdit && (
+        {(onEdit || onSetArchived) && (
           <div className="mt-drawer__footer">
-            <button
-              type="button"
-              className="mt-drawer__action"
-              onClick={() => onEdit(event)}
-              data-testid="event-drawer-edit"
-            >
-              <Pencil size={16} strokeWidth={1.5} aria-hidden="true" />
-              {t('common.buttons.edit')}
-            </button>
+            {onSetArchived && (
+              <button
+                type="button"
+                className="mt-drawer__action mt-drawer__action--secondary"
+                onClick={() => onSetArchived(event, !archived)}
+                data-testid={archived ? 'event-drawer-unarchive' : 'event-drawer-archive'}
+              >
+                {archived ? (
+                  <ArchiveRestore size={16} strokeWidth={1.5} aria-hidden="true" />
+                ) : (
+                  <Archive size={16} strokeWidth={1.5} aria-hidden="true" />
+                )}
+                {archived ? t('products.detail.unarchive') : t('products.detail.archive')}
+              </button>
+            )}
+            {onEdit && (
+              <button
+                type="button"
+                className="mt-drawer__action"
+                onClick={() => onEdit(event)}
+                data-testid="event-drawer-edit"
+              >
+                <Pencil size={16} strokeWidth={1.5} aria-hidden="true" />
+                {t('common.buttons.edit')}
+              </button>
+            )}
           </div>
         )}
       </div>

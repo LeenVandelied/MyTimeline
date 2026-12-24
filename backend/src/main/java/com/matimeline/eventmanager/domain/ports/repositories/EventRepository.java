@@ -65,4 +65,10 @@ public interface EventRepository {
    * archivé ; un récurrent compte pour un). L'appartenance passe par product_id -> products.user_id.
    */
   long countActiveByUserId(UUID userId);
+
+  /**
+   * Nombre d'événements non archivés du produit ARCHIVÉ {@code productId} de {@code userId}, ceux
+   * que sa restauration rendrait actifs. 0 pour un produit inconnu, actif ou d'autrui.
+   */
+  long countActiveByArchivedProductIdAndUserId(UUID productId, UUID userId);
 }

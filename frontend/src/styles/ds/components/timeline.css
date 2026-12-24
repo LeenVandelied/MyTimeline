@@ -191,7 +191,11 @@
 /* Conteneur scrollable de la frise (règle sticky + lanes partagent le scroll). */
 .mt-tlv{position:relative; display:flex; flex-direction:column; width:100%; border:1px solid var(--color-rule); border-radius:var(--radius-md); background:var(--color-surface); overflow:hidden;}
 .mt-tlv__toolbar{display:flex; align-items:center; gap:12px; padding:8px 12px; border-bottom:1px solid var(--color-rule); background:var(--color-surface-2); flex-wrap:wrap;}
-.mt-tlv__scroll{position:relative; overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth;}
+/* #598 — la frise se tire à la souris (`useTimelinePan`) : main ouverte sur le fond, les
+   événements et les titres gardent leur `cursor:pointer`. Sans sélection de texte, sinon le
+   glissement surlignerait les libellés. Pendant le glissement, main fermée partout. */
+.mt-tlv__scroll{position:relative; overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; cursor:grab; -webkit-user-select:none; user-select:none;}
+.mt-tlv__scroll[data-panning="true"], .mt-tlv__scroll[data-panning="true"] *{cursor:grabbing;}
 @media (prefers-reduced-motion:reduce){ .mt-tlv__scroll{scroll-behavior:auto;} }
 /* Rail interne à largeur = totalDays * dayWidth (échelle du zoom). */
 .mt-tlv__rail{position:relative;}
@@ -373,9 +377,10 @@
      de focus entoure toute la cible. `overflow:visible` : le pin ne doit pas être
      rogné par la troncature héritée de la barre.
    - Libellé borné à la place que l'empilage lui RÉSERVE (#746, `--mt-label-max` posée
-     en ligne = emprise estimée − 11 px, `label-reserve.ts`), ellipse au-delà + `title`
-     = titre complet : il ne se peint plus sur l'occurrence suivante de sa rangée.
-     Repli 240 px (plafond historique) si la variable est absente. */
+     en ligne = emprise estimée − 11 px, `label-reserve.ts`), ellipse au-delà + titre
+     complet au survol (`title` au téléphone, bulle #599 au bureau) : il ne se peint plus
+     sur l'occurrence suivante de sa rangée. Repli 240 px (plafond historique) si la
+     variable est absente. */
 .mt-tlv__evt--pin{top:var(--mt-row-y, 0px); height:44px; min-width:44px; padding:0; gap:6px; border-radius:var(--radius-sm); background:transparent; color:var(--color-ink); box-shadow:none; overflow:visible;}
 .mt-tlv__evt--pin:hover{box-shadow:none; filter:none;}
 .mt-tlv__evt--pin:hover .mt-evt-pin{box-shadow:var(--shadow-md);}
@@ -454,6 +459,15 @@
    ligne par `EventPill`, repli 240 px) et coupée par ellipse : bloc + `line-height`
    plutôt que flex, car `text-overflow` ne s'applique pas au texte d'un conteneur flex. */
 .mt-tlv__evt-outside{position:absolute; top:calc(9px + var(--mt-row-y, 0px)); box-sizing:border-box; display:block; height:26px; line-height:26px; max-width:var(--mt-label-max, 240px); padding:0 4px; overflow:hidden; text-overflow:ellipsis; font-size:12px; font-weight:var(--weight-semibold); color:var(--color-ink); white-space:nowrap; pointer-events:none;}
+/* #599 — sur la frise, son survol ouvre la bulle de l'événement (la page d'accueil réutilise la
+   classe sans bulle, d'où le sélecteur borné à la lane). */
+.mt-tlv__lane > .mt-tlv__evt-outside{pointer-events:auto;}
+
+/* #599 — bulle des événements, style de `.mt-tooltip__pop`. `fixed`, posée par `useEventTooltip` :
+   `.mt-tlv` et `.mt-tlv__scroll` couperaient une boîte absolue. Un nom long passe à la ligne. */
+.mt-tlv__tip{position:fixed; z-index:var(--z-popover); box-sizing:border-box; width:max-content; max-width:min(280px, calc(100vw - var(--space-4))); padding:var(--space-2) var(--space-3); border-radius:var(--radius-md); background:var(--color-ink); color:var(--color-surface); box-shadow:var(--shadow-md); font-size:11.5px; line-height:1.45; overflow-wrap:anywhere;}
+.mt-tlv__tip-title{font-weight:var(--weight-semibold);}
+.mt-tlv__tip-meta{color:color-mix(in srgb, var(--color-surface) 70%, transparent);}
 
 /* Minimap waveform : barres de densité + fenêtre draggable focusable. */
 .mt-minimap__bar--filled{background:var(--color-accent);}
@@ -496,9 +510,12 @@
 .mt-drawer__close:focus-visible{outline:2px solid var(--color-focus); outline-offset:2px;}
 /* #absorb (gap A) — pied du drawer + bouton « Éditer » (ouvre EventEditForm). Tokens DS,
    theme clair+sombre via var(). Hitbox >= 44px (min-height). */
-.mt-drawer__footer{padding:var(--space-4) var(--space-5); border-top:1px solid var(--color-rule); display:flex; justify-content:flex-end;}
+.mt-drawer__footer{padding:var(--space-4) var(--space-5); border-top:1px solid var(--color-rule); display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--space-2);}
 .mt-drawer__action{display:inline-flex; align-items:center; gap:var(--space-2); min-height:44px; padding:0 var(--space-4); background:var(--color-accent); color:var(--color-accent-ink); border:none; border-radius:var(--radius-md); font-family:var(--font-ui); font-size:14px; font-weight:500; cursor:pointer;}
 .mt-drawer__action:hover{background:var(--color-accent-hover);}
+/* #600 — action secondaire (Archiver, Désarchiver) : contour, « Modifier » reste pleine. */
+.mt-drawer__action--secondary{background:none; color:var(--color-ink); border:1px solid var(--color-rule-emphasis);}
+.mt-drawer__action--secondary:hover{background:var(--color-accent-soft);}
 .mt-drawer__action:focus-visible{outline:2px solid var(--color-focus); outline-offset:2px;}
 
 /* #300 — VARIANTE « formulaire » du drawer (création d'événement, handoff §6).
@@ -798,17 +815,34 @@
 
 /* En-tête de catégorie. #601 — la RANGÉE (pleine largeur du rail) n'est plus
    sticky : une boîte sticky aussi large que son conteneur ne glisse pas, le
-   libellé sortait de l'écran au défilement. C'est la CELLULE qui l'est. La
-   rangée garde padding, fond et filets (hauteur mesurée par la virtualisation,
-   inchangée : la pastille 8 px tient dans l'interligne du texte 9 px). */
-.mt-tlm__group-head{display:flex; align-items:center; padding:var(--space-1) 0; background:var(--color-surface-2); border-top:1px solid var(--color-rule); border-bottom:1px solid var(--color-rule); font-family:var(--font-mono); font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:var(--color-ink-muted);}
+   libellé sortait de l'écran au défilement. C'est la CELLULE qui l'est.
+   #671 — la rangée est le bouton de repli : 44 px (cible tactile), filets compris,
+   en portrait comme en paysage, pliée comme dépliée (hauteur mesurée par la
+   virtualisation). NON positionnée : elle recouvrirait sinon ce qui dépasse sous
+   la dernière lane de la catégorie du dessus.
+   LIMITE : les zones tactiles des événements voisins débordent sur la rangée. Zone qui
+   réagit, mesurée au pas de 0,1 px (`sprint-671-mobile-collapse`) : 43,1 px au nom, sans
+   événement voisin ; entre deux événements, 33,1 à 33,5 px en paysage et 42,6 à 43 px en
+   portrait. Sur une position fractionnaire de la rangée : 43,1, 33,1 et 42,6 px. */
+.mt-tlm__group-head{display:flex; align-items:stretch; box-sizing:border-box; width:100%; height:var(--space-11); margin:0; padding:0; background:var(--color-surface-2); border:0; border-top:1px solid var(--color-rule); border-bottom:1px solid var(--color-rule); font-family:var(--font-mono); font-size:9px; letter-spacing:.08em; text-align:left; text-transform:uppercase; color:var(--color-ink-muted); cursor:pointer;}
+/* Focus porté par la cellule sticky, même raison que `.mt-tlv__group-head`. */
+.mt-tlm__group-head:focus-visible{outline:2px solid transparent; outline-offset:-2px;}
+.mt-tlm__group-head:focus-visible .mt-tlm__group-cell{outline:2px solid var(--color-focus); outline-offset:-2px;}
 /* Cellule sticky : largeur du contenu, bornée pour qu'un nom long ne pousse pas
    le compteur hors de l'écran (ellipsis sur le libellé). Fond de la rangée :
-   les lanes passent sous elle au défilement. */
-.mt-tlm__group-cell{position:-webkit-sticky; position:sticky; left:0; z-index:calc(var(--z-sticky) + 1); display:inline-flex; align-items:center; gap:6px; min-width:0; max-width:min(100%, 80vw); padding:0 var(--space-3); background:var(--color-surface-2);}
+   les traits du résumé passent sous elle au défilement. */
+.mt-tlm__group-cell{position:-webkit-sticky; position:sticky; left:0; z-index:calc(var(--z-sticky) + 1); display:inline-flex; flex:0 0 auto; align-items:center; gap:6px; box-sizing:border-box; min-width:0; max-width:min(100%, 80vw); padding:0 var(--space-2); background:var(--color-surface-2);}
+/* Repliée : la cellule prend la largeur de la gouttière, le nom se tronque et ne
+   couvre pas les traits. */
+.mt-tlm__group-head[aria-expanded="false"] .mt-tlm__group-cell{width:var(--lane-header-w-m); border-right:1px solid var(--color-rule);}
+/* Résumé plié : la piste, à droite de la cellule. Son bord gauche est donc déjà
+   l'origine des événements : les traits, partagés avec le bureau, n'ont pas de
+   gouttière à ajouter. */
+.mt-tlm__group-summary{position:relative; flex:1 1 auto; min-width:0; pointer-events:none;}
+.mt-tlm__group-summary > .mt-tlv__group-bar{margin-left:0;}
 /* Pastille — même règle de repli que `.mt-tlv__group-swatch` (DEC-S85-006). */
 .mt-tlm__group-swatch{flex:0 0 auto; box-sizing:border-box; width:8px; height:8px; border-radius:2px; border:1px solid var(--color-rule-strong); background:transparent;}
-.mt-tlm__group-label{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mt-tlm__group-label{flex:0 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .mt-tlm__group-count{flex:0 0 auto; letter-spacing:0;}
 
 /* Lane compacte : densité réduite mais hauteur >= 44px (contrainte a11y PRIME
@@ -1081,7 +1115,6 @@
 /* #595 — fantôme de durée à la hauteur des barres paysage (24 px), centré sur la lane. */
 .mt-tlm--landscape .mt-tlm__ghost{top:calc(50% - 12px); height:24px;}
 .mt-tlm--landscape .mt-tlm__lane-label{font-size:10px;}
-.mt-tlm--landscape .mt-tlm__group-head{padding-top:2px; padding-bottom:2px;}
 
 /* Toggle minimap masquable : interactif → focus ring + état aria-pressed.
    #352 — bascule 44×44 à ICÔNE SEULE : son `background:surface` sur une toolbar

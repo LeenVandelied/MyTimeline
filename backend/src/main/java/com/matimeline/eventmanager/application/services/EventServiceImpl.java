@@ -50,13 +50,8 @@ public class EventServiceImpl implements EventService {
         Product product = productRepository.findDomainProductById(command.productId())
             .orElseThrow(() -> new ProductNotFoundException(command.productId()));
 
-        // #88 : quota consulté avant tout enregistrement. Le propriétaire vient du produit
-        // (palier hydraté par ProductRepositoryJpaImpl). Sans propriétaire, rien à plafonner.
-        User owner = product.getUser();
-        if (owner != null
-                && !planPolicy.canCreateEvent(owner, eventRepository.countActiveByUserId(owner.getId()))) {
-            throw new EventQuotaExceededException(owner.getId());
-        }
+        // #88 : quota consulté avant tout enregistrement.
+        checkEventQuota(product);
 
         // BR-EVE-002 : type ∈ {duration, single} validé côté appli -> 422 propre, plutôt
         // que de laisser la contrainte DB ck_events_type lever une violation masquée en 401.
@@ -99,6 +94,13 @@ public class EventServiceImpl implements EventService {
             .orElseThrow(() -> new EventNotFoundException(id));
 
         checkOptimisticVersion(event, command);
+
+        // Désarchiver rend un événement actif de plus. Un produit archivé est introuvable ici :
+        // ses événements ne comptent pas, la restauration applique le plafond.
+        if (event.isArchived() && Boolean.FALSE.equals(command.archived())) {
+            productRepository.findDomainProductById(event.getProductId())
+                    .ifPresent(this::checkEventQuota);
+        }
 
         // Préserve le lien produit existant (la commande ne porte pas productId).
         UUID originalProductId = event.getProductId();
@@ -213,6 +215,16 @@ public class EventServiceImpl implements EventService {
         event.setProduct(originalProductId);
 
         return eventRepository.save(event);
+    }
+
+    // Le propriétaire vient du produit (palier hydraté par ProductRepositoryJpaImpl).
+    // Sans propriétaire, rien à plafonner.
+    private void checkEventQuota(Product product) {
+        User owner = product.getUser();
+        if (owner != null
+                && !planPolicy.canCreateEvent(owner, eventRepository.countActiveByUserId(owner.getId()))) {
+            throw new EventQuotaExceededException(owner.getId());
+        }
     }
 
     // #absorb (BR-EVE-015) — CHECK OPTIMISTE DÉTERMINISTE. Le repo recharge l'entité

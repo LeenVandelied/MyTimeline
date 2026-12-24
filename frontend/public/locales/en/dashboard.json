@@ -101,6 +101,8 @@
       "category": "Category",
       "start": "Start",
       "end": "End",
+      "duration": "Duration",
+      "recurrence": "Recurrence",
       "status": "Status"
     },
     "help": {
@@ -143,6 +145,12 @@
       "nothingToFit": "No events displayed: nothing to fit.",
       "maxZoom": "Maximum zoom reached.",
       "minZoom": "Minimum zoom reached."
+    },
+    "duration": {
+      "days": "{value, plural, one {# day} other {# days}}",
+      "weeks": "{value, plural, one {# week} other {# weeks}}",
+      "months": "{value, plural, one {# month} other {# months}}",
+      "years": "{value, plural, one {# year} other {# years}}"
     },
     "recurrence": {
       "week": "recurring weekly",

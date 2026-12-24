@@ -6,6 +6,7 @@
 export const CATEGORY_IN_USE = 'category_in_use'
 export const CATEGORY_REASSIGN_TARGET_INVALID = 'category_reassign_target_invalid'
 export const CATEGORY_NAME_CONFLICT = 'category_name_conflict'
+export const EVENT_QUOTA_EXCEEDED = 'event_quota_exceeded'
 
 /** Codes de refus 409 propres aux catégories (un code par cause). */
 export type CategoryErrorCode =
@@ -21,7 +22,7 @@ export type GenericErrorCode =
   | 'unauthorized'
   | 'conflict'
   | 'bad_request'
-  | 'event_quota_exceeded'
+  | typeof EVENT_QUOTA_EXCEEDED
   | 'internal_error'
 
 export type ApiErrorCode = CategoryErrorCode | GenericErrorCode
@@ -44,4 +45,10 @@ export function apiErrorCodeOf(error: unknown): ApiErrorCode | undefined {
     if (typeof code === 'string') return code as ApiErrorCode
   }
   return undefined
+}
+
+/** Refus de la limite d'événements actifs de la formule : un 402 sans ce code reste générique. */
+export function isEventQuotaExceeded(error: unknown): boolean {
+  const status = (error as { response?: { status?: unknown } } | null | undefined)?.response?.status
+  return status === 402 && apiErrorCodeOf(error) === EVENT_QUOTA_EXCEEDED
 }

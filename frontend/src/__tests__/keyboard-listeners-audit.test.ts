@@ -32,6 +32,12 @@ const AUDIT: Record<string, Audit> = {
     reason:
       'Raccourcis et Échap de la frise : suspendus sous un dialogue, un menu ou une liste ouverts hors de la frise (isOverlayLayerOpen).',
   },
+  'src/components/timeline/useEventTooltip.ts': {
+    count: 1,
+    verdict: 'not-concerned',
+    reason:
+      'Note la dernière touche (navigation ou non) pour la bulle des événements : aucune action, rien à suspendre sous une couche ouverte.',
+  },
   'src/components/timeline/TimelineBottomSheet.tsx': {
     count: 1,
     verdict: 'concerned',

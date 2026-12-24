@@ -208,10 +208,25 @@ public class ProductServiceImpl implements ProductService {
      * produit archivé est introuvable par {@code findDomainProductById} (@SQLRestriction).
      * Il est porté par le WHERE de l'UPDATE natif (id + user_id + archived = true) ; 0 ligne
      * = 404 uniforme (BR-PRO-011).
+     *
+     * <p>Les événements actifs du produit redeviennent comptés : au-delà du plafond de la formule,
+     * la restauration est refusée en bloc. Le décompte est scopé par propriétaire, donc le produit
+     * d'autrui ne répond jamais 402.
      */
     @Override
     @Transactional
     public void restoreProduct(UUID productId, UUID userId) {
+        long restoring = eventRepository.countActiveByArchivedProductIdAndUserId(productId, userId);
+        if (restoring > 0) {
+            // Lu par le port utilisateur, qui pose le palier.
+            User user = userRepository.findDomainUserById(userId)
+                    .orElseThrow(() -> new UserNotFoundException(userId));
+            long owned = eventRepository.countActiveByUserId(userId);
+            if (!planPolicy.canCreateEvent(user, owned + restoring - 1)) {
+                throw new EventQuotaExceededException(userId);
+            }
+        }
+
         int restored = productRepository.restoreArchivedByIdAndUserId(productId, userId);
         if (restored == 0) {
             throw new ProductNotFoundException(productId);

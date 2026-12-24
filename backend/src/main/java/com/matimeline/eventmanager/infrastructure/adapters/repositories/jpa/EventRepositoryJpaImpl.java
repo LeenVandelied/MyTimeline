@@ -175,6 +175,19 @@ public class EventRepositoryJpaImpl
             .getSingleResult();
     }
 
+    // SQL NATIF : le @SQLRestriction de ProductEntity masque les produits archivés en JPQL.
+    @Override
+    public long countActiveByArchivedProductIdAndUserId(UUID productId, UUID userId) {
+        return ((Number) entityManager
+            .createNativeQuery(
+                "SELECT COUNT(*) FROM events e JOIN products p ON p.id = e.product_id "
+                + "WHERE p.id = :pid AND p.user_id = :uid AND p.archived = true AND e.archived = false")
+            .setParameter("pid", productId)
+            .setParameter("uid", userId)
+            .getSingleResult())
+            .longValue();
+    }
+
     @Override
     public Optional<Event> findEventById(UUID id) {
         Optional<EventEntity> optionalEntity = super.findById(id);

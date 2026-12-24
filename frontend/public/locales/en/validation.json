@@ -31,6 +31,7 @@
     "colorInvalid": "Invalid color (hexadecimal format expected, e.g. #3B82F6)",
     "submitError": "An error occurred while saving, please try again.",
     "forbidden": "Update denied: you are not allowed to edit this event.",
+    "quota": "You have reached the active event limit of your plan. Archive or delete another event, then try again.",
     "conflict": "This event was modified in the meantime. Reload to see the latest version."
   }
 }

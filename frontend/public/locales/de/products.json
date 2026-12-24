@@ -144,6 +144,7 @@
     "unarchiving": "Wird wiederhergestellt…",
     "unarchiveError": "Wiederherstellen fehlgeschlagen. Bitte erneut versuchen.",
     "unarchiveConflict": "Dieses Ereignis wurde anderswo geändert. Die Daten wurden aktualisiert, bitte erneut versuchen.",
+    "unarchiveQuota": "Du hast das Limit für aktive Ereignisse deines Tarifs erreicht. Archiviere oder lösche ein anderes Ereignis und versuche es dann erneut.",
     "filter": {
       "label": "Ereignisse filtern",
       "active": "Aktiv",
@@ -222,7 +223,8 @@
     "confirming": "Wird wiederhergestellt",
     "errors": {
       "notFound": "Dieses Produkt ist nicht mehr archiviert. Die Liste wurde aktualisiert.",
-      "generic": "Wiederherstellen fehlgeschlagen. Versuche es erneut."
+      "generic": "Wiederherstellen fehlgeschlagen. Versuche es erneut.",
+      "quota": "Das Wiederherstellen dieses Produkts würde das Limit für aktive Ereignisse deines Tarifs überschreiten. Archiviere oder lösche andere Ereignisse und versuche es dann erneut."
     }
   },
   "archiveDialog": {
@@ -231,6 +233,15 @@
     "reversible": "Es wird nichts gelöscht: Du findest es im Reiter „Archiviert“ des Produkts wieder und kannst es dort wiederherstellen.",
     "readOnly": "Solange es archiviert ist, sind seine Felder schreibgeschützt – nur das Wiederherstellen bleibt möglich.",
     "cancel": "Abbrechen",
-    "confirm": "Archivieren"
+    "confirm": "Archivieren",
+    "confirming": "Wird archiviert",
+    "errors": {
+      "forbidden": "Aktion verweigert: Du bist nicht berechtigt, dieses Ereignis zu ändern.",
+      "notFound": "Dieses Ereignis existiert nicht mehr.",
+      "gone": "Dieses Ereignis wird hier nicht mehr angezeigt: Es wurde anderswo geändert oder gelöscht.",
+      "conflict": "Dieses Ereignis wurde anderswo geändert. Die Daten wurden aktualisiert, bitte erneut versuchen.",
+      "conflictStale": "Dieses Ereignis wurde anderswo geändert. Lade die Seite neu und versuche es erneut.",
+      "generic": "Archivieren fehlgeschlagen. Bitte erneut versuchen."
+    }
   }
 }

@@ -144,6 +144,7 @@
     "unarchiving": "Desarchivando…",
     "unarchiveError": "No se pudo desarchivar. Inténtalo de nuevo.",
     "unarchiveConflict": "Este evento se modificó en otro lugar. Los datos se han actualizado, inténtalo de nuevo.",
+    "unarchiveQuota": "Has alcanzado el límite de eventos activos de tu plan. Archiva o elimina otro evento y vuelve a intentarlo.",
     "filter": {
       "label": "Filtrar eventos",
       "active": "Activos",
@@ -222,7 +223,8 @@
     "confirming": "Desarchivando",
     "errors": {
       "notFound": "Este producto ya no está archivado. La lista se ha actualizado.",
-      "generic": "No se pudo desarchivar. Inténtalo de nuevo."
+      "generic": "No se pudo desarchivar. Inténtalo de nuevo.",
+      "quota": "Desarchivar este producto superaría el límite de eventos activos de tu plan. Archiva o elimina otros eventos y vuelve a intentarlo."
     }
   },
   "archiveDialog": {
@@ -231,6 +233,15 @@
     "reversible": "No se elimina nada: lo encontrarás en la pestaña «Archivados» del producto, donde podrás desarchivarlo.",
     "readOnly": "Mientras esté archivado, sus campos pasan a solo lectura: solo se podrá desarchivar.",
     "cancel": "Cancelar",
-    "confirm": "Archivar"
+    "confirm": "Archivar",
+    "confirming": "Archivando",
+    "errors": {
+      "forbidden": "Acción denegada: no tienes permiso para modificar este evento.",
+      "notFound": "Este evento ya no existe.",
+      "gone": "Este evento ya no se muestra aquí: se modificó o se eliminó en otro lugar.",
+      "conflict": "Este evento se modificó en otro lugar. Los datos se han actualizado, inténtalo de nuevo.",
+      "conflictStale": "Este evento se modificó en otro lugar. Recarga la página y vuelve a intentarlo.",
+      "generic": "No se pudo archivar. Inténtalo de nuevo."
+    }
   }
 }

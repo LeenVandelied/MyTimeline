@@ -54,6 +54,9 @@ export interface TimelineResponsiveProps extends TimelineViewProps {
 export const TimelineResponsive: React.FC<TimelineResponsiveProps> = ({
   onEditEvent,
   onDeleteEvent,
+  // #600 — frise DESKTOP seulement : sur téléphone, on archive par le formulaire de modification.
+  onSetArchived,
+  focusRef,
   // #592 (DEC-S85-004/005) — le contexte d'écran ne concerne que la frise
   // DESKTOP, sauf le bouton « Aujourd'hui » (#727) que les variantes mobiles
   // réservent aussi à `screen`.
@@ -136,6 +139,8 @@ export const TimelineResponsive: React.FC<TimelineResponsiveProps> = ({
       {...props}
       layout={layout}
       onEditEvent={onEditEvent}
+      onSetArchived={onSetArchived}
+      focusRef={focusRef}
       onVisibleRangeChange={onVisibleRangeChange}
       rangePadDays={rangePadDays}
     />
