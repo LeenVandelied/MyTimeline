@@ -18,6 +18,7 @@ import { useDeleteCategory } from '@/hooks/useDeleteCategory'
 import { useAuth } from '@/hooks/useAuth'
 import { useProductsWithEvents } from '@/hooks/useProductsWithEvents'
 import { useAssignProductCategory } from '@/hooks/useAssignProductCategory'
+import { useFocusAfterRemoval } from '@/hooks/useFocusAfterRemoval'
 import { HANDLES_FORBIDDEN_INLINE } from '@/services/inlineErrorHandling'
 import type { Category } from '@/types/category'
 import type { Product } from '@/types/product'
@@ -56,6 +57,8 @@ export interface CategoriesViewProps {
   /** #719 — le compteur d'archivés d'une catégorie ouvre l'onglet Archivés filtré sur elle. */
   onShowArchived?: (categoryId: string) => void
 }
+
+const cardDomId = (categoryId: string) => `categories-card-${categoryId}`
 
 export function CategoriesView({ onShowArchived }: CategoriesViewProps = {}) {
   const t = useTranslations('products.categories')
@@ -147,12 +150,15 @@ export function CategoriesView({ onShowArchived }: CategoriesViewProps = {}) {
   }, [hasCategories])
   const [editCategory, setEditCategory] = React.useState<Category | null>(null)
   const [deleteCategoryState, setDeleteCategoryState] = React.useState<Category | null>(null)
+  const { armFocus, onCloseAutoFocus } = useFocusAfterRemoval(cardDomId, newButtonRef)
 
   const handleDeleteConfirm = async (reassignToCategoryId?: string) => {
     if (!deleteCategoryState) throw new Error('catégorie manquante')
     // useMutation → invalide categories.all + products.all onSuccess (#245).
     // mutateAsync REJETTE en cas d'erreur pour l'affichage inline du dialog (#65).
     await deleteMutation.mutateAsync({ id: deleteCategoryState.id, reassignToCategoryId })
+    // #857 : `categories` est celui du rendu où l'on a confirmé, catégorie supprimée comprise.
+    armFocus(categories, deleteCategoryState.id)
     setDeleteCategoryState(null)
   }
 
@@ -241,6 +247,7 @@ export function CategoriesView({ onShowArchived }: CategoriesViewProps = {}) {
             return (
               <li key={category.id}>
                 <div
+                  id={cardDomId(category.id)}
                   role="button"
                   tabIndex={0}
                   aria-label={t('openEdit', { name: category.name })}
@@ -417,6 +424,8 @@ export function CategoriesView({ onShowArchived }: CategoriesViewProps = {}) {
           linkedProductsCount={linkedCountOf(editCategory)}
           activeProductsCount={editCategory.productCount ?? 0}
           archivedProductsCount={editCategory.archivedProductCount ?? 0}
+          onDeleted={() => armFocus(categories, editCategory.id)}
+          onCloseAutoFocus={onCloseAutoFocus}
         />
       )}
 
@@ -433,6 +442,7 @@ export function CategoriesView({ onShowArchived }: CategoriesViewProps = {}) {
           activeProductsCount={deleteCategoryState.productCount ?? 0}
           archivedProductsCount={deleteCategoryState.archivedProductCount ?? 0}
           onConfirm={handleDeleteConfirm}
+          onCloseAutoFocus={onCloseAutoFocus}
         />
       )}
     </div>
